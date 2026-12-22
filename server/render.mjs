@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { episodeHash } from '../lib/render-source.mjs';
+import { episodeHash, renderSnapshotMatches } from '../lib/render-source.mjs';
+import { closeSync, openSync, readSync } from 'node:fs';
 import { createReadStream } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -307,6 +308,37 @@ export function createRenderer(dataDir) {
   mkdirSync(dir, { recursive: true });
   const jobs = new Map();
   const output = id => join(dir, `${id}.mp4`);
+  // All file consumers are synchronous. Verify in bounded chunks on first use
+  // and after replacement or mutation, not once per HLS segment or inventory poll.
+  const checks = new Map();
+  function stamp(path) {
+    const stat = lstatSync(path, { bigint:true, throwIfNoEntry:false });
+    return stat?.isFile() ? [stat.dev,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':') : null;
+  }
+  function verifiedFile(id) {
+    const job = jobs.get(id);
+    if (job?.status !== 'done' || !/^[a-f0-9]{64}$/.test(job.sha256) ||
+        job.manifest?.sha256 !== job.sha256 || job.manifest.size !== job.size) return null;
+    const path = output(id);
+    try {
+      const key = stamp(path);
+      if (!key) return null;
+      const cached = checks.get(id);
+      if (cached?.key === key) return cached.valid ? path : null;
+      const stat = lstatSync(path);
+      if (stat.size !== job.size || stat.mtimeMs !== job.mtimeMs) return null;
+      const hash = createHash('sha256');
+      const buffer = Buffer.allocUnsafe(256 * 1024);
+      const fd = openSync(path, 'r');
+      try {
+        for (let n; (n = readSync(fd, buffer)) > 0;) hash.update(buffer.subarray(0,n));
+      } finally { closeSync(fd); }
+      if (stamp(path) !== key) return null;
+      const valid = hash.digest('hex') === job.sha256;
+      checks.set(id,{key,valid});
+      return valid ? path : null;
+    } catch { return null; }
+  }
   const summary = ({ episode, station, ...job }) => structuredClone(job);
   let active, timer;
 
@@ -398,11 +430,9 @@ export function createRenderer(dataDir) {
       schedule();
       return true;
     },
-    file(id) {
-      const job = jobs.get(id);
-      if (job?.status !== 'done') return null;
-      const stat = lstatSync(output(id), { throwIfNoEntry: false });
-      return stat?.isFile() && stat.size === job.size && stat.mtimeMs === job.mtimeMs ? output(id) : null;
+    file: verifiedFile,
+    matches(id, station, episode) {
+      return renderSnapshotMatches(jobs.get(id), station, episode);
     },
   };
 }
