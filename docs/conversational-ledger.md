@@ -120,3 +120,9 @@ Integration branch `studio/conversational-release` now contains all seven wave-1
 - Mock sequel ignores "beach" detail; continuity pointer stored in raw brief/summary rather than a typed parent link.
 - Camera metadata/QA vs decoded framing, prop label mirroring/clipping, and limited local human rigs (3) remain visual limitations; some QA checks are warnings.
 - 24-hour soak continues independently; no 24 h completion claim.
+
+### Final integrated regression (2026-12-22)
+
+- `npm test` with `TMPDIR=data/tmp`, `ASSETRIZZ_ROOT=data/real-rigs`, `TV_VERIFY_EXPORT=1` on `studio/conversational-release`: **415 tests passed, 0 failed, 0 skipped** in ~21.8 s (includes all existing Studio/TV/render/network/flagship tests plus new conversational provider, writing, cast/art, scene, QA/revision, engine and model-path tests).
+- Focused independent acceptance re-runs on the final branch: Test A **16/16** (304 s verified MP4 export), Test D **10/10**, Test E **9/9**, Test F **6 pass / 1 partial** (mock beach detail), UI **13/13**; Test C and G passed baseline; Test B one partial (mock hook), Test H one fail (mock prose off-topic).
+- 24-hour soak remains independent on ports 18960/18961; no 24 h claim.
