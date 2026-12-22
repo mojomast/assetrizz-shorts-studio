@@ -31,6 +31,7 @@ import {createOps} from './inventory.mjs';
 import {createShowrunner} from './showrunner-engine.mjs';
 import {createDirector} from './director.mjs';
 import {createSound} from './sound.mjs';
+import {createCreativeDirector} from './conversation-engine.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -41,7 +42,7 @@ try {
   recipes=[...pilots,...staged];
 } catch (error) { console.warn('Optional show pack unavailable:',error.message); }
 // A single Node process owns the network. Never yield between CAS and rename.
-export function createNetwork(dir,{send,readBody,assets,serveFile}) {
+export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) {
   const file=path.join(dir,'network.json');
   let state=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null;
   function persist(next) {
@@ -166,6 +167,11 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
     queueFactory:(stationId,episodeId)=>factory.queue(stationId,episodeId),
     autopilotStart:(request)=>callAutopilot('start',request),
   });
+  const creative=createCreativeDirector({
+    dataDir:dir, getNetwork:get, change, getLocks:()=>state.locks||[],
+    renderer, factory, library:(query,body,scopes)=>openLibrary()(query,body,scopes), forge, assets,
+    getSettings:settings?.getSettings, getCatalog:settings?.getCatalog, env:process.env,
+  });
   async function route(req,res,url,viewer=false) {
     const p=url.pathname, post=req.method==='POST';
     const reply=(data,status=200)=>send(res,status,data);
@@ -175,6 +181,16 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
     const scopes=agent?(process.env.TV_AGENT_SCOPES||'').split(','):permissions;
     const operator=!viewer&&!agent;
     try {
+      // Conversational Director API: operator or edit-scoped agent only; viewers denied.
+      if(p.startsWith('/api/creative/')) {
+        if(viewer) return denied();
+        if(!(operator||(agent&&scopes.includes('edit')))) return denied();
+        if(!['GET','POST','PATCH','DELETE'].includes(req.method)) return reply({error:'Method not allowed'},405);
+        const hasBody=(req.headers['content-length']&&req.headers['content-length']!=='0')||req.headers['transfer-encoding'];
+        if(['POST','PATCH'].includes(req.method)&&hasBody&&!req.headers['content-type']?.startsWith('application/json')) return reply({error:'JSON required'},415);
+        const body=['GET','DELETE'].includes(req.method)?{}:await readBody(req);
+        return await creative(req,res,url,body);
+      }
       if(!post && req.method!=='GET') return reply({error:'Method not allowed'},405);
       if(post && !req.headers['content-type']?.startsWith('application/json')) return reply({error:'JSON required'},415);
       const body=post?await readBody(req):{};
