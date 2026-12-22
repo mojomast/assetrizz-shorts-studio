@@ -13,7 +13,8 @@
     "export-webcodecs",
     "export-portable",
     "collab-relay",
-    "example-neon"
+    "example-neon",
+    "studio-authoring"
   ],
   "config": {
     "assetrizz-rigs": { "pin": "" },

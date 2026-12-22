@@ -11,6 +11,7 @@
 <body>
 <header class="topbar">
   <div class="brand">AssetRizz Shorts Studio</div>
+  <button id="newShortBtn" class="primary">+ New Short</button>
   <select id="demoPick" title="Built-in shorts">
     <option value="demo_coffee">16:9 · The Last Pastry</option>
     <option value="demo_lantern">9:16 · Night Shift Lantern</option>
@@ -30,10 +31,12 @@
 <div class="studio">
   <aside class="chatpane">
     <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span></div>
+    <div id="stageContext" class="stageContext muted small">Stage context loads with the project.</div>
     <div id="messages" class="messages"></div>
+    <div id="directorChips" class="directorChips"></div>
     <div id="errorBar" class="errorbar hidden"></div>
     <form id="composer" class="composer">
-      <textarea id="input" rows="2" placeholder="Ask the director to stage, rewrite, or search assets…"></textarea>
+      <textarea id="input" rows="2" placeholder="e.g. Have the robot walk over to the cat and shout “Watch out!”"></textarea>
       <div class="composerBtns">
         <button type="button" id="regen">Regen</button>
         <button type="submit" class="primary">Send</button>
@@ -44,6 +47,12 @@
   <main class="stagepane">
     <div class="stageWrap">
       <canvas id="stage" width="1920" height="1080"></canvas>
+      <div id="selToolbar" class="selToolbar hidden">
+        <button id="selFlip">Flip L/R</button>
+        <button id="selWalk">Walk To</button>
+        <button id="selBubble">Speech Bubble</button>
+        <button id="selRemove">Remove</button>
+      </div>
       <div id="stageStatus" class="stageStatus">Loading stage…</div>
     </div>
     <div class="transport">
@@ -53,39 +62,52 @@
       <label class="chk"><input type="checkbox" id="safeArea"> Safe area</label>
       <label class="chk"><input type="checkbox" id="followDirector"> Follow director</label>
     </div>
+    <div id="scenesStrip" class="scenesStrip"></div>
     <div class="timeline" id="timeline"></div>
   </main>
   <aside class="rightpane">
     <div class="tabs" id="rightTabs">
-      <button data-tab="assets" class="active">Assets</button>
+      <button data-tab="cast" class="active">Cast</button>
+      <button data-tab="assets">Props</button>
       <button data-tab="inspect">Inspector</button>
-      <button data-tab="cast">Cast</button>
       <button data-tab="director">Director</button>
       <button data-tab="comments">Comments</button>
       <button data-tab="history">History</button>
     </div>
-    <section id="tab-assets" class="tabpane">
+    <section id="tab-cast" class="tabpane">
       <div class="row">
-        <input id="assetQ" placeholder="Search characters, backgrounds, props…" value="forest">
-        <button id="assetSearch">Search</button>
+        <input id="castQ" placeholder="Search 1,932 characters…">
+        <button id="randomCast">Random Character</button>
       </div>
+      <div id="castPills" class="pills"></div>
       <div class="row">
-        <select id="assetKind">
-          <option value="">All</option>
-          <option value="characters">Characters</option>
-          <option value="backgrounds">Backgrounds</option>
-          <option value="props">Props</option>
-          <option value="accessories">Accessories</option>
-        </select>
+        <select id="castBody"></select>
       </div>
-      <div id="assetGrid" class="assetGrid"></div>
+      <div id="castCount" class="muted small"></div>
+      <div id="castGrid" class="assetGrid"></div>
+      <div id="castList" class="placedCast"></div>
+    </section>
+    <section id="tab-assets" class="tabpane hidden">
+      <div class="row">
+        <input id="propQ" placeholder="Search props, backdrops, accessories, clothing…">
+        <button id="propSearch">Search</button>
+      </div>
+      <div id="propPills" class="pills">
+        <button data-kind="props" class="active">Props</button>
+        <button data-kind="backdrops">Backdrops</button>
+        <button data-kind="accessories">Accessories</button>
+        <button data-kind="clothing">Clothing</button>
+      </div>
+      <div id="propGrid" class="assetGrid"></div>
+      <div id="assetGrid" class="hidden"></div>
+      <input id="assetQ" type="hidden" value="">
+      <select id="assetKind" class="hidden"></select>
+      <button id="assetSearch" class="hidden">Search</button>
     </section>
     <section id="tab-inspect" class="tabpane hidden">
+      <div id="actorInspector" class="inspector"></div>
+      <hr class="split">
       <div id="inspector" class="inspector muted">Select a beat or actor.</div>
-    </section>
-    <section id="tab-cast" class="tabpane hidden">
-      <div id="castList"></div>
-      <button id="randomCast">Random character</button>
     </section>
     <section id="tab-director" class="tabpane hidden">
       <div class="tabs" id="fileTabs"></div>
@@ -100,6 +122,28 @@
       <div id="historyList" class="muted"></div>
     </section>
   </aside>
+</div>
+<div id="welcome" class="welcome hidden">
+  <div class="welcomeCard">
+    <h1>Make an animated short</h1>
+    <p>Start a blank stage, pick a starter template, or play a built-in demo. Then drag characters onto the canvas and ask the AI Director to write, animate, and revise.</p>
+    <div class="row wrap">
+      <button id="welcomeNew" class="primary">+ New Short</button>
+      <button id="welcomeDemo">Explore a demo</button>
+    </div>
+  </div>
+</div>
+<div id="templateModal" class="modal hidden">
+  <div class="modalBox templateBox">
+    <div class="modalHead"><b>Start a new short</b><span class="spacer"></span><button id="closeTemplates">✕</button></div>
+    <div id="templateGrid" class="templateGrid">
+      <button data-template="blank"><b>Blank Stage</b><span>Empty 16:9 scene. Place a cast and start directing.</span></button>
+      <button data-template="dialogue"><b>2-Character Dialogue</b><span>Four beats ready for a two-hander conversation.</span></button>
+      <button data-template="monologue"><b>Solo Monologue</b><span>Three beats for a single speaker addressing camera.</span></button>
+      <button data-template="action"><b>Action Beat</b><span>Walk-in, impact, and a comic reaction beat.</span></button>
+      <button data-template="vertical"><b>9:16 Vertical Short</b><span>Portrait stage sized for phone-first shorts.</span></button>
+    </div>
+  </div>
 </div>
 <div id="modal" class="modal hidden">
   <div class="modalBox">

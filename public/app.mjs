@@ -1,9 +1,10 @@
 import { loadCatalog } from "./core/assets.mjs";
-import { renderFrame, preloadProject, resetRenderer } from "./core/render.mjs";
+import { renderFrame, preloadProject, resetRenderer, drawEditorOverlay } from "./core/render.mjs";
 import { evaluate, projectDuration } from "./core/evaluate.mjs";
 import { loadClientPlugins } from "./core/plugin-host.mjs";
 import { createHistory } from "/lib/reducer.mjs";
 import { repairProject } from "/lib/schema.mjs";
+import { bindAuthoring } from "./core/authoring.mjs";
 
 const $ = (id) => document.getElementById(id);
 const api = async (url, opts = {}) => {
@@ -25,6 +26,9 @@ const state = {
   lastTs: 0,
   selectedBeat: null,
   selectedActor: null,
+  selectedScene: null,
+  lastFrame: null,
+  overlayBox: null,
   busy: false,
   abort: null,
   transport: null,
@@ -38,8 +42,17 @@ const state = {
   contents: {},
   saved: {},
   currentFile: "SYSTEM.md",
+  providers: [],
+  castGroup: "",
+  propKind: "props",
 };
 localStorage.setItem("shorts.peer", state.peer.id);
+
+const studio = {
+  $, state, api,
+  toast, showError, applyLocal, draw, refresh, resizeStage, loadProjectId, createProject, quickPrompt, showTab,
+  refreshInspector: () => { renderInspector(); studio.renderActorInspector?.(); },
+};
 
 function toast(msg, ms = 1800) {
   const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
@@ -51,21 +64,36 @@ function showError(msg) {
   e.textContent = msg; e.classList.remove("hidden");
 }
 
-function setProject(project, { resetHistory = true } = {}) {
+function resizeStage() {
+  if (!state.project) return;
+  const canvas = $("stage");
+  canvas.width = state.project.stage.width;
+  canvas.height = state.project.stage.height;
+}
+
+function refresh() {
+  renderTimeline();
+  renderInspector();
+  renderCast();
+  studio.renderAuthoring?.();
+  draw();
+}
+
+function setProject(project, { resetHistory = true, syncHistory = true } = {}) {
   const repaired = repairProject(project).project;
   state.project = repaired;
   if (resetHistory || !state.history) state.history = createHistory(repaired);
-  else state.history.replace(repaired);
-  const canvas = $("stage");
-  canvas.width = repaired.stage.width;
-  canvas.height = repaired.stage.height;
+  else if (syncHistory) state.history.replace(repaired);
+  if (!state.selectedScene || !repaired.scenes.some((s) => s.id === state.selectedScene)) {
+    state.selectedScene = repaired.scenes[0]?.id || null;
+  }
+  resizeStage();
   resetRenderer();
   $("stageStatus").textContent = "Loading assets…";
   $("stageStatus").classList.remove("hidden");
   return preloadProject(repaired, state.catalog).then(() => {
     $("stageStatus").classList.add("hidden");
-    renderTimeline();
-    draw();
+    refresh();
   }).catch((e) => {
     $("stageStatus").textContent = "Asset load issue: " + e.message;
   });
@@ -75,7 +103,10 @@ async function draw() {
   if (!state.project) return;
   const ctx = $("stage").getContext("2d");
   try {
-    await renderFrame(ctx, state.project, state.time, state.catalog, { safeArea: $("safeArea").checked });
+    state.lastFrame = await renderFrame(ctx, state.project, state.time, state.catalog, { safeArea: $("safeArea").checked });
+    if (!state.playing && state.selectedActor) {
+      state.overlayBox = drawEditorOverlay(ctx, state.lastFrame, state.selectedActor);
+    } else state.overlayBox = null;
   } catch (e) {
     console.error(e);
     showError(String(e.message || e));
@@ -112,14 +143,13 @@ function renderTimeline() {
     for (const beat of scene.beats) {
       const el = document.createElement("div");
       el.className = "beat" + (state.selectedBeat === beat.id ? " active" : "");
-      el.innerHTML = "<b>" + beat.id + "</b><span class='bn'>" + beat.duration.toFixed(1) + "s · " + (beat.actions || []).length + " actions</span>";
+      el.innerHTML = "<b>" + (beat.name || beat.id) + "</b><span class='bn'>" + beat.duration.toFixed(1) + "s · " + (beat.actions || []).length + " actions</span>";
       const start = t;
       el.onclick = () => {
         state.selectedBeat = beat.id;
+        state.selectedScene = scene.id;
         state.time = start;
-        renderTimeline();
-        renderInspector();
-        draw();
+        refresh();
       };
       box.appendChild(el);
       t += beat.duration;
@@ -157,7 +187,8 @@ function renderInspector() {
 
 function renderCast() {
   const box = $("castList");
-  box.innerHTML = "";
+  if (!box) return;
+  box.innerHTML = "<div class='muted small'>On stage</div>";
   for (const [id, c] of Object.entries(state.project?.cast || {})) {
     const d = document.createElement("div");
     d.className = "asset";
@@ -171,20 +202,38 @@ async function applyLocal(ops) {
   const result = state.history.apply(ops, { author: state.peer.name, label: ops.map((o) => o.op).join(", ") });
   if (!result.ok) { showError(result.error); return; }
   state.project = state.history.project;
-  await api("/api/projects/" + state.projectId + "/ops", { method: "POST", body: { ops, author: state.peer.name } }).catch(() => {});
-  state.transport?.send({ type: "ops", ops });
-  renderTimeline(); renderInspector(); renderCast(); draw();
+  const saved = await api("/api/projects/" + state.projectId + "/ops", { method: "POST", body: { ops, author: state.peer.name } }).catch((e) => {
+    showError(String(e.message || e));
+    return null;
+  });
+  if (saved?.project) state.project = saved.project;
+  if (ops.some((o) => o.op === "set_stage" || o.op === "add_cast" || o.op === "update_cast" || o.op === "attach_prop" || o.op === "equip_clothing")) {
+    await preloadProject(state.project, state.catalog).catch(() => {});
+    resetRenderer();
+    await preloadProject(state.project, state.catalog).catch(() => {});
+  }
+  refresh();
 }
 
 async function loadProjectId(id) {
   state.projectId = id;
   const project = await api("/api/projects/" + id);
+  state.selectedScene = project.scenes?.[0]?.id || null;
+  state.selectedBeat = project.scenes?.[0]?.beats?.[0]?.id || null;
+  state.selectedActor = null;
   await setProject(project);
   state.time = 0;
   connectRoom();
   if (state.session) await api("/api/sessions/" + state.session.id, { method: "PATCH", body: { projectId: id } });
   renderCast();
   loadHistory();
+}
+
+async function createProject(template) {
+  const project = await api("/api/projects", { method: "POST", body: { template, title: undefined } });
+  $("demoPick").value = "demo_coffee";
+  await loadProjectId(project.id);
+  toast("Created " + (project.title || "new short"));
 }
 
 function connectRoom() {
@@ -199,6 +248,7 @@ function connectRoom() {
         renderPresence(msg.presence || []);
       } else if (msg.type === "presence") renderPresence(msg.presence || []);
       else if (msg.type === "ops" && msg.project && msg.peerId !== state.peer.id) {
+        if ((msg.project.meta?.revision || 0) <= (state.project?.meta?.revision || 0)) return;
         setProject(msg.project);
         toast((msg.author || "Someone") + " edited the stage");
       } else if (msg.type === "comment") { state.comments.push(msg.comment); renderComments(); }
@@ -254,25 +304,44 @@ function appendChat(m, streaming) {
   b.textContent = m.content;
   d.appendChild(b);
   if (m.stage?.applied) {
+    const row = document.createElement("div");
+    row.className = "chipRow";
     const chip = document.createElement("div");
     chip.className = "chip";
     chip.textContent = "Applied " + m.stage.applied + " stage edits";
-    d.appendChild(chip);
+    const undo = document.createElement("button");
+    undo.className = "chipBtn";
+    undo.textContent = "Undo";
+    undo.onclick = () => $("undoBtn").click();
+    row.append(chip, undo);
+    d.appendChild(row);
   }
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
   return b;
 }
 
+function selectedModelReady() {
+  const id = $("model").value;
+  const models = state.models || [];
+  const model = models.find((m) => m.id === id);
+  if (!model) return { ok: false, error: "Pick a model first." };
+  if (model.configured) return { ok: true };
+  const provider = (state.providers || []).find((p) => p.id === model.provider);
+  return { ok: false, error: "No API key configured for " + (provider?.name || model.provider) + ". Add a key in Settings, or choose a ready provider." };
+}
+
 async function sendChat(payload) {
   if (state.busy || !state.session) return;
+  const ready = selectedModelReady();
+  if (!ready.ok) { showError(ready.error); return; }
   state.busy = true; showError("");
   $("stop").classList.remove("hidden");
   state.abort = new AbortController();
   let text = "";
   const bubble = appendChat({ role: "assistant", content: "" }, true);
   try {
-    const context = { selectedIds: [state.selectedBeat, state.selectedActor].filter(Boolean), playheadBeat: state.selectedBeat, playheadTime: state.time };
+    const context = studio.liveContext ? studio.liveContext() : { selectedIds: [state.selectedBeat, state.selectedActor].filter(Boolean), playheadBeat: state.selectedBeat, playheadTime: state.time };
     const r = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -292,7 +361,10 @@ async function sendChat(payload) {
       if (!data) return;
       const j = JSON.parse(data);
       if (ev === "delta") { text += j.text; bubble.textContent = text; }
-      else if (ev === "stage") { setProject(j.project); toast("Director applied " + (j.applied?.length || 0) + " edits"); }
+      else if (ev === "stage") {
+        setProject(j.project, { resetHistory: false });
+        toast("Director applied " + (j.applied?.length || 0) + " edits");
+      }
       else if (ev === "stage_error") showError((j.errors || []).join("\n"));
       else if (ev === "tool_result") toast("Asset search returned");
       else if (ev === "memory") toast("Memory updated");
@@ -315,54 +387,17 @@ async function sendChat(payload) {
   for (const m of state.session.messages) appendChat(m);
 }
 
-async function searchAssets() {
-  const q = $("assetQ").value;
-  const kind = $("assetKind").value;
-  const grid = $("assetGrid");
-  grid.innerHTML = "<div class='muted'>Searching…</div>";
-  let results = [];
-  if (kind === "characters" || kind === "accessories") {
-    const data = await api("/api/assets/characters?q=" + encodeURIComponent(q) + (kind === "accessories" ? "" : ""));
-    results = kind === "accessories" ? (data.accessories || []).filter((a) => !q || (a.id + a.name).toLowerCase().includes(q.toLowerCase())).slice(0, 40) : (data.results || data.characters || []).slice(0, 40);
-    if (kind === "characters" && data.results) results = data.results;
-    if (kind === "characters" && !q) results = (data.characters || []).slice(0, 40);
-  } else {
-    const data = await api("/api/assets/sprites?q=" + encodeURIComponent(q || (kind ? "" : "forest")) + (kind ? "&category=" + encodeURIComponent(kind) : "&category=backgrounds") + "&limit=40");
-    results = data.results || [];
-  }
-  grid.innerHTML = "";
-  for (const r of results) {
-    const card = document.createElement("div");
-    card.className = "asset";
-    const img = document.createElement("img");
-    if (r.thumb) img.src = "/assets/rizz/" + r.thumb;
-    else if (r.path) img.src = "/assets/rizz/" + r.path;
-    else if (r.id && r.group) img.src = "/assets/rizz/assets/characters/" + r.id + "/thumb.webp";
-    else if (r.slug) img.src = "/assets/rizz/assets/" + r.slug + ".png";
-    img.alt = r.name || r.slug || r.id;
-    const cap = document.createElement("div");
-    cap.className = "cap";
-    cap.textContent = r.name || r.slug || r.id;
-    card.append(img, cap);
-    card.onclick = () => useAsset(r);
-    grid.appendChild(card);
-  }
+function quickPrompt(text) {
+  $("input").value = text;
+  appendChat({ role: "user", content: text });
+  $("input").value = "";
+  sendChat({ message: text });
 }
 
-async function useAsset(r) {
-  if (r.kind === "character" || r.group) {
-    const id = "cast_" + Math.random().toString(36).slice(2, 6);
-    await applyLocal([
-      { op: "add_cast", id, kind: "rig", base: r.id, label: r.name || r.id },
-      { op: "place_actor", scene: state.project.scenes[0].id, cast: id, x: state.project.stage.width * 0.5, y: state.project.stage.height * 0.9 },
-    ]);
-    toast("Placed " + (r.name || r.id));
-  } else if (r.slot && r.path?.includes("accessories")) {
-    toast("Select a cast member in Inspector to equip accessories — or ask the director.");
-  } else if (r.slug) {
-    await applyLocal([{ op: "add_sprite", scene: state.project.scenes[0].id, slug: r.slug, x: state.project.stage.width * 0.5, y: state.project.stage.height * 0.75, scale: 0.5 }]);
-    toast("Placed " + r.slug);
-  }
+function showTab(tab) {
+  for (const b of $("rightTabs").children) b.classList.toggle("active", b.dataset.tab === tab);
+  for (const p of document.querySelectorAll(".tabpane")) p.classList.add("hidden");
+  $("tab-" + tab).classList.remove("hidden");
 }
 
 async function loadModels() {
@@ -370,6 +405,7 @@ async function loadModels() {
   const models = data.models || [];
   const providers = data.providers || [];
   state.providers = providers;
+  state.models = models;
   const ready = new Map(providers.map((p) => [p.id, p]));
   const sel = $("model");
   const previous = sel.value;
@@ -479,6 +515,7 @@ async function refreshWorkspace() {
 $("playBtn").onclick = () => {
   state.playing = !state.playing;
   $("playBtn").textContent = state.playing ? "Pause" : "Play";
+  draw();
 };
 $("toStart").onclick = () => { state.time = 0; draw(); };
 $("scrub").oninput = () => {
@@ -486,9 +523,13 @@ $("scrub").oninput = () => {
   state.time = (Number($("scrub").value) / 1000) * total;
   draw();
 };
-$("undoBtn").onclick = () => { state.project = state.history.undo(); setProject(state.project, { resetHistory: false }); };
-$("redoBtn").onclick = () => { state.project = state.history.redo(); setProject(state.project, { resetHistory: false }); };
-$("demoPick").onchange = () => loadProjectId($("demoPick").value);
+$("undoBtn").onclick = () => { state.project = state.history.undo(); setProject(state.project, { resetHistory: false, syncHistory: false }); };
+$("redoBtn").onclick = () => { state.project = state.history.redo(); setProject(state.project, { resetHistory: false, syncHistory: false }); };
+$("demoPick").onchange = () => {
+  localStorage.setItem("shorts.started", "1");
+  $("welcome")?.classList.add("hidden");
+  loadProjectId($("demoPick").value);
+};
 $("composer").onsubmit = (e) => {
   e.preventDefault();
   const v = $("input").value;
@@ -499,19 +540,10 @@ $("composer").onsubmit = (e) => {
 };
 $("stop").onclick = () => state.abort?.abort();
 $("regen").onclick = () => sendChat({ regenerate: true });
-$("assetSearch").onclick = searchAssets;
-$("assetQ").addEventListener("keydown", (e) => { if (e.key === "Enter") searchAssets(); });
-$("randomCast").onclick = async () => {
-  const chars = state.catalog.characters.filter((c) => c.id.startsWith("rigchar_"));
-  const pick = chars[Math.floor(Math.random() * chars.length)];
-  await useAsset({ ...pick, kind: "character" });
-};
 $("rightTabs").onclick = (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
-  for (const b of $("rightTabs").children) b.classList.toggle("active", b === btn);
-  for (const p of document.querySelectorAll(".tabpane")) p.classList.add("hidden");
-  $("tab-" + btn.dataset.tab).classList.remove("hidden");
+  showTab(btn.dataset.tab);
 };
 $("saveFile").onclick = async () => {
   await api("/api/workspace/" + state.currentFile, { method: "PUT", body: { content: $("editor").value } });
@@ -521,7 +553,7 @@ $("memoryWrite").onchange = async () => { await api("/api/settings", { method: "
 $("addComment").onclick = () => {
   const text = $("commentText").value.trim();
   if (!text) return;
-  state.transport?.send({ type: "comment", text, beatId: state.selectedBeat, sceneId: state.project.scenes[0].id });
+  state.transport?.send({ type: "comment", text, beatId: state.selectedBeat, sceneId: state.selectedScene || state.project.scenes[0].id });
   $("commentText").value = "";
 };
 $("shareBtn").onclick = async () => {
@@ -623,6 +655,7 @@ window.addEventListener("keydown", (e) => {
     if (params.get("room")) state.projectId = params.get("room");
     state.registry = await loadClientPlugins();
     state.catalog = await loadCatalog();
+    bindAuthoring(studio);
     await loadModels();
     const settings = await api("/api/settings");
     $("model").value = settings.model;
@@ -642,7 +675,6 @@ window.addEventListener("keydown", (e) => {
     $("demoPick").value = state.projectId.startsWith("demo_") ? state.projectId : "demo_coffee";
     await loadProjectId(state.projectId);
     await refreshWorkspace();
-    searchAssets();
     requestAnimationFrame(tick);
   } catch (e) {
     showError("Failed to load: " + e.message);

@@ -1,0 +1,10 @@
+{
+  "id": "studio-authoring",
+  "name": "Studio authoring",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "server": "server.mjs",
+  "depends": ["actions-core"],
+  "description": "New-short templates, canvas placement verbs, and live stage-context prompt notes for the AI Director."
+}

@@ -119,3 +119,4 @@ After enabling it, Inspect prompt lists `neon_line` under Stage actions. A reply
 | `export-portable` | JSON, HTML player, storyboard PNG |
 | `collab-relay` | WebSocket/SSE room transport (Yjs can replace it) |
 | `example-neon` | Drop-in authoring sample |
+| `studio-authoring` | Templates, placement/edit verbs, live stage snapshot notes |

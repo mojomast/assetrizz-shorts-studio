@@ -18,6 +18,8 @@ PORT=8795 HOSTS=127.0.0.1 node server.mjs
 
 Open http://127.0.0.1:8795
 
+Click **+ New Short** to start from a template (*Blank Stage*, *2-Character Dialogue*, *Solo Monologue*, *Action Beat*, *9:16 Vertical Short*), or open a built-in demo. Drag characters from the Cast browser onto the canvas, then ask the Director to write, animate, and revise.
+
 Two built-in shorts play immediately, even with no API key:
 
 - **16:9** `The Last Pastry` — forest comedy with walk-ins, push-in, shout bubble, iris transition
@@ -115,6 +117,7 @@ Plugins can add more providers with `api.registerProvider(...)`. See [PLUGINS.md
 | `GET /api/models` | Models grouped by provider, with configured flags and no secrets |
 | `GET /api/settings` | Studio settings with masked keys only |
 | `GET /api/plugins` | Enabled plugin manifests + compiled registry |
+| `GET /api/templates` | Starter short templates |
 | `GET /api/assets/characters` | Riggable catalog or `?q=` search |
 | `GET /api/assets/sprites?q=` | Static 2D asset search |
 | `GET /assets/rizz/<path>` | Same-origin asset proxy with disk cache |
@@ -148,7 +151,7 @@ Blocks are hidden from chat, applied live, grouped into one undo step, and repai
 npm test
 ```
 
-Covers the scene reducer, multi-tag SSE parser, plugin registry, viseme mapper, provider resolution, custom endpoints, key masking, and `temp: false` guards.
+Covers the scene reducer, starter templates, live Director stage snapshots, multi-tag SSE parser, plugin registry, viseme mapper, provider resolution, custom endpoints, key masking, and `temp: false` guards.
 
 ## Deploy
 

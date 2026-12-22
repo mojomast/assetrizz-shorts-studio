@@ -110,8 +110,7 @@ export async function renderFrame(ctx, project, time, catalog, opts = {}) {
   const stage = project.stage;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = stage.background || "#0b0b12";
-  ctx.fillRect(0, 0, stage.width, stage.height);
+  fillStageBackground(ctx, stage);
 
   const cam = state.camera;
   // background layers with parallax
@@ -213,7 +212,21 @@ export async function renderFrame(ctx, project, time, catalog, opts = {}) {
   return state;
 }
 
-function worldToScreen(pt, cam, stage) {
+function fillStageBackground(ctx, stage) {
+  const bg = stage.background || "#0b0b12";
+  if (typeof bg === "string" && bg.startsWith("linear:")) {
+    const [c1, c2] = bg.slice(7).split(",");
+    const g = ctx.createLinearGradient(0, 0, 0, stage.height);
+    g.addColorStop(0, (c1 || "#121826").trim());
+    g.addColorStop(1, (c2 || "#0b0b12").trim());
+    ctx.fillStyle = g;
+  } else {
+    ctx.fillStyle = bg;
+  }
+  ctx.fillRect(0, 0, stage.width, stage.height);
+}
+
+export function worldToScreen(pt, cam, stage) {
   const z = cam.zoom || 1;
   let x = (pt.x - cam.x) * z + stage.width / 2;
   let y = (pt.y - cam.y) * z + stage.height / 2;
@@ -224,6 +237,58 @@ function worldToScreen(pt, cam, stage) {
     y = stage.height / 2 + dx * s + dy * c;
   }
   return { x, y };
+}
+
+export function screenToWorld(pt, cam, stage) {
+  let x = pt.x, y = pt.y;
+  if (cam.rotation) {
+    const dx = x - stage.width / 2, dy = y - stage.height / 2;
+    const c = Math.cos(-cam.rotation), s = Math.sin(-cam.rotation);
+    x = stage.width / 2 + dx * c - dy * s;
+    y = stage.height / 2 + dx * s + dy * c;
+  }
+  const z = cam.zoom || 1;
+  return { x: (x - stage.width / 2) / z + cam.x, y: (y - stage.height / 2) / z + cam.y };
+}
+
+export function actorBounds(actor) {
+  const scale = actor.scale || 0.42;
+  const w = 887 * scale;
+  const h = 1774 * scale;
+  return { x: actor.x - w / 2, y: actor.y - h, w, h };
+}
+
+export function propBounds(prop) {
+  const s = prop.scale || 1;
+  const w = 220 * s, h = 220 * s;
+  return { x: prop.x - w / 2, y: prop.y - h, w, h };
+}
+
+export function drawEditorOverlay(ctx, frame, selectedId) {
+  if (!frame || !selectedId) return;
+  const item = [...(frame.actors || []), ...(frame.props || [])].find((a) => a.id === selectedId);
+  if (!item) return;
+  const bounds = frame.actors?.some((a) => a.id === selectedId) ? actorBounds(item) : propBounds(item);
+  const cam = frame.camera;
+  const stage = frame.stage;
+  const tl = worldToScreen({ x: bounds.x, y: bounds.y }, cam, stage);
+  const br = worldToScreen({ x: bounds.x + bounds.w, y: bounds.y + bounds.h }, cam, stage);
+  const x = Math.min(tl.x, br.x), y = Math.min(tl.y, br.y);
+  const w = Math.abs(br.x - tl.x), h = Math.abs(br.y - tl.y);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.strokeStyle = "#f0b429";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 5]);
+  ctx.strokeRect(x, y, w, h);
+  ctx.setLineDash([]);
+  const handle = 14;
+  ctx.fillStyle = "#f0b429";
+  for (const [hx, hy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
+    ctx.fillRect(hx - handle / 2, hy - handle / 2, handle, handle);
+  }
+  ctx.restore();
+  return { x, y, w, h, handle };
 }
 
 function drawTransition(ctx, stage, tr) {

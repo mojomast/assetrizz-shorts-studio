@@ -77,4 +77,33 @@ button.primary { background: var(--accent); color: #1a1400; border-color: var(--
 .endpointCard { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 8px; background: var(--bg); }
 .endpointCard .row { margin: 6px 0 0; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #232839; border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; z-index: 20; }
+.scenesStrip { display: flex; align-items: center; gap: 6px; overflow: auto; padding: 6px 10px; border-top: 1px solid var(--line); background: var(--bg2); }
+.sceneChip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg3); padding: 2px; }
+.sceneChip.active { border-color: var(--accent); }
+.sceneChip .sceneName { background: none; border: none; }
+.sceneTools { display: inline-flex; gap: 2px; }
+.sceneTools button { padding: 2px 6px; font-size: 11px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pills button { border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.pills button.active { border-color: var(--accent); color: var(--accent); }
+.placeBtn { width: calc(100% - 8px); margin: 0 4px 6px; font-size: 11px; }
+.placedCast { margin-top: 12px; }
+.stageContext { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.directorChips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px; }
+.promptChip { border-radius: 999px; font-size: 12px; color: var(--accent2); }
+.selToolbar { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(12,14,19,.88); border: 1px solid var(--line); border-radius: 8px; padding: 6px; z-index: 2; }
+.welcome { position: fixed; inset: 0; background: rgba(6,8,12,.72); display: flex; align-items: center; justify-content: center; z-index: 12; }
+#templateModal { z-index: 14; }
+.welcomeCard { width: min(560px, 92vw); background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.welcomeCard h1 { margin: 0 0 8px; }
+.templateBox { height: auto; max-height: 80vh; }
+.templateGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+.templateGrid button { text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 12px; min-height: 92px; }
+.templateGrid span { color: var(--muted); font-size: 12px; }
+.row.wrap { flex-wrap: wrap; }
+.split { border: none; border-top: 1px solid var(--line); margin: 12px 0; }
+#stage { cursor: grab; }
+#stage:active { cursor: grabbing; }
+.chipRow { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.chipBtn { font-size: 11px; padding: 2px 8px; }
 @media (max-width: 1100px) { .studio { grid-template-columns: 1fr; } .chatpane, .rightpane { display: none; } }

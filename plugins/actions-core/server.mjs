@@ -35,6 +35,12 @@ const ACTIONS = [
   ["remove_fx", "Remove an FX action.", { id: "string" }],
   ["add_audio", "Add an audio cue.", { ref: "object", start: "number" }],
   ["set_voice", "Assign a voice id to a cast member.", { cast: "string", voice: "string" }],
+  ["duplicate_scene", "Duplicate a scene with fresh ids.", { id: "string" }],
+  ["duplicate_beat", "Duplicate a beat.", { id: "string" }],
+  ["update_actor", "Patch actor pose, scale, z, or facing.", { id: "string", x: "number", y: "number", scale: "number", flip: "boolean" }],
+  ["remove_actor", "Remove a placed actor or prop.", { id: "string" }],
+  ["equip_clothing", "Equip clothing on a cast member.", { cast: "string", slot: "string", clothing: "string" }],
+  ["set_background", "Set scene backdrop color or sprite.", { scene: "string", color: "string", slug: "string" }],
 ];
 
 export default function registerPlugin(api) {

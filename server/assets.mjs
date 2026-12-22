@@ -110,7 +110,7 @@ export function createAssetService({ cacheDir, pinSha }) {
       if (s > 0) out.push({ ...c, score: s, kind: "character", source: "assetrizz-rigs", thumb: "assets/characters/" + c.id + "/thumb.webp" });
     }
     out.sort((a, b) => b.score - a.score);
-    return out.slice(0, filters.limit || 40);
+    return out.slice(0, Math.min(200, Number(filters.limit) || 40));
   }
 
   async function searchAccessories(query, filters = {}) {
@@ -121,7 +121,7 @@ export function createAssetService({ cacheDir, pinSha }) {
       .map((a) => ({ ...a, score: tokens.length ? score([a.id, a.name, a.slot, ...(a.tags || [])].join(" "), tokens) : 1, kind: "accessory", source: "assetrizz-rigs" }))
       .filter((a) => a.score > 0)
       .sort((a, b) => b.score - a.score)
-      .slice(0, filters.limit || 40);
+      .slice(0, Math.min(200, Number(filters.limit) || 40));
   }
 
   async function searchClothing(query, filters = {}) {
@@ -132,7 +132,7 @@ export function createAssetService({ cacheDir, pinSha }) {
       .map((c) => ({ ...c, score: tokens.length ? score([c.id, c.name, c.slot, c.body_type, ...(c.tags || [])].join(" "), tokens) : 1, kind: "clothing", source: "assetrizz-rigs" }))
       .filter((c) => c.score > 0)
       .sort((a, b) => b.score - a.score)
-      .slice(0, filters.limit || 40);
+      .slice(0, Math.min(200, Number(filters.limit) || 40));
   }
 
   async function searchSprites(query, filters = {}) {
@@ -148,7 +148,7 @@ export function createAssetService({ cacheDir, pinSha }) {
       if (s > 0) out.push({ ...row, score: s, kind: "sprite", source: "assetrizz-static" });
     }
     out.sort((a, b) => b.score - a.score);
-    return out.slice(0, filters.limit || 40);
+    return out.slice(0, Math.min(200, Number(filters.limit) || 40));
   }
 
   async function searchAssets(query, filters = {}) {
