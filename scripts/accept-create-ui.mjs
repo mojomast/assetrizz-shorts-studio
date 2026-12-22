@@ -769,7 +769,7 @@ try {
   assert.equal(await $('#scheduleRow').isVisible(), true);
   await $('#scheduleStation').selectOption('ch1');
   await $('#scheduleAddBtn').click();
-  await page.waitForFunction(() => /Added to Harbor One schedule/.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
+  await page.waitForFunction(() => /Added to Harbor One rotation\. Use Publish to schedule a specific time\./.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
   check('export panel, preview + MP4 renders, verification summary, media link, downloads, schedule');
 
   // ---------- 7. Reload persistence ----------

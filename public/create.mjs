@@ -1581,8 +1581,8 @@ async function addToSchedule() {
     const res = await api(projectPath('/schedule'), { method: 'POST', body: { stationId, action: 'add' } });
     if (res?.project) applyProject(res.project);
     const st = state.stations.find(s => s.id === stationId);
-    toast(`Added to ${st?.name || 'the station'} schedule.`);
-  } catch (err) { toast(`Could not schedule: ${err.message}`, true); }
+    toast(`Added to ${st?.name || 'the station'} rotation. Use Publish to schedule a specific time.`);
+  } catch (err) { toast(`Could not add to rotation: ${err.message}`, true); }
 }
 function selectScene(id, { attach = false, jump = false } = {}) {
   state.selectedSceneId = id;
