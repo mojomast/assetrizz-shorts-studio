@@ -36,3 +36,22 @@ Instantiate `createUniverse(dataDir, getNetwork)` once per server. `getNetwork()
 The server supports Node 20, which lacks built-in SQLite. For a single local writer and a small story database, `DATA_DIR/universe.json` follows the studio’s same-directory temporary file and rename pattern. A single snapshot includes profiles, relationships, events and poll receipts. Each mutation replaces the whole file before updating memory. Do not run concurrent writers against the same directory. Back up the file with the network data. Unreadable or unsupported snapshots fail at startup rather than being silently overwritten.
 
 Run `node --test tests/universe.test.mjs` for persistence, publication, replay and knowledge checks.
+
+
+## Rich persistent character bible and revision safety
+
+Profiles now carry long-term serial data in addition to biography, emotion, goals, appearance and direction: motivations, ambitions, quirks, habits, employment, skills, family, secrets, reputation, possessions, performance/look preferences, conflicts and unresolved arcs. All are bounded editable strings and remain baseline direction until a published reaction changes them. Reactions may update emotion, goals, appearance, motivations, reputation, employment, possessions, skills, conflicts and arcs for an explicit witness. The performance suggestion adds pace and posture hints while keeping the existing normalized motion clip.
+
+Every mutation increments a monotonic universe revision. POST bodies may include `revision` or `expectedRevision`; a stale value returns HTTP 409 without writing. Mutations push the previous snapshot to `universe-history.json` (last 20 revisions). `POST /api/universe/undo` with `{revision, steps}` restores an earlier snapshot as a new revision and removes those entries from the undo stack; replay after restart remains safe. Back up both `universe.json` and `universe-history.json` together.
+
+New read routes:
+
+- `GET /api/universe/history` ? `{revision, history:[{revision, at, action}]}`.
+- `GET /api/universe/analysis` ? counts, unresolved arcs/conflicts/ambitions/secrets, pending proposals, published events without a later consequence, contradictions and suggested follow-ups.
+- `GET /api/universe/context?names=May,Jo&limit=50` ? compact showrunner/agent context with each named character's baseline+published overlay, relationships touching them, witnessed events and recent published/proposed events.
+
+The control-room Universe panel adds an advanced character-bible section, extra reaction fields, a clickable directed relationship graph, continuity analysis, revision label, undo button and revision-history list. Published canon and witness isolation rules are unchanged.
+
+## Multiple worlds
+
+Each server `DATA_DIR` has one `universe.json` and one network. Independent fictional worlds should run with separate data directories/stations and share names only deliberately; cross-show appearances use the same character name and witness receipts. Multi-world partitioning inside one store is not implemented yet.
