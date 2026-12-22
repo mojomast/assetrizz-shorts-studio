@@ -2799,6 +2799,87 @@ export function createCreativeDirector(deps = {}) {
     working.episode = clone(latestEpisode);
     const manualEdits = latestEpisode && project.episode && !deepEqual(latestEpisode, project.episode);
 
+    // Appearance/personality edits should be visible: re-run casting for changed
+    // characters so a new look selects a different compatible rig/wardrobe where
+    // the local catalog allows, while preserving identity and story fields.
+    try {
+      const castMod = await CAST();
+      if (typeof castMod?.resolveCast === 'function' && deps.assets && typeof deps.assets.catalogWithAvailability === 'function') {
+        const beforeChars = arr(project.creative.characters);
+        const byId = new Map(beforeChars.map(c => [c.id, c]));
+        const list = arr(working.creative.characters);
+        const changed = list.filter(c => {
+          const p = byId.get(c.id);
+          if (!p) return true;
+          return JSON.stringify([p.name, p.role, p.appearance, p.personality]) !== JSON.stringify([c.name, c.role, c.appearance, c.personality]);
+        });
+        if (changed.length) {
+          const catalog = await deps.assets.catalogWithAvailability();
+          const inputs = changed.map(c => {
+            const p = byId.get(c.id);
+            const copy = clone(c);
+            if (p && p.rig) delete copy.rig;
+            return copy;
+          });
+          const resolved = await castMod.resolveCast(inputs, { catalog, existingCharacters: beforeChars, seed: `${project.id}|${summary}|${text}` });
+          if (Array.isArray(resolved)) {
+            for (const r of resolved) {
+              const idx = list.findIndex(c => c.id === r.id || c.name === r.name);
+              if (idx < 0) continue;
+              const oldRig = list[idx].rig || null;
+              const oldBase = oldRig?.base || null;
+              const otherBases = new Set(list.filter((_, i) => i !== idx).map(c => c.rig?.base).filter(Boolean));
+              let rig = r.rig || null;
+              if (rig && oldBase && (rig.base === oldBase || otherBases.has(rig.base))) {
+                // Prefer a visibly different rig base only if it stays distinct from
+                // the rest of the cast; otherwise keep the unique base and vary pose/scale.
+                let found = null;
+                if (typeof castMod.selectCastRig === 'function') {
+                  try {
+                    const input = inputs.find(i => i.id === r.id || i.name === r.name) || r;
+                    const used = new Map([...otherBases, oldBase].filter(Boolean).map(b => [b, 1]));
+                    const alt = castMod.selectCastRig({ ...input, rig: null }, catalog, {
+                      usedBase: used, usedClothing: new Set(), usedAccessories: new Set(),
+                      seed: `${project.id}|alt|${text}`, index: idx, varyFlip: false,
+                    });
+                    if (alt && alt.base && alt.base !== oldBase && !otherBases.has(alt.base)) found = alt;
+                  } catch { /* fall back below */ }
+                }
+                if (!found) {
+                  // No free rig base: keep this character's unique base but re-select
+                  // wardrobe/accessories for the new appearance and shift pose/scale.
+                  let styled = oldRig;
+                  try {
+                    const rigChar = arr(catalog?.characters).find(c => c.id === oldBase);
+                    if (rigChar && typeof castMod.selectCastRig === 'function') {
+                      const input = inputs.find(i => i.id === r.id || i.name === r.name) || r;
+                      const alt = castMod.selectCastRig({ ...input, rig: null }, { ...catalog, characters: [rigChar] }, {
+                        usedBase: new Map(), usedClothing: new Set(), usedAccessories: new Set(),
+                        seed: `${project.id}|alt|${text}`, index: idx, varyFlip: false,
+                      });
+                      if (alt && alt.base === oldBase) styled = alt;
+                    }
+                  } catch { /* pose/scale change below still applies */ }
+                  rig = {
+                    ...styled, base: oldBase, flip: !styled.flip,
+                    ...((styled.scale ?? 1) === (oldRig.scale ?? 1)
+                      ? { scale: Number.isFinite(oldRig.scale) ? Math.min(1.25, Math.max(0.8, oldRig.scale + 0.04)) : 1.04 }
+                      : {}),
+                  };
+                } else rig = found;
+              }
+              list[idx] = {
+                ...list[idx], ...r,
+                name: list[idx].name, role: list[idx].role, appearance: list[idx].appearance, personality: list[idx].personality,
+                rig: rig ?? list[idx].rig ?? null,
+              };
+            }
+            working.creative.characters = list;
+          }
+        }
+      }
+    } catch { /* rig refresh is best-effort; text/acting changes still apply */ }
+
     // Write any scenes the planner marked as needing fresh dialogue (replacements,
     // ending rewrites, tone/improve passes). Unaffected scenes are never rewritten.
     const sceneList = arr(working.creative.screenplay?.scenes);
@@ -2839,6 +2920,7 @@ export function createCreativeDirector(deps = {}) {
         sceneIndex: idx, sceneCount: sceneList.length, targetSeconds: target, prompt: promptText,
         tone: toneOp?.tone || working.creative.concept?.tone || project.brief.structured.tone,
         request: text, revision: { request: text, instruction: promptText, plan },
+        seed: hashSeed(`${project.id}|${project.versions.length}|${sid}|${text}`),
       };
       appendActivity(project, { type: 'progress', stage: 'revision.apply', status: 'running', message: `Rewriting scene ${idx + 1} of ${sceneList.length}: ${sc.title || sc.id}` });
       persistCtx(project, ctx);
