@@ -381,8 +381,7 @@ test('ops API exposes inventory, safe prune, library usage/cleanup and guide val
   assert.equal(repeat.data.retention.deleted.length, 0);
   assert.equal(repeat.data.retention.actions.length, 0);
   rmSync(join(dir, 'ops-retention.json'));
-
-  const guide = await callOps(handler, '/api/ops/guide/validate');
+  const guide = await callOps(handler, '/api/ops/guide/validate?from=' + now + '&to=' + (now + 600000));
   assert.equal(guide.code, 200);
   assert.equal(guide.data.ok, true);
   assert.ok(guide.data.programmes > 0);
