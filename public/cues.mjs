@@ -52,7 +52,7 @@ function mount(root) {
     #cues p {overflow-wrap:anywhere}
   </style>
   <h1>Graphics cues</h1>
-  <p>Take publishes a timed graphic on every play of the episode. Preview station controls branding only.</p>
+  <p>Take saves this graphic to the draft. Publish a new cut to update programming. Preview station controls branding only.</p>
   <form><fieldset disabled>
     <div class="pair"><label>Episode<select name="program"></select></label>
       <label>Preview station<select name="station"></select></label></div>
@@ -85,6 +85,15 @@ function mount(root) {
   const ctx = get('canvas').getContext('2d');
   for (const [type, [name]] of Object.entries(templates)) kind.add(new Option(name, type));
   let network, episode, length, preview, frame;
+  let dirty = false;
+  function reportCue() {
+    if (location.hash === '#cues') window.RizzShell?.setSaveState(dirty ? 'dirty' : 'saved', dirty ? 'Unsaved graphic' : index() < 0 ? 'Template preview' : 'Saved graphic');
+  }
+  window.addEventListener('hashchange', reportCue);
+  window.addEventListener('beforeunload', event => {
+    if (dirty) { event.preventDefault(); event.returnValue = true; }
+  });
+  function discard() { return !dirty || confirm('Discard your unsaved graphic?'); }
   const index = () => Number(saved.value);
   const brand = () => network.stations[station.selectedIndex];
 
@@ -118,6 +127,8 @@ function mount(root) {
 
   function edit() {
     pause();
+    dirty = true;
+    reportCue();
     try {
       preview = draft();
       seek.value = start.value;
@@ -155,7 +166,9 @@ function mount(root) {
     edit();
   }
 
+  let previousCue = '-1';
   function choose() {
+    previousCue = saved.value;
     const item = episode.cues?.[index()];
     kind.value = item?.type ?? 'lower-third';
     start.value = item?.start ?? 0;
@@ -163,6 +176,9 @@ function mount(root) {
     take.textContent = item ? 'Update cue' : 'Take cue';
     remove.disabled = !item;
     fill(item);
+    dirty = false;
+    reportCue();
+    if (!item) status.textContent = 'Template preview · Take cue to save this graphic.';
     if (item && item.start < length) status.textContent = 'Previewing saved cue.';
   }
 
@@ -217,13 +233,13 @@ function mount(root) {
         preview = episode;
         paint();
       }
-      status.textContent = deleting ? 'Cue removed.' : position < 0 ? 'Cue published.' : 'Cue updated.';
+      status.textContent = deleting ? 'Cue removed.' : position < 0 ? 'Cue saved to draft.' : 'Cue updated.';
     });
   }
 
-  program.onchange = () => { list(); rzSet({episodeId: program.value}); };
-  saved.onchange = choose;
-  resetCue.onclick = () => { saved.value = '-1'; choose(); kind.focus(); };
+  program.onchange = () => { if (!discard()) {program.value = episode.id; return;} list(); rzSet({episodeId: program.value}); };
+  saved.onchange = () => { if (discard()) choose(); else saved.value = previousCue; };
+  resetCue.onclick = () => { if (!discard()) return; saved.value = '-1'; choose(); kind.focus(); };
   kind.onchange = () => fill();
   for (const input of [start, duration, headline, detail, scoreA, scoreB, metric]) input.oninput = edit;
   station.onchange = () => { paint(); rzSet({stationId: station.value}); };
@@ -242,8 +258,8 @@ function mount(root) {
     frame = requestAnimationFrame(tick);
   };
   form.onsubmit = event => { event.preventDefault(); publish(false); };
-  remove.onclick = () => publish(true);
-  reload.onclick = load;
+  remove.onclick = () => { if (discard()) publish(true); };
+  reload.onclick = () => { if (discard()) load(); };
   load();
 }
 

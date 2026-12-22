@@ -824,7 +824,7 @@ function computePlan(d) {
     plan.operations.push({ type: 'station.take', stationId: station.id, episodeId });
     plan.opLines.push({ kind: 'station.take', text: plan.takeText });
   }
-  if (plan.pinCut) plan.opLines.push({ kind: 'cut.publish', text: 'Pin the saved working copy, including title changes, for every station using this episode. Later edits stay private until published.' });
+  if (plan.pinCut) plan.opLines.push({ kind: 'cut.publish', text: 'Publish this draft to rotation and unpinned broadcasts. Existing pinned broadcasts keep their own version.' });
   if (!plan.blockers.length && !plan.operations.length) {
     block('nothing', station.playlist.includes(episodeId) && action === 'playlist'
       ? 'Nothing to save: the episode is already a playlist member of this station and no title change or new episode save is pending. Choose another action, or edit the title in Step 3.'
@@ -1295,6 +1295,7 @@ function resetNewStationInputs() {
 // ---- validate + publish
 function publishRequest(plan) {
   return { revision: state.network.revision, operations: plan.operations,
+    ...(plan.pinCut && plan.addedRow ? { pinSlot: { stationId:plan.station.id, day:plan.addedRow.day, start:plan.addedRow.start } } : {}),
     ...(plan.pinCut ? { publishEpisodeId: plan.episodeId } : {}) };
 }
 
@@ -1364,7 +1365,11 @@ async function publish() {
   }
   try {
     const verified = verifyReadback(before, submitted, fresh, plan, posted);
-    const pinVerified = index.revision === fresh.revision && playout.revision === fresh.revision &&
+    const schedule = playout.stations.find(s => s.id === plan.station?.id)?.programming;
+    const slotVerified = !plan.pinCut || !plan.addedRow || (schedule?.[plan.addedRow.day === undefined ? 'overrides' : 'slots']?.some(row =>
+      row.day === plan.addedRow.day && row.start === plan.addedRow.start && row.episodeId === plan.episodeId && row.cutId === index.publishedCutId) &&
+      playout.scheduledCuts?.[index.publishedCutId]?.id === plan.episodeId);
+    const pinVerified = slotVerified && index.revision === fresh.revision && playout.revision === fresh.revision &&
       (plan.pinCut ? !!index.publishedCutId && !index.dirty && fresh.revision === posted.revision : index.publishedCutId === plan.previousCutId);
     const pinText = pinVerified ? (index.publishedCutId ? `Published cut verified: ${index.publishedCutId}` : 'Legacy schedule verified: no pinned cut.') : 'Could not verify the requested publication against the current network. Review episode versions.';
     verified.checks.push({ ok: pinVerified, text: pinText });
@@ -2166,7 +2171,7 @@ function renderConfirm(d, plan) {
     const rows = [];
     rows.push(`<div class="pub-summary-block"><h3>Transaction</h3><dl class="pub-kv">
       <dt>Action</dt><dd>${esc(plan.actionLabel)}</dd>
-      <dt>Publication</dt><dd>${plan.pinCut ? 'Pin working copy for all stations' : plan.previousCutId ? `Keep cut ${esc(plan.previousCutId)}` : 'Legacy · follow working copy'}</dd>
+      <dt>Publication</dt><dd>${plan.pinCut ? (plan.addedRow ? 'Pin this broadcast to the new cut' : 'Publish draft to rotation') : plan.previousCutId ? `Keep cut ${esc(plan.previousCutId)}` : 'Legacy · follow working copy'}</dd>
       <dt>Station</dt><dd>${station ? `${esc(station.number)} · ${esc(station.name)} ${station.enabled ? '' : '<span class="rz-status-pill" data-tone="warning">Disabled · off air</span>'}` : '<span class="pub-err">None selected</span>'}</dd>
       <dt>Episode</dt><dd>${episodeId ? `“${esc(plan.episodeTitle || d.baseEpisode?.title || episodeId)}” <code>${esc(episodeId)}</code>` : '<span class="pub-err">None</span>'}</dd>
       <dt>Network revision</dt><dd>${network ? `${esc(network.revision)} → ${esc(network.revision + 1)}` : '—'} <span class="pub-hint">(one atomic batch; 409 if the head moved)</span></dd>
