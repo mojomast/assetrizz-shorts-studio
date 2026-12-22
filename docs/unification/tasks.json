@@ -17,7 +17,7 @@
       "description": "Audit creative interfaces and capability preservation matrix",
       "priority": 1,
       "dependencies": [],
-      "status": "ASSIGNED",
+      "status": "INTEGRATED",
       "owner": "W0-creative-audit",
       "files": [
         "docs/unification/audit-creative.md"
@@ -25,8 +25,8 @@
       "acceptance": [
         "Matrix covers creative surfaces, APIs, controls, tests, defects"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "c1ae0ce",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -42,7 +42,7 @@
       "acceptance": [
         "Matrix covers network/control/watch capabilities and publish gaps"
       ],
-      "commit": "454a706",
+      "commit": "c1ae0ce",
       "verification": "docs/unification/audit-network.md",
       "limitations": ""
     },
@@ -59,7 +59,7 @@
       "acceptance": [
         "IDs, deep links, persistence, localStorage and adapter requirements documented"
       ],
-      "commit": "454a706",
+      "commit": "c1ae0ce",
       "verification": "docs/unification/audit-context.md",
       "limitations": ""
     },
@@ -68,7 +68,7 @@
       "description": "Inventory tests/browser infrastructure and capture baseline screenshots",
       "priority": 1,
       "dependencies": [],
-      "status": "ASSIGNED",
+      "status": "INTEGRATED",
       "owner": "W0-tests-audit",
       "files": [
         "docs/unification/audit-tests.md",
@@ -77,8 +77,8 @@
       "acceptance": [
         "Existing 415 tests inventoried; baseline screenshots at 1366/1024/390"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "c1ae0ce",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -88,7 +88,7 @@
       "dependencies": [
         "W0-03"
       ],
-      "status": "READY",
+      "status": "REVIEW",
       "owner": "coordinator",
       "files": [
         "public/unification.css",
@@ -99,8 +99,8 @@
       "acceptance": [
         "Tokens/components documented and rendered in component reference"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "87bbed7",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -129,7 +129,7 @@
         "W1-01",
         "W1-02"
       ],
-      "status": "PENDING",
+      "status": "INTEGRATED",
       "owner": "coordinator",
       "files": [
         "public/unification-shell.mjs",
@@ -138,8 +138,8 @@
       "acceptance": [
         "One shell injected on authoring pages; viewer untouched; Director uses existing creative API"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "87bbed7",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -149,7 +149,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "PENDING",
+      "status": "INTEGRATED",
       "owner": "W1-adapter-worker",
       "files": [
         "public/index.html",
@@ -168,8 +168,8 @@
       "acceptance": [
         "Shell loads on authoring pages; existing controls/ids intact; context links preserve project/episode"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "03d5325",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -179,7 +179,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "PENDING",
+      "status": "INTEGRATED",
       "owner": "W2-home-worker",
       "files": [
         "public/home.html",
@@ -189,8 +189,8 @@
       "acceptance": [
         "Real APIs; loading/empty/error; responsive; shell integrated"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "51363c3",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -200,7 +200,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "IMPLEMENTED",
+      "status": "REVIEW",
       "owner": "coordinator",
       "files": [
         "public/create.html",
@@ -210,7 +210,7 @@
       "acceptance": [
         "Project deep link, workspace rail preserves episode, Publish link"
       ],
-      "commit": "454a706",
+      "commit": "87bbed7",
       "verification": "create workspace rail, project ?project deep link, scene context, layout preferences, Publish link; browser verification pending",
       "limitations": ""
     },
@@ -222,7 +222,7 @@
         "W0-02",
         "W1-03"
       ],
-      "status": "PENDING",
+      "status": "INTEGRATED",
       "owner": "W2-network-worker",
       "files": [
         "public/network.html",
@@ -232,8 +232,8 @@
       "acceptance": [
         "Grouped real-API workspace, no fake controls, deep links to advanced tools"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "3859025",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -244,7 +244,7 @@
         "W0-02",
         "W1-03"
       ],
-      "status": "PENDING",
+      "status": "INTEGRATED",
       "owner": "W2-publish-worker",
       "files": [
         "public/publish.html",
@@ -254,8 +254,8 @@
       "acceptance": [
         "Distinct inventory/rotation/next/timed/recurring/replace actions, conflict readback, version clarity"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "caad45b",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -265,7 +265,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "PENDING",
+      "status": "INTEGRATED",
       "owner": "W2-settings-universe-worker",
       "files": [
         "public/settings.html",
@@ -278,8 +278,8 @@
       "acceptance": [
         "Provider/model setup, preferences, storage/export info, universe canon/characters/proposals work"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "d748d2b",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -287,7 +287,7 @@
       "description": "Viewer and guide polish/accessibility/responsive (viewer-only shell untouched)",
       "priority": 2,
       "dependencies": [],
-      "status": "PENDING",
+      "status": "INTEGRATED",
       "owner": "W2-viewer-worker",
       "files": [
         "public/watch.html",
@@ -299,8 +299,8 @@
       "acceptance": [
         "No admin shell on viewer; keyboard help/controls, responsive, loading/empty states"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "6385a07",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -310,7 +310,7 @@
       "dependencies": [
         "W1-04"
       ],
-      "status": "PENDING",
+      "status": "IMPLEMENTED",
       "owner": "coordinator",
       "files": [
         "public/library.html",
@@ -320,8 +320,8 @@
       "acceptance": [
         "Library under shell, return-to-context link, project/context preserved"
       ],
-      "commit": null,
-      "verification": "",
+      "commit": "eb18d9c",
+      "verification": "Coordinator integrated; see docs/unification/verification.md",
       "limitations": ""
     },
     {
@@ -363,6 +363,62 @@
       ],
       "commit": null,
       "verification": "",
+      "limitations": ""
+    },
+    {
+      "id": "W1-05",
+      "description": "Contextual selection reporting from legacy tool controllers",
+      "priority": 1,
+      "dependencies": [
+        "W1-03"
+      ],
+      "status": "INTEGRATED",
+      "owner": "W1-context-worker",
+      "files": [
+        "public/stage.mjs",
+        "public/produce.mjs",
+        "public/timeline-editor.mjs",
+        "public/motion.mjs",
+        "public/coverage.mjs",
+        "public/choreography.mjs",
+        "public/library.mjs"
+      ],
+      "acceptance": [
+        "Actor/prop/scene/track/playhead selections reported to RizzShell"
+      ],
+      "commit": "eb18d9c",
+      "verification": "30 targeted tests + syntax checks passed",
+      "limitations": ""
+    },
+    {
+      "id": "W1-06",
+      "description": "Control room tabs honor episodeId/stationId deep links and report selection",
+      "priority": 1,
+      "dependencies": [
+        "W1-03"
+      ],
+      "status": "INTEGRATED",
+      "owner": "W1-control-worker",
+      "files": [
+        "public/control.mjs",
+        "public/sound.mjs",
+        "public/cues.mjs",
+        "public/editorial.mjs",
+        "public/season.mjs",
+        "public/factory.mjs",
+        "public/autopilot.mjs",
+        "public/versions.mjs",
+        "public/camera.mjs",
+        "public/presets.mjs",
+        "public/bridge.mjs",
+        "public/programming.mjs",
+        "public/hls.mjs"
+      ],
+      "acceptance": [
+        "All Control tabs select requested ids and sync user changes"
+      ],
+      "commit": "3b39580",
+      "verification": "68 browser checks passed by worker",
       "limitations": ""
     }
   ]

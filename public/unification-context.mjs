@@ -218,11 +218,13 @@ export function buildContextUrl(pathname, context, options = {}) {
     if (generated.has(key)) existing.delete(key);
   }
   if (!options.keepReturn) existing.delete('return');
+  for (const [key, value] of generated) existing.set(key, value);
+  // Explicit per-link extras win over the ambient context (e.g. a card linking
+  // to a different project/episode than the one currently open).
   for (const [key, value] of Object.entries(options.extra || {})) {
     if (value === undefined || value === null || value === '') existing.delete(key);
     else existing.set(key, String(value));
   }
-  for (const [key, value] of generated) existing.set(key, value);
   const qs = existing.toString();
   return `${basePath}${qs ? `?${qs}` : ''}${hash ? `#${hash}` : ''}`;
 }

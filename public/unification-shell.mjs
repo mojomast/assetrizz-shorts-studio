@@ -301,7 +301,9 @@ function initShell() {
   function updateShellContext() {
     const ctx = store.get();
     const project = data.projects.find(p => p.id === ctx.creativeProjectId);
-    const episode = data.episodes.find(e => e.id === ctx.episodeId);
+    const episode = data.episodes.find(e => e.id === ctx.episodeId)
+      || (project && project.episodeId && project.episodeId === ctx.episodeId
+        ? { id: ctx.episodeId, title: project.episodeTitle || project.title } : null);
     const station = data.stations.find(s => s.id === ctx.stationId);
     let eyebrow = info.nav?.label || 'Workspace';
     let title = info.nav?.label || 'RizzTV Studio';
@@ -395,6 +397,7 @@ function initShell() {
       const tvList = Array.isArray(tvJobs) ? tvJobs : (tvJobs?.jobs || []);
       for (const j of tvList) if (['queued', 'running'].includes(j.status)) jobs.push({ id: j.id, kind: 'TV render', label: j.episodeTitle || j.id, status: j.status, href: '/network.html#production' });
       data.jobs = jobs;
+      updateShellContext();
       renderJobs();
     } finally { jobsLoading = false; }
   }
@@ -844,6 +847,14 @@ function initShell() {
     setSaveState: (state, label) => updateSaveState({ state, label }),
     getSelection: directorSelection,
     getProjectData: () => data,
+    registerProject: (project) => {
+      if (!project?.id) return;
+      const entry = { ...project, updatedAt: project.updatedAt || new Date().toISOString() };
+      const idx = data.projects.findIndex(p => p.id === entry.id);
+      if (idx >= 0) data.projects[idx] = { ...data.projects[idx], ...entry };
+      else data.projects.unshift(entry);
+      updateShellContext();
+    },
     refresh: async () => { await refreshData(); await refreshJobs(); return data; },
     openDirector, closeDirector,
     resolveDirectorProject,

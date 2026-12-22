@@ -268,6 +268,7 @@ function syncShellProject(p = state.project, { force = false } = {}) {
       const prevCtx = shell.getContext ? shell.getContext() : {};
       const sameProject = prevCtx.creativeProjectId === p.id;
       state.sharedSig = sig;
+      shell.registerProject?.({ id: p.id, title: p.title || 'Untitled production', status: p.status || 'draft', episodeId, episodeTitle: p.episode?.title || p.episode?.creative?.concept?.title || '', mode: p.mode });
       shell.setContext({ creativeProjectId: p.id, episodeId, conversationId: p.id, ...(sameProject ? {} : { sceneId: '' }) });
       shell.setSaveState('saved', 'Project saved');
     }
@@ -626,9 +627,12 @@ function renderHeader() {
     state.keys.header = sig;
     const sel = $('projectPick');
     sel.replaceChildren();
-    if (!list.length) sel.append(new Option('No projects yet — describe an episode', ''));
+    // With no active project (including a missing explicit ?project= deep link),
+    // show a neutral placeholder instead of letting the browser display the first
+    // unrelated project in the list.
+    if (!p?.id) sel.append(new Option(list.length ? 'Select a project…' : 'No projects yet — describe an episode', ''));
     for (const pr of list) sel.append(new Option(`${pr.title || 'Untitled project'} · ${STATUS_LABEL[pr.status] || pr.status || 'new'}`, pr.id));
-    if (p?.id) sel.value = p.id;
+    if (p?.id) sel.value = p.id; else sel.value = '';
   }
 }
 function renderBanner() {

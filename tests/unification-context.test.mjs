@@ -79,6 +79,10 @@ test('buildContextUrl emits stable shareable deep links and keeps extra query/ha
   const plain = buildContextUrl('/create.html', ctx, { keepReturn: false });
   assert.equal(new URL(plain, 'http://local').searchParams.has('return'), false);
   assert.equal(new URL(plain, 'http://local').searchParams.get('project'), 'cp-1');
+  // Per-link extras override ambient context so cards can link to another project.
+  const other = new URL(buildContextUrl('/publish.html', ctx, { extra: { project: 'cp-other', episodeId: 'ep-other' } }), 'http://local');
+  assert.equal(other.searchParams.get('project'), 'cp-other');
+  assert.equal(other.searchParams.get('episodeId'), 'ep-other');
   assert.equal(buildContextQuery(normalizeContext({}), {}), '');
 });
 

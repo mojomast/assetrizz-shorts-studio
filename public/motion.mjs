@@ -405,8 +405,10 @@ async function openEpisode(id) {
   episode.motions ??= [];
   station = network.stations.find(st => st.playlist.includes(episode.id)) || network.stations[0];
   $('episode').value = episode.id;
-  const query = '?' + new URLSearchParams({episodeId:episode.id});
-  history.replaceState(null,'',query);
+  const params = new URLSearchParams(location.search);
+  params.set('episodeId', episode.id);
+  const query = '?' + params.toString();
+  history.replaceState(null,'',query + location.hash);
   $('casting').href = $('producer').href = '/produce.html' + query;
   $('stageLink').href = '/stage.html' + query;
   $('libraryLink').href = '/library.html' + query;

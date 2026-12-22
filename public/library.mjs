@@ -118,8 +118,12 @@ async function change(action, patch) {
 }
 function chooseEpisode() {
   episode = network.episodes.find(e => e.id === $('episode').value);
-  const query = episode ? '?' + new URLSearchParams({episodeId:episode.id}) : '';
-  history.replaceState(null,'',location.pathname + query);
+  // Preserve project, return path and other shared context parameters when the
+  // selected episode changes; only episodeId belongs to this page's selection.
+  const params = new URLSearchParams(location.search);
+  if (episode) params.set('episodeId', episode.id); else params.delete('episodeId');
+  const query = params.toString() ? '?' + params.toString() : '';
+  history.replaceState(null,'',location.pathname + query + location.hash);
   for (const page of ['motion','stage','director']) $(page).href = `/${page}.html${query}`;
   $('capture').disabled = !episode;
   render();

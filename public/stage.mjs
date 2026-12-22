@@ -479,10 +479,20 @@ function open(source,isNew=false) {
   past.length = future.length = 0;
   selection = undefined;
   time = 0;
+  // Jump to a requested scene/line when arriving from Create or a shared deep link.
+  try {
+    const requestedScene = new URLSearchParams(location.search).get('sceneId') || window.RizzShell?.getContext?.().sceneId || '';
+    if (requestedScene && episode.stage?.scenes?.some(s=>s.id===requestedScene)) {
+      const lineIdx = episode.lines.findIndex(l=>l.sceneId===requestedScene);
+      if (lineIdx > 0) time = episode.lines.slice(0,lineIdx).reduce((sum,l)=>sum+(Number(l.duration)||0),0);
+    }
+  } catch { /* optional deep-link jump */ }
   setSound(false);
   options('episode',[...network.episodes,...(isNew?[episode]:[])].map(e=>({id:e.id,name:e.title})),episode.id);
-  const query = '?episodeId='+encodeURIComponent(episode.id);
-  history.replaceState(null,'',query);
+  const params = new URLSearchParams(location.search);
+  params.set('episodeId', episode.id);
+  const query = '?' + params.toString();
+  history.replaceState(null,'',query + location.hash);
   $('library').href = 'library.html'+query;
   $('choreography').href='choreography.html'+query;
   $('coverage').href='coverage.html'+query;
