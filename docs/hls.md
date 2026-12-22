@@ -17,3 +17,13 @@ Every segment uses the shared station clock, including overrides and takes. Play
 FFmpeg runs directly with fixed arguments, local MP4 or piped PNG input and bounded MPEG-TS output (640×360 H.264, mono AAC, silence when unvoiced). Each segment starts independently with a timestamp discontinuity between segments. The watchdog kills a stuck encoder after eight seconds. Failed render encoding switches to the card; if encoding still fails, playout retries after three seconds against the current clock. Check local dependencies and CPU capacity if restarts accumulate.
 
 Run `TMPDIR=$PWD/data/tmp node --test tests/hls.test.mjs` with that directory present. The media test requires local FFmpeg, ffprobe and canvas.
+
+## Restart evidence ? 2026-12-22
+
+`node scripts/accept-hls.mjs` on the integration branch starts a real server with a disposable
+`DATA_DIR`, starts channel 1 through `POST /api/hls/start`, waits for a valid playlist and
+segment, kills the process, then boots a fresh process against the same directory **without any
+POST**. The new process reports `running: true`, `autoStart: true`, a newer media sequence,
+serves a valid 188-byte-aligned MPEG-TS segment (47,188 bytes in this run) and stops cleanly with
+`autoStart: false`. The run used the fallback station card because no matching export existed;
+it verifies restart supervision and media serving, not a 24-hour transport soak.
