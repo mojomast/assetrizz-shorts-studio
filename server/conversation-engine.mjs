@@ -2622,7 +2622,209 @@ export function createCreativeDirector(deps = {}) {
     };
   }
 
-  function mergeManualEdits(rebuilt, latest, affectedScenes, { changedCharacters = new Set() } = {}) {
+  function manualLineIndex(ep) {
+    const byId = new Map(); const byOrd = new Map(); const counts = new Map();
+    for (const l of arr(ep?.lines)) {
+      const sid = l?.sceneId || '';
+      const ord = counts.get(sid) ?? 0; counts.set(sid, ord + 1);
+      if (l?.id) byId.set(l.id, l);
+      byOrd.set(`${sid}:${ord}`, l);
+    }
+    return { byId, byOrd };
+  }
+
+  // Capture only fields a human actually changed on the network so later AI
+  // revisions can preserve them without freezing AI-authored changes.
+  function captureManualOverlay(prior, latest) {
+    const overlay = { version: 1, lines: [], motions: [], scenes: [] };
+    if (!isObject(prior) || !isObject(latest)) return overlay;
+    const pIdx = manualLineIndex(prior), lIdx = manualLineIndex(latest);
+    const counts = new Map();
+    for (const ll of arr(latest.lines)) {
+      const sid = ll?.sceneId || '';
+      const ord = counts.get(sid) ?? 0; counts.set(sid, ord + 1);
+      const pl = (ll?.id && pIdx.byId.get(ll.id)) || pIdx.byOrd.get(`${sid}:${ord}`);
+      if (!pl) continue;
+      const fields = {};
+      for (const field of ['text', 'speaker', 'actorId', 'clips', 'performances', 'camera', 'shot', 'focus', 'zoom', 'emotion', 'acting', 'audio']) {
+        if (ll[field] !== undefined && JSON.stringify(ll[field]) !== JSON.stringify(pl[field])) fields[field] = clone(ll[field]);
+      }
+      if (Object.keys(fields).length) overlay.lines.push({ id: ll.id || null, sceneId: sid, ord, fields });
+    }
+    if (Array.isArray(latest.motions) && Array.isArray(prior.motions)) {
+      const pm = new Map(arr(prior.motions).map(m => [m?.id, m]));
+      for (const m of arr(latest.motions)) {
+        if (m?.id && JSON.stringify(m) !== JSON.stringify(pm.get(m.id))) overlay.motions.push(clone(m));
+      }
+    }
+    if (isObject(latest.stage) && isObject(prior.stage)) {
+      const ps = new Map(arr(prior.stage.scenes).map(sc => [sc.id, sc]));
+      for (const ls of arr(latest.stage.scenes)) {
+        const prev = ps.get(ls.id); if (!prev) continue;
+        const fields = {};
+        for (const field of ['location', 'lighting', 'name', 'props', 'placements']) {
+          if (ls[field] !== undefined && JSON.stringify(ls[field]) !== JSON.stringify(prev[field])) fields[field] = clone(ls[field]);
+        }
+        if (Object.keys(fields).length) overlay.scenes.push({ id: ls.id, fields });
+      }
+    }
+    return overlay;
+  }
+
+  function mergeManualOverlay(existing, incoming) {
+    if (!isObject(existing)) return isObject(incoming) ? incoming : { version: 1, lines: [], motions: [], scenes: [] };
+    if (!isObject(incoming)) return existing;
+    const out = clone(existing);
+    out.lines = arr(out.lines); out.motions = arr(out.motions); out.scenes = arr(out.scenes);
+    for (const entry of arr(incoming.lines)) {
+      const key = e => e.id ? `id:${e.id}` : `ord:${e.sceneId}:${e.ord}`;
+      let hit = out.lines.find(e => key(e) === key(entry));
+      if (!hit) { hit = { ...entry, fields: { ...entry.fields } }; out.lines.push(hit); }
+      else hit.fields = { ...hit.fields, ...entry.fields };
+    }
+    for (const m of arr(incoming.motions)) {
+      const i = out.motions.findIndex(x => x.id === m.id);
+      if (i >= 0) out.motions[i] = clone(m); else out.motions.push(clone(m));
+    }
+    for (const entry of arr(incoming.scenes)) {
+      let hit = out.scenes.find(e => e.id === entry.id);
+      if (!hit) { hit = { id: entry.id, fields: { ...entry.fields } }; out.scenes.push(hit); }
+      else hit.fields = { ...hit.fields, ...entry.fields };
+    }
+    return out;
+  }
+
+  // Re-apply still-current manual fields after a rebuild; stale entries whose
+  // values are no longer present on the latest episode are ignored.
+  function applyManualOverlay(out, latest, overlay, planOps = []) {
+    if (!isObject(overlay) || !isObject(latest) || !isObject(out)) return out;
+    const ops = arr(planOps);
+    const replacedScenes = new Set(ops.filter(o => ['scene.replace', 'scene.remove'].includes(o?.op)).map(o => o.sceneId).filter(Boolean));
+    const targetedAnimation = ops.some(o => o?.op === 'animation');
+    const targetedVisual = ops.some(o => o?.op === 'visual');
+    const targetedLine = ops.some(o => typeof o?.op === 'string' && o.op.startsWith('line.'));
+    const endingRewrite = ops.some(o => o?.op === 'ending.rewrite');
+    const lastSceneId = arr(out.stage?.scenes).at(-1)?.id || arr(latest.stage?.scenes).at(-1)?.id;
+    const deep = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const lIdx = manualLineIndex(latest), oIdx = manualLineIndex(out);
+    for (const entry of arr(overlay.lines)) {
+      const ll = (entry.id && lIdx.byId.get(entry.id)) || lIdx.byOrd.get(`${entry.sceneId}:${entry.ord}`);
+      if (!ll) continue;
+      const fields = {};
+      for (const [field, value] of Object.entries(entry.fields || {})) if (deep(ll[field], value)) fields[field] = value;
+      if (!Object.keys(fields).length) continue;
+      const ol = (entry.id && oIdx.byId.get(entry.id)) || oIdx.byOrd.get(`${entry.sceneId}:${entry.ord}`);
+      if (!ol || replacedScenes.has(ol.sceneId || entry.sceneId)) continue;
+      for (const [field, value] of Object.entries(fields)) {
+        if ((field === 'text' || field === 'speaker' || field === 'actorId') && (targetedLine || (endingRewrite && (ol.sceneId || entry.sceneId) === lastSceneId))) continue;
+        if (targetedAnimation && ['clips', 'performances', 'emotion', 'acting'].includes(field)) continue;
+        if (targetedVisual && ['camera', 'shot', 'focus', 'zoom'].includes(field)) continue;
+        ol[field] = clone(value);
+      }
+    }
+    if (!targetedAnimation && arr(overlay.motions).length) {
+      const map = new Map(arr(out.motions).map(m => [m?.id, m]));
+      for (const m of arr(overlay.motions)) {
+        const latestMotion = arr(latest.motions).find(x => x?.id === m?.id);
+        if (latestMotion && deep(latestMotion, m)) map.set(m.id, clone(m));
+      }
+      out.motions = [...map.values()];
+    }
+    if (!targetedVisual && isObject(out.stage)) {
+      const lScenes = new Map(arr(latest.stage?.scenes).map(sc => [sc.id, sc]));
+      for (const entry of arr(overlay.scenes)) {
+        if (replacedScenes.has(entry.id)) continue;
+        const ls = lScenes.get(entry.id); const os = arr(out.stage.scenes).find(sc => sc.id === entry.id);
+        if (!ls || !os) continue;
+        for (const [field, value] of Object.entries(entry.fields || {})) if (deep(ls[field], value)) os[field] = clone(value);
+      }
+    }
+    return out;
+  }
+
+  function preserveManualDiffEdits(out, latest, prior, planOps = []) {
+    if (!latest || !prior) return out;
+    const ops = arr(planOps);
+    const replacedScenes = new Set(ops.filter(o => ['scene.replace', 'scene.remove'].includes(o?.op)).map(o => o.sceneId).filter(Boolean));
+    const targetedAnimation = ops.some(o => o?.op === 'animation');
+    const targetedVisual = ops.some(o => o?.op === 'visual');
+    const targetedLine = ops.some(o => typeof o?.op === 'string' && o.op.startsWith('line.'));
+    const endingRewrite = ops.some(o => o?.op === 'ending.rewrite');
+    const lastSceneId = arr(out.stage?.scenes).at(-1)?.id || arr(latest.stage?.scenes).at(-1)?.id;
+
+    // Manually generated/edited reusable motions survive transformations unless
+    // the request explicitly redoes animation.
+    if (!targetedAnimation && Array.isArray(latest.motions) && Array.isArray(prior.motions)) {
+      const priorM = new Map(arr(prior.motions).map(m => [m?.id, m]));
+      const manual = arr(latest.motions).filter(m => m?.id && JSON.stringify(m) !== JSON.stringify(priorM.get(m.id)));
+      if (manual.length) {
+        const map = new Map(arr(out.motions).map(m => [m?.id, m]));
+        for (const m of manual) map.set(m.id, clone(m));
+        out.motions = [...map.values()];
+      }
+    }
+
+    // Index lines by id and by scene-local ordinal so a rewritten scene with
+    // regenerated line ids can still inherit manually changed performance fields.
+    const indexLines = ep => {
+      const byId = new Map(); const byOrd = new Map(); const counts = new Map();
+      for (const l of arr(ep?.lines)) {
+        const sid = l?.sceneId || '';
+        const ord = counts.get(sid) ?? 0; counts.set(sid, ord + 1);
+        if (l?.id) byId.set(l.id, l);
+        byOrd.set(`${sid}:${ord}`, l);
+      }
+      return { byId, byOrd, counts };
+    };
+    const latestIdx = indexLines(latest), priorIdx = indexLines(prior), outIdx = indexLines(out);
+    const perfFields = ['clips', 'performances', 'camera', 'shot', 'focus', 'zoom', 'emotion', 'acting'];
+    const outCounts = new Map();
+    for (const ol of arr(out.lines)) {
+      const sid = ol?.sceneId || '';
+      const ord = outCounts.get(sid) ?? 0; outCounts.set(sid, ord + 1);
+      const ll = (ol?.id && latestIdx.byId.get(ol.id)) || latestIdx.byOrd.get(`${sid}:${ord}`);
+      if (!ll) continue;
+      const pl = (ll.id && priorIdx.byId.get(ll.id)) || priorIdx.byOrd.get(`${sid}:${ord}`);
+      if (replacedScenes.has(sid)) continue;
+      // Preserve manual dialogue/speaker edits unless the revision explicitly
+      // targets line edits or this scene is the ending being rewritten.
+      if (!targetedLine && !(endingRewrite && sid === lastSceneId)) {
+        if (pl && ll.text !== undefined && pl.text !== undefined && ll.text !== pl.text) ol.text = ll.text;
+        if (pl) {
+          if (ll.actorId !== undefined && ll.actorId !== pl.actorId) ol.actorId = ll.actorId;
+          if (ll.speaker !== undefined && ll.speaker !== pl.speaker) ol.speaker = ll.speaker;
+        }
+      }
+      // Manual motion assignments, acting and camera/coverage direction survive
+      // unrelated dialogue/tone revisions (targeted animation/camera requests win).
+      for (const field of perfFields) {
+        if (targetedAnimation && ['clips', 'performances', 'emotion', 'acting'].includes(field)) continue;
+        if (targetedVisual && ['camera', 'shot', 'focus', 'zoom'].includes(field)) continue;
+        if (pl && ll[field] !== undefined && JSON.stringify(ll[field]) !== JSON.stringify(pl[field])) ol[field] = clone(ll[field]);
+      }
+      if (pl && ll.audio !== undefined && JSON.stringify(ll.audio) !== JSON.stringify(pl.audio)) ol.audio = clone(ll.audio);
+    }
+
+    // Preserve manual staging/prop/set edits in affected scenes unless the plan
+    // explicitly replaced the scene or changed visual direction.
+    if (isObject(out.stage) && isObject(latest.stage) && isObject(prior.stage)) {
+      const latestScenes = new Map(arr(latest.stage.scenes).map(s => [s.id, s]));
+      const priorScenes = new Map(arr(prior.stage.scenes).map(s => [s.id, s]));
+      out.stage.scenes = arr(out.stage.scenes).map(sc => {
+        if (replacedScenes.has(sc.id) || targetedVisual) return sc;
+        const ls = latestScenes.get(sc.id), ps = priorScenes.get(sc.id);
+        if (!ls || !ps) return sc;
+        const next = { ...sc };
+        for (const field of ['location', 'lighting', 'name', 'props', 'placements']) {
+          if (ls[field] !== undefined && JSON.stringify(ls[field]) !== JSON.stringify(ps[field])) next[field] = clone(ls[field]);
+        }
+        return next;
+      });
+    }
+    return out;
+  }
+
+  function mergeManualEdits(rebuilt, latest, affectedScenes, { changedCharacters = new Set(), priorEpisode = null, planOps = [] } = {}) {
     if (!latest) return { episode: rebuilt, merged: false };
     try {
       const out = clone(rebuilt);
@@ -2668,6 +2870,7 @@ export function createCreativeDirector(deps = {}) {
         }
         if (merged.length && merged.every(l => l.actorId === null || l.actorId === undefined || actorIds.has(l.actorId))) out.lines = merged;
       }
+      preserveManualDiffEdits(out, latest, priorEpisode, planOps);
       const validated = validateNetworkEpisode({ ...out, id: rebuilt.id });
       return { episode: validated, merged: true };
     } catch (error) {
@@ -2707,12 +2910,18 @@ export function createCreativeDirector(deps = {}) {
     persistCtx(project, ctx);
 
     const latestNetwork = getLatestEpisode(project);
+    const priorEpisode = project.episode ? clone(project.episode) : null;
     const latestEpisode = latestNetwork || project.episode;
     if (!latestEpisode) throw errorWith(409, 'no_episode', 'There is no episode to revise yet. Send a brief to start production.');
     // Record manual network edits as a version (and adopt them) before revising.
     let hadManualEdits = false;
     if (latestNetwork && project.episode && !deepEqual(latestNetwork, project.episode)) {
       hadManualEdits = true;
+      try {
+        const addedOverlay = captureManualOverlay(priorEpisode, latestNetwork);
+        const existingOverlay = isObject(project.decisions?.manualOverlay) ? project.decisions.manualOverlay : null;
+        project.decisions = { ...(isObject(project.decisions) ? project.decisions : {}), manualOverlay: mergeManualOverlay(existingOverlay, addedOverlay) };
+      } catch { /* overlay capture is best-effort; normal merge still applies */ }
       pushVersion(project, { label: 'Manual edits', episode: clone(latestNetwork), creative: clone(project.creative), reason: 'manual-sync' });
       project.episode = clone(latestNetwork);
       appendActivity(project, { type: 'progress', message: 'Found manual edits on the network; saved them as a version before revising.' });
@@ -2722,7 +2931,24 @@ export function createCreativeDirector(deps = {}) {
     }
 
     const reviseMod = await REVISE();
-    const selection = isObject(request.selection) ? request.selection : (isObject(ctx.options?.selection) ? ctx.options.selection : {});
+    const rawSelection = isObject(request.selection) ? request.selection : (isObject(ctx.options?.selection) ? ctx.options.selection : {});
+    // Normalize UI selection payloads into the strict revision-selection contract.
+    // Create chips and the persistent shell drawer send arrays (and sometimes both
+    // arrays + scalar keys); the revision planner accepts only its documented keys.
+    const selection = {};
+    if (isObject(rawSelection)) {
+      for (const key of ['kind', 'id', 'characterId', 'sceneId', 'sceneIndex', 'lineRange', 'range', 'start', 'end', 'text']) {
+        if (rawSelection[key] !== undefined) selection[key] = rawSelection[key];
+      }
+      if (selection.characterId === undefined && Array.isArray(rawSelection.characters) && rawSelection.characters.length) {
+        selection.characterId = typeof rawSelection.characters[0] === 'object' ? rawSelection.characters[0]?.id : rawSelection.characters[0];
+      }
+      if (selection.sceneId === undefined && Array.isArray(rawSelection.scenes) && rawSelection.scenes.length) {
+        selection.sceneId = typeof rawSelection.scenes[0] === 'object' ? rawSelection.scenes[0]?.id : rawSelection.scenes[0];
+      }
+      if (selection.characterId === undefined) delete selection.characterId;
+      if (selection.sceneId === undefined) delete selection.sceneId;
+    }
     const planInput = {
       text, request: text, selection,
       project: { title: project.title, brief: project.brief.structured, protected: project.protected, episodeId: project.episodeId },
@@ -2734,14 +2960,20 @@ export function createCreativeDirector(deps = {}) {
     let deterministic = null;
     const deterministicPlan = async (reason) => {
       if (typeof reviseMod?.planRevisionDeterministic !== 'function') return null;
-      try {
-        deterministic = reviseMod.planRevisionDeterministic(text, clone(project), { selection });
+      const attempt = (sel) => {
+        deterministic = reviseMod.planRevisionDeterministic(text, clone(project), { selection: sel });
         if (deterministic?.revision && isObject(deterministic.plan)) {
           appendActivity(project, { type: 'progress', stage: 'revision.plan', status: 'fallback', message: `Using deterministic revision planning${reason ? ` (${String(reason).slice(0, 120)})` : ''}` });
           return reviseMod.normalizeRevisionPlan(deterministic.plan, clone(project));
         }
-        return { noRevision: true, reply: deterministic?.reply || 'I can help revise the episode — tell me what you would like changed.' };
-      } catch { return null; }
+        return { noRevision: true, reply: deterministic?.reply || 'I can help revise the episode - tell me what you would like changed.' };
+      };
+      try { return attempt(selection); }
+      catch {
+        // A stale or renamed actor/scene from another tool must not block a valid
+        // revision request; retry without the target hint, then fall back normally.
+        try { return attempt(undefined); } catch { return null; }
+      }
     };
     const noRevision = async (reply) => {
       job.stage = 'present'; completeRevisionNoop(project, ctx.job, reply || 'I can help revise the episode — tell me what you would like changed.', { kind: 'chat', revision: false });
@@ -3015,9 +3247,12 @@ export function createCreativeDirector(deps = {}) {
         const changedCharacters = new Set(arr(applied.changed)
           .filter(c => /^character\./.test(String(c.op || c.type || '')) && !/skipped/i.test(String(c.detail || '')))
           .map(c => c.target || c.characterId).filter(Boolean));
-        const merged = mergeManualEdits(episode, latestEpisode, affectedScenes, { changedCharacters });
+        const merged = mergeManualEdits(episode, latestEpisode, affectedScenes, { changedCharacters, priorEpisode, planOps });
         if (merged.merged) { episode = merged.episode; warnings.push('Preserved manual edits in unaffected scenes.'); }
         else if (merged.warning) warnings.push(merged.warning);
+      }
+      if (isObject(project.decisions?.manualOverlay)) {
+        try { episode = applyManualOverlay(clone(episode), latestEpisode, project.decisions.manualOverlay, planOps); } catch { /* best effort */ }
       }
     }
     episode = validateNetworkEpisode({ ...episode, id: project.episodeId || episode.id || latestEpisode.id });
@@ -3040,6 +3275,9 @@ export function createCreativeDirector(deps = {}) {
         if (isObject(repaired?.creative)) working.creative = normalizeCreative(repaired.creative);
         const built = await buildEpisodeFor(working, ctx);
         episode = await applyGraphicsFor(working, await applySoundFor(working, built.episode));
+        if (isObject(project.decisions?.manualOverlay)) {
+          try { episode = applyManualOverlay(clone(episode), latestEpisode, project.decisions.manualOverlay, planOps); } catch { /* best effort */ }
+        }
         qa = await runQaFor(working, episode);
         appendActivity(project, { type: 'progress', stage: 'qa.review', status: 'repair', message: `Revision QA pass ${cycle + 1}: ${qa.ok ? 'passed' : 'still checking'}` });
       }
