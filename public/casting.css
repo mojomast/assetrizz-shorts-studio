@@ -3,6 +3,8 @@ dialog.casting {
   padding:20px; overscroll-behavior:contain; box-shadow:0 24px 80px #0009;
 }
 .casting .row { gap:9px; flex-wrap:nowrap }
+.casting [hidden], .casting .extras:empty { display:none !important }
+.casting .mods { justify-content:space-between }
 .casting .title,.casting .count,.casting small,.casting output { color:var(--muted); font-size:12px }
 .casting :is(.title,.seats button,.base,.results span,small) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .casting .title { margin-left:auto }
@@ -42,7 +44,7 @@ dialog.casting {
 }
 @media(max-width:470px) {
   .casting .library { padding:8px }
-  .casting .library > .row:first-child { flex-wrap:wrap }
+  .casting .library > .row { flex-wrap:wrap }
   .casting .library select { flex-basis:40% }
   .casting .results button { padding:4px; gap:4px }
   .casting .results img { width:30px }

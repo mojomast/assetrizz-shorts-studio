@@ -2,6 +2,7 @@ import { actorBounds, propBounds, screenToWorld, worldToScreen } from "./render.
 import { stageSnapshot } from "/lib/stage-context.mjs";
 import { actingPresets, normalizeActing } from "/lib/acting.mjs";
 import { evaluate } from "./evaluate.mjs";
+import { hasMods } from "../manual-looks.mjs";
 
 const CHAR_GROUPS = [
   ["", "All"],
@@ -364,6 +365,23 @@ export function bindAuthoring(studio) {
     studio.toast("Placed " + slug);
   }
 
+  function syncLooks() {
+    $("customLooks").checked = $("inspectLooks").checked = state.customLooks;
+    $("propQ").placeholder = state.customLooks ? "Search all assets…" : "Search props and backdrops…";
+    for (const btn of $("propPills").children) {
+      if (["accessories", "clothing"].includes(btn.dataset.kind)) {
+        btn.hidden = !state.customLooks;
+        if (btn.hidden && state.propKind === btn.dataset.kind) $("propPills").firstElementChild.click();
+      }
+    }
+  }
+  $("customLooks").onchange = $("inspectLooks").onchange = event => {
+    state.customLooks = event.target.checked;
+    syncLooks();
+    renderActorInspector();
+  };
+  syncLooks();
+
   async function searchProps() {
     const grid = $("propGrid");
     if (!grid) return;
@@ -384,9 +402,11 @@ export function bindAuthoring(studio) {
         results = data.results || [];
       }
     } catch (e) {
+      if (kind !== state.propKind) return;
       grid.innerHTML = "<div class='muted'>Could not load assets: " + (e.message || e) + "</div>";
       return;
     }
+    if (kind !== state.propKind) return;
     grid.innerHTML = "";
     for (const r of results) {
       const card = document.createElement("div");
@@ -414,6 +434,7 @@ export function bindAuthoring(studio) {
 
   async function useProp(r) {
     if (r.kind === "accessory" || r.slot && ACC_SLOTS.includes(r.slot)) {
+      if (!state.customLooks) return;
       const actor = selectedActor();
       if (!actor || !actor.cast) return studio.toast("Select a character to equip accessories");
       await studio.applyLocal([{ op: "attach_prop", cast: actor.cast, slot: r.slot, accessory: r.id }]);
@@ -421,6 +442,7 @@ export function bindAuthoring(studio) {
       return;
     }
     if (r.kind === "clothing" || CLOTH_SLOTS.includes(r.slot)) {
+      if (!state.customLooks) return;
       const actor = selectedActor();
       if (!actor || !actor.cast) return studio.toast("Select a character to equip clothing");
       await studio.applyLocal([{ op: "equip_clothing", cast: actor.cast, slot: r.slot, clothing: r.id }]);
@@ -894,32 +916,33 @@ export function bindAuthoring(studio) {
     };
     box.appendChild(pick);
 
-    const acc = document.createElement("select");
-    acc.id = "inspAccessory";
-    acc.innerHTML = "<option value=''>Equip accessory…</option>";
-    for (const a of (state.catalog?.accessories || []).slice(0, 80)) {
-      const o = document.createElement("option");
-      o.value = a.id; o.textContent = a.name + " · " + a.slot;
-      acc.appendChild(o);
+    if (hasMods(cast)) {
+      const clear = document.createElement("button");
+      clear.textContent = "Clear mods across scenes";
+      clear.onclick = () => {
+        const ops = [];
+        for (const slot of Object.keys(cast.accessories || {})) ops.push({ op: "attach_prop", cast: actor.cast, slot, clear: true });
+        for (const slot of Object.keys(cast.clothing || {})) ops.push({ op: "equip_clothing", cast: actor.cast, slot, clear: true });
+        // update_cast merges slots, so explicitly reset each override to inherit the base.
+        const parts = Object.fromEntries(Object.keys(cast.parts || {}).map(slot => [slot, null]));
+        if (Object.keys(parts).length) ops.push({ op: "update_cast", id: actor.cast, parts });
+        return studio.applyLocal(ops);
+      };
+      box.appendChild(clear);
     }
-    acc.onchange = () => {
-      const item = (state.catalog.accessories || []).find((x) => x.id === acc.value);
-      if (item) studio.applyLocal([{ op: "attach_prop", cast: actor.cast, slot: item.slot, accessory: item.id }]);
-    };
-    field(box, "Accessories", acc);
-    const cloth = document.createElement("select");
-    cloth.id = "inspClothing";
-    cloth.innerHTML = "<option value=''>Equip clothing…</option>";
-    for (const c of (state.catalog?.clothing || []).slice(0, 80)) {
-      const o = document.createElement("option");
-      o.value = c.id; o.textContent = c.name + " · " + c.slot;
-      cloth.appendChild(o);
+    if (state.customLooks && cast) {
+      for (const [group, kind, id] of [["Accessories", "accessory", "inspAccessory"], ["Clothing", "clothing", "inspClothing"]]) {
+        const items = (state.catalog?.[group.toLowerCase()] || []).slice(0, 80);
+        const options = items.map(item => ({ value: item.id, label: item.name + " · " + item.slot }));
+        options.unshift({ value: "", label: `Equip ${kind}…` });
+        const select = selectInput(options, "", value => {
+          const item = items.find(x => x.id === value);
+          if (item) return useProp({ ...item, kind });
+        });
+        select.id = id;
+        field(box, group, select);
+      }
     }
-    cloth.onchange = () => {
-      const item = (state.catalog.clothing || []).find((x) => x.id === cloth.value);
-      if (item) studio.applyLocal([{ op: "equip_clothing", cast: actor.cast, slot: item.slot, clothing: item.id }]);
-    };
-    field(box, "Clothing", cloth);
 
     const actions = document.createElement("div");
     actions.className = "row wrap";

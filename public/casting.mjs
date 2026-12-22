@@ -2,6 +2,7 @@ import { SLOTS } from '/core/rig.mjs';
 import { drawFrame } from '/core/tv-frame.mjs';
 import { prepareCast } from '/core/tv-rigs.mjs';
 import { absorbStage } from '/lib/stage.mjs';
+import { customLooksDefault, hasMods, selectBase, stockRig } from './manual-looks.mjs';
 
 const slots = {
   parts: SLOTS,
@@ -37,6 +38,7 @@ export async function castDialog(episode, station, onApply, episodes = []) {
     link.href = '/casting.css';
     document.head.append(link);
   }
+  const customDefault = await customLooksDefault();
   const rigs = episode.cast.map((_, i) => structuredClone(episode.rigs?.[i] ?? null));
   const dialog = document.createElement('dialog');
   dialog.className = 'casting';
@@ -54,9 +56,12 @@ export async function castDialog(episode, station, onApply, episodes = []) {
         <div class="row"><label class="row">Flip<input type="checkbox" class="flip"></label>
           <label class="row">Standing<input type="checkbox" class="standing"></label>
           <label class="row grow">Scale<input class="scale" type="range" min="0.5" max="1.5" step="0.01"><span></span></label></div>
+        <div class="row mods" hidden><small>Custom look applied</small><button class="stock">Clear mods</button></div>
         <div class="extras"></div>
       </div>
       <div class="library">
+        <label class="row"><input class="custom" type="checkbox">Advanced custom looks</label>
+        <small class="hint"></small>
         <div class="row">
           <select class="group" aria-label="Asset type"><option value="base">Character</option><option value="clothing">Clothing</option><option value="accessories">Accessories</option><option value="parts">Body parts</option></select>
           <select class="slot" aria-label="Slot"></select>
@@ -70,6 +75,9 @@ export async function castDialog(episode, station, onApply, episodes = []) {
     </div>
     <div class="row actions"><span role="alert"></span><button class="cancel">Cancel</button><button class="primary">Apply cast</button></div>`;
   const $ = selector => dialog.querySelector(selector);
+  const custom = $('.custom');
+  custom.checked = customDefault;
+  custom.onchange = () => { group.value = 'base'; render(true); };
   const group = $('.group'), slot = $('.slot'), query = $('.query'), manual = $('.manual');
   const time = $('.time'), scale = $('.scale'), flip = $('.flip'), notice = $('.notice');
   const ctx = $('canvas').getContext('2d');
@@ -91,7 +99,8 @@ export async function castDialog(episode, station, onApply, episodes = []) {
   reuse.hidden=!looks.length;
   reuse.onchange=()=>{
     if(!reuse.value)return;
-    rigs[seat]=structuredClone(looks[Number(reuse.value)]);
+    const look = structuredClone(looks[Number(reuse.value)]);
+    rigs[seat] = custom.checked ? look : stockRig(look);
     reuse.value='';
     group.value='base';
     render(true);
@@ -122,8 +131,8 @@ export async function castDialog(episode, station, onApply, episodes = []) {
 
   function choose(id) {
     const rig = rigs[seat];
-    if (group.value === 'base') rigs[seat] = { ...rig, base: id };
-    else (rig[group.value] ??= {})[slot.value] = id;
+    if (group.value === 'base') rigs[seat] = selectBase(rig, id, custom.checked);
+    else if (custom.checked && rig) (rig[group.value] ??= {})[slot.value] = id;
     render();
   }
 
@@ -204,14 +213,17 @@ export async function castDialog(episode, station, onApply, episodes = []) {
     dialog.querySelectorAll('.seats button').forEach((button, i) => button.setAttribute('aria-pressed', String(seat === i)));
     $('.base').textContent = rig?.base || 'Default presenter';
     $('.clear').disabled = scale.disabled = flip.disabled = !rig;
-    for (const option of group.options) option.disabled = !rig && option.value !== 'base';
+    $('.hint').textContent = custom.checked ? 'Keep mods when switching characters.' : 'Switching or reusing characters selects their stock look.';
+    $('.mods').hidden = !hasMods(rig);
+    group.hidden = !custom.checked;
+    for (const option of group.options) option.disabled = (!custom.checked || !rig) && option.value !== 'base';
     flip.checked = !!rig?.flip;
     $('.standing').checked=!!rig?.fullBody;
     $('.standing').disabled=!rig;
     scale.value = rig?.scale ?? 1;
     scale.nextElementSibling.textContent = `${Math.round(scale.value * 100)}%`;
     $('.extras').replaceChildren();
-    for (const [key, names] of Object.entries(slots)) {
+    if (custom.checked) for (const [key, names] of Object.entries(slots)) {
       for (const name of names) {
         const value = rig?.[key]?.[name];
         const id = value?.id || value;
@@ -230,6 +242,7 @@ export async function castDialog(episode, station, onApply, episodes = []) {
     else results();
     refreshPreview();
   }
+  $('.stock').onclick = () => { rigs[seat] = stockRig(rigs[seat]); render(); };
   $('.clear').onclick = () => {
     rigs[seat] = null;
     group.value = 'base';

@@ -5,6 +5,7 @@ import {drawFrame} from '/core/tv-frame.mjs';
 import {syncSoundCues} from '/core/tv-audio.mjs';
 import {stageAt} from '/core/tv-stage.mjs';
 import {locations,propCatalog} from '/core/scenery.mjs';
+import {customLooksDefault,hasMods,selectBase,stockRig} from './manual-looks.mjs';
 
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
@@ -198,6 +199,7 @@ function inspect() {
   if (a) {
     $('visible').checked = !a.hidden;
     $('rig').value = a.rig?.base??'';
+    $('clearMods').hidden = !hasMods(a.rig);
     $('place').textContent = p?'Take off this scene':'Place in this scene';
     options('clip',[...stockClips,...episode.motions??[]],line().performances?.[a.id]??'auto');
   } else $('color').value = p.color??'#efb35b';
@@ -384,7 +386,8 @@ $('newScene').onclick = () => edit(()=>{
   assignScene(id);
 });
 change('name',v=>{ if (actor()) actor().name=required(v); else item().label=v; });
-change('rig',v=>actor().rig=v?{...actor().rig,base:assetId(v)}:null);
+change('rig',v=>actor().rig=v?selectBase(actor().rig,assetId(v),$('customLooks').checked):null);
+$('clearMods').onclick = () => edit(()=>{ actor().rig = stockRig(actor().rig); });
 change('visible',v=>actor().hidden=!v);
 change('color',v=>item().color=v);
 change('clip',v=>(line().performances??={})[selection]=v);
@@ -539,7 +542,9 @@ $('save').onclick = async () => {
   finally { main.inert = false; }
 };
 try {
-  network = await api();
+  const [data,custom] = await Promise.all([api(),customLooksDefault()]);
+  network = data;
+  $('customLooks').checked = custom;
   const id = new URLSearchParams(location.search).get('episodeId');
   const source = network.episodes.find(e=>e.id===id)??network.episodes[0];
   if (source) open(source);

@@ -949,9 +949,10 @@ window.addEventListener("resize", () => {
     const wanted = params.get("room");
     state.registry = await loadClientPlugins();
     state.catalog = await loadCatalog();
-    bindAuthoring(studio);
     await loadModels();
     const settings = await api("/api/settings");
+    state.customLooks = settings.allowCustomLooks === true;
+    bindAuthoring(studio);
     $("model").value = settings.model;
     $("temp").value = settings.temperature;
     $("tempVal").textContent = Number(settings.temperature).toFixed(2);
