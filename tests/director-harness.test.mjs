@@ -133,6 +133,94 @@ test('normalizeRevisionPlan accepts a character.replace operation that includes 
   assert.match(plan.operations[0].character.description, /wizard/i);
 });
 
+test('normalizeRevisionPlan ignores an unknown sceneIndex field on an operation', () => {
+  const project = {
+    creative: {
+      characters: [
+        { id: 'char-a', name: 'Mara', role: 'barista', description: 'trainee barista' },
+        { id: 'char-b', name: 'Dex', role: 'barista', description: 'deadpan barista' },
+      ],
+      screenplay: { scenes: [
+        { id: 'scene-1', title: 'Cafe', lines: [{ speaker: 'Mara', text: 'Hi.', duration: 2 }] },
+        { id: 'scene-2', title: 'Ending', lines: [{ speaker: 'Dex', text: 'Bye.', duration: 2 }] },
+      ] },
+    },
+  };
+  const plan = normalizeRevisionPlan({
+    summary: 'Punch up the ending',
+    operations: [
+      { op: 'character.replace', characterId: 'char-b', character: { name: 'Wizard', role: 'wizard', description: 'a dramatic wizard' } },
+      { op: 'ending.rewrite', instruction: 'Punch up the last line.', sceneIndex: 1 },
+    ],
+  }, project);
+  assert.equal(plan.operations[1].op, 'ending.rewrite');
+  assert.equal(plan.operations[1].instruction, 'Punch up the last line.');
+  assert.equal(plan.operations[1].sceneIndex, undefined);
+
+  const mapped = normalizeRevisionPlan({
+    operations: [{ op: 'scene.rewrite', sceneIndex: 1, instruction: 'Make the ending punchier.' }],
+  }, project);
+  assert.equal(mapped.operations[0].sceneId, 'scene-2');
+});
+
+test('PATCH /api/sessions/:id keeps truncate expectedUpdated in sync', { timeout: 30000 }, async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'session-truncate-'));
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const child = spawn(process.execPath, ['server.mjs'], {
+    env: { ...process.env, DATA_DIR: dir, PORT: String(port), VIEWER_PORT: '', HOSTS: '127.0.0.1', TV_AGENT_PORT: '', ASSETRIZZ_SHA: '' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  t.after(async () => {
+    if (child.exitCode === null) { child.kill(); await once(child, 'exit'); }
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  });
+  let ready = false;
+  child.stdout.on('data', (chunk) => { if (String(chunk).includes('listening on 127.0.0.1')) ready = true; });
+  for (let i = 0; !ready && child.exitCode === null && i < 240; i++) await delay(50);
+  assert.equal(ready, true, 'server did not start');
+
+  const created = await fetch(base + '/api/sessions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: 'clear-chat', projectId: 'demo_coffee' }),
+  });
+  assert.equal(created.status, 200);
+  let session = await created.json();
+  const originalUpdated = session.updated;
+
+  const same = await fetch(base + '/api/sessions/' + session.id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectId: 'demo_coffee' }),
+  });
+  assert.equal(same.status, 200);
+  session = await same.json();
+  assert.equal(session.updated, originalUpdated, 'noop PATCH must not bump updated');
+
+  await delay(5);
+  const switched = await fetch(base + '/api/sessions/' + session.id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectId: 'demo_lantern' }),
+  });
+  assert.equal(switched.status, 200);
+  const patched = await switched.json();
+  assert.equal(patched.projectId, 'demo_lantern');
+  assert.notEqual(patched.updated, originalUpdated);
+
+  const stale = await fetch(base + '/api/sessions/' + session.id + '/truncate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keep: 0, expectedUpdated: originalUpdated }),
+  });
+  assert.equal(stale.status, 409);
+
+  const cleared = await fetch(base + '/api/sessions/' + session.id + '/truncate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keep: 0, expectedUpdated: patched.updated }),
+  });
+  assert.equal(cleared.status, 200, await cleared.clone().text());
+  const after = await cleared.json();
+  assert.equal(after.messages.length, 0);
+});
+
 test('normalizeRevisionPlan clamps character.role longer than 60 characters', () => {
   const project = {
     creative: {

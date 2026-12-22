@@ -599,6 +599,7 @@ async function handle(req, res, viewer = false) {
     const b = method === "PATCH" ? await readBody(req) : null;
     if (method === "PATCH" || method === "DELETE") return withSessionWrite(m[1], res, async (sess) => {
       if (method === "DELETE") { await fsp.unlink(path.join(SESSIONS, sess.id + ".json")); return send(res, 200, { ok: true }); }
+      const before = { title: sess.title, model: sess.model, projectId: sess.projectId };
       if (typeof b.title === "string") sess.title = b.title.slice(0, 120);
       if (b.model) {
         const catalog = await currentCatalog();
@@ -606,7 +607,7 @@ async function handle(req, res, viewer = false) {
         if (chosen) sess.model = chosen.id;
       }
       if (b.projectId && safeId(b.projectId)) sess.projectId = b.projectId;
-      await saveSession(sess);
+      if (sess.title !== before.title || sess.model !== before.model || sess.projectId !== before.projectId) await saveSession(sess);
       return send(res, 200, sess);
     });
   }
