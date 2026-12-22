@@ -427,7 +427,7 @@ async function handle(req, res, viewer = false) {
   const p = u.pathname;
   const method = req.method;
   if (!sameOrigin(req)) return send(res,403,{error:'Cross-origin access denied'});
-  if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls|ops|showrunner|director)(\/|$)/.test(p)) return tv(req,res,u,viewer);
+  if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls|ops|showrunner|director|sound)(\/|$)/.test(p)) return tv(req,res,u,viewer);
   if (viewer) {
     if(method==='GET' && p.startsWith('/assets/rizz/'))return tv(req,res,u,true);
     if (method === 'GET' && viewerFiles.has(p) && serveFile(res,viewerFiles.get(p))) return;

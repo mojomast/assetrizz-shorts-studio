@@ -30,6 +30,7 @@ import {createForge} from './asset-forge.mjs';
 import {createOps} from './inventory.mjs';
 import {createShowrunner} from './showrunner-engine.mjs';
 import {createDirector} from './director.mjs';
+import {createSound} from './sound.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -150,6 +151,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   // The showrunner pipeline owns editorial review gating (auto for fiction/satire, human approval
   // for factual/human review) and sets the episode's editorial policy when it saves a scheduled episode.
   const showrunner=createShowrunner(dir,get,(request,scopes,actor)=>change(request,actor==='showrunner'?[...new Set([...scopes,'editorial'])]:scopes,actor));
+  const sound=createSound({get,change});
   async function callAutopilot(path,body,method='POST'){
     let status=200,data=null;
     const res={writeHead(code){status=code;},end(text){try{data=JSON.parse(text);}catch{data=text;}}};
@@ -219,6 +221,10 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
         const now=Date.now();
         return send(res,200,xmltv(get(),now,now+3600000),{'Content-Type':'application/xml; charset=utf-8'});
       }
+      if(p==='/api/sound'||p.startsWith('/api/sound/')) {
+        if(viewer) return denied();
+        return await sound(req,res,url,post?body:{},{scopes,operator,agent});
+      }
       if(viewer) return denied();
       if(post&&p==='/api/tv/harvest'){
         if(!scopes.includes('edit'))return denied();
@@ -283,7 +289,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       }
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);
-      if(p==='/api/tv/commands') return reply({version:1,commands,branching,scopes,library:'/api/tv/library',forge:{endpoint:'/api/tv/forge',run:'POST /api/tv/forge/run',approve:'POST /api/tv/forge/approve',cancel:'POST /api/tv/forge/cancel',status:'GET /api/tv/forge/status?id=…',presets:'GET /api/tv/forge/presets',guide:'docs/asset-forge.md'},stage:{preview:'POST /api/tv/stage (non-writing migration preview; returns a new stage ID unless replace:true)',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions,example:sparseStageExample},transaction:{endpoint:'POST /api/tv',preview:'Add preview:true to run revision, lock, pin and playlist checks without persisting; resend without preview to commit.'},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
+      if(p==='/api/tv/commands') return reply({version:1,commands,branching,scopes,library:'/api/tv/library',forge:{endpoint:'/api/tv/forge',run:'POST /api/tv/forge/run',approve:'POST /api/tv/forge/approve',cancel:'POST /api/tv/forge/cancel',status:'GET /api/tv/forge/status?id=…',presets:'GET /api/tv/forge/presets',guide:'docs/asset-forge.md'},stage:{preview:'POST /api/tv/stage (non-writing migration preview; returns a new stage ID unless replace:true)',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions,example:sparseStageExample},transaction:{endpoint:'POST /api/tv',preview:'Add preview:true to run revision, lock, pin and playlist checks without persisting; resend without preview to commit.'},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}},sound:{endpoint:'/api/sound',status:'GET /api/sound/status',catalog:'GET /api/sound/catalog',recipes:'GET /api/sound/recipes',preview:'GET /api/sound/preview/{recipeId}.wav',mix:'POST /api/sound/mix (render scope)',apply:'POST /api/sound/apply (edit scope)',derive:'POST /api/sound/derive (edit scope)',voice:'disabled',guide:'docs/sound-integration.md'}});
       if(post&&p==='/api/tv/motion')return scopes.includes('edit')?reply(generateMotion(body)):denied();
       if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();
