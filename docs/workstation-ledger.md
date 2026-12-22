@@ -24,8 +24,12 @@ Initial integrated parallel run: 448 passes, one 60-second timeout in conversati
 - [Earlier Create](unification/screenshots/create-populated-1366.png) · [Updated desktop](workstation-captures/completed-1366x768.jpg) · [Updated phone](workstation-captures/completed-390x844.jpg) · [Network](workstation-captures/network-1366x768.jpg) · [Publish](workstation-captures/publish-1366x768.jpg). These are sampled captures from development, not pixel-identical fixtures across runs. The remaining 80 editor and 25 production captures are in the host caches above.
 - [Mock export review](workstation-media.md) · [Decoded frame sheet](workstation-captures/decoded.jpg). 16 s, 192 distinct frames, stereo AAC; brief adherence, duration and loudness issues remain.
 
-## Remaining release gates
+## Browser and automated regression updates
+
+At `76d31e5`, the dedicated `scripts/accept-create-ui.mjs` Chromium fixture passed all ten sections in 25.6 s, including mandatory Stop → Resume and first-viewport mobile preview. No overflow at 1366, 1024 or 390 px; no console errors, page errors, failed responses or external requests. Host evidence: `cache/create-ui/report.json`. The fixture uses a simulated writer and server.
 
 Latest full serial test run on `49ebc65`: **451/451** with no timeouts, skipped or cancelled tests (147.8 s, no force exit). `1f15270` adds original trophy geometry and Forge inference. `b2dc69e` integrates series and playout with Network. Intermediate browser run during development: 194 passed, 3 failed, 1 partial. Fixes include the station ID callback, cut ID readback, station label and trophy preset. Final Chromium rerun started separately at `cache/workstation-final.log`; check its completion before release. The completed Create project uses the on-canvas mock badge instead of a second setup banner.
+
+## Remaining release gates
 
 Real-model brief and revision acceptance, comprehensive transfer/undo and manual-edit protection journeys, complete visual/keyboard pass, immutable external dependency packaging, and sustained broadcast verification remain open. Review the results after any changes to cut resolution, source hashes, or timing.
