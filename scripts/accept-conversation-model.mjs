@@ -300,7 +300,7 @@ function createFakeProvider() {
       const record = {
         n, at: Date.now(), method: req.method, path: req.url, model: body.model || null, stream: body.stream,
         auth: req.headers.authorization || '', fakeHeader: String(req.headers['x-fake-auth'] || ''),
-        task, input,
+        task, input, maxTokens: body.max_tokens ?? body.max_output_tokens,
         toolMode, toolName, jsonMode: !!body.response_format,
         hasTaskInPrompt: new RegExp(`Task:\\s*${task.replace(/\./g, '\\.')}`).test(userText),
         hasInputJson: !!input,
@@ -510,6 +510,7 @@ async function main() {
       method: 'PUT', expect: 200,
       body: {
         model: CUSTOM_MODEL,
+        maxTokens: 32000,
         customEndpoints: [{
           id: CUSTOM_ENDPOINT_ID, name: 'Local fake endpoint (NOT real inference)',
           baseUrl: fakeInfo.baseUrl, models: ['fake-creative'],
@@ -612,6 +613,9 @@ async function main() {
     }
     assert.equal(tasks1.filter(t => t === 'scene.write').length, 2);
     assert.equal(tasks1.filter(t => t === 'scene.direction').length, 2);
+    for (const r of reqs1.filter(r => r.task === 'scene.direction')) {
+      assert.equal(r.maxTokens, 32000, 'scene staging must use the saved server output limit');
+    }
     assertNoSecrets(p1, 'GET project (custom path)');
     assertNoSecrets(JSON.stringify(p1), 'project JSON raw');
     const totalDur1 = p1.episode.lines.reduce((s, l) => s + l.duration, 0);

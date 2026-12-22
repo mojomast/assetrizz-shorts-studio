@@ -1421,7 +1421,8 @@ export function createCreativeDirector(deps = {}) {
     return ({ 'brief.interpret': 'planning', concept: 'planning', outline: 'planning', 'revision.plan': 'planning', assistant: 'planning', cast: 'writing', visual: 'asset', 'scene.write': 'writing', 'scene.revise': 'writing', 'scene.direction': 'scene', 'scene.breakdown': 'scene' })[task] || 'writing';
   }
   function maxTokensForTask(task) {
-    if (task === 'scene.direction') return 4096;
+    // Let the adapter read the current server setting, including on resume.
+    if (task === 'scene.direction') return undefined;
     return task === 'assistant.reply' ? 900 : ['concept', 'revision.plan', 'brief.interpret'].includes(task) ? 1600 : 2400;
   }
   function promptForTask(task, input) {

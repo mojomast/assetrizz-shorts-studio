@@ -177,7 +177,7 @@
 
           <div class="st-subsection" aria-labelledby="serverDirectorTitle">
             <h3 id="serverDirectorTitle">Server Director parameters</h3>
-            <p>Stored in server <code>settings.json</code>. They are the server defaults for chat model calls: temperature (0–2) and maximum tokens per call (16–64000). Conversational Director stages may apply their own per-task token limits, and models marked <code>temp:false</code> never receive a temperature value.</p>
+            <p>Max tokens limits the output of each chat or scene staging request, including retries. Other Director tasks use their own limits. Your provider may have a lower output limit. Temperature applies only to models that support it.</p>
             <form id="directorServerForm" class="st-form" novalidate>
               <div class="st-grid-2">
                 <label class="st-field" for="serverTemperature">Temperature <span class="st-hint">0 – 2 · default 0.7</span>
