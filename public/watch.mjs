@@ -1,5 +1,5 @@
 import { schedule } from '/lib/schedule.mjs';
-import { syncAudio } from '/core/tv-audio.mjs';
+import { syncAudio, syncSoundCues } from '/core/tv-audio.mjs';
 import { updateGuide } from '/guide.mjs';
 let audible=false;
 document.getElementById('audioToggle').onclick=event=>{
@@ -10,6 +10,24 @@ document.getElementById('audioToggle').onclick=event=>{
 };
 
 const $ = id => document.getElementById(id);
+// Audience branch indicators. Kept in this module so the viewer page's markup and
+// stylesheet stay untouched; both elements are non-interactive and never take focus.
+const branchStyle = document.createElement('style');
+branchStyle.textContent = `
+  .branchTag { text-transform: uppercase; font-size: 11px; letter-spacing: 1.2px; font-weight: 800; color: #101115; background: var(--accent); border-radius: 6px; padding: 4px 8px; flex: none }
+  #branchOverlay { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 96px); padding: 7px 12px; border-radius: 999px; background: #080910c9; color: #f7f7fb; font-size: clamp(11px, 1.1vw, 14px); font-weight: 700; pointer-events: none; z-index: 2 }
+  #branchOverlay b { color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-size: .82em; flex: none }
+  #branchOverlay span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+`;
+document.head.append(branchStyle);
+const branchTag = element('span', 'branchTag', 'Audience branch');
+branchTag.hidden = true;
+$('live').after(branchTag);
+const branchOverlay = element('div', '', '');
+branchOverlay.id = 'branchOverlay';
+branchOverlay.hidden = true;
+branchOverlay.append(element('b', '', 'Audience branch'), element('span', '', ''));
+$('screen').insertBefore(branchOverlay, $('standby'));
 const canvas = document.querySelector('#screen canvas');
 const ctx = canvas.getContext('2d',{alpha:false});
 // Match the backing buffer to the screen instead of compositing a full HD
@@ -62,7 +80,12 @@ function brand(container, badge, station) {
 
 function channel(network, station) {
   const row = element('div', 'row');
+  row.dataset.station = station.id;
+  row.setAttribute('role', 'listitem');
   const tune = element('button', 'tune');
+  tune.type = 'button';
+  tune.dataset.station = station.id;
+  tune.setAttribute('aria-label', `Watch channel ${station.number} ${station.name} live`);
   const logo = element('span', 'badge');
   brand(row, logo, station);
   const listing = element('span', 'listing');
@@ -92,6 +115,7 @@ function guide(ms = Date.now()) {
     const following = at(current?.end ?? station.start);
     text(now, current?.episode.title ?? 'Off air');
     text(next, following ? `Next · ${following.episode.title}` : 'No upcoming shows');
+    tune.setAttribute('aria-label', `Watch channel ${station.number} ${station.name} live: ${current?.episode.title ?? 'Off air'}`);
     const favorite = favorites.has(station.id);
     text(star, favorite ? '★' : '☆');
     star.setAttribute('aria-pressed', String(favorite));
@@ -151,12 +175,17 @@ function render(ms) {
     text($('remaining'), '');
     text($('dialogue'), '');
     $('dialogue').classList.add('sr');
+    const branch = slot?.branch;
+    branchTag.hidden = !branch;
+    branchOverlay.hidden = !branch;
+    if (branch) text(branchOverlay.querySelector('span'), branch.label ? `${branch.label} · ${episode.title}` : episode.title);
     guide(ms);
     window.dispatchEvent(new CustomEvent('tune', { detail: { station, episode } }));
   }
-  if (!slot) return syncAudio(null,0,false);
+  if (!slot) { syncAudio(null,0,false); syncSoundCues(null,0,false); return; }
   const elapsed = (ms - slot.start) / 1000;
   syncAudio(episode,elapsed,audible);
+  syncSoundCues(episode,elapsed,audible,{station});
   $('progress').value = (ms - slot.start) / (slot.end - slot.start);
   text($('remaining'), `${Math.ceil((slot.end - ms) / 1000)}s left`);
   let end = 0;
@@ -181,7 +210,14 @@ function render(ms) {
   if (animated && canvas.hasAttribute('data-soak')) canvas.dispatchEvent(new Event('tvdraw'));
 }
 
+let refreshTimer = 0, refreshing = false, refreshSoon = false;
+function scheduleRefresh(delay) {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(refresh, delay);
+}
 async function refresh() {
+  if (refreshing) { refreshSoon = true; return; }
+  refreshing = true;
   try {
     const response = await fetch(loaded?`/api/tv?since=${revision}`:'/api/tv', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error();
@@ -198,8 +234,21 @@ async function refresh() {
   } catch {
     if (!loaded) text($('standby'), 'Waiting for the network…');
     text($('connection'), loaded ? 'Playing the last available schedule. Reconnecting…' : 'Unable to load channels. Retrying…');
-  } finally { setTimeout(refresh, 1500); }
+  } finally {
+    refreshing = false;
+    scheduleRefresh(refreshSoon ? 50 : 1500);
+    refreshSoon = false;
+  }
 }
+// The audience panel polls independently. When it reports a branch that this
+// snapshot does not know yet, refresh immediately instead of waiting for the next tick.
+window.addEventListener('audience', event => {
+  const branch = event.detail?.branch;
+  if (!loaded || !branch || !active) return;
+  if (active.at(Date.now())?.branch?.pollId === branch.pollId) return;
+  if (refreshing) refreshSoon = true;
+  else scheduleRefresh(50);
+});
 
 const screen = $('screen');
 function fullscreenLabel() {

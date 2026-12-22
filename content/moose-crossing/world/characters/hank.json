@@ -1,0 +1,31 @@
+{
+  "id": "hank", "actorId": "hank", "name": "Hank Tourville", "age": 66, "pronouns": "he/him",
+  "role": "Retired Shaft No. 9 driller; trustee and former president of Local 1098; Town Councillor", "businessId": "biz-northward-ore", "residence": "A company house on 9th Line with a shed he built himself",
+  "family": ["Late wife: Marlene Tourville (town librarian 1968–1994; died 1994)", "No children; 'the local's pensioners are my kids'"],
+  "voice": {
+    "register": "Gravelly, plain-spoken, unhurried; a union hall voice that never raises because it never has to.",
+    "rhythm": "Long pauses, short sentences, one hard fact at the end. Repeats a phrase until it becomes a verdict.",
+    "lexicon": ["the Nine", "a fair day's pay for a fair day's work, and a safe shift for a fair day's pay", "suits from Granton", "that's not a rumour, that's a record", "nine knocks", "we were lucky. Lucky isn't safe."],
+    "neverSays": ["'trust me'", "'the company wouldn't'", "'I forget'"],
+    "sample": ["They say Level Seven was an act of God. I was on the pump crew. God wasn't carrying a wrench."]
+  },
+  "traits": ["principled", "stubborn", "guarded", "decent", "haunted", "dry"],
+  "personality": "A quiet, granite-willed man who has spent thirty years keeping a secret and calling it loyalty. Hank believes in safety committees, pensions and the truth, in roughly that order, and is about to discover they are in the opposite order from what he thought.",
+  "bio": "Hank Tourville drilled at Shaft No. 9 for 38 years and served two terms as president of Local 1098. He was 36 and on the pump crew the night of the 1964 Level Seven Flood; he helped chain the bulkhead open that morning to keep ore moving, and has carried the missing valve wheel ever since. He is a councillor, a trustee of the local's pension and the keeper of the nine-knock count at every Miners home opener.",
+  "goals": "Keep the mine open for the younger men; stop the 1966 report from being used to bury the dead and the truth; decide whether to hand over the valve wheel at the debate; protect Marlene's archive and Aileen's trust.",
+  "motivations": ["A safe shift is worth more than a production record", "The men who survived Level 7 deserve the truth more than the company deserves protection", "Pensions are promises"],
+  "fears": ["The mine closing and the last shift walking out to silence", "Being remembered as the man who covered up Level 7", "That Odette will carry the blame for Elias's decision"],
+  "secrets": ["Has the missing brass valve wheel from the Level 7 bulkhead in his shed, wrapped in a 1964 shift schedule.", "Was on the pump crew that chained the bulkhead open; Elias Larocque took the blame in the sealed report.", "Knows his late wife Marlene kept a set of oral-history tapes that mention the bulkhead, and has never let Aileen hear them."],
+  "habits": ["Taps an unlit cigarette he gave up in 1989", "Jingles three brass nuts from the Nine in his pocket", "Says 'nine knocks' and pauses", "Shovels his neighbour's walk before his own"],
+  "appearance": "Grey mechanic's coveralls, grey hiking boots, a miner's helmet with lamp pushed back on his head, clear safety glasses, and a face like a road map of the underground. No coat over the coveralls, even at -24.",
+  "history": "Born 1927 in a company house on 9th Line; underground at 18, driller at 24, president of Local 1098 from 1972 to 1980; led the Frozen Picket in 1978 and signed the Diner Accord napkin. On 19 March 1964 he was 36 years old and one of three men on the pump crew; he survived because Big E counted nine knocks on a pipe. Retired in 1986; councillor since 1988. Marlene died in January 1994; since then he has slept badly and started going out to the shed at night.",
+  "direction": "Publicly a 'no' vote on the casino and a guard-dog for the union's pension; privately deciding whether to produce the valve wheel at The Crossing Line debate or hand it to Aileen first. His direction flips from 'protect the Nine' to 'tell the truth' once he sees the report on air.",
+  "emotion": "grave, quietly angry", "gesture": "point",
+  "wardrobe": {
+    "rigBase": "rigchar_2103_stocky_monster_bog_witch", "rigBaseIndex": 4,
+    "rig": {"base": "rigchar_2103_stocky_monster_bog_witch", "fullBody": true, "clothing": {"outfit": "outfit_exp_grey_mechanic_coveralls_stocky", "shoes": "shoes_exp_hiking_boots_grey_stocky"}, "accessories": {"head_top": "miners_helmet_lamp_head_top", "eyes": "exp2_clear_safety_glasses_eyes"}},
+    "description": "Retired miner: grey mechanic's coveralls, grey hiking boots, miner's helmet with lamp, clear safety glasses."
+  },
+  "storylines": ["story-line-seven", "story-mine-review", "story-casino-question", "story-arena-roof"],
+  "signatureCues": ["three brass nuts in his pocket", "the count of nine knocks", "the valve wheel in the shed"]
+}

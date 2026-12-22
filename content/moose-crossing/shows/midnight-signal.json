@@ -1,0 +1,469 @@
+{
+  "show": {
+    "id": "show-midnight-signal",
+    "title": "The Midnight Signal",
+    "format": "late-night conspiracy call-in",
+    "kind": "talk",
+    "logline": "Roland 'The Owl' Boudreau plays fourteen seconds of a 1974 arena tape, launches the Save Our Signal pledge drive from the diner counter, and takes a call from Hank Tourville, who agrees to bring the missing Level Seven valve wheel to the Legion on Friday."
+  },
+  "reruns": [
+    {
+      "id": "mc-f-midnight-signal-encore",
+      "of": "mc-f-midnight-signal"
+    }
+  ],
+  "episodes": [
+    {
+      "id": "mc-f-midnight-signal",
+      "title": "The Midnight Signal: The Phantom Whistle",
+      "kind": "talk",
+      "editorial": "fiction",
+      "cast": [
+        "roland",
+        "jojo",
+        "doreen",
+        "hank"
+      ],
+      "targetDuration": 300,
+      "beats": [
+        {
+          "op": "cut",
+          "id": "ms-studio",
+          "from": "mc-scene-ckmc-studio"
+        },
+        {
+          "op": "cue",
+          "type": "bumper",
+          "offset": 0,
+          "duration": 4,
+          "title": "THE MIDNIGHT SIGNAL",
+          "detail": "Late-night call-in • CKMC 9 • Fictional"
+        },
+        {
+          "op": "cue",
+          "type": "explainer",
+          "offset": 10,
+          "duration": 6,
+          "title": "NINE KNOCKS. NINE BELLS.",
+          "detail": "Nine hundred bags of salt. Coincidence? Or paperwork?"
+        },
+        {
+          "op": "cue",
+          "type": "ticker",
+          "offset": 40,
+          "duration": 8,
+          "title": "THE MIDNIGHT SIGNAL",
+          "detail": "Roland 'The Owl' Boudreau asks the questions nobody asked • Caller line 1 rings at the diner • Keep watching the sky over the Nine"
+        },
+        {
+          "op": "cue",
+          "type": "lower-third",
+          "offset": 100,
+          "duration": 5,
+          "title": "ROLAND BOUDREAU",
+          "detail": "Host, The Midnight Signal • Boudreau TV & Electronics Repair"
+        },
+        {
+          "op": "cue",
+          "type": "coming-up",
+          "offset": 204,
+          "duration": 5,
+          "title": "SAVE OUR SIGNAL",
+          "detail": "Pledge line: the Prospector's Rest Diner • Ask for Jojo"
+        },
+        {
+          "op": "cue",
+          "type": "credits",
+          "offset": 288,
+          "duration": 6,
+          "title": "THE MIDNIGHT SIGNAL",
+          "detail": "Roland • Jojo • Doreen • Hank • Fictional satire • CKMC 9"
+        },
+        {
+          "op": "place",
+          "actor": "roland",
+          "x": 640,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "ms-mic",
+          "kind": "mic",
+          "x": 640,
+          "y": 505
+        },
+        {
+          "op": "prop",
+          "id": "ms-phone",
+          "kind": "phone",
+          "x": 930,
+          "y": 600,
+          "color": "#e3b04b"
+        },
+        {
+          "op": "prop",
+          "id": "ms-sign",
+          "kind": "sign",
+          "x": 360,
+          "y": 400,
+          "label": "THE MIDNIGHT SIGNAL",
+          "color": "#3d2f63"
+        },
+        {
+          "op": "prop",
+          "id": "ms-reel",
+          "kind": "box",
+          "x": 380,
+          "y": 600,
+          "label": "REEL 1974",
+          "color": "#dfe7e6"
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "Good evening, Moose Crossing. Or as the wall clock says: far too late for questions."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "This is The Midnight Signal. One phone line, no screening, and a town that should know better."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "Tonight: the Level Seven files. In 1966 I was the mail clerk at Shaft Nine. I remember."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "I have my mail-room receipt from 1966. Carbon copy. Numbered. Four envelopes, one receipt."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "Four envelopes: company, union, panel, ministry. One carbon copy went home in a lunch pail."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "A sealed report. A valve wheel in a shed. And a station in a creamery with one working phone."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "Let's roll the tape."
+        },
+        {
+          "op": "act",
+          "note": "Roland threads the reel-to-reel. The tape hisses, clicks, then finds the crowd noise of a hockey arena.",
+          "duration": 5,
+          "perf": {
+            "roland": "typing"
+          },
+          "focus": [
+            "roland"
+          ],
+          "zoom": 1.5
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "That is the old arena feed. Double overtime, April 1974. Listen. Listen right before the goal."
+        },
+        {
+          "op": "act",
+          "note": "Fourteen seconds of scratchy 1974 crowd noise. Then a sharp, clear whistle from the stands.",
+          "duration": 9,
+          "perf": {
+            "roland": "idle"
+          },
+          "focus": [
+            "roland"
+          ],
+          "zoom": 1.5
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "A whistle. Before the puck crossed the line. Gulliver Falls still calls it the Phantom Whistle."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "The lines are open. If you know who blew that whistle, call me. The phone rings at the diner."
+        },
+        {
+          "op": "cut",
+          "id": "ms-diner",
+          "from": "mc-scene-diner-night"
+        },
+        {
+          "op": "place",
+          "actor": "jojo",
+          "x": 340,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "doreen",
+          "x": 640,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "hank",
+          "x": 970,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "ms-counter",
+          "kind": "counter",
+          "x": 640,
+          "y": 630,
+          "label": "PLEDGE LINE"
+        },
+        {
+          "op": "prop",
+          "id": "ms-pledge-phone",
+          "kind": "phone",
+          "x": 300,
+          "y": 585,
+          "color": "#e8752a"
+        },
+        {
+          "op": "prop",
+          "id": "ms-pledge-sign",
+          "kind": "sign",
+          "x": 640,
+          "y": 360,
+          "label": "SAVE OUR SIGNAL",
+          "color": "#e3b04b"
+        },
+        {
+          "op": "prop",
+          "id": "ms-cup",
+          "kind": "cup",
+          "x": 640,
+          "y": 590,
+          "label": "COFFEE",
+          "color": "#f4e6c8"
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Pledge line, Jojo speaking! The station's second line is down, so you've reached the diner."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Save Our Signal donations go through Jojo. We're sixty-one thousand behind on the transmitter."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Caller one pledges twenty dollars and a bag of salt. Caller two says 'keep the owl home.'"
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Every dollar keeps the transmitter warm. Cover April and the lease is paid and CKMC stays ours."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Caller three is Marcel at the Legion. He pledges the meat draw and says to straighten your rows."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Pledges are at forty-two. Doreen, if we hit a hundred, do I get my own show? Just asking."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "You already have a show, Jojo. It's this one. Now answer the phone."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "We've got a caller! Line one. It's the owl phone. Hello, you're on The Midnight Signal!"
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "Roland. It's Hank Tourville. Don't make a production of it. I'm calling about the valve wheel."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Hank, this is Doreen Kivikoski at the diner. The whole county is listening."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "Then the county can hear this. I was on the pump crew in 1964. I helped chain that bulkhead."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "I'm not proud. They said it would save the shift. The valve wheel's been in my shed ever since."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Sir, I'm going to need to sit down. And I'm already sitting down."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "Tell Roland I'll bring the wheel to the Legion Friday. The charity night. In front of everybody."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "It's the night before the town makes up its mind. Good a time as any to hand over the evidence."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Mr. Tourville, you're on The Midnight Signal. Do you have a statement for the archives?"
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "Yes. It was a whistle. It went peep. We won. Good night."
+        },
+        {
+          "op": "act",
+          "note": "Hank hangs up. Jojo stares at the receiver; Doreen lets out a breath she has held since 1964.",
+          "duration": 5,
+          "perf": {
+            "jojo": "idle",
+            "hank": "idle",
+            "doreen": "idle"
+          },
+          "focus": [
+            "hank",
+            "doreen"
+          ],
+          "zoom": 1.35
+        },
+        {
+          "op": "cut",
+          "id": "ms-close",
+          "from": "mc-scene-ckmc-studio"
+        },
+        {
+          "op": "place",
+          "actor": "roland",
+          "x": 360,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "doreen",
+          "x": 900,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "ms-close-mic",
+          "kind": "mic",
+          "x": 640,
+          "y": 505
+        },
+        {
+          "op": "prop",
+          "id": "ms-close-sign",
+          "kind": "sign",
+          "x": 640,
+          "y": 360,
+          "label": "SAVE OUR SIGNAL",
+          "color": "#e3b04b"
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "You heard it here: Hank Tourville is bringing the missing Level Seven valve wheel to the Legion."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "Friday night. The charity casino night. In front of the whole town and a 500-watt transmitter."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Roland, that was good radio. Don't let it go to your head."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "Doreen, we also have a pledge drive. Save Our Signal. Nine hundred bags of salt can't be wrong."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "The pledge line goes to the diner because our second line is down. Jojo has forty-two pledges."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "Forty-two pledges and one valve wheel. Coincidence? I don't think the owl has ever been prouder."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "To the caller who asked if the tape has Perry Como on the other side: it does. Next week."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "We may not have a transmitter next week. Tonight we had a caller, a confession, pledges."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "And a valve wheel. Friday, Moose Crossing. Sleep with one eye open and both ears on the Nine."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Keep watching the sky over the Nine, Moose Crossing. Good night from CKMC 9."
+        },
+        {
+          "op": "talk",
+          "speaker": "roland",
+          "text": "The Midnight Signal. Good night, and don't touch that dial. It's the only one we have."
+        },
+        {
+          "op": "act",
+          "note": "Roland lifts the valve-wheel story card; Doreen switches off the ON AIR lamp; the tape reel keeps turning.",
+          "duration": 5,
+          "perf": {
+            "roland": "wave",
+            "doreen": "idle"
+          },
+          "focus": [
+            "roland",
+            "doreen"
+          ],
+          "zoom": 1.35
+        },
+        {
+          "op": "padTo",
+          "at": 300,
+          "note": "The Midnight Signal credit card holds over the studio.",
+          "focus": [
+            "roland"
+          ],
+          "perf": {
+            "roland": "idle",
+            "doreen": "idle"
+          }
+        }
+      ]
+    }
+  ]
+}

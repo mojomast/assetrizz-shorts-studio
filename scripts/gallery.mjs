@@ -7,8 +7,9 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { loadPlaywright } from './playwright-module.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const { chromium } = await loadPlaywright();
 const host = '127.0.0.1';
 async function port() {
   const probe = createServer().listen(0, host);

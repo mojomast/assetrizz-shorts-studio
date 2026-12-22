@@ -32,7 +32,7 @@ function mount(root) {
         <strong class="eg-range" role="status"></strong>
         <div class="eg-actions">
           <button type="button" class="eg-back" aria-label="Previous two minutes">‹ Earlier</button>
-          <button type="button" class="eg-now">Now</button>
+          <button type="button" class="eg-now" aria-label="Jump to now">Now</button>
           <button type="button" class="eg-forward" aria-label="Next two minutes">Later ›</button>
         </div>
       </div>

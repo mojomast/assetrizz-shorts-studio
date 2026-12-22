@@ -1,0 +1,114 @@
+{
+  "id": "graphics-ckmc9",
+  "stationId": "ckmc-9",
+  "note": "Reusable cue packages and recurring-segment copy. Uses only the engine's 13 cue types (lib/graphics.mjs) and station fields (logo, accent, name). Every package is also published to the creative library as a type:'graphics' resource by the installer.",
+  "packages": [
+    {
+      "id": "mc-gfx-opening", "name": "CKMC 9 Opening & Ident Package", "version": "1.0.0",
+      "description": "Station opening, ident and 1994 sign-on bars for CKMC 9 Moose Crossing.",
+      "tags": ["moose-crossing", "graphics", "station", "opening", "ident", "bumper"],
+      "cues": [
+        {"type": "bumper", "start": 0, "duration": 4, "title": "CKMC 9", "detail": "The Little Signal That Could • Moose Crossing"},
+        {"type": "explainer", "start": 4, "duration": 4, "title": "TONIGHT ON CKMC 9", "detail": "Decision Week: the casino, the report and the roof"},
+        {"type": "lower-third", "start": 8, "duration": 4, "title": "CKMC 9 MOOSE CROSSING", "detail": "Original local programming • Fictional • Channel 9"}
+      ]
+    },
+    {
+      "id": "mc-gfx-coming-up", "name": "CKMC 9 Coming Up & Promo Package", "version": "1.0.0",
+      "description": "Coming-up cards and station bumpers for the CKMC 9 Decision Week wheel.",
+      "tags": ["moose-crossing", "graphics", "station", "coming-up", "promo"],
+      "cues": [
+        {"type": "coming-up", "start": 0, "duration": 5, "title": "CASINO NIGHT", "detail": "Friday 9:00 • Legion Branch 92 • Your vote decides"},
+        {"type": "bumper", "start": 5, "duration": 4, "title": "CKMC 9", "detail": "Coming up next on the Little Signal"},
+        {"type": "coming-up", "start": 9, "duration": 5, "title": "CKMC NEWS AT SIX", "detail": "Weeknights 6:00 • Channel 9 • The Crossing's own"}
+      ]
+    },
+    {
+      "id": "mc-gfx-news-six", "name": "CKMC News at Six Package", "version": "1.0.0",
+      "description": "News at Six lower thirds, ticker, chart and explainer cues.",
+      "tags": ["moose-crossing", "graphics", "news", "lower-third", "ticker", "chart"],
+      "cues": [
+        {"type": "ticker", "start": 0, "duration": 8, "title": "CKMC NEWS AT SIX", "detail": "Decision Week: council casino vote Monday • Level Seven report review • Arena roof fund • Flurries tonight, minus 24"},
+        {"type": "lower-third", "start": 1, "duration": 5, "title": "ROXIE DELACROIX", "detail": "Anchor, CKMC News at Six • Live from the Old Creamery"},
+        {"type": "chart", "start": 12, "duration": 5, "title": "CASINO JOBS PROMISED", "detail": "North Star's Antler Lodge proposal", "percent": 72},
+        {"type": "explainer", "start": 24, "duration": 5, "title": "THE VOTE SO FAR", "detail": "Council split 2-2; Mayor holds a casting vote Monday"},
+        {"type": "coming-up", "start": 40, "duration": 5, "title": "THE CROSSING LINE", "detail": "Wednesday 7:30 • The casino question • Live debate"},
+        {"type": "credits", "start": 52, "duration": 5, "title": "CKMC NEWS AT SIX", "detail": "Roxie Delacroix • Simran Grewal • Percy Valance • Fictional"}
+      ]
+    },
+    {
+      "id": "mc-gfx-debate", "name": "The Crossing Line Debate Package", "version": "1.0.0",
+      "description": "Debate rules, ballot ticker, countdown and lower thirds for The Crossing Line.",
+      "tags": ["moose-crossing", "graphics", "debate", "talk", "countdown"],
+      "cues": [
+        {"type": "lower-third", "start": 0, "duration": 5, "title": "THE CROSSING LINE", "detail": "Live from Legion Branch 92 • Fictional debate"},
+        {"type": "explainer", "start": 8, "duration": 5, "title": "GROUND RULES", "detail": "One minute each. No stories about the meat draw."},
+        {"type": "ticker", "start": 20, "duration": 8, "title": "THE CROSSING LINE", "detail": "Belanger: yes • Tourville: no • Quill: four conditions • Beaulieu: undecided • Mayor: listening"},
+        {"type": "countdown", "start": 40, "duration": 6, "title": "QUESTION FROM THE FLOOR", "detail": "Keep it civil, Moose Crossing"}
+      ]
+    },
+    {
+      "id": "mc-gfx-weather-arena", "name": "Bug Report & Arena Watch Package", "version": "1.0.0",
+      "description": "Recurring weather, blackfly and arena community-calendar cues.",
+      "tags": ["moose-crossing", "graphics", "weather", "community", "arena"],
+      "cues": [
+        {"type": "weather", "start": 0, "duration": 5, "title": "THE BUG REPORT", "detail": "Blackflies: none yet. Wind chill: rude.", "celsius": -24},
+        {"type": "explainer", "start": 5, "duration": 4, "title": "WHAT'S ON AT THE ARENA", "detail": "Public skate 7 • Miners home Friday • Bucket empties at eight"},
+        {"type": "coming-up", "start": 9, "duration": 4, "title": "MINERS ALUMNI GAME", "detail": "Sunday 7:00 • Fill the Rafters roof fund"}
+      ]
+    },
+    {
+      "id": "mc-gfx-casino-night", "name": "Casino Night Special Package", "version": "1.0.0",
+      "description": "Interactive special graphics: Your Call countdown, rules explainer, pot chart and credits.",
+      "tags": ["moose-crossing", "graphics", "interactive", "casino", "countdown", "chart"],
+      "cues": [
+        {"type": "bumper", "start": 0, "duration": 4, "title": "CASINO NIGHT AT THE LEGION", "detail": "The Odds Have It • A CKMC 9 interactive special"},
+        {"type": "explainer", "start": 4, "duration": 4, "title": "HOW YOUR VOTE WORKS", "detail": "Vote on Watch during the 12-second window. Only the winner airs."},
+        {"type": "countdown", "start": 50, "duration": 12, "title": "YOUR CALL: THE HOUSE EDGE", "detail": "Cash the chips • Let it ride • Fold the table"},
+        {"type": "chart", "start": 70, "duration": 5, "title": "CHARITY POT SO FAR", "detail": "Proceeds to the arena roof fund", "percent": 68},
+        {"type": "credits", "start": 250, "duration": 6, "title": "CASINO NIGHT AT THE LEGION", "detail": "Fern • Jojo • Marcel • Chandler • Mayor Odette • Fictional"}
+      ]
+    },
+    {
+      "id": "mc-gfx-midnight", "name": "Midnight Signal Package", "version": "1.0.0",
+      "description": "Late-night conspiracy graphics for The Midnight Signal with Roland 'The Owl' Boudreau.",
+      "tags": ["moose-crossing", "graphics", "late-night", "satire", "explainer", "ticker"],
+      "cues": [
+        {"type": "bumper", "start": 0, "duration": 4, "title": "THE MIDNIGHT SIGNAL", "detail": "Fridays 11:30 • CKMC 9 • Fictional satire"},
+        {"type": "explainer", "start": 10, "duration": 6, "title": "NINE KNOCKS. NINE BELLS. NINE HUNDRED.", "detail": "Nine hundred bags of salt. Coincidence? Or paperwork?"},
+        {"type": "ticker", "start": 30, "duration": 8, "title": "THE MIDNIGHT SIGNAL", "detail": "Roland Boudreau asks the questions nobody asked • Caller line 1 rings at the diner • Keep watching the sky over the Nine"},
+        {"type": "coming-up", "start": 80, "duration": 5, "title": "KEEP WATCHING THE SKY", "detail": "Next week: who moved the headframe? (Nobody did.)"}
+      ]
+    },
+    {
+      "id": "mc-gfx-doc-headframe", "name": "Under the Headframe Package", "version": "1.0.0",
+      "description": "Documentary masthead, reconstruction chips, evidence lower thirds and credit roll.",
+      "tags": ["moose-crossing", "graphics", "documentary", "investigation", "lower-third", "chart"],
+      "cues": [
+        {"type": "bumper", "start": 0, "duration": 4, "title": "UNDER THE HEADFRAME", "detail": "A CKMC 9 fictional investigation • The Sealed Report"},
+        {"type": "location", "start": 8, "duration": 5, "title": "THE OLD CREAMERY", "detail": "Archive room • 40 Main Street, Moose Crossing"},
+        {"type": "lower-third", "start": 20, "duration": 5, "title": "AILEEN FLETT", "detail": "Archivist, Moose Crossing Historical Society"},
+        {"type": "explainer", "start": 50, "duration": 6, "title": "WHAT THE REPORT SAYS", "detail": "Pump-room log altered. Bulkhead chained open. Never released."},
+        {"type": "chart", "start": 90, "duration": 5, "title": "YEARS THE REPORT WAS SEALED", "detail": "1966 to 1994: twenty-eight years, four copies", "percent": 28},
+        {"type": "credits", "start": 270, "duration": 6, "title": "UNDER THE HEADFRAME", "detail": "Reported by Roxie Delacroix • Camera by Simran Grewal • Fictional"}
+      ]
+    },
+    {
+      "id": "mc-gfx-fallback", "name": "Sign-Off & Technical Difficulties Package", "version": "1.0.0",
+      "description": "Standby, closedown and station-identification cues for CKMC 9 fallback and end of broadcast day.",
+      "tags": ["moose-crossing", "graphics", "standby", "fallback", "signoff"],
+      "cues": [
+        {"type": "standby", "start": 0, "duration": 6, "title": "TECHNICAL DIFFICULTIES", "detail": "Please stand by • CKMC 9 will return"},
+        {"type": "bumper", "start": 6, "duration": 4, "title": "CKMC 9", "detail": "The Little Signal That Could"},
+        {"type": "standby", "start": 30, "duration": 8, "title": "GOOD NIGHT, MOOSE CROSSING", "detail": "CKMC-TV Channel 9 signs off at 12:05 a.m."},
+        {"type": "clock", "start": 60, "duration": 10, "title": "CLOSEDOWN", "detail": "Test pattern until 6:00 a.m."}
+      ]
+    }
+  ],
+  "recurringSegmentScripts": [
+    {"segmentId": "seg-bug-report", "duration": 25, "host": "percy", "script": ["Good evening. The forecast for Moose Crossing: cold, then colder, then snow, then cold again.", "The Bug Report: blackflies, none. They are still frozen. Enjoy it while it lasts.", "The arena roof bucket was emptied at eight o'clock. It is already half full. Good night."]},
+    {"segmentId": "seg-swap-shop", "duration": 25, "host": "simran", "script": ["Swap and Shop! For sale: snow tires, lightly used, one careful winter. For trade: accordion for snowblower.", "Wanted: someone to talk to the owl in Roland's attic. Must be patient. Must be brave.", "Call the station before noon. If the line is busy, try the diner. Fern will find us."]},
+    {"segmentId": "seg-bingo-bulletin", "duration": 20, "host": "marcel", "script": ["Order, please. Bingo Bulletin, Branch 92. Sunday at two, doors at one. Eyes down, dabbers up.", "Friday's meat draw winners: nine names, and if you didn't hear yours, straighten your rows and try again.", "The Legion is not a democracy between meat draws. Branch 92 thanks you."]},
+    {"segmentId": "seg-coffee-row", "duration": 25, "host": "simran", "script": ["Quick question at the diner: if the casino comes, what's the first thing you'd buy?", "Gord says a new sign. Hank says nothing, then buys a second coffee for the guy who just got laid off.", "Fern says she'd buy the butcher's bill and a lock for the Tab Book. That's Coffee Row."]}
+  ]
+}

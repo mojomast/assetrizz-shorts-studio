@@ -39,7 +39,13 @@ export function renderTimeline(studio) {
   const box = $("timeline");
   if (!box || !state.project) return;
   const total = Math.max(0.5, projectDuration(state.project));
-  const width = Math.max(640, total * PPS + 160);
+  // Fit the timeline to the available pane width at load/resize; only very long
+  // projects fall back to an intentional horizontal scroll inside this box.
+  const LABEL_W = 140;
+  const boxWidth = box.clientWidth || 960;
+  const pps = Math.max(10, Math.min(PPS, (boxWidth - LABEL_W - 28) / total));
+  const width = Math.max(boxWidth, Math.ceil(total * pps + LABEL_W + 28));
+  state.timelineMetrics = { pps, labelW: LABEL_W };
   box.innerHTML = "";
   box.classList.add("tlRoot");
 
@@ -63,24 +69,27 @@ export function renderTimeline(studio) {
   const ruler = document.createElement("div");
   ruler.className = "tlRuler";
   ruler.style.width = width + "px";
-  for (let t = 0; t <= total + 0.001; t += 0.5) {
+  const tickStep = pps >= 24 ? 0.5 : 1;
+  const labelStep = pps >= 40 ? 1 : pps >= 20 ? 2 : pps >= 10 ? 5 : 10;
+  for (let t = 0; t <= total + 0.001; t += tickStep) {
     const tick = document.createElement("span");
     tick.className = "tlTick";
-    tick.style.left = 140 + t * PPS + "px";
-    tick.textContent = t % 1 === 0 ? t.toFixed(0) + "s" : "";
+    tick.style.left = LABEL_W + t * pps + "px";
+    const seconds = Math.round(t);
+    tick.textContent = Math.abs(t - seconds) < 1e-6 && seconds % labelStep === 0 ? seconds + "s" : "";
     ruler.appendChild(tick);
   }
   const playhead = document.createElement("div");
   playhead.className = "tlPlayhead";
   playhead.id = "tlPlayhead";
-  playhead.style.left = 140 + state.time * PPS + "px";
+  playhead.style.left = LABEL_W + state.time * pps + "px";
   ruler.appendChild(playhead);
   const scrubTo = (clientX) => {
     const rect = ruler.getBoundingClientRect();
-    const t = Math.max(0, Math.min(total, (clientX - rect.left - 140) / PPS));
+    const t = Math.max(0, Math.min(total, (clientX - rect.left - LABEL_W) / pps));
     state.time = t;
     studio.draw();
-    playhead.style.left = 140 + t * PPS + "px";
+    playhead.style.left = LABEL_W + t * pps + "px";
     $("timeLabel").textContent = t.toFixed(2) + "s / " + total.toFixed(2) + "s";
   };
   ruler.onpointerdown = (e) => {
@@ -107,16 +116,23 @@ export function renderTimeline(studio) {
     const el = document.createElement("div");
     el.className = "tlBeat" + (state.selectedBeat === info.beat.id ? " active" : "");
     el.dataset.beatId = info.beat.id;
-    el.style.left = 140 + info.start * PPS + "px";
-    el.style.width = Math.max(18, info.beat.duration * PPS) + "px";
+    el.style.left = LABEL_W + info.start * pps + "px";
+    el.style.width = Math.max(24, info.beat.duration * pps) + "px";
     el.textContent = info.beat.name || info.beat.id;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", "Beat " + (info.beat.name || info.beat.id) + ", " + info.beat.duration.toFixed(1) + " seconds");
     el.onclick = (e) => {
       if (e.target.classList.contains("tlTrim")) return;
       state.selectedBeat = info.beat.id;
       state.selectedScene = info.scene.id;
       state.selectedAction = null;
+      state.selectedActor = null;
       state.time = info.start;
       studio.refresh();
+    };
+    el.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
     };
     const trim = document.createElement("span");
     trim.className = "tlTrim right";
@@ -125,8 +141,8 @@ export function renderTimeline(studio) {
       const startX = e.clientX;
       const orig = info.beat.duration;
       const move = (ev) => {
-        info.beat.duration = Math.max(0.2, orig + (ev.clientX - startX) / PPS);
-        el.style.width = info.beat.duration * PPS + "px";
+        info.beat.duration = Math.max(0.2, orig + (ev.clientX - startX) / pps);
+        el.style.width = info.beat.duration * pps + "px";
         studio.draw();
       };
       const up = async () => {
@@ -166,9 +182,12 @@ export function renderTimeline(studio) {
         if (!first) continue;
         const chip = document.createElement("div");
         chip.className = "tlClip camera";
-        chip.style.left = 140 + first.start * PPS + "px";
-        chip.style.width = Math.max(24, (scene.transitionIn.duration || 0.6) * PPS) + "px";
+        chip.style.left = LABEL_W + first.start * pps + "px";
+        chip.style.width = Math.max(24, (scene.transitionIn.duration || 0.6) * pps) + "px";
         chip.textContent = "⇢ " + scene.transitionIn.type;
+        chip.tabIndex = 0;
+        chip.setAttribute("role", "button");
+        chip.setAttribute("aria-label", "Transition " + scene.transitionIn.type + " on " + (scene.name || scene.id));
         chip.onclick = () => {
           state.selectedBeat = first.beat.id;
           state.selectedScene = scene.id;
@@ -176,6 +195,10 @@ export function renderTimeline(studio) {
           state.inspectorFocus = "transition";
           studio.showTab("inspect");
           studio.refresh();
+          studio.revealInspector?.();
+        };
+        chip.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chip.click(); }
         };
         row.appendChild(chip);
       }
@@ -188,9 +211,18 @@ export function renderTimeline(studio) {
         clip.dataset.actionId = action.id;
         const start = action.start || 0;
         const dur = action.duration || Math.max(0.3, info.beat.duration - start);
-        clip.style.left = 140 + (info.start + start) * PPS + "px";
-        clip.style.width = Math.max(16, dur * PPS) + "px";
-        clip.textContent = clipLabel(action, state.project);
+        clip.style.left = LABEL_W + (info.start + start) * pps + "px";
+        clip.style.width = Math.max(24, dur * pps) + "px";
+        const label = clipLabel(action, state.project);
+        clip.textContent = label;
+        clip.title = label;
+        clip.tabIndex = 0;
+        clip.setAttribute("role", "button");
+        clip.setAttribute("aria-label", "Clip " + label + ", starts " + start.toFixed(2) + " seconds, lasts " + dur.toFixed(2) + " seconds");
+        clip.onkeydown = (e) => {
+          if (e.target !== clip) return;
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); studio.selectClip?.(action, info); }
+        };
         clip.onclick = (e) => {
           if (e.target.classList.contains("tlTrim")) return;
           studio.selectClip?.(action, info);
@@ -204,13 +236,13 @@ export function renderTimeline(studio) {
             const origStart = action.start || 0;
             const origDur = action.duration || dur;
             const move = (ev) => {
-              const dx = (ev.clientX - startX) / PPS;
+              const dx = (ev.clientX - startX) / pps;
               if (edge === "left") {
                 action.start = Math.max(0, origStart + dx);
                 action.duration = Math.max(0.1, origDur - dx);
               } else action.duration = Math.max(0.1, origDur + dx);
-              clip.style.left = 140 + (info.start + (action.start || 0)) * PPS + "px";
-              clip.style.width = Math.max(16, (action.duration || 0.3) * PPS) + "px";
+              clip.style.left = LABEL_W + (info.start + (action.start || 0)) * pps + "px";
+              clip.style.width = Math.max(24, (action.duration || 0.3) * pps) + "px";
               studio.draw();
             };
             const up = async () => {
@@ -234,10 +266,10 @@ export function renderTimeline(studio) {
           const origStart = action.start || 0;
           let moved = false;
           const move = (ev) => {
-            const dx = (ev.clientX - startX) / PPS;
+            const dx = (ev.clientX - startX) / pps;
             if (Math.abs(dx) > 0.02) moved = true;
             action.start = Math.max(0, origStart + dx);
-            clip.style.left = 140 + (info.start + action.start) * PPS + "px";
+            clip.style.left = LABEL_W + (info.start + action.start) * pps + "px";
             studio.draw();
           };
           const up = async () => {

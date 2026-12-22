@@ -153,3 +153,109 @@ test('reject invalid references and direct publication without mutating state', 
   call('publish', event, 404);
   assert.deepEqual(call('state'), before);
 });
+
+test('rich persistent character fields, reactions and performance direction survive restart', t => {
+  const { call, publish, restart } = fixture(t);
+  const profile = { name: 'May', bio: 'Pilot', personality: 'Bold and dramatic', emotion: 'Calm',
+    motivations: 'Keep the ferry running', ambitions: 'Buy the marina', quirks: 'Taps three times before speaking',
+    habits: 'Checks the tide chart', employment: 'Harbor pilot', skills: 'Navigation, negotiation',
+    family: 'Sister Jo', secrets: 'Owes the bank', reputation: 'Reliable in a storm', possessions: 'Brass compass',
+    preferences: 'Slow entrances, warm lighting', conflicts: 'Feud with the council', arcs: 'Earn the town trust',
+    appearance: 'Yellow coat', direction: 'Pause before answering', history: 'Grew up on the pier' };
+  call('characters', profile);
+  const proposal = call('events', { episodeId: 'a', witnesses: ['May'], summary: 'Saved the ferry',
+    reaction: { name: 'May', emotion: 'Proud', reputation: 'Town hero', possessions: 'Ferry keys', arcs: 'Choose between town and marina' } });
+  publish('a', 'rich-poll');
+  restart();
+  const read = call('performance?name=May');
+  assert.equal(read.current.bio, 'Pilot');
+  assert.equal(read.current.motivations, 'Keep the ferry running');
+  assert.equal(read.current.reputation, 'Town hero');
+  assert.equal(read.current.arcs, 'Choose between town and marina');
+  assert.equal(read.sources.reputation, proposal.id);
+  assert.equal(read.suggestion.pace, 'brisk');
+  assert.equal(read.suggestion.posture, 'open');
+  const knowledge = call('knowledge?name=May').events;
+  assert.equal(knowledge[0].reaction.possessions, 'Ferry keys');
+  call('characters', { name: 'May', secrets: '', conflicts: '' });
+  assert.equal(call('state').revision > 0, true);
+  assert.equal(call('context?names=May').characters[0].current.secrets, '');
+});
+
+test('revision conflicts and bounded undo protect universe history across restart', t => {
+  const { call, restart } = fixture(t);
+  const initial = call('state').revision;
+  call('characters', { name: 'May', bio: 'First' });
+  const first = call('state');
+  assert.equal(first.revision, initial + 1);
+  call('characters', { name: 'May', bio: 'Second', revision: first.revision });
+  const second = call('state');
+  assert.equal(second.revision, initial + 2);
+  call('characters', { name: 'May', bio: 'Stale', revision: first.revision }, 409);
+  call('characters', { name: 'May', bio: 'Stale', expectedRevision: initial }, 409);
+  const history = call('history');
+  assert.equal(history.history.length, 2);
+  assert.deepEqual(history.history.map(h => h.action), ['character.save', 'character.save']);
+  const undone = call('undo', { revision: second.revision, steps: 1 });
+  assert.equal(undone.revision, second.revision + 1);
+  assert.equal(call('state').characters[0].bio, 'First');
+  restart();
+  assert.equal(call('state').characters[0].bio, 'First');
+  assert.equal(call('state').revision, undone.revision);
+  call('relationships', { from: 'May', to: 'Jo', label: 'trusts' });
+  call('undo', { revision: call('state').revision, steps: 3 }, 409);
+  call('undo', { revision: call('state').revision, steps: 0 }, 400);
+  call('undo', { revision: call('state').revision, steps: 2 });
+  assert.equal(call('state').characters.find(c => c.name === 'May').bio, '');
+  assert.equal(call('state').relationships.length, 0);
+});
+
+test('agent context and analysis expose continuity without publishing drafts or leaking private reactions', t => {
+  const { call, publish } = fixture(t);
+  call('characters', { name: 'May', arcs: 'Find the missing topper', secrets: 'Hid the spoon' });
+  const proposed = call('events', { episodeId: 'a', witnesses: ['May'], summary: 'May confesses',
+    reaction: { name: 'May', emotion: 'Relieved' } });
+  let report = call('analysis');
+  assert.equal(report.counts.proposedEvents, 1);
+  assert.equal(report.pendingProposals.length, 1);
+  assert.ok(report.unresolved.some(u => u.name === 'May' && u.fields.arcs));
+  assert.ok(report.suggestions.length > 0);
+  const before = call('context?names=May');
+  assert.equal(before.characters[0].current.arcs, 'Find the missing topper');
+  assert.equal(before.proposedEvents[0].summary, 'May confesses');
+  assert.equal(before.knownEvents.May.length, 0);
+  publish('a', 'context-poll');
+  const after = call('context?names=May');
+  assert.equal(after.knownEvents.May.length, 1);
+  assert.equal(after.knownEvents.May[0].id, proposed.id);
+  assert.equal(after.characters[0].current.emotion, 'Relieved');
+  report = call('analysis');
+  assert.equal(report.counts.publishedEvents, 1);
+  assert.ok(report.publishedWithoutConsequence.some(e => e.id === proposed.id));
+  call('context?names=Nobody', undefined, 400);
+});
+
+
+test('world tags isolate independent fictional universes while preserving shared-cast queries', t => {
+  const { call, publish, restart } = fixture(t);
+  call('characters', { name: 'May', bio: 'Harbor pilot', world: 'lantern-bay' });
+  call('characters', { name: 'Jo', bio: 'Moose Crossing mayor', world: 'moose-crossing' });
+  call('relationships', { from: 'May', to: 'Jo', label: 'old friends', world: 'lantern-bay' });
+  const lbEvent = call('events', { episodeId: 'a', witnesses: ['May'], summary: 'Ferry launches', world: 'lantern-bay' });
+  const mcEvent = call('events', { episodeId: 'b', witnesses: ['Jo'], summary: 'Casino vote called', world: 'moose-crossing' });
+  assert.equal(lbEvent.world, 'lantern-bay');
+  assert.equal(mcEvent.world, 'moose-crossing');
+  const moose = call('state?world=moose-crossing');
+  assert.deepEqual(moose.characters.map(c => c.name), ['Jo']);
+  assert.equal(moose.events.length, 1);
+  assert.equal(moose.events[0].summary, 'Casino vote called');
+  assert.deepEqual(moose.relationships, []);
+  assert.deepEqual(moose.worlds.sort(), ['lantern-bay', 'moose-crossing']);
+  assert.equal(call('context?world=moose-crossing&names=Jo').knownEvents.Jo.length, 0);
+  publish('b', 'moose-poll');
+  restart();
+  assert.equal(call('state?world=moose-crossing').events[0].status, 'published');
+  assert.equal(call('state?world=lantern-bay').events[0].status, 'proposed');
+  call('world' in { world: 1 } ? 'characters' : 'characters', { name: 'Jo', world: 'Bad World', bio: 'x' }, 400);
+  call('context?world=bad%20world', undefined, 400);
+});

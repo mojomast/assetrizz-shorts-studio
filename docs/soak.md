@@ -34,7 +34,7 @@ If drawing fails, compare `playback.maxRafGapMs` and `hidden`. Long gaps in anim
 
 - [High Resolution Time Â§4](https://www.w3.org/TR/hr-time-3/#sec-performance) and [HTML animation frame processing](https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames): use monotonic `performance.now()` intervals within each process, never subtract raw Node and page timestamps. A callback is a rendering opportunity. The station still derives its position from wall time, including on visibility recovery.
 - [HTML Canvas 2D state](https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-iscontextlost): context loss can follow resource exhaustion. Show timed dialogue while lost, redraw on restoration, and retry thrown draw failures after 1, 2, 4 then 8 seconds (capped). Recovery does not erase measured gaps.
-- [RFC 8216 Â§6.2.3](https://www.rfc-editor.org/rfc/rfc8216#section-6.2.3): the live playlist update deadline is 1.5 times the target duration. Separately from canvas playback, `/api/hls/status` reports `publicationAgeMs` since the last segment was published and `stale` after 3 s for the 2 s target. Check `error` for an encoder failure. Previously published media remains available during retry; the next publication resets age. This is a late-update diagnostic, not a full HLS compliance check.
+- [RFC 8216 ?6.2.1](https://www.rfc-editor.org/rfc/rfc8216#section-6.2.1): the live playlist update deadline is 1.5 times the target duration after the previous version; ?6.2.2 requires a live window of at least three target durations. Separately from canvas playback, `/api/hls/status` reports `publicationAgeMs` since the last segment was published and `stale` after 3 s for the 2 s target. Check `error` for an encoder failure. Previously published media remains available during retry; the next publication resets age. The playlist advertises the latest eight segments and extends back toward the retained eighteen when short boundary segments would total under 6 s. This is a late-update diagnostic, not a full HLS compliance check.
 
 ## Historical local measurements (before separate draw instrumentation)
 
@@ -53,3 +53,28 @@ At `http://127.0.0.1:17896/`, revision 0, the accelerated check passed **311,700
 | Field Notes | 82 | 81 | 9 | 2 |
 
 All 239 within-station sample pairs had different pixels. The sampler catches up after delays, so the sample count does not imply even spacing. `maxStaticMs` includes the interval up to the next detected change, including time without observations. The gap neither confirms a freeze nor rules one out.
+
+## Fresh-machine Windows browser playout run ? 2026-12-22
+
+Candidate commit `54d6912` (browser playout code unchanged by the later HLS-only edits), Node 26.8.1, Windows 11, Chromium 161.0.8219.4 (workspace-local headless shell), isolated `DATA_DIR=data/soak-baseline`, operator port 18920 and viewer port 18921. No provider keys, no external stream.
+
+```powershell
+node scripts/soak.mjs http://127.0.0.1:18921/ 300
+```
+
+- Accelerated seven-day schedule sweep: **85,109 slots across 10 enabled stations**, plus **8,490 slots** on the separate 35-episode in-memory playlist.
+- Real browser playout: **300.220 s**, three stations (Harbor One ? Signal News ? Field Notes), two channel switches.
+- Continuity: `samplingOK: true`, `drawingOK: true`, max Node/page sample gap **560 ms**, worst-gap evaluation 2 ms, readback 1 ms (limit 2 s).
+- Playback: **6,007 successful draws**, 0 hidden periods, 0 context losses, max draw gap **64 ms**, max animation-frame gap **30 ms**.
+- Station segments: Harbor One 198 samples / 197 pixel changes / 21 dialogue changes / 2 progress wraps; Signal News 197 / 196 / 18 / 2; Field Notes 199 / 198 / 18 / 1. Maximum static interval 521 ms. Page exceptions / HTTP errors: **none**.
+- Scope: clocked browser playout only (not HLS transport, audio continuity or 24 hours). Other worktrees were running concurrently, but this run passed. This supersedes the older failing trials as current-machine evidence while historical failures remain documented above for context.
+
+## One-hour detached browser playout run — 2026-12-22 (Wave 2)
+
+Isolated detached processes on `DATA_DIR=data/soak-long-3`, operator port 18950, viewer port 18951, started 07:33:53 local for 3,600 s. Log: `cache/soak-long-3-3600.log` (gitignored); server stopped after completion.
+
+- Elapsed **3,600,337 ms** (60.0 min), `samplingOK: true`, `drawingOK: true`, **errors: []**.
+- **72,012 draws**, 0 hidden periods, 0 context losses; max draw gap **75 ms**, max RAF gap **64 ms**; max Node/page sample gap **570 ms**.
+- Three station segments (Harbor One, Signal News, Field Notes): 2,366–2,372 samples each, 2,365–2,371 pixel changes, 224–243 dialogue changes, 16–17 progress wraps, max static **521 ms**.
+- Initial accelerated schedule sweep: 10 stations, 85,109 slots, 35 mixed episodes / 8,490 slots.
+- Scope: clocked browser playout only; not HLS transport, audio continuity or 24 hours. A 24-hour soak remains an open acceptance item.

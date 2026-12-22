@@ -1,0 +1,168 @@
+{
+  "id": "library-moose-crossing",
+  "note": "Reusable published resources owned by the Moose Crossing pack, in addition to the 20 scene blueprints generated from world/locations.json and the 9 station graphics packages from station/graphics.json.",
+  "items": [
+    {
+      "id": "mc-gfx-decision-week-promo",
+      "version": "1.0.0",
+      "type": "graphics",
+      "name": "CKMC 9 Decision Week Promo Cards",
+      "description": "Three-card Decision Week station promo package: bumper, casino coming-up and the Bug Report weather card.",
+      "tags": ["moose-crossing", "graphics", "promo", "decision-week"],
+      "data": {
+        "cues": [
+          {"type": "bumper", "start": 0, "duration": 4, "title": "CKMC 9", "detail": "Decision Week • The Little Signal That Could"},
+          {"type": "coming-up", "start": 4, "duration": 5, "title": "CASINO NIGHT", "detail": "Friday 8:00 • Legion Branch 92 • Your vote decides"},
+          {"type": "weather", "start": 9, "duration": 5, "title": "THE BUG REPORT", "detail": "Blackflies: none yet. Enjoy it.", "celsius": -24}
+        ]
+      },
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    },
+    {
+      "id": "mc-gfx-signoff-standby",
+      "version": "1.0.0",
+      "type": "graphics",
+      "name": "CKMC 9 Sign-Off & Standby Cards",
+      "description": "Standby, sign-off and closedown card package for the end of the CKMC 9 broadcast day.",
+      "tags": ["moose-crossing", "graphics", "fallback", "sign-off"],
+      "data": {
+        "cues": [
+          {"type": "standby", "start": 0, "duration": 8, "title": "TECHNICAL DIFFICULTIES", "detail": "Please stand by • CKMC 9 will return"},
+          {"type": "bumper", "start": 8, "duration": 4, "title": "CKMC 9", "detail": "The Little Signal That Could"},
+          {"type": "standby", "start": 12, "duration": 8, "title": "GOOD NIGHT, MOOSE CROSSING", "detail": "CKMC-TV Channel 9 signs off at 12:05 a.m."},
+          {"type": "clock", "start": 20, "duration": 8, "title": "CLOSEDOWN", "detail": "Test pattern until 6:00 a.m."}
+        ]
+      },
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    },
+    {
+      "id": "mc-cam-diner-booth-two-shot",
+      "version": "1.0.0",
+      "type": "camera",
+      "name": "Diner Booth Two-Shot (Fern & Sabine)",
+      "description": "Reusable tight two-shot framing for the Tab Book conversation at the Prospector's Rest counter.",
+      "tags": ["moose-crossing", "camera", "two-shot", "diner"],
+      "data": {"shot": "auto", "zoom": 1.42, "focus": ["fern", "sabine"]},
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    },
+    {
+      "id": "mc-cam-legion-wide",
+      "version": "1.0.0",
+      "type": "camera",
+      "name": "Legion Hall Wide",
+      "description": "Wide establishing framing for Legion Branch 92 debate and casino nights.",
+      "tags": ["moose-crossing", "camera", "wide", "legion"],
+      "data": {"shot": "wide", "zoom": 1, "focus": []},
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    },
+    {
+      "id": "mc-motion-pie-dome-tap",
+      "version": "1.0.0",
+      "type": "motion",
+      "name": "Pie Dome Tap (Fern)",
+      "description": "Fern's signature double tap on the pie dome: a short right-hand reach and two small downward taps.",
+      "tags": ["moose-crossing", "motion", "fern", "diner"],
+      "data": {
+        "id": "mc-motion-pie-dome-tap",
+        "name": "Pie dome tap",
+        "duration": 1.5,
+        "loop": false,
+        "keys": [
+          {"at": 0, "ease": "smooth", "head_angle": 0, "right_wrist": [0, 0]},
+          {"at": 0.3, "ease": "smooth", "head_angle": 3, "right_wrist": [-10, -130]},
+          {"at": 0.5, "ease": "smooth", "head_angle": -1, "right_wrist": [-4, -40]},
+          {"at": 0.7, "ease": "smooth", "head_angle": 2, "right_wrist": [-8, -120]},
+          {"at": 0.88, "ease": "smooth", "head_angle": 0, "right_wrist": [-4, -50]},
+          {"at": 1, "ease": "smooth", "head_angle": 0, "right_wrist": [0, 0]}
+        ]
+      },
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    },
+    {
+      "id": "mc-motion-bell-ring",
+      "version": "1.0.0",
+      "type": "motion",
+      "name": "Steward's Bell Ring (Marcel)",
+      "description": "A brisk right-hand shake for Marcel Gagnon's little Legion bell.",
+      "tags": ["moose-crossing", "motion", "marcel", "legion"],
+      "data": {
+        "id": "mc-motion-bell-ring",
+        "name": "Steward's bell ring",
+        "duration": 1.2,
+        "loop": false,
+        "keys": [
+          {"at": 0, "ease": "smooth", "head_angle": 0, "right_wrist": [0, 0]},
+          {"at": 0.25, "ease": "smooth", "head_angle": -3, "right_wrist": [-30, -180]},
+          {"at": 0.45, "ease": "smooth", "head_angle": 2, "right_wrist": [22, -170]},
+          {"at": 0.65, "ease": "smooth", "head_angle": -2, "right_wrist": [-26, -176]},
+          {"at": 0.85, "ease": "smooth", "head_angle": 1, "right_wrist": [18, -168]},
+          {"at": 1, "ease": "smooth", "head_angle": 0, "right_wrist": [0, 0]}
+        ]
+      },
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    },
+    {
+      "id": "mc-ref-decision-week-glossary",
+      "version": "1.0.0",
+      "type": "other",
+      "name": "Decision Week Glossary & Tone Rules",
+      "description": "Reference card for writers: local terms, the 1994 broadcast week, and tone rules for Moose Crossing.",
+      "tags": ["moose-crossing", "reference", "writers-room"],
+      "data": {
+        "fictional": true,
+        "broadcastWeek": "Monday 28 February – Sunday 6 March 1994",
+        "terms": [
+          {"term": "the Nine", "meaning": "Shaft No. 9 and its mine; also the 1974 team and any collective effort."},
+          {"term": "the Crossing", "meaning": "The town itself, or specifically the Nine Bridge."},
+          {"term": "the Tin Cathedral", "meaning": "Moose Crossing Memorial Arena, built 1961."},
+          {"term": "the Branch", "meaning": "Royal Canadian Legion Branch 92."},
+          {"term": "coffee row", "meaning": "The counter at the Prospector's Rest; the town's informal council."},
+          {"term": "the Accord Booth", "meaning": "Booth 3 at the Prospector's Rest, where the 1978 Diner Accord was signed on a napkin."},
+          {"term": "the Tab Book", "meaning": "Fern Tremblay's handwritten ledger of meals fed on credit."},
+          {"term": "the little signal", "meaning": "CKMC-TV Channel 9, 500 watts."}
+        ],
+        "toneRules": [
+          "The town is never the punchline; the joke is specific behaviour.",
+          "Non-human rigs are ordinary residents with jobs, not gags.",
+          "Money is tight and treated honestly.",
+          "No real brands, broadcasters, teams, politicians or living people."
+        ]
+      },
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    },
+    {
+      "id": "mc-ref-broadcast-day",
+      "version": "1.0.0",
+      "type": "other",
+      "name": "CKMC 9 Broadcast Day Reference",
+      "description": "Sign-on, sign-off, fallback and playlist policy reference for the CKMC 9 weekly schedule.",
+      "tags": ["moose-crossing", "reference", "schedule", "station"],
+      "data": {
+        "stationId": "ckmc-9",
+        "timeZone": "America/Toronto",
+        "signOn": "06:00",
+        "signOff": "00:05",
+        "overnightStandby": "00:06",
+        "fallbackPolicy": "Gaps between scheduled dayparts play the station playlist default loop. Sign-off and standby cards are scheduled fallbacks at 00:05 and 00:06. The storm card is held for technical pre-emption.",
+        "followUpPolicy": "Friday 21:05 America/Toronto is reserved for the winning Morning After follow-up via a one-off programming override added after the interactive decision closes."
+      },
+      "dependencies": [],
+      "provenance": {"source": "Moose Crossing production pack", "pack": "moose-crossing", "file": "library/resources.json"},
+      "license": "MIT"
+    }
+  ]
+}

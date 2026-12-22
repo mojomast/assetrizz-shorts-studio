@@ -4,6 +4,7 @@ import { cameraAt } from './tv-camera.mjs';
 import { drawPresenter } from './tv-art.mjs';
 import { drawRigSeat, rigGeometry } from './tv-rigs.mjs';
 import { drawLocation, drawProp } from './scenery.mjs';
+import { drawVectorBackdrop } from '../../lib/vector-art.mjs';
 
 const radians = Math.PI / 180;
 const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
@@ -40,21 +41,29 @@ export function stageAt(episode,line,t) {
       id:actor.id,actor,seat,active:actor===speaker,selected,moving:moving(p,t),
       geometry:actor.rig?rigGeometry(episode,seat):null,
       x:p.x,y:p.y,z:p.z??p.y,rotation:p.rotation??0,
-      flip:p.flip??actor.rig?.flip??false,scale:(p.scale??1)*(actor.rig?.scale??1)
+      flip:p.flip??actor.rig?.flip??false,scale:(p.scale??1)*(actor.rig?.scale??1),
+      place:placement
     });
   }
-  const items=[...visible.values()];
+  const actorItems=[...visible.values()];
+  const items=[...actorItems];
+  const propItems=[];
   for(const prop of scene.props??[]){
     const owner=visible.get(prop.ownerId);
     if(prop.ownerId&&!owner)continue;
     const p=position(prop,t);
     if(!p)continue;
     const {x,y}=owner?world(owner,p.x,p.y):p;
-    items.push({id:p.id,prop:p,x,y,z:p.z??owner?.z??y,
+    const item={id:p.id,prop:p,x,y,z:p.z??owner?.z??y,
       scale:(p.scale??1)*(owner?.scale??1),flip:!!p.flip!==!!owner?.flip,
-      rotation:(owner?.rotation??0)+(owner?.flip?-1:1)*(p.rotation??0)});
+      rotation:(owner?.rotation??0)+(owner?.flip?-1:1)*(p.rotation??0)};
+    propItems.push(item);
+    items.push(item);
   }
-  return {scene,speaker,items:items.sort((a,b)=>a.z-b.z)};
+  // `world` is additive context for the performance layer (gaze/contact
+  // targets). Items, ordering and camera silhouettes are unchanged.
+  const stageWorld={actors:actorItems,props:propItems,speakerId:speaker?.id??null};
+  return {scene,speaker,items:items.sort((a,b)=>a.z-b.z),world:stageWorld};
 }
 
 // Approximate silhouettes for blocking; no camera feedback from blinking or gestures.
@@ -76,7 +85,7 @@ export function stageCamera(items,line,progress=0) {
 
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
   for(const item of targets){
-    const [width,height]=item.actor?[226,390]:(sizes.get(item.prop.kind)??[180,180]);
+    const [width,height]=item.actor?[226,390]:(item.prop.kind==='vector'&&item.prop.art?[item.prop.art.width,item.prop.art.height]:(sizes.get(item.prop.kind)??[180,180]));
     const low=item.actor?(item.geometry?.faceY??-303)+112:0;
     for(const x of [-width/2,width/2])for(const y of [-height,low]){
       const p=world(item,x,y);
@@ -99,7 +108,7 @@ export function stageCamera(items,line,progress=0) {
 }
 
 export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,t}) {
-  const {scene,items,speaker}=stageAt(episode,line,t);
+  const {scene,items,speaker,world}=stageAt(episode,line,t);
   const {x,y,zoom}=stageCamera(items,line,progress);
   ctx.save();
   ctx.translate(640,360);
@@ -108,6 +117,7 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
   ctx.save();
   drawLocation(ctx,scene.location,scene.lighting??'day',t);
   ctx.restore();
+  if(scene.backdrop)drawVectorBackdrop(ctx,scene.backdrop,t);
   for(const item of items){
     const radius=(item.actor?550:850)*item.scale;
     if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;
@@ -123,7 +133,7 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
     ctx.scale(item.flip?-item.scale:item.scale,item.scale);
     if(item.prop){
       drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false},t);
-    }else if(!drawRigSeat(ctx,episode,item.seat,line,progress,t,item)){
+    }else if(!drawRigSeat(ctx,episode,item.seat,line,progress,t,item,world)){
       const motion=episode.motions?.find(m=>m.id===item.selected);
       drawPresenter(ctx,episode.kind,item,line,progress,t,motion&&sampleMotion(motion,line.duration*progress));
     }

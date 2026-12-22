@@ -1,0 +1,31 @@
+{
+  "id": "sabine", "actorId": "sabine", "name": "Sabine Ouellette", "age": 42, "pronouns": "she/her",
+  "role": "Branch manager, Northern Pines Regional Savings & Credit Union — Moose Crossing Branch", "businessId": "biz-north-pines", "residence": "A tidy bungalow on Maple Street with Tyler and a growing stack of unopened bank circulars",
+  "family": ["Son: Tyler Ouellette (17)", "Father-in-law: Danny 'Sawdust' Ouellette (the 1974 hero; lives in Granton)", "Late husband: Luc Ouellette (died 1989)"],
+  "voice": {
+    "register": "Patient banker's diplomacy, with a dry humour that slips out when the door is closed.",
+    "rhythm": "Lets a silence sit, then names the number plainly; never raises her voice.",
+    "lexicon": ["Let's look at the numbers", "I can't lend on a handshake, Fern", "the board has a view", "what's the collateral?", "we'll figure it out", "mon Dieu"],
+    "neverSays": ["'it's just business'", "'yes' without conditions", "'your son told me'"],
+    "sample": ["Fern, I can't lend on a handshake. I don't care whose handshake it was. Bring me the Tab Book and let's look at the numbers."]
+  },
+  "traits": ["composed", "practical", "private", "kind", "conflicted", "protective"],
+  "personality": "The Credit Union's calm centre: Sabine Ouellette can say 'no' so gently that people thank her for it. She is raising a teenager alone, managing a branch squeezed between a regional board in Granton and neighbours who need loans, and quietly bending rules to keep Main Street alive.",
+  "bio": "Sabine Ouellette has managed the Moose Crossing branch of Northern Pines Regional Savings & Credit Union since 1990. She is the widow of Luc Ouellette, daughter-in-law of the legendary Danny 'Sawdust' Ouellette, and mother of Miners captain Tyler Ouellette. Every loan in town passes her desk: the diner's line of credit, the arena roof fund, Gord Belanger's ballooning lot mortgage and Chandler Voss's proposal for the Antler Lodge.",
+  "goals": "Keep the branch solvent and her job secure; decide whether to cap the diner's line of credit as the board demands or keep covering Fern's overdraft; get Tyler through his final junior season and into a good college or junior A program.",
+  "motivations": ["A bank in a small town is a promise, not a spreadsheet", "Numbers tell the truth before people do", "Tyler deserves a future he chooses, not one he inherits"],
+  "fears": ["The regional board auditing her branch and finding the personal transfers she made to cover the diner", "Tyler leaving for Granton and getting hurt", "Being the person who has to say no to Fern"],
+  "secrets": ["Since December 1993 she has quietly covered part of the diner's overdraft from her own savings.", "Has been told by the regional board to cap Fern's credit line and to 'stop character lending'.", "Knows Tyler has a tryout invitation from Granton even though he hasn't told her; she found the letter in his duffel."],
+  "habits": ["Straightens the calculator tape into a neat coil", "Quotes interest rates with a smile", "Locks the vault twice before leaving", "Turns her coffee cup handle to exactly 4 o'clock"],
+  "appearance": "Quarter-zip sweater, black cargo trousers, brown knee boots, gold round wireframes, a retractable badge reel and a vintage calculator in her right hand; hair pinned back.",
+  "history": "Born in Granton in 1951; moved to Moose Crossing in 1973 when she married Luc Ouellette. Worked as a teller, then assistant manager, then branch manager in 1990. Luc died in a highway accident in 1989; she has raised Tyler alone since. In 1993 she approved the diner's credit line against her better judgment and has been quietly making up the shortfall ever since.",
+  "direction": "Composed and careful under pressure. She will be polite to Chandler Voss in public and immovable in private; her crisis arrives when the board audit and Fern's loan come to a head during Decision Week.",
+  "emotion": "composed, careful, quietly stretched", "gesture": "nod",
+  "wardrobe": {
+    "rigBase": "rigchar_003_plussize_academic", "rigBaseIndex": 2,
+    "rig": {"base": "rigchar_003_plussize_academic", "fullBody": true, "clothing": {"top": "top_exp_quarter_zip_sweater_plus-size", "bottom": "bottom_exp_black_cargo_plus-size", "shoes": "shoes_exp2_knee_boots_brown_plus-size"}, "accessories": {"eyes": "gold_round_wireframes_eyes", "neck_acc": "retractable_badge_reel_neck_acc", "right_hand_prop": "exp2_vintage_calculator_right_hand_prop"}},
+    "description": "Branch manager: quarter-zip sweater, black cargo trousers, brown knee boots, gold round wireframes, badge reel, calculator in hand."
+  },
+  "storylines": ["story-main-street", "story-casino-question", "story-arena-roof"],
+  "signatureCues": ["calculator tape", "the vault double-lock", "silence before the number"]
+}

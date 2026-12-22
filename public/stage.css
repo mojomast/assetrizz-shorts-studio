@@ -93,6 +93,8 @@ article section { margin-top: 14px }
   section, .bar { padding: 10px }
   output { font-size: 10px }
   #revision { margin-left: auto }
+  #lines { flex-wrap: wrap; overflow-x: visible; row-gap: 6px }
+  #lines button { flex: 1 1 140px; width: auto; max-width: 100% }
 }
 @media(max-width:460px) {
   .desk > aside:first-child { display: block }

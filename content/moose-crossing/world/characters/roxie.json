@@ -1,0 +1,31 @@
+{
+  "id": "roxie", "actorId": "roxie", "name": "Roxanne 'Roxie' Delacroix", "age": 38, "pronouns": "she/her",
+  "role": "Anchor and reporter, CKMC News at Six; host of Under the Headframe", "businessId": "biz-ckmc", "residence": "A rented house on Kettle Lake Road with a wood stove and a fax machine she shares with the station",
+  "family": ["Mother: Gisèle Delacroix (retired nurse in Moose Crossing)", "Father: Henri Delacroix (retired rail signalman, lives in Granton)", "Sister: Chantal (Granton)"],
+  "voice": {
+    "register": "Crisp anchor diction on camera; off-air fast, wry and prosecutorial.",
+    "rhythm": "Question, follow-up, small silence; writes her questions on the back of bingo cards.",
+    "lexicon": ["Sources say — and by sources I mean the waitress at the diner", "Let's get this straight", "one more time for the cheap seats", "on the record", "merci, bonsoir"],
+    "neverSays": ["'allegedly' without a second question", "'trust me'", "'we'll see'"],
+    "sample": ["You can call it an act of God on the record, Councillor. Off the record, who chained the bulkhead open?"]
+  },
+  "traits": ["curious", "tenacious", "elegant", "impatient", "principled", "ambitious"],
+  "personality": "A small-market anchor with big-market instincts who still believes a local station can change what a town knows about itself. Polished on air, relentless off it, and quietly tired of being the most prepared person in every room.",
+  "bio": "Roxie Delacroix anchors CKMC News at Six and hosts the station's documentary strand, Under the Headframe. She came north from Granton in 1987 after a journalism diploma and a year of community radio, and has spent seven years turning a 500-watt station into a place where people answer hard questions. In January 1994 she filed the access-to-information request that confirmed the 1966 Level Seven Report existed.",
+  "goals": "Get the Level Seven Report on air before Monday's council vote; hold the powerful to account without burning her sources; decide whether to stay at CKMC or take the anchor job waiting at CHGT-TV 5 in Granton.",
+  "motivations": ["A town that knows its own history can't be sold a story", "She is the only reporter in 200 km who files freedom-of-information requests", "She wants to leave, and she wants to be asked to stay"],
+  "fears": ["Becoming a lifer who never left", "A source getting hurt because she pushed too early", "That the Granton job is just a bigger desk and the same compromises"],
+  "secrets": ["Has a standing offer to co-anchor the morning show at CHGT-TV 5 in Granton; her demo tape is in Doreen's desk drawer.", "Aileen Flett is her source on the report; only they two and Odette know.", "She has already drafted the opening lines of a farewell on-air editorial, just in case."],
+  "habits": ["Clicks a pen before every question", "Pushes her glasses up her nose", "Rehearses sign-offs in the newsroom mirror", "Keeps bingo cards in her coat pocket for notes"],
+  "appearance": "Tweed blazer over a dark top, plaid midi skirt, low block heels that she changes out of for the snow, cat-eye glasses, a single strand of pearls and a cassette recorder always within reach.",
+  "history": "Born 1956 in Granton; moved to Moose Crossing in 1987 to anchor the six o'clock news on a station with 7 staff. Won a fictional northern community journalism award in 1991 for a series on housing. Anchored live coverage of every Miners home opener since 1988. In January 1994 her request confirmed the sealed 1966 report existed; in February a box of the late mine manager's papers reached Aileen Flett through a donation bin.",
+  "direction": "On the scent of the biggest story of her career, aware that it could save CKMC or blow up the mine review. She is pushing Aileen and Hank for documents while being courted by Doreen to stay and by Granton to leave.",
+  "emotion": "focused, electrically impatient", "gesture": "point",
+  "wardrobe": {
+    "rigBase": "rigchar_001_average_workwear", "rigBaseIndex": 0,
+    "rig": {"base": "rigchar_001_average_workwear", "fullBody": true, "clothing": {"top": "top_tweed_blazer_average", "bottom": "bottom_exp_plaid_midi_skirt_average", "shoes": "shoes_exp_block_heels_average"}, "accessories": {"eyes": "cat_eye_glasses_eyes", "neck_acc": "pearl_strand_necklace_neck_acc", "left_hand_prop": "cassette_tape_left_hand_prop"}},
+    "description": "Reporter's uniform: tweed blazer, plaid midi skirt, block heels, cat-eye glasses, pearls, cassette recorder in hand."
+  },
+  "storylines": ["story-line-seven", "story-ckmc-survival", "story-casino-question"],
+  "signatureCues": ["pen click", "bingo-card notes", "the cassette tape"]
+}

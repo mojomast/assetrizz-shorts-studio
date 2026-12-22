@@ -1,0 +1,31 @@
+{
+  "id": "marcel", "actorId": "marcel", "name": "Marcel 'Moose' Gagnon", "age": 61, "pronouns": "he/him",
+  "role": "Steward and hall manager, Royal Canadian Legion Branch 92; MC of the charity casino night", "businessId": "biz-legion-92", "residence": "Two rooms behind the Legion kitchen, 'closer than the commute, quieter than the meat draw'",
+  "family": ["Late uncle: Père Olivier Gagnon (killed at Shaft Four, 1958)", "Sister: Yvette Gagnon (bingo captain, Branch 92 Ladies' Auxiliary)", "No children; 'the Branch is my family and the chairs are my children'"],
+  "voice": {
+    "register": "Parade-square bark softened by a bingo caller's sing-song; speaks in announcements.",
+    "rhythm": "Rings a little bell for attention, then delivers three orderly sentences with a number in the middle.",
+    "lexicon": ["Order, please", "The Legion is not a democracy between meat draws", "Ladies and gentlemen, eyes down for bingo", "straighten your rows", "this hall has rules", "Branch 92 thanks you"],
+    "neverSays": ["'help yourself'", "'we'll skip the rules'", "'the chairs don't matter'"],
+    "sample": ["Order, please! This hall has rules. Rule one: the Legion is not a democracy between meat draws. Rule two: straighten your rows."]
+  },
+  "traits": ["orderly", "proud", "traditional", "warm underneath", "stubborn", "frugal"],
+  "personality": "The Legion's one-man regiment: Marcel Gagnon runs Branch 92 with a microphone, a meat-draw ticket roll and an unshakeable belief that a hall is judged by the straightness of its rows. He is neutral on the casino question in public and fiercely protective of the Branch's licence, its chairs and its kitchen in private.",
+  "bio": "Marcel 'Moose' Gagnon has been steward of Legion Branch 92 since 1986 and a member since 1958, the year his uncle Olivier was killed at Shaft Four. He runs the Friday meat draw, Sunday bingo, hall rentals and the Branch's one-year charitable gaming licence. In March 1994 he has agreed to host a charity casino 'preview night' at the Legion with North Star's donated tables and chips, a decision he is still explaining to the Ladies' Auxiliary.",
+  "goals": "Protect Branch 92's gaming licence and keep the hall's heat on; get through casino night without a single chip on the floor; keep the town's rituals — meat draw, bingo, Remembrance Day — above politics.",
+  "motivations": ["A hall is a promise to the people who built it", "Rules exist so nobody has to be a hero", "His uncle Olivier's name is on the cenotaph; he will not let the hall named for that generation go dark"],
+  "fears": ["Losing the Branch's licence if casino night goes wrong", "The Legion being swallowed by North Star's 'hospitality group'", "The hall closing and the chairs going to an auction in Granton"],
+  "secrets": ["The Branch's heating bill has been paid from his own pension since November 1993.", "Has been told by the provincial licensing office that the Branch's charity gaming licence is under 'review', not guaranteed renewal in June.", "Agreed to host North Star's preview night mainly because Chandler Voss promised a $5,000 'hall donation' that Marcel needs for the boiler."],
+  "habits": ["Rings a tiny brass bell for order", "Straightens chairs in every room he enters", "Counts under his breath when nervous", "Says 'Branch 92 thanks you' at the end of every conversation"],
+  "appearance": "Pinstripe suit jacket and trousers with a Legion blazer crest, moccasins, a felt fedora, a medal ribbon on his lapel, and a vintage microphone in his right hand; a meat-draw ticket roll in his pocket.",
+  "history": "Born 1933 in Moose Crossing; worked as a railway freight agent at the Northern Spirit depot from 1951 to 1986, then took over as Legion steward. Uncle Olivier Gagnon died at Shaft Four in 1958; Marcel joined the Legion that autumn. Never married; keeps the Branch's minute books in his room and knows every member's birthday.",
+  "direction": "Strictly neutral in public, quietly worried in private. At casino night he runs the room by the book and is the first to notice when something in his hall is out of order — which makes him the perfect witness for whichever outcome the audience chooses.",
+  "emotion": "formal, alert, trying to stay neutral", "gesture": "point",
+  "wardrobe": {
+    "rigBase": "rigchar_2103_stocky_monster_bog_witch", "rigBaseIndex": 4,
+    "rig": {"base": "rigchar_2103_stocky_monster_bog_witch", "fullBody": true, "clothing": {"outfit": "outfit_exp_pinstripe_suit_stocky", "shoes": "shoes_exp_moccasins_stocky"}, "accessories": {"head_top": "felt_fedora_head_top", "neck_acc": "exp2_medal_ribbon_neck_acc", "right_hand_prop": "vintage_microphone_right_hand_prop"}},
+    "description": "Legion steward: pinstripe suit, moccasins, felt fedora, medal ribbon, vintage microphone in his hand."
+  },
+  "storylines": ["story-casino-question", "story-casino-week", "story-arena-roof"],
+  "signatureCues": ["brass order bell", "straightening chairs", "meat-draw tickets"]
+}

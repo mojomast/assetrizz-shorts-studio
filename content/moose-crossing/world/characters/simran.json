@@ -1,0 +1,31 @@
+{
+  "id": "simran", "actorId": "simran", "name": "Simran 'Sim' Grewal", "age": 26, "pronouns": "she/her",
+  "role": "Video journalist and roving reporter, CKMC-TV Channel 9; host of Swap & Shop", "businessId": "biz-ckmc", "residence": "A rented room on Main Street above the pharmacy, five minutes from the studio and ten from the diner",
+  "family": ["Parents: Harjit and Manjit Grewal (run a hardware wholesaler in Granton)", "Older sister: Jasleen (accountant in Toronto)", "Partner: Lorraine Chénier (dating quietly since November 1993)"],
+  "voice": {
+    "register": "Bright, quick, curious; a young reporter who asks the question adults are too polite to ask.",
+    "rhythm": "One part enthusiasm, one part mischief; ends hard questions with a quick 'thank you!'",
+    "lexicon": ["Quick question", "for the folks watching at home", "sorry, one more thing", "can I get that on tape?", "that's going in Swap & Shop", "oh, that's good"],
+    "neverSays": ["'no comment'", "'I didn't ask'", "'boring'"],
+    "sample": ["Quick question, Councillor: if the casino pays for the roof, who pays for the people the casino hurts? Sorry — one more thing."]
+  },
+  "traits": ["curious", "fearless", "warm", "sharp", "ambitious", "a little messy"],
+  "personality": "The station's one-person video department and its most natural interviewer. Sim Grewal can get a quote out of a snowplow driver, a secret out of a councillor and a smile out of Roland Boudreau, usually before the coffee gets cold. She is greener than Roxie and twice as nosy.",
+  "bio": "Sim Grewal joined CKMC-TV in 1992 after a broadcasting course in Granton, drawn north by the chance to do every job in a newsroom at once. She shoots, edits, books, writes and hosts Swap & Shop, and fills in on weather and sports. She met Lorraine Chénier at a winter carnival mixer in November 1993; they have been dating quietly ever since, which in Moose Crossing means everyone suspects and nobody says.",
+  "goals": "Land a real investigative story before Roxie leaves (if she leaves); get the station's transmitter paid off so nobody loses their job; be brave enough to bring Lorraine to the Legion as her date.",
+  "motivations": ["Every good story starts with somebody not being asked the right question", "She loves Moose Crossing and refuses to treat it like a stepping stone", "Lorraine makes her want to put down roots"],
+  "fears": ["Being seen as the junior who only does Swap & Shop", "The station closing and having to move back in with her parents in Granton", "Hurt feelings if her relationship with Lorraine becomes town gossip"],
+  "secrets": ["Knows about Doreen's transmitter arrears because she opened the wrong envelope at the front desk by accident.", "Tipped Aileen off that the 1966 council minutes mention a sealed report; the two of them trade archive facts over coffee.", "Lorraine and Sim have a standing Thursday-night dinner at the diner that Fern protects from walk-ins."],
+  "habits": ["Puts the camcorder on her shoulder before asking a question", "Says 'quick question' before a long one", "Snacks on diner toast while editing", "Straightens her beanie before every stand-up"],
+  "appearance": "Fair Isle sweater, wide-leg jeans, black Chelsea boots, a forest-green pom beanie, a vintage camera strap around her neck and a video camcorder in her left hand; a tape label stuck to her sleeve.",
+  "history": "Born in Granton in 1967; grew up helping at her parents' hardware wholesale. Graduated from a broadcasting program in 1989; worked two years at a Granton radio station before CKMC hired her in 1992. Since then she has produced over 200 episodes of Swap & Shop and talked her way into the 1993 plebiscite count room.",
+  "direction": "Upbeat, nosy and increasingly certain that the big story of her career is happening this week. She will push for the follow-up interviews that make the difference and will stand up for Lorraine when it counts.",
+  "emotion": "curious, upbeat, a little nervous", "gesture": "wave",
+  "wardrobe": {
+    "rigBase": "rigchar_2202_petite_alien_cyclops", "rigBaseIndex": 5,
+    "rig": {"base": "rigchar_2202_petite_alien_cyclops", "fullBody": true, "clothing": {"top": "top_exp_fair_isle_sweater_petite", "bottom": "bottom_exp_wide_leg_jeans_petite", "shoes": "shoes_exp_chelsea_boots_black_petite"}, "accessories": {"head_top": "forest_pom_beanie_head_top", "neck_acc": "vintage_camera_strap_neck_acc", "left_hand_prop": "video_camcorder_left_hand_prop"}},
+    "description": "Video journalist: Fair Isle sweater, wide-leg jeans, black Chelsea boots, green pom beanie, vintage camera strap, video camcorder in hand."
+  },
+  "storylines": ["story-ckmc-survival", "story-clerk-and-camera", "story-line-seven"],
+  "signatureCues": ["camcorder on shoulder", "'quick question'", "tape label on sleeve"]
+}

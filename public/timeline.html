@@ -5,7 +5,7 @@
 <title>Episode timeline · Studio</title>
 <link rel="stylesheet" href="/timeline-editor.css">
 <script type="module" src="/timeline-editor.mjs"></script>
-<header><a href="/control.html">‹ Control room</a><h1>Episode timeline</h1><a id="stageLink" href="/stage.html">Stage</a><a id="libraryLink" href="/library.html">Library</a><span id="status" role="status">Loading episodes…</span></header>
+<header><a href="/control.html">‹ Control room</a><h1>Episode timeline</h1><a id="stageLink" href="/stage.html">Stage</a><a id="libraryLink" href="/library.html">Library</a><a id="directorLink" href="/director.html">Director</a><a id="scheduleLink" href="/control.html#programming">Schedule</a><span id="status" role="status">Loading episodes…</span></header>
 <main inert>
   <div class="bar project">
     <label>Episode <select id="episode"></select></label>
@@ -26,16 +26,18 @@
       <div class="bar"><label id="positionLabel">Position <input type="number" id="position" min="1" step="1"></label>
         <label>Start (s) <input type="number" id="start" min="0" step="0.1"></label>
         <label id="durationLabel">Duration (s) <input type="number" id="duration" step="0.1"></label>
-        <label id="nameLabel">Marker label <input id="name" maxlength="80"></label></div>
+        <label id="nameLabel">Marker label <input id="name" maxlength="80"></label>
+        <label id="cueTitleLabel">Graphic title <input id="cueTitle" maxlength="48"></label>
+        <label id="cueDetailLabel">Graphic detail <input id="cueDetail" maxlength="240"></label></div>
       <div class="bar"><button id="jump">Go to start</button><button id="duplicate">Duplicate</button><button id="remove">Delete</button></div>
       <p id="caption"></p>
     </section>
   </div>
   <section aria-label="Timeline" class="panel">
     <div class="bar tools"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
-      <button id="add">+ Marker</button><label><input type="checkbox" id="snap" checked> Snap</label>
+      <button id="add">+ Marker</button><button id="addCue">+ Graphic</button><button id="opening">Opening sequence</button><label><input type="checkbox" id="snap" checked> Snap</label>
       <label><input type="checkbox" id="ripple" checked> Ripple graphics &amp; markers</label>
-      <label class="zoom">Zoom <input type="range" id="zoom" min="0" max="100" value="68"></label><button id="fit">Fit</button></div>
+      <label class="zoom">Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label><button id="fit">Fit</button></div>
     <div class="grid">
       <div id="labels"><div>SECONDS</div>
         <label><input type="checkbox" data-lock="markers"> Lock markers</label>
@@ -49,4 +51,5 @@
     <footer>Drag the ruler to scrub, a clip to move, or its striped edge to trim. Use the inspector for precise edits. Space plays · M adds a marker · Ctrl/⌘ Z undoes.</footer>
   </section>
 </main>
+<script type="module" src="/coach.mjs"></script>
 </html>

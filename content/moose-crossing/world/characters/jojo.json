@@ -1,0 +1,31 @@
+{
+  "id": "jojo", "actorId": "jojo", "name": "Jojo Tremblay", "age": 23, "pronouns": "he/him",
+  "role": "Line cook and dishwasher, The Prospector's Rest Diner; aspiring radio host; co-host of The Morning After", "businessId": "biz-prospectors-rest", "residence": "A room above the diner with Fern, a twin bed and a wall of homemade cassette mixes",
+  "family": ["Aunt: Fern Tremblay (raised him from age 16)", "Mother: Lucille Tremblay (Fern's sister, in Granton)", "Cousin: none; 'Tyler is basically my little brother'"],
+  "voice": {
+    "register": "Fast, goofy, pop-culture-reference-heavy; flips into a smooth fake radio voice at the drop of a hat.",
+    "rhythm": "Riffs in threes, interrupts himself with a joke, lands on surprising sincerity.",
+    "lexicon": ["Big show, big show", "You're listening to the Crossing's only voice", "Fern's gonna kill me", "on the flip side", "for the folks at home", "chaud/devant (hot line, front)"],
+    "neverSays": ["'boring'", "'I'll stay in Moose Crossing forever' (out loud)", "'no requests'"],
+    "sample": ["You're listening to the Crossing's only voice, and if you're not, you're missing the big show. Also I burned the toast. Again."]
+  },
+  "traits": ["energetic", "loyal", "dreamer", "impetuous", "funny", "tender-hearted"],
+  "personality": "Fern's nephew and the diner's self-appointed morale officer: a fast-talking 23-year-old who flips eggs, edits cassette mixes and dreams of a radio booth in Granton. Under the jokes he is fiercely loyal to Fern and scared of outgrowing the only place that took him in.",
+  "bio": "Jojo Tremblay came to live with his aunt Fern at 16 when his mother moved south for work. He has cooked at the Prospector's Rest ever since, learning the grill, the regulars and the art of the perfect comeback. He hosts a cassette-mix 'radio show' for himself and his friends and sits in with Percy at CKMC whenever he can trade a breakfast for studio time.",
+  "goals": "Host a real radio show on CKMC or a Granton station; get Fern to take a day off; keep Tyler from leaving for Granton without saying goodbye; get through Decision Week without dropping a whole tourtière.",
+  "motivations": ["Being heard, and making people feel at home while they listen", "Fern gave him a life; he wants to give her a reason to be proud", "A good joke can fix about forty percent of a bad day"],
+  "fears": ["Fern's loan going bad and the diner closing", "Being a joke rather than a broadcaster", "Tyler getting hurt or leaving for the south like everyone else"],
+  "secrets": ["Has been secretly sending audition tapes to fictional Granton country station CGRT; one got a postcard back saying 'maybe'.", "Traded a stack of free breakfasts to Percy for master-control lessons and a key to the production booth.", "Knows Fern's Tab Book has 31 names in it."],
+  "habits": ["Flips a spatula like a microphone", "Taps twice on the production booth door before entering", "Quotes old radio jingles", "Calls Fern 'Boss' when he's in trouble"],
+  "appearance": "Backwards cap, headphones around his neck, rust or navy work shirt over a thermal, canvas trousers and brown combat boots; a dish towel tucked in one back pocket and a takeaway coffee cup in his hand.",
+  "history": "Born 1970 in Granton; moved in with Fern at 16 after his mother left for work down south. Cooked his first full breakfast rush at 17. Jojo is five years older than Tyler Ouellette and treats him like a younger brother, showing up to every home game with a thermos of hot chocolate. In 1993 he started recording cassette 'shows' in the diner after closing; Percy let him sit in at master control once, in 1994.",
+  "direction": "Wide-eyed and irrepressible. He will book himself as co-host of The Morning After follow-up without asking, and he is the one who notices what's actually in the casino chip tray.",
+  "emotion": "bright-eyed and excitable", "gesture": "celebrate",
+  "wardrobe": {
+    "rigBase": "rigchar_002_athletic_tailored", "rigBaseIndex": 1,
+    "rig": {"base": "rigchar_002_athletic_tailored", "fullBody": true, "clothing": {"top": "top_exp_thermal_waffle_top_athletic", "bottom": "bottom_exp_wide_leg_trousers_athletic", "shoes": "shoes_exp_brown_combat_boots_athletic"}, "accessories": {"head_top": "backwards_cap_head_top", "neck_acc": "neck_headphones_neck_acc", "right_hand_prop": "takeaway_coffee_right_hand_prop"}},
+    "description": "Diner cook and would-be DJ: backwards cap, headphones around his neck, thermal top, wide trousers, combat boots, takeaway coffee in hand."
+  },
+  "storylines": ["story-casino-week", "story-main-street", "story-ckmc-survival", "story-phantom-whistle"],
+  "signatureCues": ["spatula microphone", "headphones around neck", "'Big show, big show'"]
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { schedule } from '../lib/schedule.mjs';
+import { loadPlaywright } from './playwright-module.mjs';
 
 const url = new URL(process.argv[2] || 'http://127.0.0.1:17896/');
 const seconds = Number(process.argv[3] ?? 120);
@@ -49,7 +50,7 @@ async function accelerated() {
 }
 
 async function playout() {
-  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+  const { chromium } = await loadPlaywright();
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const page = await browser.newPage({ reducedMotion: 'no-preference' });

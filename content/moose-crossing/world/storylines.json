@@ -1,0 +1,166 @@
+{
+  "id": "storylines-moose-crossing",
+  "premiereWeek": "Decision Week (Mon 28 Feb – Sun 6 Mar 1994); council vote Monday 7 March 1994",
+  "storylines": [
+    {
+      "id": "story-casino-question", "title": "The Casino Question", "status": "active", "priority": 1,
+      "premise": "North Star Gaming Corp. wants to build The Antler Lodge, a 120-slot casino and 160-room hotel, at the Old Depot. Council is split 2-2 (Gord yes, Hank no, Wendy and Dr. Simone undecided); Mayor Odette holds a casting vote she has not promised to either side. The vote is Monday 7 March.",
+      "setup": "October 1993 plebiscite passes 1,284-1,190; January 1994 North Star proposal; February 1994 strategic review at the mine makes every job matter more.",
+      "involved": ["odette", "gord", "hank", "wendy", "simone", "chandler", "tbone", "fern", "doreen"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-d-crossing-line"], "detail": "The Crossing Line debate: Gord sells jobs, Hank sells principle, Wendy presents four conditions, Dr. Simone asks who pays for the harm. Odette has still not declared."},
+        {"beat": 2, "episodeIds": ["mc-g-casino-night"], "detail": "Friday charity preview night at Legion Branch 92: Chandler Voss offers a choice at the final hand that the viewers decide (cash / ride / fold). The outcome becomes immediate canon."},
+        {"beat": 3, "episodeIds": ["mc-g-morning-cash", "mc-g-morning-ride", "mc-g-morning-fold"], "detail": "The Morning After follow-up variant reports the winning outcome at the diner and sets the mood for Sunday and Monday's vote."},
+        {"beat": 4, "episodeIds": [], "detail": "Monday 7 March council vote (future episode; Odette's casting vote)."}
+      ],
+      "choices": [
+        {"id": "choice-casino-cash", "label": "Cash the chips", "madeBy": "viewers", "episodeId": "mc-g-casino-branch-cash", "consequence": "Town cashes out its $25,000 charity stake; letter of intent left unsigned; arena roof gets a $25,000 patch, not a replacement; council vote stays wide open."},
+        {"id": "choice-casino-ride", "label": "Let it ride", "madeBy": "viewers", "episodeId": "mc-g-casino-branch-ride", "consequence": "Town wins the last hand and $50,000; Odette, swept up in the moment, signs North Star's letter of intent on the back of a diner napkin; the Monday vote becomes a referendum on a deal already half-done."},
+        {"id": "choice-casino-fold", "label": "Fold the table", "madeBy": "viewers", "episodeId": "mc-g-casino-branch-fold", "consequence": "Town folds and forfeits the pot; Jojo spots a stacked chip tray falling from North Star's case; Marcel impounds the tray; North Star's local credibility collapses but the roof still has a hole in it."},
+        {"id": "choice-council-vote", "label": "How does Odette break the 2-2 tie?", "madeBy": "future episode", "episodeId": null, "consequence": "Reserved for the week after Decision Week; depends on which casino canon was published."}
+      ],
+      "consequences": ["Winner-specific canon events publish only for the effective branch that aired.", "Follow-up episode must match the effective winner (no conditional slot in base engine; see interactive.json runbook).", "Losing branches' events stay proposed and never enter witness knowledge."],
+      "activeCanonKeys": ["canon-casino-cash", "canon-casino-ride", "canon-casino-fold"],
+      "blockedCanonKeys": ["At most one of the three casino outcome keys may publish."]
+    },
+    {
+      "id": "story-line-seven", "title": "The Level Seven Report", "status": "active", "priority": 2,
+      "premise": "Aileen Flett found a carbon copy of the sealed 1966 provincial report on the 1964 Level Seven Flood. It says the pump-room log was altered and a bulkhead was chained open to speed ore hauling. Publication could destroy the mine's last hope of a provincial remediation grant and complicate the casino vote.",
+      "setup": "January 1994: carbon copy found in donated papers; Aileen shows Odette and gives her one week; she shows Roxie enough to confirm the report exists; Hank Tourville has the missing valve wheel in his shed.",
+      "involved": ["aileen", "roxie", "hank", "odette", "doreen", "roland", "simran", "bernice"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-b-under-the-headframe"], "detail": "Roxie's documentary lays out the 1964 flood, the sealed 1966 report and the altered pump-room log; Hank refuses to appear on camera; Odette declines an interview 'at this time'."},
+        {"beat": 2, "episodeIds": ["mc-c-news-at-six"], "detail": "News at Six reports that Council has asked for the report to be reviewed by the township solicitor; the mine company calls publication 'premature'."},
+        {"beat": 3, "episodeIds": ["mc-f-midnight-signal"], "detail": "Roland connects his 1966 mail-room receipt, his 1974 arena tape and the valve wheel; Hank calls the show and agrees to bring the wheel to the Legion on Friday."},
+        {"beat": 4, "episodeIds": ["mc-a-hard-water", "mc-d-crossing-line"], "detail": "The report becomes the elephant in every room: the sitcom's 'certified pre-owned' prop file, the debate's question from the floor, Odette's silence."}
+      ],
+      "choices": [
+        {"id": "choice-report-publish", "label": "Does Aileen read the report into the public record?", "madeBy": "future episode", "episodeId": null, "consequence": "Publication before Monday's vote risks the mine's remediation grant; suppression risks the archive's credibility."},
+        {"id": "choice-wheel-hank", "label": "Does Hank hand over the valve wheel?", "madeBy": "Hank (off-screen between F and Monday)", "episodeId": "mc-f-midnight-signal", "consequence": "In the Midnight Signal canon proposal, Hank brings the wheel to the Legion; its publication is pending a poll win."},
+        {"id": "choice-odette-envelope", "label": "Does Odette open Elias's sealed envelope?", "madeBy": "Odette", "episodeId": null, "consequence": "Reveals Elias took responsibility for the haulage speed-up; reserved for the council-vote episode."}
+      ],
+      "consequences": ["The mine review, Odette's casting vote and the archive's future all depend on what becomes public and when."],
+      "activeCanonKeys": ["canon-report-documented", "canon-wheel-hank", "canon-roland-tapes"],
+      "blockedCanonKeys": []
+    },
+    {
+      "id": "story-casino-week", "title": "Decision Week at the Diner", "status": "active", "priority": 3,
+      "premise": "Seven days in the life of the Prospector's Rest Diner: the Tab Book, the Accord Booth anniversary, Fern's loan and Jojo's big mouth.",
+      "setup": "Monday 28 February is the 16th anniversary of the Diner Accord; the diner is two months behind on its meat bill and Sabine has been covering the overdraft in secret.",
+      "involved": ["fern", "jojo", "sabine", "chandler", "gord", "odette", "tbone", "lorraine", "simran"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-a-hard-water"], "detail": "Fern's sitcom morning: the fridge breaks during the breakfast rush, the council's 'fact-finding lunch' lands on Booth 3, and Jojo livens up the anniversary with a stolen 'facts' folder."},
+        {"beat": 2, "episodeIds": ["mc-g-casino-night", "mc-g-morning-*"], "detail": "Friday: the diner caters the Legion's charity night; Jojo calls the action; Fern hosts The Morning After from the diner counter."}
+      ],
+      "choices": [
+        {"id": "choice-tab-book", "label": "Does Fern show Sabine the Tab Book?", "madeBy": "Fern", "episodeId": "mc-a-hard-water", "consequence": "In the sitcom's canon proposal, Fern shows Sabine the Tab Book and Sabine admits she has been covering the overdraft herself."}
+      ],
+      "consequences": ["The diner's survival and Fern and Sabine's friendship are now public business."],
+      "activeCanonKeys": ["canon-tab-book"],
+      "blockedCanonKeys": []
+    },
+    {
+      "id": "story-main-street", "title": "Main Street on Credit", "status": "active", "priority": 4,
+      "premise": "Every business on Main Street is quietly running on borrowed time: the diner's credit line, Gord's lot mortgage and finder's fee, Quill's possible sale to Northern Hardware Barn, and Sabine's secret overdraft cover.",
+      "setup": "Regional board tells Sabine to cap the diner's line and stop 'character lending'; Northern Hardware Barn offers to buy Quill's with a 31 March deadline; Gord is three payments behind.",
+      "involved": ["fern", "sabine", "gord", "bernice", "wendy", "tyler", "chandler"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-e-ad-prospectors-rest", "mc-e-ad-quills-hardware", "mc-e-ad-northern-pines"], "detail": "The commercial pod sells warmth, keys and trust while each business quietly bleeds."},
+        {"beat": 2, "episodeIds": ["mc-c-news-at-six"], "detail": "News at Six reports the regional credit union's 'prudent lending review' and Northern Hardware Barn's interest in Moose Crossing."},
+        {"beat": 3, "episodeIds": ["mc-d-crossing-line"], "detail": "Gord's finder's fee is raised from the floor; he denies it badly."}
+      ],
+      "choices": [
+        {"id": "choice-wendy-sell", "label": "Does Wendy take the Northern Hardware Barn offer?", "madeBy": "Wendy / Bernice", "episodeId": null, "consequence": "Reserved for future episode; Bernice already knows about the offer, which detonates in the next wave."}
+      ],
+      "consequences": ["Main Street's ownership and the credit union's local autonomy are now campaign issues."],
+      "activeCanonKeys": ["canon-barn-offer", "canon-gord-finder"],
+      "blockedCanonKeys": []
+    },
+    {
+      "id": "story-arena-roof", "title": "Save Our Roof", "status": "active", "priority": 5,
+      "premise": "The Memorial Arena roof leaks over the visitors' bench and the insurer has warned it must be replaced before next winter. Sunday 6 March is the 20th anniversary of the '74 championship and T-Bone's 'Fill the Rafters' fundraiser.",
+      "setup": "Bucket over the visitors' bench; nine brass bells; 'Save Our Roof' coffee can; T-Bone's insurer letter locked in his desk; Tyler's tryout invitation hidden in his duffel.",
+      "involved": ["tbone", "tyler", "odette", "sabine", "jojo", "fern"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-a-hard-water"], "detail": "T-Bone buttonholes Doreen about broadcasting the '74 anniversary game; Doreen promises a camera if he finds a sponsor."},
+        {"beat": 2, "episodeIds": ["mc-c-news-at-six"], "detail": "News at Six asks: 'Will the roof hold for Sunday?'"},
+        {"beat": 3, "episodeIds": ["mc-d-crossing-line"], "detail": "T-Bone makes the pro-casino case as a roof-fund case; the audience hears the bucket drip."}
+      ],
+      "choices": [
+        {"id": "choice-roof-money", "label": "Where does the roof money come from?", "madeBy": "Viewers / Council / future episode", "episodeId": null, "consequence": "Depends on G's casino outcome and Monday's vote: host-fee advance (ride), $25,000 patch (cash), or a benefit game and a telethon (fold)."}
+      ],
+      "consequences": ["The arena's survival is the emotional stakes under every casino argument."],
+      "activeCanonKeys": [],
+      "blockedCanonKeys": []
+    },
+    {
+      "id": "story-ckmc-survival", "title": "The Little Signal", "status": "active", "priority": 6,
+      "premise": "CKMC-TV Channel 9 is $61,000 in arrears on its transmitter lease; North Star's PR arm offers a $90,000 'sponsorship'; Roxie has an offer from Granton; Percy has quietly been paying the power bill; Sim wants her shot.",
+      "setup": "Two letters land on Doreen's desk in February: the lease arrears notice and North Star's sponsorship offer.",
+      "involved": ["doreen", "roxie", "percy", "simran", "chandler", "roland", "lorraine"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-c-news-at-six"], "detail": "Doreen anchors the news with a station editorial: 'CKMC has been asked to comment on its future. When we know, you'll know.'"},
+        {"beat": 2, "episodeIds": ["mc-f-midnight-signal"], "detail": "Roland uses his show to launch 'Save Our Signal', a pledge drive with a phone number that goes to the diner because the station's second line is down."},
+        {"beat": 3, "episodeIds": ["mc-g-casino-night", "mc-g-morning-*"], "detail": "The special airs live from the Legion with Sim on camera; Doreen's sponsorship decision is the cliffhanger of the follow-up."}
+      ],
+      "choices": [
+        {"id": "choice-ckmc-sponsor", "label": "Does Doreen accept North Star's sponsorship?", "madeBy": "Doreen (future episode)", "episodeId": null, "consequence": "If she accepts, CKMC is financially saved and editorially compromised during the Level Seven reporting; if she refuses, a pledge drive and local advertisers must cover the April payment."},
+        {"id": "choice-roxie-stay", "label": "Does Roxie stay or go to Granton?", "madeBy": "Roxie", "episodeId": null, "consequence": "Reserved for the week after Decision Week."}
+      ],
+      "consequences": ["Station survival, editorial independence and Sim's promotion all hang on the next week."],
+      "activeCanonKeys": ["canon-ckmc-pledge"],
+      "blockedCanonKeys": []
+    },
+    {
+      "id": "story-phantom-whistle", "title": "The Phantom Whistle", "status": "active", "priority": 7,
+      "premise": "Twenty years after the '74 Little Sturgeon Cup, nobody has admitted who blew the whistle from the stands that made Gulliver Falls' goalie stop. Roland has a 1974 arena reel-to-reel tape; Tyler found a whistle in his grandfather's cigar box; T-Bone was a 14-year-old rink rat with access to everything.",
+      "setup": "Roland claims his shoebox of Perry Como tapes contains the arena's original closed-circuit feed of the 1974 final. The tape clicks, hisses, and at 1:47 of double overtime there is a whistle.",
+      "involved": ["roland", "tyler", "tbone", "hank", "roxie", "fern"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-f-midnight-signal"], "detail": "Roland plays 14 seconds of the 1974 tape on air; a whistle sounds; the station phone lines light up."},
+        {"beat": 2, "episodeIds": ["mc-a-hard-water"], "detail": "T-Bone denies everything while polishing the '74 banner at the diner; Tyler asks his grandfather on the phone and gets a long silence."},
+        {"beat": 3, "episodeIds": [], "detail": "Sunday's alumni game and banner ceremony: the truth is left for a future episode, but Tyler decides to play his own game, not the whistle's."}
+      ],
+      "choices": [
+        {"id": "choice-whistle-truth", "label": "Whose whistle was it?", "madeBy": "Writers' room (future episode)", "episodeId": null, "consequence": "Designed as a three-way possibility: T-Bone (accidental hero), Marcel (arena maintenance whistle), or Danny 'Sawdust' Ouellette himself (a borrowed whistle from the ref's bag that he blew from behind the net to stop play, then scored on the reset). Deliberately unresolved in the premiere week."}
+      ],
+      "consequences": ["Tyler's arc from 'Sawdust's grandson' to his own name."],
+      "activeCanonKeys": ["canon-phantom-tape"],
+      "blockedCanonKeys": []
+    },
+    {
+      "id": "story-clerk-and-camera", "title": "The Clerk and the Camera", "status": "active", "priority": 8,
+      "premise": "Lorraine Chénier and Simran Grewal have been dating quietly since November 1993. In a town where the bingo caller knows your business before you do, keeping a secret is a full-time job with no pension.",
+      "setup": "Thursday-night dinners at the diner that Fern protects; Lorraine tipped Sim off about the 1966 minutes; both are waiting for the other to say she's ready.",
+      "involved": ["lorraine", "simran", "fern", "percy", "marcel"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-c-news-at-six"], "detail": "Sim files a piece from the Legion while Lorraine watches from the council table and pretends not to be proud."},
+        {"beat": 2, "episodeIds": ["mc-g-casino-night"], "detail": "At the Legion, Marcel assumes Sim is covering the event and seats Lorraine at the press table 'with the other young lady'; Fern and Percy exchange a look."},
+        {"beat": 3, "episodeIds": ["mc-g-morning-*"], "detail": "The Morning After: Fern asks Sim on air who she's bringing to the Sunday alumni dance; Sim looks at the camera and says 'I'm working on it'."}
+      ],
+      "choices": [
+        {"id": "choice-clerk-dance", "label": "Does Lorraine bring Sim to the alumni dance?", "madeBy": "Lorraine", "episodeId": null, "consequence": "Reserved for Sunday's arena episode / future wave; a public yes changes the small-town gossip weather."}
+      ],
+      "consequences": ["A warm human storyline that runs under the civic plots without being a 'message' episode."],
+      "activeCanonKeys": ["canon-thursday-table"],
+      "blockedCanonKeys": []
+    },
+    {
+      "id": "story-mine-review", "title": "The Strategic Review", "status": "active", "priority": 9,
+      "premise": "Northward Ore Ltd. announced on 14 February a six-week strategic review of Shaft No. 9; 310 jobs and the town's property values hang on whether the deep pumps get a provincial subsidy. The Level Seven Report gives the province leverage and the company a grudge.",
+      "setup": "Company spokesperson Ms. Halvorsen (never seen) issues a one-paragraph statement; Local 1098 calls a membership meeting; the strategic review is due by 31 March.",
+      "involved": ["hank", "odette", "sabine", "aileen", "roxie", "doreen", "wendy"],
+      "escalation": [
+        {"beat": 1, "episodeIds": ["mc-c-news-at-six"], "detail": "News at Six: 'What we know about the review' chart (62% of respondents say mine jobs are their top issue)."},
+        {"beat": 2, "episodeIds": ["mc-d-crossing-line"], "detail": "Debate: every guest is asked whether they would still support the casino if the mine closes; nobody has a clean answer."},
+        {"beat": 3, "episodeIds": [], "detail": "Decision by end of March: future episode."}
+      ],
+      "choices": [
+        {"id": "choice-mine-pump", "label": "Does the province subsidize the deep pumps?", "madeBy": "Province / future episode", "episodeId": null, "consequence": "The 1966 report's publication is the swing factor."}
+      ],
+      "consequences": ["Ties the historical cover-up to present-day survival."],
+      "activeCanonKeys": ["canon-review-filed"],
+      "blockedCanonKeys": []
+    }
+  ]
+}

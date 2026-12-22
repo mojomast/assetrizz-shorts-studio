@@ -86,7 +86,20 @@ async function writeJson(file, obj) {
   await fsp.mkdir(path.dirname(file), { recursive: true });
   const tmp = file + ".tmp-" + crypto.randomBytes(4).toString("hex");
   await fsp.writeFile(tmp, JSON.stringify(obj, null, 2));
-  await fsp.rename(tmp, file);
+  try {
+    // Windows can reject a rename while a reader, indexer or antivirus briefly
+    // holds the destination open. Retry transient sharing violations so a
+    // concurrent read never turns a valid save into a 500.
+    for (let attempt = 0; ; attempt++) {
+      try { await fsp.rename(tmp, file); return; }
+      catch (error) {
+        if (!["EPERM", "EBUSY", "EACCES"].includes(error.code) || attempt >= 6) throw error;
+        await new Promise(resolve => setTimeout(resolve, 10 * 2 ** attempt));
+      }
+    }
+  } finally {
+    await fsp.unlink(tmp).catch(() => {});
+  }
 }
 async function readJson(file, fallback) {
   try { return JSON.parse(await fsp.readFile(file, "utf8")); } catch { return fallback; }
@@ -414,7 +427,7 @@ async function handle(req, res, viewer = false) {
   const p = u.pathname;
   const method = req.method;
   if (!sameOrigin(req)) return send(res,403,{error:'Cross-origin access denied'});
-  if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls)(\/|$)/.test(p)) return tv(req,res,u,viewer);
+  if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls|ops|showrunner|director|sound)(\/|$)/.test(p)) return tv(req,res,u,viewer);
   if (viewer) {
     if(method==='GET' && p.startsWith('/assets/rizz/'))return tv(req,res,u,true);
     if (method === 'GET' && viewerFiles.has(p) && serveFile(res,viewerFiles.get(p))) return;
@@ -591,6 +604,9 @@ async function handle(req, res, viewer = false) {
   }
 
   // assets
+  if (p === "/api/assets/catalog" && method === "GET") {
+    return send(res, 200, await assets.catalogWithAvailability());
+  }
   if (p === "/api/assets/characters" && method === "GET") {
     const q = u.searchParams.get("q") || "";
     const filters = Object.fromEntries(u.searchParams.entries());
@@ -616,7 +632,9 @@ async function handle(req, res, viewer = false) {
       const hit = await assets.fetchCached(rel);
       return serveFile(res, hit.file, "public, max-age=86400") || send(res, 404, { error: "missing" });
     } catch (e) {
-      return send(res, 502, { error: String(e.message || e) });
+      // A local library intentionally disables the remote fallback: a file that
+      // is not in the snapshot is simply missing (404), not a bad gateway.
+      return send(res, assets.hasRoot ? 404 : 502, { error: String(e.message || e) });
     }
   }
 
@@ -829,7 +847,21 @@ async function handle(req, res, viewer = false) {
 
   // static: lib, plugins, public
   if (method === "GET") {
-    if(p==='/public/core/tv-camera.mjs') return serveFile(res,path.join(PUBLIC,'core/tv-camera.mjs'));
+    // Browser-served /lib modules (bridge/network) import public core helpers
+    // through ../public/core/..., which resolves here from /lib/*.mjs.
+    if (p.startsWith("/public/core/")) {
+      const name = p.slice("/public/core/".length);
+      if (/^[A-Za-z0-9_-]+\.mjs$/.test(name)) return serveFile(res, path.join(PUBLIC, "core", name));
+    }
+    if (p.startsWith("/docs/") && /^\/docs\/[A-Za-z0-9._-]+\.md$/.test(p)) {
+      const docs = path.join(ROOT, "docs");
+      const file = path.join(docs, p.slice("/docs/".length));
+      if (file.startsWith(docs) && serveFile(res, file)) return;
+    }
+    if (p.startsWith("/public/")) {
+      const file = path.join(PUBLIC, path.normalize(p.slice(8)).replace(/^(\.\.[/\\])+/, ""));
+      if (file.startsWith(PUBLIC) && serveFile(res, file)) return;
+    }
     if (p.startsWith("/lib/")) {
       const file = path.join(LIB, path.normalize(p.slice(5)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(LIB) && serveFile(res, file)) return;
@@ -837,6 +869,14 @@ async function handle(req, res, viewer = false) {
     if (p.startsWith("/plugins/")) {
       const file = path.join(PLUGINS, path.normalize(p.slice(9)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(PLUGINS) && serveFile(res, file)) return;
+    }
+    if (p.startsWith("/public/")) {
+      const file = path.join(PUBLIC, path.normalize(p.slice(8)).replace(/^(\.\.[/\\])+/, ""));
+      if (file.startsWith(PUBLIC) && serveFile(res, file)) return;
+    }
+    if (p.startsWith("/docs/") && /^\/docs\/[A-Za-z0-9._-]+\.md$/.test(p)) {
+      const file = path.join(ROOT, "docs", p.slice(6));
+      if (file.startsWith(path.join(ROOT, "docs")) && serveFile(res, file)) return;
     }
     let fp = p === "/" ? "/index.html" : p;
     fp = path.normalize(fp).replace(/^(\.\.[/\\])+/, "");
@@ -851,10 +891,12 @@ const tv=createNetwork(DATA,{send,readBody,assets,serveFile});
 const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
 viewerFiles.set('/',path.join(PUBLIC,'watch.html'));
 viewerFiles.set('/lib/schedule.mjs',path.join(LIB,'schedule.mjs'));
-for(const module of ['motions','visemes','stage'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
-for(const module of ['rig','assets','tv-rigs','tv-stage','scenery'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
+viewerFiles.set('/lib/branching.mjs',path.join(LIB,'branching.mjs'));
+for(const module of ['motions','visemes','stage','scenery-vocabulary','performance','vector-art'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
+for(const module of ['rig','assets','rig-animation','tv-rigs','tv-stage','scenery'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
+for(const module of ['sound-library','sound-cues','sound-episode']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['core/tv-audio.mjs','core/tv-cues.mjs','core/tv-camera.mjs','guide.mjs','guide.css']) viewerFiles.set('/'+module,path.join(PUBLIC,module));
 if (process.env.VIEWER_PORT) {
   http.createServer((req,res)=>handle(req,res,true).catch(()=>res.destroy())).listen(Number(process.env.VIEWER_PORT),'127.0.0.1');

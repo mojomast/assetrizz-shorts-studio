@@ -1,0 +1,31 @@
+{
+  "id": "gord", "actorId": "gord", "name": "Gord Belanger", "age": 47, "pronouns": "he/him",
+  "role": "Owner, Belanger's Fine Pre-Owned Automobiles; Town Councillor", "businessId": "biz-belanger-auto", "residence": "A split-level on Highway 9 South, 'five minutes from the lot, ten from the diner'",
+  "family": ["Ex-wife: Fern Tremblay (married 1981–1984)", "Brother: Denis Belanger (lives in Granton; 'does the website stuff' — he owns a fax machine)"],
+  "voice": {
+    "register": "Rapid-fire sales patter with a bingo caller's lungs; thumps a table for emphasis.",
+    "rhythm": "Three clauses and a handshake; never finishes a sentence without a number or a nickname.",
+    "lexicon": ["neighbour", "friend", "chief", "a real gentleman's sedan", "certified pre-owned before it was a thing", "let me be clear", "the honest curve"],
+    "neverSays": ["'I don't know'", "'used' (always 'pre-owned')", "'no obligation'"],
+    "sample": ["Neighbour, this sedan was driven to church by a librarian and to bingo by her mother. That's two kinds of prayer, friend."]
+  },
+  "traits": ["boosterish", "restless", "charming", "overextended", "conflicted", "loyal in his own way"],
+  "personality": "A born salesman who believes his own patter about seventy percent of the time. Generous with rides and bad advice, allergic to silence, and more perceptive about people's wants than he lets on.",
+  "bio": "Gord Belanger sells 'fine pre-owned automobiles' at the south end of Main Street. He is the loudest pro-casino voice on council, partly because he believes the Antler Lodge will save the town and partly because his lot sits next door to the Old Depot. He was married to Fern Tremblay for three years and still orders the 'usual' at her diner, which she brings him out of spite.",
+  "goals": "Land the Antler Lodge next door and turn his lot into 'The Antelope Motor Lodge'; keep his dealership out of receivership; win the council vote without becoming the villain of the diner.",
+  "motivations": ["Prove he is more than a lot full of sedans", "Be on the winning side for once", "Give his brother in Granton something to envy"],
+  "fears": ["Fern being right about him", "Being remembered as the man who sold the Crossing for a finder's fee", "The bank calling in the lot mortgage before the vote"],
+  "secrets": ["Three payments behind on the lot mortgage; the bank letter is in his glove box.", "Signed a one-page finder's-fee note worth $60,000 if the casino deal closes; Chandler Voss has a copy.", "Let Chandler use his office phone and 'a desk that looks local'.", "Once sold the cream-coloured wagon to two different men; the second buyer 'bought the warranty'."],
+  "habits": ["Jingles a ring of car keys", "Kicks the tires of parked cars on Main Street", "Writes prices on the back of bingo cards", "Says 'that's a real gentleman's sedan' about anything with four wheels"],
+  "appearance": "Trucker cap with a faded 'BELANGER'S' patch, mustard knit polo under a parka that's too thin for February, olive cargo trousers, penny loafers, wayfarer sunglasses he wears indoors, and a leather bolo tie with a tiny wrench slide. Keys in one hand, coffee in the other.",
+  "history": "Born 1946 in Moose Crossing; sold encyclopedias door-to-door in Granton before opening the lot in 1979. Councillor since 1985, re-elected twice on promises of 'pavement and positives'. Married Fern in 1981, divorced 1984; the settlement left him the lot and her the diner, which he now calls 'the best deal I ever lost'. In January 1994 Chandler Voss walked onto his lot and offered him a 'local partnership'.",
+  "direction": "Publicly gung-ho for the casino; privately rattled by the finder's fee, Fern's 'decaf, Gord' and the chance that the 2–2 council tie rests on someone else. Willing to bend, not break, if the town gives him a face-saving way out.",
+  "emotion": "over-caffeinated and overconfident", "gesture": "point",
+  "wardrobe": {
+    "rigBase": "rigchar_002_athletic_tailored", "rigBaseIndex": 1,
+    "rig": {"base": "rigchar_002_athletic_tailored", "fullBody": true, "clothing": {"top": "top_exp2_mustard_polo_knit_athletic", "bottom": "bottom_olive_cargos_athletic", "shoes": "shoes_exp_penny_loafers_athletic"}, "accessories": {"head_top": "trucker_mesh_cap_head_top", "eyes": "wayfarer_shades_eyes", "neck_acc": "leather_bolo_tie_neck_acc"}},
+    "description": "Car dealer in winter: trucker cap, indoor sunglasses, bolo tie, mustard knit polo, olive cargos, penny loafers, keys always jingling."
+  },
+  "storylines": ["story-casino-question", "story-main-street", "story-casino-week"],
+  "signatureCues": ["jingling keys", "'the honest curve'", "buying coffee for the whole counter"]
+}

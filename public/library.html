@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Creative library</h1>
-  <nav><a href="/control.html">Control</a><a id="stage" href="/stage.html">Stage</a><a id="motion" href="/motion.html">Motion</a></nav>
+  <nav><a href="/control.html">Control</a><a id="director" href="/director.html">Director</a><a id="stage" href="/stage.html">Stage</a><a id="motion" href="/motion.html">Motion</a></nav>
   <label class="row end">Episode <select id="episode"></select></label>
 </header>
 <main>
@@ -37,5 +37,6 @@
   <div class="row"><h2 id="heading"></h2><button class="end" id="close" aria-label="Close">×</button></div>
   <div id="panel"></div><p role="alert" id="error"></p>
 </dialog>
+<script type="module" src="/coach.mjs"></script>
 </body>
 </html>

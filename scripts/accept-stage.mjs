@@ -7,8 +7,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { dizzy } from '../lib/dizzy.mjs';
+import { loadPlaywright } from './playwright-module.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const { chromium } = await loadPlaywright();
 const root = resolve(process.env.ASSETRIZZ_ROOT || 'data/real-rigs');
 const ids = JSON.parse(await readFile(join(root,'selection.json'),'utf8'));
 const episodes = dizzy(ids);
@@ -123,7 +124,8 @@ try {
     await $('#panel').getByText('Apply to episode').waitFor();
     await click('#close');
   }
-  await $('#search').fill('pier harbor');
+  // "harbor light" disambiguates the captured prop from the starter "Pier festival at dusk" pack.
+  await $('#search').fill('pier harbor light');
   assert.equal(await $('.card').count(),1);
   await click('article [aria-label^="Favorite"]');
   await $('article .gold').waitFor();

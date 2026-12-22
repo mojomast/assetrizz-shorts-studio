@@ -2,16 +2,16 @@
   "schema": "assetrizz-short/1",
   "id": "demo_lantern",
   "title": "Night Shift Lantern",
-  "stage": { "aspect": "9:16", "width": 1080, "height": 1920, "fps": 30, "background": "#070914", "letterbox": false },
+  "stage": { "aspect": "9:16", "width": 1080, "height": 1920, "fps": 30, "background": "linear:#151d40,#070914", "letterbox": false },
   "cast": {
     "fae": {
       "kind": "rig",
       "source": "assetrizz-rigs",
-      "base": "rigchar_2301_plussize_fantasy_fae",
+      "base": "rigchar_2202_petite_alien_cyclops",
       "label": "Lumen",
       "accessories": {
-        "head_top": "nonhuman_starry_midnight_wizard_hat_head_top",
-        "right_hand_prop": "camping_lantern_right_hand_prop"
+        "eyes": "amber_hud_visor_eyes",
+        "neck_acc": "beaded_wooden_necklace_neck_acc"
       }
     },
     "bot": {
@@ -26,20 +26,13 @@
       "id": "s_night",
       "name": "Night town",
       "background": {
-        "layers": [
-          { "id": "n_sky", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_sky_sky" }, "parallax": 0.06 },
-          { "id": "n_far", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_far_far" }, "parallax": 0.28 },
-          { "id": "n_mid", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_mid_mid" }, "parallax": 0.55 },
-          { "id": "n_near", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_near_near" }, "parallax": 1.0 }
-        ]
+        "layers": []
       },
       "actors": [
         { "id": "a_fae", "cast": "fae", "x": 360, "y": 1680, "scale": 0.58, "z": 12 },
         { "id": "a_bot", "cast": "bot", "x": 760, "y": 1700, "scale": 0.56, "z": 11, "flip": true }
       ],
-      "props": [
-        { "id": "p_lantern", "slug": "cel_shaded_anime/props/object/hanging_lantern_lit", "x": 540, "y": 620, "scale": 0.45, "z": 6 }
-      ],
+      "props": [],
       "transitionIn": { "type": "fade_from_black", "duration": 0.9 },
       "beats": [
         {

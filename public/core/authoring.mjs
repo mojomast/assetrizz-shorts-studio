@@ -1,5 +1,7 @@
 import { actorBounds, propBounds, screenToWorld, worldToScreen } from "./render.mjs";
 import { stageSnapshot } from "/lib/stage-context.mjs";
+import { actingPresets, normalizeActing } from "/lib/acting.mjs";
+import { evaluate } from "./evaluate.mjs";
 
 const CHAR_GROUPS = [
   ["", "All"],
@@ -14,6 +16,20 @@ const CLIPS = ["idle", "walk", "wave", "speaking", "typing", "apose"];
 const VISEMES = ["neutral", "talk_a", "talk_e", "talk_o", "talk_u", "talk_m", "talk_f", "blink"];
 const BUBBLES = ["speech", "thought", "shout", "whisper", "narration", "jrpg", "neon"];
 const EASES = ["linear", "easeInOut", "easeOut", "spring", "bounceOut", "easeInOutCubic"];
+const CAMERA_MOVES = [
+  { value: "static", label: "Static (hold)" },
+  { value: "push_in", label: "Push in" },
+  { value: "zoom", label: "Zoom" },
+  { value: "pan", label: "Pan" },
+  { value: "dolly", label: "Dolly" },
+  { value: "follow", label: "Follow character" },
+  { value: "shake", label: "Shake" },
+  { value: "tilt", label: "Tilt" },
+  { value: "dutch", label: "Dutch angle" },
+];
+function actingLabel(id) {
+  return String(id || "auto").replace(/(^|_)([a-z])/g, (_, sep, ch) => (sep ? " " : "") + ch.toUpperCase());
+}
 const ACC_SLOTS = ["head_top", "eyes", "neck_acc", "back", "left_hand_prop", "right_hand_prop"];
 const CLOTH_SLOTS = ["outfit", "top", "bottom", "shoes"];
 const DIRECTOR_CHIPS = [
@@ -163,39 +179,43 @@ export function bindAuthoring(studio) {
       chip.dataset.sceneId = scene.id;
       chip.draggable = true;
       const name = document.createElement("button");
+      name.type = "button";
       name.className = "sceneName";
       name.textContent = scene.name;
+      name.setAttribute("aria-label", "Open scene " + scene.name);
       name.onclick = () => selectScene(scene.id);
       const tools = document.createElement("span");
       tools.className = "sceneTools";
       const mk = (label, title, fn) => {
         const b = document.createElement("button");
+        b.type = "button";
         b.textContent = label;
         b.title = title;
+        b.setAttribute("aria-label", title + " · " + scene.name);
         b.onclick = (e) => { e.stopPropagation(); fn(); };
         return b;
       };
       tools.append(
-        mk("✎", "Rename", async () => {
+        mk("✎", "Rename scene", async () => {
           const next = prompt("Scene name", scene.name);
           if (next) await studio.applyLocal([{ op: "update_scene", id: scene.id, name: next }]);
         }),
-        mk("⧉", "Duplicate", async () => {
+        mk("⧉", "Duplicate scene", async () => {
           await studio.applyLocal([{ op: "duplicate_scene", id: scene.id }]);
         }),
-        mk("←", "Move left", async () => {
+        mk("←", "Move scene left", async () => {
           if (i === 0) return;
           const order = state.project.scenes.map((s) => s.id);
           [order[i - 1], order[i]] = [order[i], order[i - 1]];
           await studio.applyLocal([{ op: "reorder_scenes", order }]);
         }),
-        mk("→", "Move right", async () => {
+        mk("→", "Move scene right", async () => {
           if (i === state.project.scenes.length - 1) return;
           const order = state.project.scenes.map((s) => s.id);
           [order[i + 1], order[i]] = [order[i], order[i + 1]];
           await studio.applyLocal([{ op: "reorder_scenes", order }]);
         }),
-        mk("✕", "Delete", async () => {
+        mk("✕", "Delete scene", async () => {
           if (state.project.scenes.length <= 1) return studio.toast("Keep at least one scene");
           await studio.applyLocal([{ op: "remove_scene", id: scene.id }]);
           selectScene(state.project.scenes[0].id);
@@ -217,6 +237,7 @@ export function bindAuthoring(studio) {
 
     const aspect = document.createElement("select");
     aspect.id = "aspectPick";
+    aspect.setAttribute("aria-label", "Stage aspect ratio");
     for (const a of ["16:9", "9:16", "1:1"]) {
       const o = document.createElement("option");
       o.value = a; o.textContent = a;
@@ -233,6 +254,7 @@ export function bindAuthoring(studio) {
     color.type = "color";
     color.id = "bgColor";
     color.title = "Background color";
+    color.setAttribute("aria-label", "Stage background color");
     const bg = state.project.stage.background || "#121826";
     color.value = /^#[0-9a-fA-F]{6}$/.test(bg) ? bg : "#121826";
     color.onchange = () => studio.applyLocal([{ op: "set_background", scene: activeScene().id, color: color.value, clear: true }]);
@@ -249,8 +271,19 @@ export function bindAuthoring(studio) {
     const scene = activeScene();
     state.selectedBeat = scene?.beats[0]?.id || null;
     state.selectedActor = null;
+    state.selectedAction = null;
+    state.pickDestination = false;
     state.time = sceneStart(id);
     studio.refresh();
+  }
+
+  function avatarFallback(c) {
+    const label = shortLabel(c) || c.id;
+    const letter = (label.replace(/[^a-z0-9]/gi, "")[0] || "?").toUpperCase();
+    const hue = [...String(c.id || "")].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 360, 17);
+    const safe = label.slice(0, 16).replace(/[<>&"']/g, "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 36% 30%)"/><stop offset="1" stop-color="hsl(${(hue + 42) % 360} 34% 15%)"/></linearGradient></defs><rect width="160" height="120" fill="url(#g)"/><circle cx="80" cy="47" r="24" fill="rgba(255,255,255,.14)"/><text x="80" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#f3f7ff">${letter}</text><text x="80" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="rgba(243,247,255,.78)">${safe}</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
   function renderCastBrowser() {
@@ -275,10 +308,13 @@ export function bindAuthoring(studio) {
       card.draggable = true;
       card.dataset.charId = c.id;
       const img = document.createElement("img");
-      img.src = "/assets/rizz/assets/characters/" + encodeURIComponent(c.id) + "/thumb.webp";
+      // Local snapshots usually ship rig parts without per-character thumbnails:
+      // draw a deterministic placeholder instead of requesting missing files.
+      const thumb = c.thumb === null ? null : c.thumb ? "/assets/rizz/" + c.thumb : "/assets/rizz/assets/characters/" + encodeURIComponent(c.id) + "/thumb.webp";
+      if (thumb) { img.src = thumb; img.loading = "lazy"; }
+      else img.src = avatarFallback(c);
       img.alt = c.name || c.id;
-      img.loading = "lazy";
-      img.onerror = () => { img.removeAttribute("src"); img.alt = ""; };
+      img.onerror = () => { img.onerror = null; img.loading = "eager"; img.src = avatarFallback(c); };
       const cap = document.createElement("div");
       cap.className = "cap";
       cap.textContent = shortLabel(c);
@@ -467,6 +503,44 @@ export function bindAuthoring(studio) {
     return (beat.actions || []).find((a) => a.type === "camera") || null;
   }
 
+  function renderActingControls(box, line) {
+    let acting;
+    try { acting = normalizeActing(line.acting || {}); } catch { acting = { action: "auto", reaction: "auto", intensity: 1 }; }
+    const section = document.createElement("fieldset");
+    section.className = "inspSection";
+    section.id = "inspActing";
+    const legend = document.createElement("legend");
+    legend.textContent = "Acting";
+    section.appendChild(legend);
+    const save = (patch) => {
+      const next = { ...acting, ...patch };
+      const cleared = next.action === "auto" && next.reaction === "auto" && next.intensity === 1;
+      acting = next;
+      studio.applyLocal([{ op: "set_dialogue", id: line.id, acting: cleared ? null : next }]);
+    };
+    const options = actingPresets.map((id) => ({ value: id, label: actingLabel(id) }));
+    const actionSel = selectInput(options, acting.action, (v) => save({ action: v }));
+    actionSel.id = "inspActingAction";
+    field(section, "Speaker action", actionSel);
+    const reactionSel = selectInput(options, acting.reaction, (v) => save({ reaction: v }));
+    reactionSel.id = "inspActingReaction";
+    field(section, "Listener reaction", reactionSel);
+    const intensity = numberInput(acting.intensity, (el) => save({ intensity: Math.max(0, Math.min(1, Number(el.value))) }), { type: "range", min: "0", max: "1", step: "0.05" });
+    intensity.id = "inspActingIntensity";
+    const out = document.createElement("span");
+    out.className = "muted small";
+    out.id = "inspActingIntensityVal";
+    out.textContent = Number(acting.intensity).toFixed(2);
+    intensity.addEventListener("input", () => { out.textContent = Number(intensity.value).toFixed(2); });
+    const wrap = field(section, "Intensity", intensity);
+    wrap.appendChild(out);
+    const hint = document.createElement("p");
+    hint.className = "inspHint";
+    hint.textContent = "Presets animate the speaker and the other cast as listeners during this line. Auto leaves a role unchanged.";
+    section.appendChild(hint);
+    box.appendChild(section);
+  }
+
   function renderDialogueInspector(box, hit) {
     const line = hit.action;
     const title = document.createElement("div");
@@ -514,6 +588,7 @@ export function bindAuthoring(studio) {
     field(box, "Speaker", selectInput(speakers, line.speaker, (v) => {
       studio.applyLocal([{ op: "set_dialogue", id: line.id, speaker: v }]);
     }));
+    renderActingControls(box, line);
     field(box, "Offset X", numberInput(line.offsetX || 0, (el) => studio.applyLocal([{ op: "set_dialogue", id: line.id, offsetX: Number(el.value) }])));
     field(box, "Offset Y", numberInput(line.offsetY || 0, (el) => studio.applyLocal([{ op: "set_dialogue", id: line.id, offsetY: Number(el.value) }])));
     field(box, "Start", numberInput(line.start || 0, (el) => studio.applyLocal([{ op: "update_action", id: line.id, start: Number(el.value) }]), { step: "0.05" }));
@@ -564,6 +639,15 @@ export function bindAuthoring(studio) {
     box.appendChild(move);
   }
 
+  function beatStart(scene, beat) {
+    let t = sceneStart(scene.id);
+    for (const b of scene.beats) {
+      if (b.id === beat.id) break;
+      t += b.duration;
+    }
+    return t;
+  }
+
   function renderCameraInspector(box) {
     const beat = activeBeat();
     const scene = activeScene();
@@ -571,49 +655,127 @@ export function bindAuthoring(studio) {
       box.innerHTML = "<div class='muted'>Select a beat, character, prop, or bubble.</div>";
       return;
     }
+    const cam = currentCamera();
+    // Entering camera state is evaluated from the loaded document, never a stale frame.
+    let baseline = { x: state.project.stage.width / 2, y: state.project.stage.height / 2, zoom: 1, rotation: 0 };
+    try {
+      const frame = evaluate(state.project, beatStart(scene, beat));
+      if (frame?.camera) baseline = frame.camera;
+    } catch {}
+    const to = { ...baseline, ...(cam?.to || {}) };
+    const camX = to.x ?? baseline.x;
+    const camY = to.y ?? baseline.y;
+    const zoom = to.zoom ?? 1;
+    const tilt = to.rotation ?? 0;
+    const ease = cam?.ease || "easeInOut";
+    const baseTo = { x: camX, y: camY, zoom, rotation: tilt };
     const title = document.createElement("div");
     title.innerHTML = "<b>Beat / Camera</b> · " + (beat.name || beat.id);
     box.appendChild(title);
-    field(box, "Beat duration", numberInput(beat.duration, (el) => studio.applyLocal([{ op: "update_beat", id: beat.id, duration: Number(el.value), durationLocked: true }]), { step: "0.1" }));
-    const cam = currentCamera();
-    const to = cam?.to || {};
-    const camX = to.x ?? state.lastFrame?.camera?.x ?? state.project.stage.width / 2;
-    const camY = to.y ?? state.lastFrame?.camera?.y ?? state.project.stage.height / 2;
-    const zoom = to.zoom ?? state.lastFrame?.camera?.zoom ?? 1;
-    const tilt = to.rotation ?? state.lastFrame?.camera?.rotation ?? 0;
+    const status = document.createElement("div");
+    status.id = "inspCamStatus";
+    status.className = "muted small";
+    status.textContent = cam ? ("Camera clip " + cam.id + " · " + cam.move) : "No camera clip in this beat yet";
+    box.appendChild(status);
     const patchCam = async (patch) => {
       if (cam) {
-        await studio.applyLocal([{ op: "update_action", id: cam.id, to: { ...to, ...patch }, ease: cam.ease }]);
+        await studio.applyLocal([{ op: "update_action", id: cam.id, to: { ...baseTo, ...(cam.to || {}), ...patch }, ease: cam.ease || "easeInOut" }]);
       } else {
-        await studio.applyLocal([{
-          op: "camera_move", beat: beat.id, move: "static",
-          to: { x: camX, y: camY, zoom, rotation: tilt, ...patch },
-        }]);
+        await studio.applyLocal([{ op: "camera_move", beat: beat.id, move: "static", ease, to: { ...baseTo, ...patch } }]);
       }
     };
-    field(box, "Camera X", numberInput(Math.round(camX), (el) => patchCam({ x: Number(el.value) })));
-    field(box, "Camera Y", numberInput(Math.round(camY), (el) => patchCam({ y: Number(el.value) })));
+    const setMove = async (v) => {
+      if (!v) return;
+      if (v === "follow") {
+        const target = (cam?.move === "follow" && cam.target) || (scene.actors || [])[0]?.id || "";
+        if (!target) { studio.toast("Place a character in this scene before using Follow"); studio.refreshInspector(); return; }
+        if (cam) await studio.applyLocal([{ op: "update_action", id: cam.id, move: "follow", target }]);
+        else await studio.applyLocal([{ op: "camera_follow", beat: beat.id, target, to: baseTo, ease }]);
+      } else if (v === "shake") {
+        if (cam) await studio.applyLocal([{ op: "update_action", id: cam.id, move: "shake", trauma: cam.trauma ?? 0.7 }]);
+        else await studio.applyLocal([{ op: "camera_shake", beat: beat.id, trauma: 0.7 }]);
+      } else if (cam) {
+        const patch = { move: v };
+        if (cam.target) patch.target = null;
+        if (cam.trauma) patch.trauma = 0;
+        await studio.applyLocal([{ op: "update_action", id: cam.id, ...patch }]);
+      } else {
+        await studio.applyLocal([{ op: "camera_move", beat: beat.id, move: v, to: baseTo, ease }]);
+      }
+    };
+    const moveOptions = CAMERA_MOVES.slice();
+    if (!cam) moveOptions.unshift({ value: "", label: "Add camera move…" });
+    else if (!moveOptions.some((m) => m.value === cam.move)) moveOptions.push({ value: cam.move, label: actingLabel(cam.move) });
+    const moveSel = selectInput(moveOptions, cam?.move || "", (v) => setMove(v));
+    moveSel.id = "inspCamMove";
+    field(box, "Camera move", moveSel);
+    const hint = document.createElement("p");
+    hint.id = "inspCamHint";
+    hint.className = "inspHint" + (cam ? "" : " warn");
+    hint.textContent = cam
+      ? "Editing a camera control updates this single clip; shake intensity stays on it too."
+      : "No camera clip in this beat yet. Choosing a move or editing a camera control creates one.";
+    box.appendChild(hint);
+
+    const camXEl = numberInput(Math.round(camX), (el) => patchCam({ x: Number(el.value) }));
+    camXEl.id = "inspCamX";
+    field(box, "Camera X", camXEl);
+    const camYEl = numberInput(Math.round(camY), (el) => patchCam({ y: Number(el.value) }));
+    camYEl.id = "inspCamY";
+    field(box, "Camera Y", camYEl);
     const zoomEl = numberInput(zoom, (el) => patchCam({ zoom: Number(el.value) }), { type: "range", min: "0.6", max: "2.6", step: "0.01" });
     zoomEl.id = "inspCamZoom";
     field(box, "Zoom", zoomEl);
-    field(box, "Tilt", numberInput(tilt, (el) => patchCam({ rotation: Number(el.value) }), { step: "0.01" }));
+    const tiltEl = numberInput(tilt, (el) => patchCam({ rotation: Number(el.value) }), { step: "0.01" });
+    tiltEl.id = "inspCamTilt";
+    field(box, "Tilt", tiltEl);
+
     const followOpts = [{ value: "", label: "None" }];
     for (const actor of scene.actors || []) {
       const cast = state.project.cast[actor.cast];
       followOpts.push({ value: actor.id, label: cast?.label || actor.id });
     }
-    field(box, "Follow character", selectInput(followOpts, cam?.move === "follow" ? (cam.target || "") : "", async (v) => {
-      if (!v) return;
-      await studio.applyLocal([{ op: "camera_follow", beat: beat.id, target: v }]);
-    }));
-    field(box, "Shake intensity", numberInput(cam?.trauma ?? 0, async (el) => {
-      const trauma = Number(el.value);
-      if (cam?.move === "shake") await studio.applyLocal([{ op: "update_action", id: cam.id, trauma }]);
-      else await studio.applyLocal([{ op: "camera_shake", beat: beat.id, trauma }]);
-    }, { type: "range", min: "0", max: "1.4", step: "0.05" }));
-    field(box, "Easing", selectInput(EASES, cam?.ease || "easeInOut", async (v) => {
+    const followSel = selectInput(followOpts, cam?.move === "follow" ? (cam.target || "") : "", async (v) => {
+      if (!v) {
+        if (cam && (cam.move === "follow" || cam.target)) {
+          await studio.applyLocal([{ op: "update_action", id: cam.id, move: "static", target: null }]);
+        }
+        return;
+      }
+      if (cam) await studio.applyLocal([{ op: "update_action", id: cam.id, move: "follow", target: v }]);
+      else await studio.applyLocal([{ op: "camera_follow", beat: beat.id, target: v, to: baseTo, ease }]);
+    });
+    followSel.id = "inspCamFollow";
+    field(box, "Follow character", followSel);
+
+    const shake = numberInput(cam?.trauma ?? (cam?.move === "shake" ? 0.7 : 0), async (el) => {
+      const trauma = Math.max(0, Math.min(1.4, Number(el.value)));
+      if (cam) {
+        const patch = { trauma };
+        if (trauma > 0 && cam.move !== "shake") patch.move = "shake";
+        else if (trauma === 0 && cam.move === "shake") patch.move = "static";
+        await studio.applyLocal([{ op: "update_action", id: cam.id, ...patch }]);
+      } else if (trauma > 0) {
+        await studio.applyLocal([{ op: "camera_shake", beat: beat.id, trauma }]);
+      }
+    }, { type: "range", min: "0", max: "1.4", step: "0.05" });
+    shake.id = "inspCamShake";
+    const shakeOut = document.createElement("span");
+    shakeOut.className = "muted small";
+    shakeOut.id = "inspCamShakeVal";
+    shakeOut.textContent = Number(cam?.trauma ?? 0).toFixed(2);
+    shake.addEventListener("input", () => { shakeOut.textContent = Number(shake.value).toFixed(2); });
+    const shakeWrap = field(box, "Shake intensity", shake);
+    shakeWrap.appendChild(shakeOut);
+
+    const easeSel = selectInput(EASES, ease, async (v) => {
       if (cam) await studio.applyLocal([{ op: "update_action", id: cam.id, ease: v }]);
-    }));
+      else await studio.applyLocal([{ op: "camera_move", beat: beat.id, move: "static", ease: v, to: baseTo }]);
+    });
+    easeSel.id = "inspCamEase";
+    field(box, "Easing", easeSel);
+
+    field(box, "Beat duration", numberInput(beat.duration, (el) => studio.applyLocal([{ op: "update_beat", id: beat.id, duration: Number(el.value), durationLocked: true }]), { step: "0.1" }));
     const transitions = registryIds("transitions", ["cut", "fade", "fade_from_black", "fade_from_white", "wipe", "iris", "crossfade", "whip"]);
     field(box, "Transition", selectInput(transitions, scene.transitionIn?.type || "cut", (v) => {
       studio.applyLocal([{ op: "set_transition", scene: scene.id, transition: v, duration: scene.transitionIn?.duration || 0.6 }]);
@@ -692,9 +854,15 @@ export function bindAuthoring(studio) {
     });
     clip.id = "inspClip";
     field(box, "Animation clip", clip);
-    field(box, "Expression / viseme", selectInput(VISEMES, "neutral", (v) => {
+    const viseme = selectInput(VISEMES, "neutral", (v) => {
       studio.applyLocal([{ op: "set_expression", beat: activeBeat().id, target: actor.id, viseme: v }]);
-    }));
+    });
+    viseme.id = "inspViseme";
+    field(box, "Mouth shape (viseme)", viseme);
+    const actingTip = document.createElement("p");
+    actingTip.className = "inspHint";
+    actingTip.textContent = "Mouth shapes set the viseme. Select a speech bubble clip on the timeline to direct Acting presets: speaker action, listener reaction and intensity.";
+    box.appendChild(actingTip);
     const motion = currentMotion(actor.id);
     const toX = numberInput(motion?.to?.[0] ?? actor.x, async (el) => {
       const toY = motion?.to?.[1] ?? actor.y;
@@ -727,6 +895,7 @@ export function bindAuthoring(studio) {
     box.appendChild(pick);
 
     const acc = document.createElement("select");
+    acc.id = "inspAccessory";
     acc.innerHTML = "<option value=''>Equip accessory…</option>";
     for (const a of (state.catalog?.accessories || []).slice(0, 80)) {
       const o = document.createElement("option");
@@ -739,6 +908,7 @@ export function bindAuthoring(studio) {
     };
     field(box, "Accessories", acc);
     const cloth = document.createElement("select");
+    cloth.id = "inspClothing";
     cloth.innerHTML = "<option value=''>Equip clothing…</option>";
     for (const c of (state.catalog?.clothing || []).slice(0, 80)) {
       const o = document.createElement("option");
@@ -939,6 +1109,7 @@ export function bindAuthoring(studio) {
         drag.origOY = line?.offsetY || 0;
         if (e.pointerId != null) canvas.setPointerCapture?.(e.pointerId);
         studio.showTab("inspect");
+        studio.revealInspector?.();
         studio.refreshInspector?.();
         studio.draw();
         return;
@@ -955,6 +1126,7 @@ export function bindAuthoring(studio) {
         drag.origY = hit.y;
         if (e.pointerId != null) canvas.setPointerCapture?.(e.pointerId);
         studio.showTab("inspect");
+        studio.revealInspector?.();
         studio.refreshInspector?.();
         studio.draw();
       } else {
@@ -962,6 +1134,7 @@ export function bindAuthoring(studio) {
         state.selectedAction = null;
         state.inspectorFocus = "beat";
         studio.showTab("inspect");
+        studio.revealInspector?.();
         studio.refreshInspector?.();
         studio.draw();
       }
@@ -1042,6 +1215,33 @@ export function bindAuthoring(studio) {
       openInlineEditor(bubble);
       studio.refreshInspector?.();
     });
+    // Pointer-free selection: Enter/Space cycles cast and props, Escape clears.
+    canvas.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        state.selectedActor = null;
+        state.selectedAction = null;
+        state.pickDestination = false;
+        studio.refresh();
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (state.playing || !state.project) return;
+      const scene = activeScene();
+      const items = [...(scene?.actors || []), ...(scene?.props || [])];
+      if (!items.length) { studio.toast("No characters or props on stage yet"); return; }
+      const index = items.findIndex((a) => a.id === state.selectedActor);
+      const next = items[(index + 1) % items.length];
+      state.selectedActor = next.id;
+      state.selectedAction = currentMotion(next.id)?.id || null;
+      state.pickDestination = false;
+      state.inspectorFocus = "actor";
+      studio.showTab("inspect");
+      studio.revealInspector?.();
+      studio.refresh();
+      studio.toast("Selected " + (state.project.cast[next.cast]?.label || next.slug || next.id));
+    });
     const editor = $("inlineBubbleEditor");
     if (editor) {
       editor.addEventListener("keydown", (e) => {
@@ -1074,7 +1274,8 @@ export function bindAuthoring(studio) {
   }
 
   function renderWelcome(show) {
-    $("welcome")?.classList.toggle("hidden", !show);
+    if (show) studio.showDialog?.("welcome");
+    else studio.hideDialog?.("welcome");
   }
 
   async function createFromTemplate(id) {
@@ -1085,21 +1286,27 @@ export function bindAuthoring(studio) {
 
   function bindChrome() {
     const openTemplates = () => {
-      $("welcome")?.classList.add("hidden");
-      $("templateModal").classList.remove("hidden");
+      renderWelcome(false);
+      studio.showDialog?.("templateModal");
     };
     $("newShortBtn").onclick = openTemplates;
-    $("closeTemplates").onclick = () => $("templateModal").classList.add("hidden");
+    $("closeTemplates").onclick = () => studio.hideDialog?.("templateModal");
     $("welcomeNew").onclick = openTemplates;
     $("welcomeDemo").onclick = async () => {
       renderWelcome(false);
       localStorage.setItem("shorts.started", "1");
       await studio.loadProjectId("demo_coffee");
     };
+    $("welcomeOpen") && ($("welcomeOpen").onclick = () => {
+      renderWelcome(false);
+      localStorage.setItem("shorts.started", "1");
+      $("projectPick")?.focus();
+      studio.toast("Pick a saved project from the Project menu");
+    });
     $("templateGrid").onclick = async (e) => {
       const btn = e.target.closest("[data-template]");
       if (!btn) return;
-      $("templateModal").classList.add("hidden");
+      studio.hideDialog?.("templateModal");
       await createFromTemplate(btn.dataset.template);
     };
     $("castQ").addEventListener("input", renderCastBrowser);
@@ -1108,7 +1315,10 @@ export function bindAuthoring(studio) {
       const btn = e.target.closest("button");
       if (!btn) return;
       state.castGroup = btn.dataset.group || "";
-      for (const b of $("castPills").children) b.classList.toggle("active", b === btn);
+      for (const b of $("castPills").children) {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      }
       renderCastBrowser();
     };
     $("randomCast").onclick = () => {
@@ -1122,12 +1332,15 @@ export function bindAuthoring(studio) {
       const btn = e.target.closest("button");
       if (!btn) return;
       state.propKind = btn.dataset.kind;
-      for (const b of $("propPills").children) b.classList.toggle("active", b === btn);
+      for (const b of $("propPills").children) {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      }
       searchProps();
     };
     $("selFlip").onclick = () => state.selectedActor && studio.applyLocal([{ op: "flip_actor", target: state.selectedActor }]);
     $("selRemove").onclick = () => studio.deleteSelected?.();
-    $("selBubble").onclick = () => { const a = selectedActor(); if (a) { studio.showTab("inspect"); openBubbleForm(a); } };
+    $("selBubble").onclick = () => { const a = selectedActor(); if (a) { studio.showTab("inspect"); studio.revealInspector?.(); openBubbleForm(a); } };
     $("selWalk").onclick = () => $("addWalkBtn")?.click();
     $("selPickDest") && ($("selPickDest").onclick = () => {
       if (!selectedActor()?.cast) return studio.toast("Select a character first");
@@ -1160,6 +1373,7 @@ export function bindAuthoring(studio) {
       state.inspectorFocus = action.type;
     }
     studio.showTab("inspect");
+    studio.revealInspector?.();
     studio.refresh();
   };
   studio.addClip = async (kind) => {
@@ -1176,7 +1390,22 @@ export function bindAuthoring(studio) {
       if (!speaker) return studio.toast("Place a character first");
       await studio.applyLocal([{ op: "add_dialogue", beat: beat.id, speaker, text: "New line", bubble: "speech" }]);
     } else if (kind === "camera") {
+      const existing = currentCamera();
+      if (existing) {
+        state.selectedAction = existing.id;
+        state.selectedActor = null;
+        studio.showTab("inspect");
+        studio.revealInspector?.();
+        studio.toast("This beat already has one camera clip — edit it in the inspector");
+        studio.refresh();
+        return;
+      }
       await studio.applyLocal([{ op: "camera_move", beat: beat.id, move: "push_in", to: { x: state.project.stage.width / 2, y: state.project.stage.height / 2, zoom: 1.25 } }]);
+      const created = currentCamera();
+      if (created) { state.selectedAction = created.id; state.selectedActor = null; }
+      studio.showTab("inspect");
+      studio.revealInspector?.();
+      studio.refresh();
     } else if (kind === "transition") {
       await studio.applyLocal([{ op: "set_transition", scene: scene.id, transition: "fade", duration: 0.6 }]);
     } else if (kind === "fx") {
@@ -1239,8 +1468,10 @@ export function bindAuthoring(studio) {
   pills.innerHTML = "";
   for (const [id, label] of CHAR_GROUPS) {
     const b = document.createElement("button");
+    b.type = "button";
     b.dataset.group = id;
     b.textContent = label;
+    b.setAttribute("aria-pressed", id ? "false" : "true");
     if (!id) b.classList.add("active");
     pills.appendChild(b);
   }

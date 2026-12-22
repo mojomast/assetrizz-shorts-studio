@@ -30,7 +30,16 @@ async function mount(root) {
     <p>Saving publishes the clip with this episode. WAV only · 1 MB per line · 4 MB per episode.</p>
     <p role="status">Loading lines…</p>
     <audio controls hidden style="max-width:100%"></audio>
-    <p data-cue></p>`;
+    <p data-cue></p>
+    <hr>
+    <div id="proceduralSound">
+      <h3>Procedural sound cues</h3>
+      <p role="status" data-proc-status>Loading sound library…</p>
+      <label>Cue recipe preset <select name="cueRecipe" style="max-width:100%"></select></label>
+      <p><button type="button" name="previewRecipe" disabled>Preview recipe WAV</button></p>
+      <audio controls hidden style="max-width:100%" data-cue-audio></audio>
+      <p>Non-speech procedural cues only · voice synthesis stays off · 48 kHz stereo previews rendered locally. <a href="/docs/sound-integration.md" target="_blank" rel="noopener">Sound integration docs</a></p>
+    </div>`;
   const get = selector => root.querySelector(selector);
   const episode = get('[name="episode"]'), line = get('[name="line"]'), source = get('[name="source"]');
   const file = get("input"), prepare = get("button"), audio = get("audio");
@@ -163,6 +172,27 @@ async function mount(root) {
     const word = timing.words.find(w => w.start <= t && w.end > t);
     const mouth = timing.visemes.findLast(v => v.at <= t)?.shape ?? "closed";
     cue.textContent = `${word?.word ?? ""} · ${mouth}`;
+  };
+
+  // Procedural non-speech sound library status + recipe preview (voice stays off).
+  const proc = get("[data-proc-status]"), cueRecipe = get('[name="cueRecipe"]');
+  const previewRecipe = get('[name="previewRecipe"]'), cueAudio = get("[data-cue-audio]");
+  try {
+    const [status, recipeList] = await Promise.all([json("/api/sound/status"), json("/api/sound/recipes")]);
+    const list = recipeList.recipes ?? [];
+    cueRecipe.replaceChildren(...list.map(r => new Option(`${r.title} (~${r.defaultDuration}s)`, r.id)));
+    proc.textContent = `${status.catalog} procedural recipes · ${status.cueRecipes} cue packs · 48 kHz stereo · voice ${status.voice}`;
+    previewRecipe.disabled = !list.length;
+  } catch {
+    proc.textContent = "Procedural sound library unavailable.";
+  }
+  previewRecipe.onclick = () => {
+    const recipe = cueRecipe.value;
+    if (!recipe) return;
+    cueAudio.src = `/api/sound/preview/${encodeURIComponent(recipe)}.wav`;
+    cueAudio.hidden = false;
+    cueAudio.play().catch(() => {});
+    proc.textContent = `Previewing ${recipe} · procedural, voice off`;
   };
 }
 

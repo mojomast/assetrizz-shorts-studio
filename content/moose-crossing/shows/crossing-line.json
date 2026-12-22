@@ -1,0 +1,582 @@
+{
+  "show": {
+    "id": "show-crossing-line",
+    "title": "The Crossing Line",
+    "format": "multi-guest community debate",
+    "kind": "talk",
+    "logline": "Doreen Kivikoski moderates the casino debate at Legion Branch 92: Gord Belanger sells jobs, Hank Tourville sells principle, Wendy Quill lays out four conditions, Dr. Simone Beaulieu asks who pays for the harm, and Mayor Odette Brennan-Larocque will not say how she would break a 2-2 tie."
+  },
+  "reruns": [
+    {
+      "id": "mc-d-crossing-line-encore",
+      "of": "mc-d-crossing-line"
+    }
+  ],
+  "episodes": [
+    {
+      "id": "mc-d-crossing-line",
+      "title": "The Crossing Line: The Casino Question",
+      "kind": "talk",
+      "editorial": "fiction",
+      "cast": [
+        "doreen",
+        "marcel",
+        "gord",
+        "hank",
+        "wendy",
+        "simone",
+        "lorraine",
+        "odette"
+      ],
+      "targetDuration": 360,
+      "beats": [
+        {
+          "op": "cut",
+          "id": "cl-opening",
+          "from": "mc-scene-legion-hall"
+        },
+        {
+          "op": "cue",
+          "type": "lower-third",
+          "offset": 0,
+          "duration": 5,
+          "title": "THE CROSSING LINE",
+          "detail": "Live from Legion Branch 92 • Fictional debate"
+        },
+        {
+          "op": "cue",
+          "type": "explainer",
+          "offset": 8,
+          "duration": 5,
+          "title": "GROUND RULES",
+          "detail": "One minute each. No stories about the meat draw."
+        },
+        {
+          "op": "cue",
+          "type": "ticker",
+          "offset": 30,
+          "duration": 8,
+          "title": "THE CROSSING LINE",
+          "detail": "Belanger: yes • Tourville: no • Quill: four conditions • Beaulieu: undecided • Mayor: listening • Fictional debate"
+        },
+        {
+          "op": "cue",
+          "type": "coming-up",
+          "offset": 182,
+          "duration": 5,
+          "title": "CASINO NIGHT",
+          "detail": "Friday 8:00 • Your vote decides the last hand"
+        },
+        {
+          "op": "cue",
+          "type": "countdown",
+          "offset": 252,
+          "duration": 6,
+          "title": "QUESTION FROM THE FLOOR",
+          "detail": "Keep it civil, Moose Crossing"
+        },
+        {
+          "op": "cue",
+          "type": "credits",
+          "offset": 334,
+          "duration": 6,
+          "title": "THE CROSSING LINE",
+          "detail": "Doreen • Marcel • Gord • Hank • Wendy • Simone • Lorraine • Odette • Fiction"
+        },
+        {
+          "op": "place",
+          "actor": "doreen",
+          "x": 160,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "marcel",
+          "x": 340,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "gord",
+          "x": 520,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "hank",
+          "x": 690,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "wendy",
+          "x": 860,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "simone",
+          "x": 1060,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "cl-podium",
+          "kind": "podium",
+          "x": 160,
+          "y": 590,
+          "label": "MODERATOR"
+        },
+        {
+          "op": "prop",
+          "id": "cl-table",
+          "kind": "table",
+          "x": 690,
+          "y": 625,
+          "label": "PANEL"
+        },
+        {
+          "op": "prop",
+          "id": "cl-sign",
+          "kind": "sign",
+          "x": 640,
+          "y": 340,
+          "label": "THE CROSSING LINE • LIVE",
+          "color": "#e8752a"
+        },
+        {
+          "op": "prop",
+          "id": "cl-bucket",
+          "kind": "box",
+          "x": 1216,
+          "y": 600,
+          "label": "BUCKET",
+          "color": "#2f8f83"
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Good evening and welcome to The Crossing Line. I'm Doreen Kivikoski. Tonight: the casino."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "With us: Councillors Gord Belanger, Hank Tourville, Wendy Quill and Dr. Simone Beaulieu."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "One minute each. No stories about the meat draw. The hall asked for facts, and it is listening."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Order, please. Branch 92 welcomes the panel and reminds everyone that the bar closes at nine."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Gord, you have the floor. You've been waiting for it since January."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Neighbours, the Antler Lodge means a hundred and eighty jobs and three point two million a year."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "That's a new roof, a new rink, and a reason for our kids to stay north. Best deal on the table."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Hank Tourville. You've been quiet, which usually means the room is about to get honest."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "I'm voting no. I drilled at Shaft Nine for thirty-eight years. I've seen a town bet everything."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "You don't fix a roof by selling the house. A salesman isn't a neighbour on his third coffee."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Wendy Quill. You came undecided, and you brought notes. I've seen those notes."
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "I did. Cool cool cool. I'll support a casino yes-vote only if it comes with four conditions."
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "One: host fees go into an escrow account the town controls, not a promise on a letterhead."
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "Two: a binding roof fund, audited, with the first payment before the first card is dealt."
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "Three: local hiring, real numbers, not a poster. Four: a public referendum on the final deal."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Dr. Simone Beaulieu. You asked to speak last."
+        },
+        {
+          "op": "talk",
+          "speaker": "simone",
+          "text": "I'm the only physician between here and Granton, and I've read the Antler Lodge fine print."
+        },
+        {
+          "op": "talk",
+          "speaker": "simone",
+          "text": "Who pays for the harm? A problem gambler here doesn't drive to Granton. They come to my clinic."
+        },
+        {
+          "op": "talk",
+          "speaker": "simone",
+          "text": "I want a number on that line, and I want it in writing, before I vote yes or no."
+        },
+        {
+          "op": "act",
+          "note": "Doreen taps her watch. Gord leans toward his microphone; Hank folds his arms.",
+          "duration": 4,
+          "perf": {
+            "doreen": "speaking",
+            "gord": "idle",
+            "hank": "idle",
+            "wendy": "idle",
+            "simone": "idle"
+          },
+          "focus": [
+            "doreen"
+          ],
+          "zoom": 1.5
+        },
+        {
+          "op": "cut",
+          "id": "cl-debate",
+          "from": "mc-scene-legion-hall"
+        },
+        {
+          "op": "place",
+          "actor": "doreen",
+          "x": 180,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "gord",
+          "x": 420,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "hank",
+          "x": 640,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "wendy",
+          "x": 860,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "simone",
+          "x": 1080,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "cl-podium-2",
+          "kind": "podium",
+          "x": 180,
+          "y": 590,
+          "label": "THE CROSSING LINE"
+        },
+        {
+          "op": "prop",
+          "id": "cl-mic-2",
+          "kind": "mic",
+          "x": 640,
+          "y": 500
+        },
+        {
+          "op": "prop",
+          "id": "cl-table-2",
+          "kind": "table",
+          "x": 760,
+          "y": 625,
+          "label": "PANEL"
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "The floor is open. Yes, the tall gentleman in the plaid coat. No, not you, Gord."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "Question for Councillor Belanger. Is there a finder's fee in your arrangement with North Star?"
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "A finder's fee? That's — no. No. Who said finder's fee? That's a rumour with a parking lot."
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "You said 'neighbour' twice, Gord. The second time was slower."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "I may have had a conversation about the parking lot. A verbal understanding. Not a fee!"
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "For the minutes: Councillor Belanger says 'no' to the finder's fee, badly."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Noted, if not quite for the minutes. Next question."
+        },
+        {
+          "op": "talk",
+          "speaker": "simone",
+          "text": "Every guest here has been asked whether they'd still back the casino if the mine closes."
+        },
+        {
+          "op": "talk",
+          "speaker": "simone",
+          "text": "Councillor Belanger? One hundred and eighty casino jobs against three hundred and ten mine jobs."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Well, Simone, the casino wouldn't be instead of the mine. It would be both. Both is better."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Councillor Quill?"
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "If the mine closes, the four conditions don't get easier. They get harder, and the town louder."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Councillor Tourville?"
+        },
+        {
+          "op": "talk",
+          "speaker": "hank",
+          "text": "If the mine closes, a casino won't save us. It'll just be the last thing we sell."
+        },
+        {
+          "op": "talk",
+          "speaker": "simone",
+          "text": "If it stays open, we'll have a casino and a mine, and I'll still be reading the fine print."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Nobody has a clean answer. That's the most honest thing said in this hall all night."
+        },
+        {
+          "op": "act",
+          "note": "The hall murmurs. Gord studies his shoes; Hank almost smiles; Wendy checks her list one more time.",
+          "duration": 5,
+          "perf": {
+            "doreen": "idle",
+            "gord": "idle",
+            "hank": "idle",
+            "wendy": "idle",
+            "simone": "idle"
+          },
+          "focus": [
+            "wendy",
+            "hank"
+          ],
+          "zoom": 1.35
+        },
+        {
+          "op": "cut",
+          "id": "cl-floor",
+          "from": "mc-scene-legion-hall"
+        },
+        {
+          "op": "place",
+          "actor": "doreen",
+          "x": 180,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "gord",
+          "x": 430,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "wendy",
+          "x": 670,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "lorraine",
+          "x": 900,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "odette",
+          "x": 1120,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "cl-podium-3",
+          "kind": "podium",
+          "x": 180,
+          "y": 590,
+          "label": "MODERATOR"
+        },
+        {
+          "op": "prop",
+          "id": "cl-notes",
+          "kind": "clipboard",
+          "x": 900,
+          "y": 590,
+          "label": "MINUTES"
+        },
+        {
+          "op": "prop",
+          "id": "cl-sign-3",
+          "kind": "sign",
+          "x": 640,
+          "y": 340,
+          "label": "QUESTION FROM THE FLOOR",
+          "color": "#e3b04b"
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Our final question comes from the floor. Deputy Clerk Lorraine Chénier has the minutes."
+        },
+        {
+          "op": "talk",
+          "speaker": "lorraine",
+          "text": "Point of order, for the minutes: the hall's gaming licence covers Friday's casino night only."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Mayor Odette Brennan-Larocque is here. Mayor, how would you break a two-two tie on council?"
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "I've heard the town all evening. I'll hear it again Friday. I have not decided how I would vote."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "The Mayor has not said how she would break a tie. I'll write that down, and so will Lorraine."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Come on, Odette. Give us a hint. A little hint. A parking-lot-sized hint."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Councillor Belanger, the last person who asked me for a hint got a Grade Four quiz."
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "For the record, my four conditions stand: escrow, roof fund, local hiring, referendum."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "T-Bone McGrath couldn't be here. He sent word that the casino is a roof fund with a poker table."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Tell T-Bone the roof fund is a good idea. The poker table is just how we get there."
+        },
+        {
+          "op": "talk",
+          "speaker": "wendy",
+          "text": "That's not how roofs work, Gord. That's not how anything works."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "I will put that in the minutes. Good night, Moose Crossing. Read the report. Whatever it says."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "The Crossing Line will return Wednesday at seven-thirty. Good night from Branch 92."
+        },
+        {
+          "op": "act",
+          "note": "Lorraine closes her minute book. Odette shakes hands with Wendy as the hall begins to clear.",
+          "duration": 5,
+          "perf": {
+            "doreen": "idle",
+            "lorraine": "idle",
+            "odette": "wave",
+            "wendy": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "odette",
+            "lorraine"
+          ],
+          "zoom": 1.35
+        },
+        {
+          "op": "padTo",
+          "at": 360,
+          "note": "The Crossing Line credit card holds over the Legion hall.",
+          "focus": [
+            "doreen"
+          ],
+          "perf": {
+            "doreen": "idle",
+            "gord": "idle",
+            "wendy": "idle",
+            "lorraine": "idle",
+            "odette": "idle"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@
   <header>
     <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>Stage</h1>
     <select id="episode" aria-label="Episode"></select><button id="create">+ New episode</button>
-    <nav><a href="control.html">Control</a><a id="choreography" href="choreography.html">Interactions</a><a id="coverage" href="coverage.html">Coverage</a><a id="library" href="library.html">Library ↗</a></nav>
+    <nav><a href="control.html">Control</a><a id="directorLink" href="director.html">Director</a><a id="choreography" href="choreography.html">Interactions</a><a id="coverage" href="coverage.html">Coverage</a><a id="library" href="library.html">Library ↗</a><a id="scheduleLink" href="control.html#programming">Schedule</a></nav>
     <div class="row"><button id="undo" title="Undo (Ctrl Z)">↶ Undo</button><button id="redo" title="Redo (Ctrl Shift Z)">↷ Redo</button></div>
     <small id="revision"></small><button class="primary" id="save">Save episode</button>
   </header>
@@ -36,7 +36,7 @@
           <canvas width="1280" height="720" aria-label="Stage preview"></canvas>
           <canvas id="guides" width="1280" height="720" aria-label="Drag actors and props or use the inspector"></canvas>
         </div>
-        <div class="bar transport"><button class="primary" id="play">▶ Play</button><input aria-label="Scrub episode" type="range" min="0" step="0.01" id="seek"><output id="clock"></output></div>
+        <div class="bar transport"><button class="primary" id="play">▶ Play</button><button id="soundToggle" aria-pressed="false" title="Preview non-speech sound cues (voice synthesis stays off)">Sound off</button><input aria-label="Scrub episode" type="range" min="0" step="0.01" id="seek"><output id="clock"></output></div>
       </div>
       <section class="panel">
         <h2><span id="lineCount">Lines</span><div class="row"><button id="addLine">+ Line</button><button id="removeLine">Remove line</button></div></h2>
@@ -85,5 +85,6 @@
     </aside>
   </div>
 </main>
+<script type="module" src="/coach.mjs"></script>
 </body>
 </html>

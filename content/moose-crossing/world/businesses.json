@@ -1,0 +1,149 @@
+{
+  "id": "businesses-moose-crossing",
+  "note": "8 local businesses and institutions plus 1 outside developer. All fictional.",
+  "businesses": [
+    {
+      "id": "biz-prospectors-rest", "name": "The Prospector's Rest Diner", "shortName": "the Prospector's Rest", "category": "diner",
+      "address": "18 Main Street (Highway 9)", "founded": 1958, "owner": "fern", "staff": ["fern", "jojo"],
+      "hours": "6:00 a.m. – 10:00 p.m., seven days; 'breakfast all day, gravy at your own risk'",
+      "signage": "Orange neon pickaxe over the door; hand-lettered specials board; a laminated card taped to the till: 'SIT ANYWHERE EXCEPT BOOTH 3 WITHOUT ASKING'.",
+      "signatureItems": ["The Northern Breakfast (three eggs, two sausages, fried bread, beans, coffee)", "tourtière Wednesday", "the Gravy Boat of Unknown Origin", "Fern's cardamom coffee bread (a Kivikoski recipe she 'improved')"],
+      "roleInTown": "Town living room and unofficial council chamber. Booth 3 is the Accord Booth, where the 1978 strike ended; the framed napkin hangs above it. The counter is 'Coffee Row'.",
+      "secret": "Fern's Tab Book: years of meals on credit for laid-off miners and families; the diner is two months behind on its meat bill and its Credit Union line is up for review.",
+      "storyUses": ["A (Hard Water) main set", "C remote interview", "G follow-up 'The Morning After'", "Commercial E1", "D side comments"],
+      "motifs": ["Bottomless coffee pot", "order wheel", "booth 3", "Tab Book hidden under the pie dome", "radio permanently tuned to a country station"]
+    },
+    {
+      "id": "biz-quills-hardware", "name": "Quill's Hardware & Feed", "shortName": "Quill's", "category": "hardware & feed",
+      "address": "27 Main Street", "founded": 1946, "owner": "bernice", "staff": ["bernice", "wendy", "tyler"],
+      "hours": "7:30 a.m. – 6:00 p.m., closed Sundays (open 9–12 in winter 'for emergencies and gossip')",
+      "signage": "Faded green sign: 'QUILL'S HARDWARE & FEED — KEYS CUT — FEED — PROPANE — IF IT'S NOT ON THE SHELF, IT'S NOT IN THE WORLD'.",
+      "signatureItems": ["the Wall of Keys", "wood stoves", "snow tires", "propane exchange", "900 bags of road salt ('Salt Mountain')", "the North Star postal outlet by the register"],
+      "roleInTown": "Sells everything the mine doesn't and repairs everything the mine won't. Wendy manages the floor and the books; Bernice holds court at the key machine. Tyler Ouellette works Saturdays and after hockey practice.",
+      "secret": "Wendy has been meeting a recruiter for the fictional Granton chain Northern Hardware Barn about selling the store; Bernice found the 1966 Level Seven carbon copy in the dead-letter drawer of the postal outlet and passed it to Aileen Flett without telling Wendy.",
+      "storyUses": ["A subplot", "E2 commercial", "C news", "D councillor Wendy's base"],
+      "motifs": ["key machine", "pegboard of keys", "brass tags", "Salt Mountain in the back room", "handwritten 'SORRY, NO CHANGE' jar"]
+    },
+    {
+      "id": "biz-belanger-auto", "name": "Belanger's Fine Pre-Owned Automobiles", "shortName": "Belanger's", "category": "used-car dealership",
+      "address": "Highway 9 South, at the Honest Curve", "founded": 1979, "owner": "gord", "staff": ["gord"],
+      "hours": "9:00 a.m. – 7:00 p.m., 'or whenever you see the flags up'",
+      "signage": "Inflatable tube man in summer; in winter, three sagging polyester flags and a hand-painted board: 'BELANGER'S — THE HONEST CURVE — FINE PRE-OWNED AUTOMOBILES — WE FINANCE CHARACTER'.",
+      "signatureItems": ["eleven cars on the lot, nine of them 'a gentleman's sedan'", "the cream-coloured wagon (sold twice; Gord insists the second buyer 'bought the warranty')", "the '76 land yacht", "a hearse from the funeral home that Gord calls 'the ultimate long-term lease'"],
+      "roleInTown": "Gord Belanger's lot and his council seat make him the casino's loudest local champion. The lot sits next to the Old Depot site; if the Antler Lodge is built, Gord's land becomes 'The Antelope Motor Lodge'.",
+      "secret": "Gord is three payments behind on his own lot mortgage; he has been quietly letting Chandler Voss use his office and has signed a one-page 'finder's fee' understanding worth $60,000 if the casino deal closes. He genuinely likes the town and hasn't decided whether that makes him a booster or a mark.",
+      "storyUses": ["D debate", "A subplot", "G casino night (Gord donates 'a gently used sedan' as the door prize)"],
+      "motifs": ["jingling key rings", "windshield price stickers written on the back of bingo cards", "'certified pre-owned before it was a thing'", "the flags"]
+    },
+    {
+      "id": "biz-ckmc", "name": "CKMC-TV Channel 9 (Moose Crossing Broadcasting Co.)", "shortName": "CKMC 9", "category": "regional television station",
+      "address": "The Old Creamery, 40 Main Street", "founded": 1982, "owner": "doreen", "staff": ["doreen", "roxie", "percy", "simran"],
+      "hours": "Sign-on 6:00 a.m.; sign-off 12:05 a.m.; overnight test pattern and 'Technical Difficulties' standby",
+      "signage": "Hand-painted plywood sign: 'CKMC-TV CHANNEL 9 — THE LITTLE SIGNAL THAT COULD'; 500-watt transmitter mast bolted to the Creamery chimney; a lobby display case with the station's only expensive thing, a 1981 colour camera.",
+      "signatureItems": ["News at Six", "The Crossing Line (live debates)", "Under the Headframe (documentaries)", "The Midnight Signal (11:30 p.m. Fridays)", "Swap & Shop", "The Bug Report", "What's On at the Arena"],
+      "roleInTown": "The town's mirror and its gossip engine. Seven full-time staff, two stringers, one automaton and a fax machine. The transmitter lease is $61,000 in arrears; North Star Gaming's PR arm has offered a 'sponsorship' that would make CKMC 'the voice of the Crossing'.",
+      "secret": "Doreen has not told the staff about the arrears or North Star's offer. Roxie has a demo tape and an offer from CHGT-TV 5 in Granton. Percy has quietly been paying the Creamery's power bill from his own maintenance budget since 1991.",
+      "storyUses": ["A (Aunt Doreen's station subplot)", "B (Under the Headframe)", "C (News at Six)", "D (The Crossing Line)", "F (The Midnight Signal)", "G (Casino Night special)"],
+      "motifs": ["the 'ON AIR' sign that buzzes", "Percy counting down to sign-off", "the transmitter meter needle", "Doreen's brick phone", "the station coffee mug that says WORLD'S OKAYEST STATION"]
+    },
+    {
+      "id": "biz-north-pines", "name": "Northern Pines Regional Savings & Credit Union — Moose Crossing Branch", "shortName": "Northern Pines", "category": "regional bank / credit union",
+      "address": "4 Main Street", "founded": 1952, "owner": "member-owned (regional)", "staff": ["sabine"],
+      "hours": "10:00 a.m. – 4:00 p.m. weekdays; Friday until 6",
+      "signage": "Brass plaque: 'NORTHERN PINES REGIONAL SAVINGS & CREDIT UNION — EST. 1952 CARTIER JUNCTION — MOOSE CROSSING BRANCH — YOUR SAVINGS, YOUR NEIGHBOURS, YOUR BUSINESS (SUBJECT TO BOARD APPROVAL)'.",
+      "signatureItems": ["the vault (and safe-deposit box 9, holding the original Diner Accord napkin)", "Sabine's calculator", "'a free toaster for new accounts, while the toaster lasts'"],
+      "roleInTown": "Holds the mortgages, the arena roof fund, the diner's credit line and the town's confidence. Sabine Ouellette is branch manager and Tyler's mother.",
+      "secret": "The regional board has told Sabine to cap the diner's credit line and to stop 'character lending'. Sabine has been quietly covering the diner's overdraft from her own savings. Chandler Voss wants Northern Pines to finance the Antler Lodge; Sabine keeps saying 'bring me numbers, not a slideshow'.",
+      "storyUses": ["E3 commercial", "A (Fern's loan subplot)", "C business story", "D council question"],
+      "motifs": ["adding machine tape", "calculator", "the vault door", "toaster", "Sabine's patient pause before saying no"]
+    },
+    {
+      "id": "biz-legion-92", "name": "Royal Canadian Legion Branch 92", "shortName": "the Branch", "category": "community hall / service club",
+      "address": "3 Rue des Saules", "founded": 1919, "owner": "membership", "staff": ["marcel"],
+      "hours": "Open noon daily; Friday meat draw 5:30; Sunday bingo 2:00; hall rentals by arrangement with Marcel",
+      "signage": "Brass plate and a hand-painted sign: 'BRANCH 92 — ALL WELCOME — NO POLITICS AFTER THE MEAT DRAW'.",
+      "signatureItems": ["Friday meat draw", "Sunday bingo", "the Ladies' Auxiliary kitchen", "the charity gaming licence (one-year pilot, renewed annually)", "matching stackable chairs"],
+      "roleInTown": "Neutral ground for the town's rituals. The charity casino night on Friday 4 March 1994 is held here under the Branch's gaming licence as a 'preview night' with play chips and a 50/50 draw; North Star Gaming has donated the tables and 'a consultant'.",
+      "secret": "The Branch's charity gaming licence is up for renewal in June and the hall's heating bill has been paid from Marcel's pension since November. Marcel is fiercely neutral on the casino vote and fiercely protective of the Branch's chairs.",
+      "storyUses": ["D (debate venue; audience questions from Legion members)", "G (Casino Night at the Legion)", "C (community calendar)"],
+      "motifs": ["rows of stackable chairs", "meat draw tickets", "bingo dabbers", "a portrait of the Queen", "Marcel's microphone"]
+    },
+    {
+      "id": "biz-memorial-arena", "name": "Moose Crossing Memorial Arena Association", "shortName": "the Tin Cathedral", "category": "community arena",
+      "address": "9 Rink Road", "founded": 1961, "owner": "arena association (volunteer board, chair T-Bone McGrath)", "staff": ["tbone"],
+      "hours": "Open 6:00 a.m. – 11:00 p.m. in season; public skate Sundays 7:00 p.m.; Miners home games Friday and Saturday",
+      "signage": "Corrugated steel arch with hand-painted letters: 'MEMORIAL ARENA — HOME OF THE MINERS'; inside, one banner: 'LITTLE STURGEON CUP CHAMPIONS 1974' and a retired number 9.",
+      "signatureItems": ["the leaks (bucket over the visitors' bench)", "nine brass bells rung at home openers", "the 'Save Our Roof' coffee can at the canteen", "the retired No. 9 jersey of Danny 'Sawdust' Ouellette", "Tyler Ouellette wears No. 19"],
+      "roleInTown": "The social centre from October to April. Sunday 6 March 1994 is the 20th anniversary of the '74 championship: a Miners alumni game, the banner ceremony and T-Bone's 'Fill the Rafters' roof fundraiser.",
+      "secret": "T-Bone has quietly been told by the township's insurer that the roof must be replaced before next winter or the arena closes. The '74 banner is being dry-cleaned free of charge by Fern because the original 1974 team photo behind it is actually a photo of the 1974 Legion dart team.",
+      "storyUses": ["A (T-Bone asks Doreen for a fundraiser broadcast)", "C (arena roof story)", "F (the Phantom Whistle)", "D (T-Bone is pro-casino because host fees would rebuild the roof)"],
+      "motifs": ["leaking bucket", "nine brass bells", "the banner", "zamboni fumes", "stack of Save Our Roof raffle tickets"]
+    },
+    {
+      "id": "biz-northward-ore", "name": "Northward Ore Ltd. — Shaft No. 9", "shortName": "the Nine", "category": "mining",
+      "address": "West Bank / 9th Line", "founded": 1907, "owner": "Northward Ore Ltd. (headquartered in Granton)", "staff": ["hank (retired)", "ghost: 310 current miners"],
+      "hours": "Three shifts, seven days, 'she never sleeps, she just groans'",
+      "signage": "Steel headframe with white letters: 'NORTHWARD ORE — SHAFT No. 9 — SAFETY FIRST (EST. 1907)'.",
+      "signatureItems": ["the No. 9 headframe", "the 2,400-foot shaft", "the deep pumps", "Local 1098 union hall in the old bunkhouse", "the 'Hummingbird Pocket' historic marker (installed 1989)"],
+      "roleInTown": "The reason the town exists. 310 direct jobs, down from 890 in 1979. The strategic review announced 14 February threatens closure by the end of March.",
+      "secret": "Northward Ore's current mine manager, Ms. Halvorsen (never seen on screen), is negotiating a provincial remediation grant and wants the 1966 Level Seven Report to stay buried. The company has quietly offered Local 1098 a 'transition fund' if the union does not reopen the report.",
+      "storyUses": ["B (Under the Headframe)", "C (news)", "D (debate)", "F (Level 7)"],
+      "motifs": ["headframe lights", "lamp room brass tags", "the cage", "shift whistle", "a lunch bucket older than the owner"]
+    },
+    {
+      "id": "biz-north-star-gaming", "name": "North Star Gaming Corp.", "shortName": "North Star", "category": "outside gaming developer (not local)",
+      "address": "Granton (fictional); proposal site: the Old Depot, Highway 9", "founded": 1989, "owner": "private (Granton)", "staff": ["chandler"],
+      "hours": "None in Moose Crossing; Chandler works out of Belanger's office and a booth at the Prospector's Rest",
+      "signage": "A mock-up board displayed at Centennial Hall: 'THE ANTLER LODGE — NORTHERN HOSPITALITY — 120 SLOTS · 20 TABLES · 160 ROOMS · YOUR TOWN'S FUTURE'.",
+      "signatureItems": ["the letter of intent", "the glossy proposal", "coffee bought for the whole counter", "a pager that always goes off at the wrong moment"],
+      "roleInTown": "Proposes a boutique casino and hotel at the Old Depot: 180 jobs and $3.2 million a year in host fees. Not local; not a charity; not yet licensed.",
+      "secret": "North Star's financing depends on showing Granton lenders a signed letter of intent from a second municipality; Moose Crossing is the test case. Chandler Voss genuinely likes the town's pie and is not sure his own deal is clean.",
+      "storyUses": ["D (debate)", "G (casino night: tables, dealer, letter of intent)", "C (news)", "follow-ups"],
+      "motifs": ["glossy proposal binder", "pager", "letter of intent", "play chips stamped NORTH STAR", "'gaming', never 'gambling'"]
+    },
+    {
+      "id": "biz-township", "name": "Township of Moose Crossing", "shortName": "Centennial Hall", "category": "municipal government",
+      "address": "1 Rue des Saules", "founded": 1907, "owner": "ratepayers", "staff": ["odette", "lorraine"],
+      "hours": "Office 8:30–4:30 weekdays; Council alternate Mondays 7:00 p.m. (special casino vote Monday 7 March 1994)",
+      "signage": "Brass letters over the door: 'TOWNSHIP OF MOOSE CROSSING — CENTENNIAL HALL 1967'; a hand-lettered notice taped inside: 'COUNCIL VOTES IN PUBLIC. PLEASE KEEP YOUR HATS ON.'",
+      "signatureItems": ["the council's 486 computer 'Bylaw'", "the brass miner's lamp gavel", "the roll-call board", "the leaking skylight"],
+      "roleInTown": "Runs the township, the arena subsidy, the water and snowplows, and the casino decision.",
+      "secret": "The 1993 plebiscite ballot boxes are stored in the basement next to a case of 'mystery' election pencils.",
+      "storyUses": ["D", "C", "future council-vote episode"],
+      "motifs": ["the leaking skylight", "roll-call pegs", "sticky notes"]
+    },
+    {
+      "id": "biz-library", "name": "Moose Crossing Public Library & Historical Society", "shortName": "the Library", "category": "library and archive",
+      "address": "9 Rue des Saules", "founded": 1934, "owner": "township library board", "staff": ["aileen"],
+      "hours": "10:00 a.m. – 5:00 p.m. Tuesday–Saturday; archive by appointment with cotton gloves",
+      "signage": "Carved oak sign: 'MOOSE CROSSING PUBLIC LIBRARY — EST. 1934'; archive door sign: 'THE RECORD BELONGS TO EVERYONE. GLOVES ON.'",
+      "signatureItems": ["the grey archive cabinet", "oral-history cassette shelf", "card catalogue", "the 1966 Level Seven carbon copy (Copy 3 of 4)", "microfilm reader with a bent crank"],
+      "roleInTown": "Keeps the town's memory and, in Decision Week, its most explosive document.",
+      "secret": "Aileen also holds Marlene Tourville's oral-history tapes, including Hank's account of the pump crew.",
+      "storyUses": ["B (interview set)", "all archive scenes"],
+      "motifs": ["cotton gloves", "archive boxes marked in pencil", "the grey cabinet"]
+    },
+    {
+      "id": "biz-clinic", "name": "Moose Crossing Medical Clinic", "shortName": "the Clinic", "category": "health care",
+      "address": "12 Main Street (above the pharmacy)", "founded": 1961, "owner": "Dr. Simone Beaulieu (sole practice)", "staff": ["simone"],
+      "hours": "9:00 a.m. – 5:00 p.m. weekdays; emergency by phone, night and weekend",
+      "signage": "Frosted glass: 'MOOSE CROSSING MEDICAL CLINIC — DR. S. BEAULIEU — WALK-INS WELCOME (PLEASE KNOCK)'.",
+      "signatureItems": ["the valveless blood-pressure cuff", "a waiting-room fish tank named 'The Waiting Room'", "the gambling-counselling referral pad Dr. Simone has already drafted"],
+      "roleInTown": "The only full-time doctor between Moose Crossing and Granton; also the town's conscience on public health.",
+      "secret": "Simone paid for two patients' prescriptions out of her own pocket in January and February.",
+      "storyUses": ["C (health angle on casino)", "D (councillor Simone)"],
+      "motifs": ["stethoscope", "prescription pad", "the fish tank"]
+    },
+    {
+      "id": "biz-boudreau-tv", "name": "Boudreau TV & Electronics Repair", "shortName": "Boudreau TV", "category": "electronics repair",
+      "address": "61 Main Street", "founded": 1972, "owner": "roland", "staff": ["roland"],
+      "hours": "10:00 a.m. – 6:00 p.m., 'or when the sign says BACK IN FIVE MINUTES (SINCE 1987)'",
+      "signage": "Neon sign with two dead letters: 'BOUDR AU TV & EL CTRON CS'; window hand-painted: 'VCRs · AERIALS · SATELLITE DISHES · TRUTH'.",
+      "signatureItems": ["fourteen televisions awaiting parts", "the red-string corkboard", "shoebox of Perry Como tapes (actually 1974 arena reel-to-reels)"],
+      "roleInTown": "Repairs the town's television sets and broadcasts its suspicions.",
+      "secret": "Roland's 'Perry Como' shoebox holds the only 1974 arena broadcast tape in existence.",
+      "storyUses": ["F (Midnight Signal origin/studio B-roll)"],
+      "motifs": ["dead neon letters", "corkboard", "shoebox tapes"]
+    }
+  ]
+}

@@ -10,33 +10,50 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">AssetRizz <a href="/produce.html" style="color:inherit">TV Studio ↗</a></div>
-  <button id="newShortBtn" class="primary">+ New Short</button>
-  <select id="demoPick" title="Built-in shorts">
-    <option value="demo_coffee">16:9 · The Last Pastry</option>
-    <option value="demo_lantern">9:16 · Night Shift Lantern</option>
-  </select>
-  <button id="playBtn" class="primary">Play</button>
-  <button id="undoBtn" title="Undo">Undo</button>
-  <button id="redoBtn" title="Redo">Redo</button>
-  <label class="modelpick">Model <select id="model"></select></label>
-  <label class="temppick">Temp <input id="temp" type="range" min="0" max="2" step="0.05" value="0.7"><span id="tempVal">0.70</span></label>
+  <div class="brand">AssetRizz <a href="/produce.html">TV Studio ↗</a></div>
+  <div class="projectGroup" role="group" aria-label="Project">
+    <label class="pickLabel" for="projectPick">Project</label>
+    <select id="projectPick" aria-label="Saved projects"></select>
+    <input id="projectTitle" type="text" maxlength="120" placeholder="Project title" aria-label="Project title" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="paneToggles" role="group" aria-label="Workspace panes">
+    <button type="button" id="toggleChat" class="paneToggle" aria-controls="chatPane" aria-expanded="false">Director chat</button>
+    <button type="button" id="toggleLeft" class="paneToggle" aria-controls="rightPane" aria-expanded="false">Cast &amp; Props</button>
+    <button type="button" id="toggleRight" class="paneToggle" aria-controls="rightPane" aria-expanded="false">Inspector &amp; Director</button>
+  </div>
+  <div class="topActions" role="group" aria-label="Project actions">
+    <button id="newShortBtn" class="primary" type="button">+ New Short</button>
+    <select id="demoPick" title="Built-in shorts" aria-label="Built-in demo short">
+      <option value="" disabled>Open demo…</option>
+      <option value="demo_coffee">16:9 · The Last Pastry</option>
+      <option value="demo_lantern">9:16 · Night Shift Lantern</option>
+    </select>
+    <button id="playBtn" class="primary" type="button">Play</button>
+    <button id="undoBtn" type="button" title="Undo" aria-label="Undo">Undo</button>
+    <button id="redoBtn" type="button" title="Redo" aria-label="Redo">Redo</button>
+  </div>
+  <div class="topSettings">
+    <label class="modelpick">Model <select id="model" aria-label="AI model"></select></label>
+    <label class="temppick">Temp <input id="temp" type="range" min="0" max="2" step="0.05" value="0.7" aria-label="Temperature"><span id="tempVal">0.70</span></label>
+  </div>
   <span class="spacer"></span>
-  <div id="presence" class="presence"></div>
-  <button id="shareBtn">Share room</button>
-  <button id="exportBtn">Export</button>
-  <button id="settingsBtn">Settings</button>
-  <button id="inspectBtn">Inspect prompt</button>
+  <div id="presence" class="presence" role="group" aria-label="People in this room"></div>
+  <div class="topActions" role="group" aria-label="Share and export">
+    <button id="shareBtn" type="button">Share room</button>
+    <button id="exportBtn" type="button">Export</button>
+    <button id="settingsBtn" type="button">Settings</button>
+    <button id="inspectBtn" type="button">Inspect prompt</button>
+  </div>
 </header>
 <div class="studio">
-  <aside class="chatpane">
-    <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span></div>
+  <aside class="chatpane" id="chatPane" aria-label="Director chat">
+    <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span><button id="closeChat" class="drawerClose" type="button" aria-label="Close Director chat">✕</button></div>
     <div id="stageContext" class="stageContext muted small">Stage context loads with the project.</div>
     <div id="messages" class="messages"></div>
     <div id="directorChips" class="directorChips"></div>
-    <div id="errorBar" class="errorbar hidden"></div>
+    <div id="errorBar" class="errorbar hidden" role="alert"></div>
     <form id="composer" class="composer">
-      <textarea id="input" rows="2" placeholder="e.g. Have the robot walk over to the cat and shout “Watch out!”"></textarea>
+      <textarea id="input" rows="2" placeholder="e.g. Have the robot walk over to the cat and shout “Watch out!”" aria-label="Message to the AI Director"></textarea>
       <div class="composerBtns">
         <button type="button" id="regen">Regen</button>
         <button type="submit" class="primary">Send</button>
@@ -46,150 +63,154 @@
   </aside>
   <main class="stagepane">
     <div class="stageWrap">
-      <canvas id="stage" width="1920" height="1080"></canvas>
-      <div id="selToolbar" class="selToolbar hidden">
-        <button id="selFlip">Flip L/R</button>
-        <button id="selWalk">Walk To</button>
-        <button id="selPickDest">Pick Destination</button>
-        <button id="selBubble">Speech Bubble</button>
-        <button id="selRemove">Remove</button>
+      <canvas id="stage" width="1920" height="1080" tabindex="0" role="application" aria-label="Stage canvas. Press Enter or Space to select and cycle through characters and props. Arrow keys nudge the selection; Delete removes it." aria-describedby="stageHelp"></canvas>
+      <p id="stageHelp" class="srOnly">Characters and props on the stage can be selected without a pointer: focus the canvas and press Enter or Space to select the next one. With a selection, arrow keys nudge it, Shift plus arrow keys move it further, and Delete removes it.</p>
+      <div id="selToolbar" class="selToolbar hidden" role="toolbar" aria-label="Selection actions">
+        <button id="selFlip" type="button">Flip L/R</button>
+        <button id="selWalk" type="button">Walk To</button>
+        <button id="selPickDest" type="button">Pick Destination</button>
+        <button id="selBubble" type="button">Speech Bubble</button>
+        <button id="selRemove" type="button">Remove</button>
       </div>
-      <textarea id="inlineBubbleEditor" class="inlineBubbleEditor hidden" rows="2"></textarea>
-      <div id="stageStatus" class="stageStatus">Loading stage…</div>
+      <textarea id="inlineBubbleEditor" class="inlineBubbleEditor hidden" rows="2" aria-label="Edit speech bubble text"></textarea>
+      <div id="stageStatus" class="stageStatus" role="status">Loading stage…</div>
     </div>
-    <div class="transport">
-      <button id="toStart">⏮</button>
-      <input id="scrub" type="range" min="0" max="1000" value="0">
+    <div class="transport" role="group" aria-label="Playback controls">
+      <button id="toStart" type="button" title="Go to start" aria-label="Go to start">⏮</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub playhead">
       <span id="timeLabel">0.00s</span>
       <label class="chk"><input type="checkbox" id="safeArea"> Safe area</label>
       <label class="chk"><input type="checkbox" id="followDirector"> Follow director</label>
     </div>
-    <div id="scenesStrip" class="scenesStrip"></div>
-    <div class="timeline" id="timeline"></div>
+    <div id="scenesStrip" class="scenesStrip" role="group" aria-label="Scenes and stage settings"></div>
+    <div class="timeline" id="timeline" role="region" aria-label="Timeline"></div>
   </main>
-  <aside class="rightpane">
-    <div class="tabs" id="rightTabs">
-      <button data-tab="cast" class="active">Cast</button>
-      <button data-tab="assets">Props</button>
-      <button data-tab="inspect">Inspector</button>
-      <button data-tab="director">Director</button>
-      <button data-tab="comments">Comments</button>
-      <button data-tab="history">History</button>
+  <aside class="rightpane" id="rightPane" aria-label="Cast, props, inspector and director panels">
+    <div class="paneHead rightHead">Panels <button id="closeRight" class="drawerClose" type="button" aria-label="Close Cast, Props and Inspector">✕</button></div>
+    <div class="tabs" id="rightTabs" role="tablist" aria-label="Studio panels">
+      <button type="button" role="tab" id="tabbtn-cast" data-tab="cast" aria-controls="tab-cast" aria-selected="true" tabindex="0" class="active">Cast</button>
+      <button type="button" role="tab" id="tabbtn-assets" data-tab="assets" aria-controls="tab-assets" aria-selected="false" tabindex="-1">Props</button>
+      <button type="button" role="tab" id="tabbtn-inspect" data-tab="inspect" aria-controls="tab-inspect" aria-selected="false" tabindex="-1">Inspector</button>
+      <button type="button" role="tab" id="tabbtn-director" data-tab="director" aria-controls="tab-director" aria-selected="false" tabindex="-1">Director</button>
+      <button type="button" role="tab" id="tabbtn-comments" data-tab="comments" aria-controls="tab-comments" aria-selected="false" tabindex="-1">Comments</button>
+      <button type="button" role="tab" id="tabbtn-history" data-tab="history" aria-controls="tab-history" aria-selected="false" tabindex="-1">History</button>
     </div>
-    <section id="tab-cast" class="tabpane">
+    <section id="tab-cast" class="tabpane" role="tabpanel" aria-labelledby="tabbtn-cast" tabindex="0">
       <div class="row">
-        <input id="castQ" placeholder="Search 1,932 characters…">
-        <button id="randomCast">Random Character</button>
+        <input id="castQ" placeholder="Search 1,932 characters…" aria-label="Search characters">
+        <button id="randomCast" type="button">Random Character</button>
       </div>
-      <div id="castPills" class="pills"></div>
+      <div id="castPills" class="pills" role="group" aria-label="Character groups"></div>
       <div class="row">
-        <select id="castBody"></select>
+        <select id="castBody" aria-label="Body type"></select>
       </div>
-      <div id="castCount" class="muted small"></div>
+      <div id="castCount" class="muted small" role="status"></div>
       <div id="castGrid" class="assetGrid"></div>
       <div id="castList" class="placedCast"></div>
     </section>
-    <section id="tab-assets" class="tabpane hidden">
+    <section id="tab-assets" class="tabpane hidden" role="tabpanel" aria-labelledby="tabbtn-assets" tabindex="0" hidden>
       <div class="row">
-        <input id="propQ" placeholder="Search props, backdrops, accessories, clothing…">
-        <button id="propSearch">Search</button>
+        <input id="propQ" placeholder="Search props, backdrops, accessories, clothing…" aria-label="Search props, backdrops, accessories and clothing">
+        <button id="propSearch" type="button">Search</button>
       </div>
-      <div id="propPills" class="pills">
-        <button data-kind="props" class="active">Props</button>
-        <button data-kind="backdrops">Backdrops</button>
-        <button data-kind="accessories">Accessories</button>
-        <button data-kind="clothing">Clothing</button>
+      <div id="propPills" class="pills" role="group" aria-label="Asset kinds">
+        <button data-kind="props" class="active" type="button" aria-pressed="true">Props</button>
+        <button data-kind="backdrops" type="button" aria-pressed="false">Backdrops</button>
+        <button data-kind="accessories" type="button" aria-pressed="false">Accessories</button>
+        <button data-kind="clothing" type="button" aria-pressed="false">Clothing</button>
       </div>
       <div id="propGrid" class="assetGrid"></div>
       <div id="assetGrid" class="hidden"></div>
       <input id="assetQ" type="hidden" value="">
-      <select id="assetKind" class="hidden"></select>
-      <button id="assetSearch" class="hidden">Search</button>
+      <select id="assetKind" class="hidden" aria-hidden="true" tabindex="-1"></select>
+      <button id="assetSearch" class="hidden" type="button">Search</button>
     </section>
-    <section id="tab-inspect" class="tabpane hidden">
+    <section id="tab-inspect" class="tabpane hidden" role="tabpanel" aria-labelledby="tabbtn-inspect" tabindex="0" hidden>
       <div id="actorInspector" class="inspector"></div>
       <hr class="split">
       <div id="inspector" class="inspector muted">Select a beat or actor.</div>
     </section>
-    <section id="tab-director" class="tabpane hidden">
-      <div class="tabs" id="fileTabs"></div>
-      <textarea id="editor" spellcheck="false"></textarea>
-      <div class="row"><button id="saveFile" class="primary">Save</button><label class="chk"><input type="checkbox" id="memoryWrite"> Memory writes</label></div>
+    <section id="tab-director" class="tabpane hidden" role="tabpanel" aria-labelledby="tabbtn-director" tabindex="0" hidden>
+      <div class="tabs" id="fileTabs" role="group" aria-label="Director files"></div>
+      <textarea id="editor" spellcheck="false" aria-label="Director file content"></textarea>
+      <div class="row"><button id="saveFile" class="primary" type="button">Save</button><label class="chk"><input type="checkbox" id="memoryWrite"> Memory writes</label></div>
     </section>
-    <section id="tab-comments" class="tabpane hidden">
+    <section id="tab-comments" class="tabpane hidden" role="tabpanel" aria-labelledby="tabbtn-comments" tabindex="0" hidden>
       <div id="commentList"></div>
-      <div class="row"><input id="commentText" placeholder="Pin a note on this beat"><button id="addComment">Pin</button></div>
+      <div class="row"><input id="commentText" placeholder="Pin a note on this beat" aria-label="Comment text"><button id="addComment" type="button">Pin</button></div>
     </section>
-    <section id="tab-history" class="tabpane hidden">
+    <section id="tab-history" class="tabpane hidden" role="tabpanel" aria-labelledby="tabbtn-history" tabindex="0" hidden>
       <div id="historyList" class="muted"></div>
     </section>
   </aside>
 </div>
-<div id="welcome" class="welcome hidden">
+<div id="drawerBackdrop" class="drawerBackdrop hidden" aria-hidden="true"></div>
+<dialog id="welcome" class="welcome" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDesc">
   <div class="welcomeCard">
-    <h1>Make an animated short</h1>
-    <p>Start a blank stage, pick a starter template, or play a built-in demo. Then drag characters onto the canvas and ask the AI Director to write, animate, and revise.</p>
+    <h1 id="welcomeTitle">Make an animated short</h1>
+    <p id="welcomeDesc">Start a blank stage, pick a starter template, or play a built-in demo. Then drag characters onto the canvas and ask the AI Director to write, animate, and revise.</p>
     <div class="row wrap">
-      <button id="welcomeNew" class="primary">+ New Short</button>
-      <button id="welcomeDemo">Explore a demo</button>
+      <button id="welcomeNew" class="primary" type="button">+ New Short</button>
+      <button id="welcomeDemo" type="button">Explore a demo</button>
+      <button id="welcomeOpen" type="button">Browse saved shorts</button>
     </div>
   </div>
-</div>
-<div id="templateModal" class="modal hidden">
+</dialog>
+<dialog id="templateModal" class="modal" aria-modal="true" aria-labelledby="templateTitle">
   <div class="modalBox templateBox">
-    <div class="modalHead"><b>Start a new short</b><span class="spacer"></span><button id="closeTemplates">✕</button></div>
+    <div class="modalHead"><b id="templateTitle">Start a new short</b><span class="spacer"></span><button id="closeTemplates" type="button" aria-label="Close new short templates">✕</button></div>
     <div id="templateGrid" class="templateGrid">
-      <button data-template="blank"><b>Blank Stage</b><span>Empty 16:9 scene. Place a cast and start directing.</span></button>
-      <button data-template="dialogue"><b>2-Character Dialogue</b><span>Four beats ready for a two-hander conversation.</span></button>
-      <button data-template="monologue"><b>Solo Monologue</b><span>Three beats for a single speaker addressing camera.</span></button>
-      <button data-template="action"><b>Action Beat</b><span>Walk-in, impact, and a comic reaction beat.</span></button>
-      <button data-template="vertical"><b>9:16 Vertical Short</b><span>Portrait stage sized for phone-first shorts.</span></button>
+      <button data-template="blank" type="button"><b>Blank Stage</b><span>Empty 16:9 scene. Place a cast and start directing.</span></button>
+      <button data-template="dialogue" type="button"><b>2-Character Dialogue</b><span>Four beats ready for a two-hander conversation.</span></button>
+      <button data-template="monologue" type="button"><b>Solo Monologue</b><span>Three beats for a single speaker addressing camera.</span></button>
+      <button data-template="action" type="button"><b>Action Beat</b><span>Walk-in, impact, and a comic reaction beat.</span></button>
+      <button data-template="vertical" type="button"><b>9:16 Vertical Short</b><span>Portrait stage sized for phone-first shorts.</span></button>
     </div>
   </div>
-</div>
-<div id="modal" class="modal hidden">
+</dialog>
+<dialog id="modal" class="modal" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modalBox">
-    <div class="modalHead"><b id="modalTitle">Assembled prompt</b><span class="spacer"></span><button id="closeModal">✕</button></div>
+    <div class="modalHead"><b id="modalTitle">Assembled prompt</b><span class="spacer"></span><button id="closeModal" type="button" aria-label="Close dialog">✕</button></div>
     <pre id="promptView"></pre>
     <div id="exportBox" class="hidden exportBox">
-      <button data-export="webcodecs-video" class="primary">MP4 / WebM</button>
-      <button data-export="project-json">Project JSON</button>
-      <button data-export="html-player">HTML player</button>
-      <button data-export="storyboard">Storyboard PNG</button>
+      <button data-export="webcodecs-video" class="primary" type="button">MP4 / WebM</button>
+      <button data-export="project-json" type="button">Project JSON</button>
+      <button data-export="html-player" type="button">HTML player</button>
+      <button data-export="storyboard" type="button">Storyboard PNG</button>
       <div id="exportProgress" class="muted"></div>
     </div>
   </div>
-</div>
-<div id="settingsModal" class="modal hidden">
+</dialog>
+<dialog id="settingsModal" class="modal" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modalBox settingsBox">
-    <div class="modalHead"><b>Provider settings</b><span class="spacer"></span><button id="closeSettings">✕</button></div>
+    <div class="modalHead"><b id="settingsTitle">Provider settings</b><span class="spacer"></span><button id="closeSettings" type="button" aria-label="Close settings">✕</button></div>
     <div class="settingsBody">
       <p class="muted small">Keys stay on the server. Saved values are shown only as a hint, never in full.</p>
       <div id="providerStatus" class="providerStatus"></div>
       <h3>Save a provider key</h3>
       <div class="row">
-        <select id="providerKeyId"></select>
-        <input id="providerKeyValue" type="password" placeholder="Paste API key" autocomplete="off">
-        <button id="saveProviderKey" class="primary">Save key</button>
+        <select id="providerKeyId" aria-label="Provider"></select>
+        <input id="providerKeyValue" type="password" placeholder="Paste API key" aria-label="Provider API key" autocomplete="off">
+        <button id="saveProviderKey" class="primary" type="button">Save key</button>
       </div>
       <h3>Custom OpenAI-compatible endpoints</h3>
       <div id="customEndpointList"></div>
       <div class="endpointForm">
-        <input id="epName" placeholder="Name">
-        <input id="epBase" placeholder="Base URL, e.g. https://llm.example/v1">
-        <input id="epModels" placeholder="Model IDs, comma-separated">
-        <input id="epKey" type="password" placeholder="Optional API key" autocomplete="off">
-        <input id="epHeaders" placeholder='Optional headers JSON, e.g. {"X-Title":"shorts"}'>
+        <input id="epName" placeholder="Name" aria-label="Endpoint name">
+        <input id="epBase" placeholder="Base URL, e.g. https://llm.example/v1" aria-label="Endpoint base URL">
+        <input id="epModels" placeholder="Model IDs, comma-separated" aria-label="Endpoint model IDs">
+        <input id="epKey" type="password" placeholder="Optional API key" aria-label="Endpoint API key" autocomplete="off">
+        <input id="epHeaders" placeholder='Optional headers JSON, e.g. {"X-Title":"shorts"}' aria-label="Endpoint headers JSON">
         <div class="row">
-          <button id="saveEndpoint" class="primary">Add endpoint</button>
-          <button id="resetEndpoint">Clear form</button>
+          <button id="saveEndpoint" class="primary" type="button">Add endpoint</button>
+          <button id="resetEndpoint" type="button">Clear form</button>
         </div>
       </div>
-      <div id="settingsMsg" class="muted small"></div>
+      <div id="settingsMsg" class="muted small" role="status"></div>
     </div>
   </div>
-</div>
-<div id="toast" class="toast hidden"></div>
+</dialog>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script type="module" src="app.mjs"></script>
 </body>
 </html>

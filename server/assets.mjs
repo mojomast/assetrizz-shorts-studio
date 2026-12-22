@@ -19,6 +19,34 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
   let catalog = null;
   let manifest = null;
   let indexReady = null;
+  let localPromise = null;
+
+  // Local snapshot availability, cached once per service. Remote mode returns
+  // null so callers keep their upstream thumbnails and catalog filtering.
+  function localAvailability() {
+    if (!root) return Promise.resolve(null);
+    if (!localPromise) localPromise = (async () => {
+      const characters = new Set(), thumbs = new Set(), files = new Set();
+      let base;
+      try { base = await fsp.realpath(root); } catch { return { characters, thumbs, files }; }
+      const list = async (rel) => {
+        try { return await fsp.readdir(path.join(base, rel), { withFileTypes: true }); } catch { return []; }
+      };
+      const isFile = (file) => fsp.stat(file).then(s => s.isFile()).catch(() => false);
+      for (const entry of await list("assets/characters")) {
+        if (!entry.isDirectory()) continue;
+        const dir = path.join(base, "assets/characters", entry.name);
+        if (!(await isFile(path.join(dir, "rig.json")))) continue;
+        characters.add(entry.name);
+        if (await isFile(path.join(dir, "thumb.webp"))) thumbs.add(entry.name);
+      }
+      for (const rel of ["assets/accessories", "assets/clothing"]) {
+        for (const entry of await list(rel)) if (entry.isFile()) files.add(rel + "/" + entry.name);
+      }
+      return { characters, thumbs, files };
+    })();
+    return localPromise;
+  }
 
   function safeRel(rel) {
     const cleaned = String(rel || "").replace(/^\/+/, "").replace(/\\/g, "/");
@@ -77,8 +105,18 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
 
   async function loadManifest() {
     if (manifest) return manifest;
-    const { file } = await fetchCached("assets/manifest.jsonl");
-    const text = await fsp.readFile(file, "utf8");
+    let text;
+    try {
+      const { file } = await fetchCached("assets/manifest.jsonl");
+      text = await fsp.readFile(file, "utf8");
+    } catch (error) {
+      // A local rig-only library (data/catalog.json + selected rig files) need
+      // not contain the optional static-sprite manifest. Do not turn that into
+      // a 500 for every Studio screen; remote mode still reports upstream errors.
+      if (!root) throw error;
+      manifest = [];
+      return manifest;
+    }
     manifest = [];
     for (const line of text.split("\n")) {
       const s = line.trim();
@@ -104,11 +142,29 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
     await indexReady;
   }
 
+  async function catalogWithAvailability() {
+    const cat = await loadCatalog();
+    const local = await localAvailability();
+    if (!local) return cat;
+    return {
+      ...cat,
+      characters: (cat.characters || []).map(c => ({
+        ...c,
+        available: local.characters.has(c.id),
+        thumb: local.thumbs.has(c.id) ? "assets/characters/" + c.id + "/thumb.webp" : null,
+      })),
+      accessories: (cat.accessories || []).map(a => ({ ...a, available: !a.path || local.files.has(a.path) })),
+      clothing: (cat.clothing || []).map(c => ({ ...c, available: !c.path || local.files.has(c.path) })),
+    };
+  }
+
   async function searchCharacters(query, filters = {}) {
     await loadCatalog();
+    const local = await localAvailability();
     const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     const out = [];
     for (const c of catalog.characters) {
+      if (local && !local.characters.has(c.id)) continue;
       if (filters.group && c.group !== filters.group) continue;
       if (filters.body_type && c.body_type !== filters.body_type) continue;
       if (filters.theme && c.theme !== filters.theme) continue;
@@ -122,9 +178,11 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
 
   async function searchAccessories(query, filters = {}) {
     await ensureIndex();
+    const local = await localAvailability();
     const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     return catalog.accessories
       .filter((a) => !filters.slot || a.slot === filters.slot)
+      .filter((a) => !local || !a.path || local.files.has(a.path))
       .map((a) => ({ ...a, score: tokens.length ? score([a.id, a.name, a.slot, ...(a.tags || [])].join(" "), tokens) : 1, kind: "accessory", source: "assetrizz-rigs" }))
       .filter((a) => a.score > 0)
       .sort((a, b) => b.score - a.score)
@@ -133,9 +191,11 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
 
   async function searchClothing(query, filters = {}) {
     await ensureIndex();
+    const local = await localAvailability();
     const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     return catalog.clothing
       .filter((c) => (!filters.slot || c.slot === filters.slot) && (!filters.body_type || c.body_type === filters.body_type))
+      .filter((c) => !local || !c.path || local.files.has(c.path))
       .map((c) => ({ ...c, score: tokens.length ? score([c.id, c.name, c.slot, c.body_type, ...(c.tags || [])].join(" "), tokens) : 1, kind: "clothing", source: "assetrizz-rigs" }))
       .filter((c) => c.score > 0)
       .sort((a, b) => b.score - a.score)
@@ -170,8 +230,9 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
   }
 
   return {
+    hasRoot: !!root,
     fetchCached, loadCatalog, loadManifest, searchCharacters, searchSprites,
-    searchAccessories, searchClothing, searchAssets, safeRel, upstreamUrl,
+    searchAccessories, searchClothing, searchAssets, catalogWithAvailability, safeRel, upstreamUrl,
     stats: async () => {
       await ensureIndex();
       return {

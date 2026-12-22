@@ -1,5 +1,5 @@
 import { drawFrame, shotPlan } from '/core/tv-frame.mjs';
-import { syncAudio } from '/core/tv-audio.mjs';
+import { syncAudio, syncSoundCues } from '/core/tv-audio.mjs';
 import { actingPresets,normalizeActing } from '/lib/acting.mjs';
 import { sets } from '/lib/sets.mjs';
 import { castDialog } from '/casting.mjs';
@@ -13,8 +13,8 @@ const dirty = new Set();
 for (const [field, limit] of Object.entries({ title:120, name:64, number:12, logo:16 })) {
   $(field).maxLength = limit;
 }
-let network, recipes, episode, station;
-let time = 0, total = 0, starts = [], plan = [], frame, active = -1;
+let network, recipes, soundRecipes = [], episode, station;
+let time = 0, total = 0, starts = [], plan = [], frame, active = -1, soundOn = false;
 const clock = t => [Math.floor(t / 60), Math.floor(t % 60)].map(n => String(n).padStart(2, '0')).join(':');
 const uid = prefix => prefix + '-' + crypto.getRandomValues(new Uint32Array(2)).join('');
 const lookup = (items, id) => items.find(item => item.id === id);
@@ -99,7 +99,8 @@ function paint() {
   time = Math.min(total, time);
   const t = Math.min(time, total - .001);
   drawFrame(ctx, episode, station, t);
-  syncAudio(episode,t,frame!=null);
+  syncAudio(episode,t,soundOn && frame!=null);
+  syncSoundCues(episode,t,soundOn && frame!=null,{station});
   $('seek').value = time;
   $('elapsed').textContent = clock(time);
   $('seek').setAttribute('aria-valuetext', `${clock(time)} of ${clock(total)}`);
@@ -115,11 +116,71 @@ function paint() {
 
 function pause() {
   syncAudio(episode,time,false);
+  if (episode) syncSoundCues(episode,time,false);
   cancelAnimationFrame(frame);
   frame = null;
   $('play').textContent = '▶';
   $('play').setAttribute('aria-label', 'Play preview');
 }
+
+function setSound(on) {
+  soundOn = Boolean(on);
+  $('soundToggle').setAttribute('aria-pressed', String(soundOn));
+  $('soundToggle').textContent = soundOn ? 'Sound on' : 'Sound off';
+}
+
+function renderSound(error = '') {
+  if (!episode) return;
+  const cues = Array.isArray(episode.soundCues) ? episode.soundCues : [];
+  $('soundCount').textContent = `${cues.length} cue${cues.length === 1 ? '' : 's'}`;
+  $('soundStatus').textContent = error ? error
+    : cues.length ? `${cues.length} sound cue${cues.length === 1 ? '' : 's'} · renders into WAV/MP4 · voice disabled`
+    : 'No sound cues yet. Apply a cue recipe or auto-suggest cues; voice synthesis stays off.';
+  $('soundStatus').classList.toggle('error', Boolean(error));
+  $('soundCues').replaceChildren(...cues.map((cue, i) => {
+    const row = node('div');
+    row.className = 'row';
+    const title = cue.label || cue.recipe || `Cue ${i + 1}`;
+    const meta = `${cue.kind || 'sfx'} · ${(+cue.start || 0).toFixed(2)}s–${((+cue.start || 0) + (+cue.duration || 0)).toFixed(2)}s${cue.recipe ? ` · ${cue.recipe}` : ''}`;
+    row.append(node('span', `${i + 1}. ${title}`, title), node('span', meta, meta));
+    row.lastChild.className = 'cueMeta cueText';
+    row.append(button('Remove', `Remove cue ${i + 1} · ${title}`, () => {
+      const next = cues.filter((_, j) => j !== i);
+      if (next.length) episode.soundCues = next; else delete episode.soundCues;
+      change(episode); renderSound(); paint();
+    }));
+    return row;
+  }));
+}
+
+async function editSound(route, body) {
+  try {
+    const data = await request('/api/sound/' + route, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ episode, schema: 'timeline', ...body }),
+    });
+    if (Array.isArray(data.soundCues)) {
+      if (data.soundCues.length) episode.soundCues = data.soundCues; else delete episode.soundCues;
+    }
+    change(episode);
+    renderSound();
+    $('soundStatus').textContent = `Added ${data.added} cue${data.added === 1 ? '' : 's'} · ${data.soundCues.length} total · voice disabled`;
+    seek(time);
+  } catch (err) { renderSound(err.message); status(err.message, true); }
+}
+
+$('soundToggle').onclick = () => { setSound(!soundOn); if (episode) paint(); };
+$('soundApply').onclick = () => {
+  const recipe = $('soundRecipe').value;
+  if (!recipe) { renderSound('Pick a cue recipe preset first.'); return; }
+  editSound('apply', { recipe, options: { duration: Math.max(8, Math.min(300, Math.ceil(total || 8))) } });
+};
+$('soundDerive').onclick = () => editSound('derive', { options: { limit: 80 } });
+$('soundClear').onclick = () => {
+  if (!episode?.soundCues?.length) { renderSound(); return; }
+  delete episode.soundCues;
+  change(episode); renderSound(); $('soundStatus').textContent = 'Sound cues cleared'; paint();
+};
 
 function seek(t) {
   pause();
@@ -208,7 +269,9 @@ function lineCard(line, i) {
   row.append(button('', `Preview ${label}`, () => seek(starts[i])), speaker, shot, seconds, node('span', 's'),
     ...orderControls(episode.lines, i, label, editOrder));
   const acting=node('details');
-  acting.append(node('summary', 'Performance'+(line.camera?' · Custom camera':'')));
+  const performance=node('summary', 'Performance'+(line.camera?' · Custom camera':''));
+  performance.setAttribute('aria-label', `Performance options for ${label}`+(line.camera?' (custom camera)':''));
+  acting.append(performance);
   const choices=node('div');choices.className='row';
   const params=normalizeActing(line.acting||{});
   function previewAction(){
@@ -298,6 +361,11 @@ function openEpisode(ep, t = 0) {
   for (const page of ['motion','timeline','stage','library']) {
     $(page+'Link').href=`/${page}.html?episodeId=${encodeURIComponent(ep.id)}`;
   }
+  $('directorLink').href=`/director.html?episodeId=${encodeURIComponent(ep.id)}`;
+  $('scheduleLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#programming`;
+  $('renderLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#output`;
+  $('soundLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#sound`;
+  setSound(false);
   $('castingBtn').disabled = !ep.cast.length;
   castStatus(ep);
   selectors();
@@ -323,6 +391,7 @@ function openEpisode(ep, t = 0) {
   }));
   if (!ep.cast.length) $('actors').append(node('small','No actors. Open Stage to add cast members.'));
   script();
+  renderSound();
   seek(t);
 }
 
@@ -335,7 +404,7 @@ $('castingBtn').onclick=()=>{
   pause();
   castDialog(episode,station,rigs=>{episode.rigs=rigs;change(episode);openEpisode(episode,time)},network.episodes).catch(e=>status(e.message,true));
 };
-for (const page of ['motion','timeline','stage','library']) $(page+'Link').onclick=event=>{
+for (const page of ['motion','timeline','stage','library','director']) $(page+'Link').onclick=event=>{
   if(dirty.size){event.preventDefault();status(`Save changes before opening ${page}.`,true);}
 };
 $('backdrop').onchange=()=>{
@@ -353,8 +422,8 @@ for (const key of ['title','kind']) {
   };
 }
 
-function createEpisode({ title, kind, cast, lines, cues, editorial, set, markers, rigs, motions, stage, resources }) {
-  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set, markers, rigs, motions, stage, resources });
+function createEpisode({ title, kind, cast, lines, cues, editorial, set, markers, rigs, motions, stage, resources, soundCues, sound }) {
+  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set, markers, rigs, motions, stage, resources, soundCues, sound });
   if (ep.stage) syncStage(ep);
   network.episodes.push(ep);
   change(ep);
@@ -442,7 +511,11 @@ $('enqueue').onclick = () => {
 };
 
 try {
-  [network, recipes] = await Promise.all([request('/api/tv'), request('/api/recipes')]);
+  const [networkData, recipeData, soundData] = await Promise.all([
+    request('/api/tv'), request('/api/recipes'), request('/api/sound/recipes').catch(() => ({ recipes: [] })),
+  ]);
+  network = networkData; recipes = recipeData; soundRecipes = soundData.recipes ?? [];
+  options($('soundRecipe'), soundRecipes.map(r => [r.id, `${r.title} (~${r.defaultDuration}s)`]), soundRecipes[0]?.id ?? '');
   station = network.stations[0];
   const requested=new URLSearchParams(location.search).get('episodeId');
   openEpisode(lookup(network.episodes,requested)||lookup(network.episodes, station.playlist[0]) || network.episodes[0]);

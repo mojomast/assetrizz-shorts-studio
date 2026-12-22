@@ -1,0 +1,26 @@
+{
+  "id": "fallback-moose-crossing",
+  "stationId": "ckmc-9",
+  "note": "Declarative fallback and standby policy for CKMC 9's 1994 broadcast day. The engine scheduler is weekly and 24h; gaps between scheduled dayparts play the station playlist default loop, which excludes the interactive Casino Night episode so no decision poll arms outside a scheduled airing.",
+  "timeZone": "America/Toronto",
+  "signOn": {"localTime": "06:00", "episodeId": "mc-ident-signon", "kind": "ident"},
+  "signOff": {"localTime": "00:05", "episodeId": "mc-signoff-ckmc9", "kind": "fallback"},
+  "overnightStandby": {"localTime": "00:06", "episodeId": "mc-standby-technical", "kind": "fallback", "until": "06:00", "afterUntil": "playlist default loop (schedule.json playlist)"},
+  "technicalDifficulties": {"episodeId": "mc-standby-technical", "copy": "We are experiencing technical difficulties. Please stand by. CKMC 9 will return to our regular schedule."},
+  "stormCard": {"episodeId": "mc-fallback-storm", "copy": "Environment Canada has issued a winter storm warning for Moose Crossing. Stay off Highway 9 unless you have to."},
+  "defaultLoop": {
+    "source": "schedule.json playlist",
+    "episodeIds": [
+      "mc-c-news-at-six", "mc-a-hard-water", "mc-b-under-the-headframe", "mc-d-crossing-line", "mc-f-midnight-signal",
+      "mc-e-ad-prospectors-rest", "mc-e-ad-quills-hardware", "mc-e-ad-northern-pines", "mc-ident-ckmc9"
+    ],
+    "excludes": ["mc-g-casino-night", "mc-g-casino-branch-cash", "mc-g-casino-branch-ride", "mc-g-casino-branch-fold", "mc-g-morning-cash", "mc-g-morning-ride", "mc-g-morning-fold"]
+  },
+  "rules": [
+    "Every scheduled episode is editorial mode fiction and passes broadcastable().",
+    "Sign-off and standby cards are marked kind 'fallback' in the weekly schedule; there are no unreviewed factual drafts in this pack.",
+    "If a scheduled slot is missed, gaps are filled by the station playlist default loop, never by an interactive episode.",
+    "The winning Morning After follow-up is scheduled only through the post-decision Friday 21:05 override; losing follow-up variants never enter the playlist or the weekly template."
+  ],
+  "provenance": {"source": "Moose Crossing production pack", "fictional": true, "license": "MIT"}
+}

@@ -1,0 +1,31 @@
+{
+  "id": "lorraine", "actorId": "lorraine", "name": "Lorraine 'Lo' Chénier", "age": 33, "pronouns": "she/her",
+  "role": "Deputy clerk and minutes secretary, Township of Moose Crossing", "businessId": "biz-township", "residence": "A bright apartment above the credit union on Main Street, with a 486 named Bylaw and a cat named Motion",
+  "family": ["Mother: Thérèse Chénier (retired postal clerk, lives in Granton)", "Partner: Simran Grewal (dating quietly since November 1993; not yet public in town)"],
+  "voice": {
+    "register": "Precise, quick, municipal-law-nerd enthusiasm barely held in check.",
+    "rhythm": "Quotes procedure, then apologizes for quoting procedure, then does it anyway.",
+    "lexicon": ["Point of order", "for the minutes", "I have that on page nine", "to be clear for the record", "insert laugh here", "I'll send a memo"],
+    "neverSays": ["'off the record' (she is always on the record)", "'I forgot to note that'", "'probably legal'"],
+    "sample": ["For the minutes: Councillor Belanger said 'rising tide' four times, and the Mayor asked him to sit down twice. Motion to continue."]
+  },
+  "traits": ["organized", "earnest", "funny", "anxious", "discreet", "ambitious"],
+  "personality": "The town's clerk and institutional memory: a bundle of sticky notes, highlighters and Parliamentary procedure who keeps Centennial Hall running while everyone else shouts. Lorraine is shy off-duty, ferociously competent on it, and quietly in love with the town's only full-time video journalist.",
+  "bio": "Lorraine Chénier has been deputy clerk of Moose Crossing since 1989, taking the minutes at every council, committee and arena board meeting. She taught herself municipal law from a correspondence course, maintains the 486 named 'Bylaw', and was the first person to notice that the 1966 report was mentioned in the 1966 council minutes. She has been seeing Simran Grewal since November 1993 and is trying to work up the nerve to be public about it before the whole town figures it out at bingo.",
+  "goals": "Make the council's casino vote run by the book; finish her municipal administration certificate; be brave enough to bring Simran to the Legion as her date; get the minutes of 1966 digitized.",
+  "motivations": ["Good records make good government", "Somebody has to notice the small print", "She wants a life in Moose Crossing that is entirely her own"],
+  "fears": ["Making a procedural mistake on the biggest vote of her career", "Small-town gossip turning her relationship into a council topic", "Being seen as just 'the clerk' forever"],
+  "secrets": ["She is dating Simran Grewal; only Fern and Percy know for certain.", "She tipped Aileen off about the 1966 council minutes referencing a 'sealed safety report'.", "She has been secretly reading a municipal-law textbook at her desk when the council is in camera."],
+  "habits": ["Sticky notes on every surface", "Clicks her pen to the rhythm of a speaker's sentence", "Quotes Robert's Rules from memory", "Straightens nameplates before and after every meeting"],
+  "appearance": "Cream turtleneck, mustard corduroy trousers, tassel loafers, copper oval wireframes, a conference lanyard with eleven badges, and a wooden clipboard hugged to her chest.",
+  "history": "Born 1961 in Granton; moved to Moose Crossing in 1986 for a secretary job at the school board, joined the township in 1989. Took the minutes at the October 1993 plebiscite and the February 1994 strategic-review announcement. Met Simran at a winter carnival mixer in 1993 and has been quietly happy ever since.",
+  "direction": "Earnest and anxious. She will try to keep the council debate fair, feed Simran a key fact on the way into the Legion, and eventually stand up for her own life in public.",
+  "emotion": "earnest, flustered, hopeful", "gesture": "step",
+  "wardrobe": {
+    "rigBase": "rigchar_2202_petite_alien_cyclops", "rigBaseIndex": 5,
+    "rig": {"base": "rigchar_2202_petite_alien_cyclops", "fullBody": true, "clothing": {"top": "top_exp_cream_turtleneck_petite", "bottom": "bottom_exp2_mustard_corduroy_trousers_petite", "shoes": "shoes_exp_tassel_loafers_petite"}, "accessories": {"eyes": "copper_oval_wireframes_eyes", "neck_acc": "conference_lanyard_neck_acc", "right_hand_prop": "wooden_clipboard_right_hand_prop"}},
+    "description": "Deputy clerk: cream turtleneck, mustard corduroy trousers, tassel loafers, copper wireframes, conference lanyard, clipboard."
+  },
+  "storylines": ["story-clerk-and-camera", "story-casino-question", "story-line-seven"],
+  "signatureCues": ["sticky notes", "clipboard", "pen clicks along with speech"]
+}

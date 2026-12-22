@@ -1,9 +1,35 @@
 import { ease, lerp, clamp } from "../../lib/easing.mjs";
 import { buildVisemeTrack, visemeAt, idleBlinkAt, dialogueDuration } from "../../lib/visemes.mjs";
 import { projectDuration } from "../../lib/schema.mjs";
-import { sampleMotion } from "../../lib/motions.mjs";
+import { generateMotion, sampleMotion } from "../../lib/motions.mjs";
+import { normalizeActing } from "../../lib/acting.mjs";
 
 const visemeCache = new Map();
+
+// Studio dialogue cues reuse TV's acting vocabulary. Cues fill in idle/speaking
+// poses only; an explicit motion clip or pose on the actor still wins.
+const ACTING_GESTURES = { present: "point", point: "point", wave: "wave", nod: "nod", skeptical: "shrug", surprised: "shrug", laugh: "nod", think: "bow", concerned: "bow", cheer: "celebrate" };
+const actingCache = new Map();
+
+function actingCue(value) {
+  if (!value) return undefined;
+  try { return normalizeActing(value); } catch { return undefined; }
+}
+
+function actingPose(action, intensity, side, seconds, duration) {
+  const gesture = ACTING_GESTURES[action];
+  if (!gesture) return undefined;
+  const level = intensity * (action === "present" ? 0.6 : 1);
+  if (!(level > 0)) return undefined;
+  const span = Math.min(3, Math.max(0.2, duration));
+  const key = [action, gesture, level, side, span].join("|");
+  let motion = actingCache.get(key);
+  if (!motion) {
+    motion = generateMotion({ id: "acting", name: action, gesture, intensity: level, side: side ? "left" : "right", duration: span });
+    actingCache.set(key, motion);
+  }
+  return sampleMotion(motion, seconds);
+}
 
 export function locateTime(project, time) {
   let t = Math.max(0, time);
@@ -213,6 +239,22 @@ export function evaluate(project, time) {
     if (line && actor.clip === "idle" && actor.clipTime == null) actor.clip = "speaking";
     const expr = (info.beat.actions || []).find((a) => a.type === "expression" && a.target === actor.id && info.localT >= (a.start || 0) && info.localT <= (a.start || 0) + (a.duration || 1));
     if (expr) actor.viseme = expr.viseme;
+  }
+  // Acting presets: the speaker performs `action`, everyone else reacts with `reaction`.
+  const activeLines = dialogues.filter((d) => d.beatId === info.beat.id && d.local >= 0 && d.local <= d.duration + 0.001);
+  if (activeLines.some((d) => d.acting)) {
+    for (let i = 0; i < actors.length; i++) {
+      const actor = actors[i];
+      if (actor.poseDelta != null || !["idle", "speaking"].includes(actor.clip)) continue;
+      const own = activeLines.find((d) => d.speaker === actor.id);
+      const line = own || activeLines.filter((d) => d.speaker !== actor.id).at(-1);
+      const cue = actingCue(line?.acting);
+      const id = own ? cue?.action : cue?.reaction;
+      if (!cue || !id || id === "auto") continue;
+      if (id === "deadpan") { actor.clip = "apose"; continue; }
+      const pose = actingPose(id, cue.intensity ?? 1, i % 2, line.local, line.duration);
+      if (pose) actor.poseDelta = pose;
+    }
   }
   // transition window at scene start
   let transition = null;

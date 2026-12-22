@@ -1,0 +1,38 @@
+{
+  "commercial": {
+    "id": "show-commercials",
+    "title": "Decision Week Commercial Pod",
+    "format": "three 60-second fictional commercials",
+    "kind": "comedy",
+    "logline": "Three local 1994 commercials: the Prospector's Rest Diner, Quill's Hardware & Feed and Northern Pines Credit Union."
+  },
+  "episodes": [
+    {
+      "id": "mc-e-ad-northern-pines",
+      "title": "Northern Pines Credit Union: Let's Look at the Numbers",
+      "kind": "comedy",
+      "editorial": "fiction",
+      "cast": ["sabine", "fern"],
+      "targetDuration": 60,
+      "beats": [
+        {"op": "cut", "id": "ad-credit-union", "from": "mc-scene-diner-counter"},
+        {"op": "cue", "type": "lower-third", "offset": 0, "duration": 5, "title": "NORTHERN PINES", "detail": "Regional Savings & Credit Union • Moose Crossing Branch"},
+        {"op": "cue", "type": "explainer", "offset": 9, "duration": 6, "title": "MEMBER-OWNED", "detail": "Savings, mortgages and lines of credit since 1952 • Fiction"},
+        {"op": "cue", "type": "credits", "offset": 52, "duration": 6, "title": "NORTHERN PINES CREDIT UNION", "detail": "Ask for Sabine • Member-owned, member-minded • Paid local advertisement"},
+        {"op": "place", "actor": "sabine", "x": 380, "y": 565},
+        {"op": "place", "actor": "fern", "x": 900, "y": 565},
+        {"op": "prop", "id": "ad-cu-counter", "kind": "counter", "x": 640, "y": 625, "label": "NORTHERN PINES"},
+        {"op": "prop", "id": "ad-cu-cup", "kind": "cup", "x": 640, "y": 590, "label": "COFFEE", "color": "#f4e6c8"},
+        {"op": "talk", "speaker": "sabine", "text": "At Northern Pines, we don't think of you as a number. Though we do look closely at the numbers."},
+        {"op": "talk", "speaker": "fern", "text": "I run a diner, Sabine. My numbers come with gravy."},
+        {"op": "talk", "speaker": "sabine", "text": "Let's look at them together. A line of credit that fits the season. A savings plan for a roof."},
+        {"op": "talk", "speaker": "fern", "text": "And if I bring in a notebook full of people who owe me for soup?"},
+        {"op": "talk", "speaker": "sabine", "text": "Then we talk about what a neighbour is worth. Quietly, with the door closed, no quotation marks."},
+        {"op": "talk", "speaker": "sabine", "text": "Northern Pines Regional Savings and Credit Union. Moose Crossing branch. Member-owned."},
+        {"op": "talk", "speaker": "fern", "text": "Ask for Sabine. She listens to the coffee first and the numbers second."},
+        {"op": "act", "note": "Sabine straightens a ledger; Fern raises her cup as if toasting the branch.", "duration": 5.5, "perf": {"sabine": "speaking", "fern": "wave"}, "focus": ["sabine", "fern"], "zoom": 1.4},
+        {"op": "padTo", "at": 60, "note": "The credit union card holds over the diner counter.", "focus": ["sabine"], "perf": {"sabine": "idle", "fern": "idle"}}
+      ]
+    }
+  ]
+}

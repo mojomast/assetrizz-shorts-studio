@@ -6,18 +6,30 @@ import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createServer } from 'node:net';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
+
+async function freePort(){
+  const probe=createServer().listen(0,'127.0.0.1');await once(probe,'listening');
+  const value=probe.address().port;probe.close();await once(probe,'close');return value;
+}
 
 test('scoped agent migrates a desk show, publishes a prop and stages a six-actor handoff', {timeout:30000}, async t=>{
   const data=await mkdtemp(join(tmpdir(),'creative-api-'));
-  const port=30000+Math.floor(Math.random()*2500), agent=port+1, viewer=port+2;
+  const [port,agent,viewer]=await Promise.all([freePort(),freePort(),freePort()]);
   const token=randomUUID();
-  const env={PATH:process.env.PATH,HOME:process.env.HOME,TMPDIR:tmpdir(),DATA_DIR:data,HOSTS:'127.0.0.1',
+  const env={PATH:process.env.PATH,HOME:process.env.HOME,TMPDIR:process.env.TMPDIR||tmpdir(),DATA_DIR:data,HOSTS:'127.0.0.1',
     PORT:port,VIEWER_PORT:viewer,TV_AGENT_PORT:agent,TV_AGENT_TOKEN:token,TV_AGENT_SCOPES:'edit,render'};
-  let child;
+  let child,startError='';
   async function start(){
-    child=spawn(process.execPath,['server.mjs'],{env,stdio:['ignore','pipe','inherit']});
-    await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Server startup failed')})]);
+    startError='';
+    child=spawn(process.execPath,['server.mjs'],{env,stdio:['ignore','pipe','pipe']});
+    child.stderr.on('data',chunk=>{startError=(startError+chunk).slice(-1000);});
+    const ready=new Promise((resolve,reject)=>{
+      child.stdout.on('data',chunk=>{if(String(chunk).includes(`listening on 127.0.0.1:${port}`))resolve();});
+      child.once('exit',code=>reject(Error(`Server startup failed (exit ${code}): ${startError}`)));
+    });
+    await ready;
   }
   async function stop(){
     if(!child||child.exitCode!==null||child.signalCode)return;

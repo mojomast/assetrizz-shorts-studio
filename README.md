@@ -61,7 +61,7 @@ The sample network is set in **Lantern Bay**, where a chowder geyser on Pier 9 b
 
 1. Open **Stage → New episode**. Choose a location, add actors and drag them into place. Select a performer and enter a rig ID or use a built-in character. Keep actors offstage until their entrance. Add props and scrub to set path keys. [Blocking guide](docs/blocking.md)
 2. Save, then open **Interactions**. Select the line and performers in role order. Rehearse a cup handoff or a group walk. **Coverage** creates editable shot plans. [Choreography](docs/choreography.md) · [Coverage](docs/coverage.md)
-3. Open **Library** to capture a motion, appearance, prop, camera, scene or episode. Edit a draft and preview before publishing. Apply an exact version to another production. The first library includes 26 authored motions, ten props and five camera presets. [Library guide](docs/library-ui.md) · [Agent API](docs/library-api.md)
+3. Open **Library** to capture a motion, appearance, prop, camera, scene or episode. Edit a draft and preview before publishing. Apply an exact version to another production. The first library includes 47 authored motions, 23 props, 13 camera presets, eight Lantern Bay character records, four complete sets and four graphics packages (99 publications). Existing libraries receive missing starter items in an additive upgrade without overwriting user rows. [Library guide](docs/library-ui.md) · [Agent API](docs/library-api.md)
 4. Choose **Harvest episode** to review a batch of reusable assets from a saved stage episode. Import the batch as drafts, review individual items, then publish the ones you want available to other productions. The Dizzy Clam build also writes `library-drafts.json` containing both programs’ deduplicated designs. [Integration and verification ledger](docs/expansion.md)
 
 ![Ensemble blocking on the Dizzy Clam stage](docs/screenshots/stage.jpg)
@@ -81,6 +81,18 @@ DATA_DIR="$PWD/data/clam-network" npm start
 ```
 
 Open `data/dizzy/` for the silent MP4s, subtitles, storyboards and editable operations. In another terminal at the repository root, run `node scripts/produce-dizzy.mjs --install http://127.0.0.1:8795` to install both shows on **81 · Lantern Bay Local**. The installer refuses to overwrite an existing show or station. Open Watch and select channel 81. The sample library resolves the six selected rigs; other catalog entries need their own files.
+
+### Reproduce the five Lantern Bay flagships
+
+`lib/flagships.mjs` builds five silent, editable programmes set around The Gilded Spoon on channel 82 — *The Dishwasher Incident*, *Behind the Kitchen Door*, *After Hours at the Gilded Spoon*, *Signal News at Seven* and the interactive *The Missing Topper*. The offline producer writes scripts, storyboards, library drafts, channel operations and (with `--render`) MP4s; the installer refuses to overwrite existing shows or channel 82. [Flagship guide](docs/flagships.md) · [Cross-production reuse proof](docs/reuse-demo.md) · [Program ledger](docs/program-ledger.md)
+
+```sh
+export TMPDIR="$PWD/data/tmp" ASSETRIZZ_ROOT="$PWD/data/real-rigs"
+node scripts/produce-flagships.mjs --out data/flagships --render --fps 12
+node scripts/produce-flagships.mjs --install http://127.0.0.1:8795 --out data/flagships
+node scripts/accept-flagships-install.mjs
+node scripts/demo-flagship-interactive.mjs
+```
 
 ### Cast and animate an AssetRizz character
 

@@ -2,10 +2,11 @@ import { toStage, syncStage } from '/lib/stage.mjs';
 import { applyItem, stageCopyId } from '/lib/apply-item.mjs';
 import { sampleMotion } from '/lib/motions.mjs';
 import { drawFrame } from '/core/tv-frame.mjs';
-import { drawProp } from '/core/scenery.mjs';
+import { drawProp, locations, propKinds } from '/core/scenery.mjs';
 
 const $ = id => document.getElementById(id);
 const types = ['motion','prop','character','scene','episode','camera','graphics','other'];
+const forgeTypes = ['prop','motion','camera','scene','character','graphics'];
 const title = text => text.charAt(0).toUpperCase() + text.slice(1);
 const uid = prefix => prefix + '-' + crypto.getRandomValues(new Uint32Array(2)).join('-');
 const pin = ({id,version}) => ({id,version});
@@ -93,7 +94,7 @@ function chooseEpisode() {
   episode = network.episodes.find(e => e.id === $('episode').value);
   const query = episode ? '?' + new URLSearchParams({episodeId:episode.id}) : '';
   history.replaceState(null,'',location.pathname + query);
-  for (const page of ['motion','stage']) $(page).href = `/${page}.html${query}`;
+  for (const page of ['motion','stage','director']) $(page).href = `/${page}.html${query}`;
   $('capture').disabled = !episode;
   render();
 }
@@ -186,8 +187,11 @@ $('play').onclick = () => $('play').setAttribute('aria-pressed',playing = !playi
 function card(item, source = false) {
   const meta = source ? 'Capture from episode' : `v${item.version} · ${title(item.status)} · ${(item.tags || []).join(' · ')}`.replace(/ · $/,'');
   const view = button('',() => source ? edit(item) : inspect(item),'card');
+  view.setAttribute('aria-haspopup','dialog');
   view.append(preview(item),el('b',item.type),el('strong',item.name),el('small',meta));
   const article = el('article',view);
+  if (!source) article.dataset.itemId = item.id;
+  article.dataset.version = item.version;
   if (!source) {
     const star = button(item.favorite ? '★' : '☆',() => run(() => change('favorite',pin(item))),item.favorite ? 'gold' : '');
     star.setAttribute('aria-label',`Favorite ${item.name}`);
@@ -269,8 +273,8 @@ function edit(item) {
   json.className = 'code';
   const image = el('div',preview(item)), controls = row();
   const options = {
-    motion:{duration:2},prop:{color:'#ffca54',label:'',scale:1},character:{name:''},
-    scene:{location:['street','restaurant','studio','cafe','park','apartment'],lighting:['day','dusk','night']},
+    motion:{duration:2},prop:{kind:propKinds,color:'#ffca54',label:'',scale:1},character:{name:''},
+    scene:{location:locations,lighting:['day','dusk','night']},
     camera:{shot:['auto','wide','left','right'],zoom:1},episode:{title:''}
   };
   function refresh() {
@@ -311,6 +315,7 @@ function inspect(item) {
   const {status,type} = item;
   const versions = library.items.filter(i => i.id === item.id);
   const version = select(versions.map(i => [i.version,`v${i.version} · ${i.status}`]),item.version);
+  version.setAttribute('aria-label', `Version for ${item.name}`);
   version.onchange = () => inspect(versions.find(i => i.version === version.value));
   const actions = row();
   function action(text,command) {
@@ -383,21 +388,61 @@ function applyDialog(item) {
     el('p',`Saves a staged episode with pin ${key(item)}.`),row(button('Back',() => inspect(item)),save));
 }
 
+async function forgeAction(body) {
+  const result = await api('/api/tv/forge',body);
+  await load();
+  render();
+  return result;
+}
 function requests() {
   const type = select(types), description = el('textarea');
+  const forgeNow = input(); forgeNow.type = 'checkbox'; forgeNow.checked = true;
   const create = button('Submit request',() => run(async () => {
     if (!description.value.trim()) throw Error('Describe the asset you need.');
-    await change('request',{request:{id:uid('request'),type:type.value,description:description.value.trim()}});
+    const id = uid('request'), brief = description.value.trim();
+    await change('request',{request:{id,type:type.value,description:brief}});
+    if (forgeNow.checked && forgeTypes.includes(type.value)) {
+      const queued = library.requests.find(r => r.id === id) || library.requests.find(r => !['fulfilled','cancelled','failed'].includes(r.status) && r.type === type.value && r.description === brief);
+      try {
+        const result = await forgeAction({action:'run',id:queued?.id || id});
+        requests();
+        notice(`Forge request ${result.request.status}${result.resource ? ` · pinned ${key(result.resource)}` : result.evidence?.reuse ? ' · reused existing publication' : ''}.`);
+        return;
+      } catch (error) {
+        requests();
+        notice(`Request saved, but Asset Forge is unavailable: ${error.message}`,true);
+        return;
+      }
+    }
     requests();
   }),'primary');
-  open('Asset requests',field('Type',type),field('Brief',description),create);
+  open('Asset requests',field('Type',type),field('Brief',description),el('label',forgeNow,' Generate & validate now'),create);
   for (const request of library.requests) {
     const status = select([...new Set([request.status || 'open','open','in-progress','fulfilled','cancelled'])]);
     const update = button('Update',() => run(async () => {
       await change('update',{id:request.id,request:{...request,status:status.value}});
       requests();
     }));
-    panel.append(el('hr'),el('strong',title(request.type)),el('p',request.description),row(status,update));
+    const controls = row(status,update);
+    const act = (label,action,style='') => button(label,() => run(async () => {
+      const result = await forgeAction({action,id:request.id});
+      requests();
+      notice(`Request ${result.request.id}: ${result.request.status}${result.resource ? ` · pinned ${key(result.resource)}` : ''}`);
+    }),style);
+    if (forgeTypes.includes(request.type)) {
+      if (['open','generating',undefined,''].includes(request.status)) controls.append(act('Forge','run','primary'));
+      if (request.status === 'review') controls.append(act('Approve & publish','approve','primary'));
+      if (['open','generating','review',undefined,''].includes(request.status)) controls.append(act('Cancel','cancel'));
+    }
+    const meta = [];
+    if (request.reviewPolicy) meta.push(`policy: ${request.reviewPolicy}`);
+    if (request.attempts) meta.push(`attempts: ${request.attempts}`);
+    if (request.candidate) meta.push(`candidate: ${key(request.candidate)}`);
+    if (request.resource) meta.push(`pin: ${key(request.resource)}`);
+    if (request.evidence?.reuse) meta.push(`reused: ${request.evidence.reuse.matchedBy}`);
+    const last = request.diagnostics?.at(-1);
+    if (last && ['failed','generating'].includes(request.status)) meta.push(last.message);
+    panel.append(el('hr'),el('strong',title(request.type)),el('p',request.description),controls,...(meta.length ? [el('small',meta.join(' · '))] : []));
   }
 }
 $('requests').onclick = requests;

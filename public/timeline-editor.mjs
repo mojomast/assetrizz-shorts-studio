@@ -1,6 +1,7 @@
 import {drawFrame} from './core/tv-frame.mjs';
 import {syncAudio} from './core/tv-audio.mjs';
-import {clamp, cuts, editTimeline, round, snap} from '/lib/tv-timeline.mjs';
+import {clamp, cuts, editTimeline, round, snap, addCues} from '/lib/tv-timeline.mjs';
+import {openingSequence, defaultCue} from '/lib/graphics.mjs';
 import {syncStage, absorbStage} from '/lib/stage.mjs';
 
 const $ = id => document.getElementById(id);
@@ -137,9 +138,18 @@ function inspect() {
   $('duration').max = line ? 30 : 15000;
   $('nameLabel').hidden = !marker;
   $('name').value = item.label ?? '';
-  for (const id of ['name','duration','position','duplicate','remove']) $(id).disabled = !!locked[track];
+  $('cueTitleLabel').hidden = track !== 'cues';
+  $('cueDetailLabel').hidden = track !== 'cues';
+  if (track === 'cues') {
+    $('cueTitle').maxLength = item.type === 'scoreboard' ? 12 : 48;
+    $('cueDetail').maxLength = item.type === 'scoreboard' ? 12 : item.type === 'ticker' ? 240 : 80;
+    $('cueTitle').value = item.title ?? '';
+    $('cueDetail').value = item.detail ?? '';
+  }
+  for (const id of ['name','cueTitle','cueDetail','duration','position','duplicate','remove']) $(id).disabled = !!locked[track];
   if (line && draft.lines.length === 1) $('remove').disabled = true;
   $('add').disabled = !!locked.markers;
+  $('addCue').disabled = $('opening').disabled = !!locked.cues;
   $('undo').disabled = !past.length || changesLocked(past.at(-1));
   $('redo').disabled = !future.length || changesLocked(future.at(-1));
   $('revision').textContent = `Revision ${network.revision} · ${draft === saved ? 'Saved' : 'Unsaved'}`;
@@ -154,11 +164,17 @@ function ruler() {
   const step = [0.25,.5,1,2,5,10,20,30,60,120,300,600,1200,3000,7500,15000].find(n => n*scale >= 54) ?? 15000;
   $('board').style.setProperty('--step',`${scale*step}px`);
   $('ruler').replaceChildren();
-  const first = Math.floor($('scroll').scrollLeft/(scale*step));
-  for (let i=first; i<=first+Math.ceil($('scroll').clientWidth/(scale*step))+1; i++) {
+  const width = $('board').clientWidth || $('scroll').clientWidth || 1;
+  const first = Math.max(0, Math.floor($('scroll').scrollLeft/(scale*step)));
+  const last = Math.ceil(extent/step) + 1;
+  for (let i=first; i<=last; i++) {
+    const t = i*step, left = t*scale;
+    if (t > extent + 1e-6) break;
+    // Keep the last label inside the board instead of sticking past the scroller.
+    if (left + 34 > width && i > 0) break;
     const tick = document.createElement('span');
-    tick.style.left = `${i*step*scale}px`;
-    tick.textContent = `${i*step}s`;
+    tick.style.left = `${left}px`;
+    tick.textContent = `${+t.toFixed(3)}s`;
     $('ruler').append(tick);
   }
 }
@@ -290,10 +306,31 @@ $('position').onchange = () => commit('move',$('position').valueAsNumber-1);
 $('speaker').onchange = () => commit('speaker',+$('speaker').value);
 $('start').onchange = () => commit('move',$('start').valueAsNumber);
 $('name').onchange = () => commit('label',$('name').value);
+$('cueTitle').onchange = () => commit('title',$('cueTitle').value,'cues');
+$('cueDetail').onchange = () => commit('detail',$('cueDetail').value,'cues');
 $('add').onclick = () => {
   commit('add',{time:round(time),label:`Note ${(draft.markers?.length ?? 0)+1}`},'markers');
   if (track === 'markers') $('name').select();
 };
+function addGraphicCues(cues, messageText) {
+  pause();
+  const before = snapshot();
+  try {
+    const previous = draft.cues?.length ?? 0;
+    draft = addCues(draft, cues, options());
+    past.push(before);
+    if (past.length > 80) past.shift();
+    future.length = 0;
+    track = 'cues';
+    index = previous + cues.length - 1;
+    render();
+    preview(at('cues', previous));
+    reveal(at('cues', previous));
+    message(messageText);
+  } catch (error) { message(error.message); }
+}
+$('addCue').onclick = () => addGraphicCues([defaultCue('lower-third', round(time))], 'Graphic added · edit title and detail in the inspector');
+$('opening').onclick = () => addGraphicCues(openingSequence(draft, 0), 'Opening sequence added · bumper, tonight card and title lower-third');
 for (const box of document.querySelectorAll('[data-lock]')) box.onchange = () => {
   locked[box.dataset.lock] = box.checked;
   inspect();
@@ -376,6 +413,8 @@ function openEpisode() {
   const query = '?' + new URLSearchParams({episodeId:draft.id});
   $('stageLink').href = '/stage.html' + query;
   $('libraryLink').href = '/library.html' + query;
+  $('directorLink').href = '/director.html' + query;
+  $('scheduleLink').href = '/control.html' + query + '#programming';
   $('speaker').replaceChildren(...draft.cast.map((name,i) => new Option(name,i)), new Option('No speaker',-1));
   $('station').selectedIndex = Math.max(0,network.stations.findIndex(s => s.playlist.includes(draft.id)));
   waves.clear();

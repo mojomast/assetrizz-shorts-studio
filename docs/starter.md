@@ -1,6 +1,6 @@
 # Starter performances and staging
 
-`lib/starter.mjs` exports `starterItems`: 26 editable clips (224 keys), 10 stage props and 5 camera choices. Each original item is published at `1.0.0` under MIT. The library seeds a new database on creation. Copy the item's `data` into the project to customize it; keep the original `{id,version}` in the project's resource references.
+`lib/starter.mjs` exports `starterItems`: 47 editable clips, 23 stage props, 13 camera choices, 8 Lantern Bay character records, 4 complete stage sets and 4 graphics packages (99 publications). Each original item is published at `1.0.0` under MIT. The library seeds a new database on creation; existing databases receive missing starter items in one additive upgrade without overwriting user drafts, publications or pins. Copy an item's `data` into the project to customize it; keep the original `{id,version}` in the project's resource references.
 
 ## Directing a beat
 

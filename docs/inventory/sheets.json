@@ -1,0 +1,176 @@
+[
+  {
+    "file": "docs/inventory/motions-1.jpg",
+    "title": "Expansion motions sheet 1",
+    "items": [
+      "proud-hands-hips",
+      "dramatic-point",
+      "chin-stroke-think",
+      "victory-salute",
+      "jaw-drop-freeze",
+      "cringe-recoil",
+      "happy-cry-dab",
+      "suspicious-squint"
+    ]
+  },
+  {
+    "file": "docs/inventory/motions-2.jpg",
+    "title": "Expansion motions sheet 2",
+    "items": [
+      "fuming-fists",
+      "strut-walk",
+      "parade-march",
+      "backpedal-shuffle",
+      "hobble-limp",
+      "hot-potato-juggle",
+      "tightrope-wobble",
+      "invisible-door"
+    ]
+  },
+  {
+    "file": "docs/inventory/motions-3.jpg",
+    "title": "Expansion motions sheet 3",
+    "items": [
+      "attentive-listen-loop",
+      "typing-desk-loop",
+      "stirring-pot-loop",
+      "seated-wave",
+      "seated-toast",
+      "twist-dance-loop",
+      "jab-cross-combo",
+      "jump-rope-loop"
+    ]
+  },
+  {
+    "file": "docs/inventory/scenes.jpg",
+    "title": "Expansion scene recipes",
+    "items": [
+      "street-dusk-pier-festival",
+      "restaurant-night-closing",
+      "studio-day-news-desk",
+      "cafe-dusk-date",
+      "park-dusk-proposal",
+      "apartment-night-game-night",
+      "kitchen-night-service",
+      "banquet-dusk-vows"
+    ]
+  },
+  {
+    "file": "docs/inventory/graphics-1.jpg",
+    "title": "Expansion graphics packages sheet 1",
+    "items": [
+      "breaking-live-desk",
+      "election-night-board",
+      "weather-travel-watch",
+      "game-show-scoreboard-kit"
+    ]
+  },
+  {
+    "file": "docs/inventory/graphics-2.jpg",
+    "title": "Expansion graphics packages sheet 2",
+    "items": [
+      "cooking-step-cards",
+      "documentary-chapter-cards",
+      "late-night-monologue",
+      "retro-90s-vhs-block"
+    ]
+  },
+  {
+    "file": "docs/inventory/graphics-3.jpg",
+    "title": "Expansion graphics packages sheet 3",
+    "items": [
+      "sponsor-billboard",
+      "audience-poll-live",
+      "trivia-quiz-pack",
+      "maintenance-test-card"
+    ]
+  },
+  {
+    "file": "docs/inventory/cameras.jpg",
+    "title": "Expansion camera presets",
+    "items": [
+      "duo-lock-two-shot",
+      "lead-left-medium",
+      "lead-right-medium",
+      "trio-triangle",
+      "quartet-lineup",
+      "proscenium-full",
+      "stage-right-tight",
+      "stage-left-tight",
+      "over-shoulder-left",
+      "over-shoulder-right",
+      "kitchen-banter-duo",
+      "vows-intimate-duo"
+    ]
+  },
+  {
+    "file": "docs/inventory/coverage-1.jpg",
+    "title": "Coverage strategies sheet 1",
+    "items": []
+  },
+  {
+    "file": "docs/inventory/coverage-2.jpg",
+    "title": "Coverage strategies sheet 2",
+    "items": []
+  },
+  {
+    "file": "docs/inventory/interactions-1.jpg",
+    "title": "Expansion interaction recipes sheet 1",
+    "items": [
+      "toast-clink",
+      "comfort-shoulder",
+      "steady-catch",
+      "team-huddle",
+      "whisper-aside",
+      "arm-in-arm-walk"
+    ]
+  },
+  {
+    "file": "docs/inventory/interactions-2.jpg",
+    "title": "Expansion interaction recipes sheet 2",
+    "items": [
+      "group-photo-pose",
+      "dance-dip",
+      "heavy-lift-duo",
+      "back-slap-congrats",
+      "mirror-imitation",
+      "double-high-five"
+    ]
+  },
+  {
+    "file": "docs/inventory/show-formats-1.jpg",
+    "title": "Expansion show-format records sheet 1",
+    "items": [
+      "sitcom-cold-open",
+      "mockumentary-confessional",
+      "live-breaking-desk",
+      "election-night-special",
+      "panel-debate-moderated",
+      "mystery-evidence-board"
+    ]
+  },
+  {
+    "file": "docs/inventory/show-formats-2.jpg",
+    "title": "Expansion show-format records sheet 2",
+    "items": [
+      "quiz-show-buzzer",
+      "classroom-lab-demo",
+      "action-heist-caper",
+      "cooking-competition",
+      "late-night-desk",
+      "children-storytime"
+    ]
+  },
+  {
+    "file": "docs/inventory/ensembles-stations.jpg",
+    "title": "Expansion ensembles and station identities",
+    "items": [
+      "gilded-spoon-opening-crew",
+      "pier-nine-night-shift",
+      "harbor-classics",
+      "pier-nine-live",
+      "night-tide",
+      "lantern-kids"
+    ]
+  }
+]

@@ -10,7 +10,10 @@ const hints = {
   'pass-cup':'Select the giver, then the receiver. They trade the cup on the beat.',
   greeting:'The first performer waves. The others nod in sequence.',
   celebration:'Raise both hands in a ripple across the group.',
-  'missed-handshake':'Select two. The first gives up just as the second reaches out.'
+  'missed-handshake':'Select two. The first gives up just as the second reaches out.',
+  handshake:'Select two. They step in, pump twice on the beat and release together.',
+  'high-five':'Select two. Wind up, slap on the beat and follow through.',
+  hug:'Select two. Open arms, close in on the beat and share two gentle pats.'
 };
 let network,source,preview,station,selected,start,line,animation,restart;
 
@@ -95,7 +98,7 @@ function configure() {
     const label=document.createElement('label'), field=document.createElement('input');
     field.type='checkbox';
     field.value=actor.id;
-    field.checked=selected.length<2 || !['pass-cup','missed-handshake'].includes(recipe);
+    field.checked=selected.length<2 || !['pass-cup','missed-handshake','handshake','high-five','hug'].includes(recipe);
     if (field.checked) selected.push(actor.id);
     field.onchange=()=>{
       if (field.checked) selected.push(actor.id);

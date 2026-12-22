@@ -16,7 +16,7 @@ function trackValue(item,key){
     case 'dialogue':return item.lines.map(l=>[l.text,l.speaker,l.actorId,l.silent]);
     case 'camera':return item.lines.map(l=>[l.shot,l.camera,l.focus,l.zoom]);
     case 'acting':return [item.motions,item.lines.map(l=>[l.acting,l.clips,l.performances]),item.stage?.scenes.map(s=>s.placements)];
-    case 'sound':return item.lines.map(l=>l.audio);
+    case 'sound':return [item.lines.map(l=>l.audio),item.soundCues,item.sound];
     case 'graphics':return item.cues;
     case 'timing':return item.lines.map(l=>l.duration);
     case 'set':return [item.kind,item.set,item.stage?.scenes,item.lines.map(l=>l.sceneId)];
@@ -25,8 +25,8 @@ function trackValue(item,key){
 }
 export function enforceLocks(state,next){
   for(const lock of state.locks||[]){
-    const old=object(state.network,lock.kind,lock.id), updated=object(next,lock.kind,lock.id);
-    requireValue(equal(trackValue(old,lock.track),trackValue(updated,lock.track)),`${old.title||old.name}: ${lock.track} locked`,409);
+    const old=object(state.network,lock.kind,lock.id), updated=next[lock.kind+'s'].find(e=>e.id===lock.id);
+    requireValue(updated&&equal(trackValue(old,lock.track),trackValue(updated,lock.track)),`${old.title||old.name}: ${lock.track} locked`,409);
   }
 }
 // Snapshots are of one object. Branches and restores are regular, validated saves.
