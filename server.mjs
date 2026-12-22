@@ -853,6 +853,11 @@ async function handle(req, res, viewer = false) {
       const name = p.slice("/public/core/".length);
       if (/^[A-Za-z0-9_-]+\.mjs$/.test(name)) return serveFile(res, path.join(PUBLIC, "core", name));
     }
+    if (p.startsWith("/docs/") && /^\/docs\/[A-Za-z0-9._-]+\.md$/.test(p)) {
+      const docs = path.join(ROOT, "docs");
+      const file = path.join(docs, p.slice("/docs/".length));
+      if (file.startsWith(docs) && serveFile(res, file)) return;
+    }
     if (p.startsWith("/lib/")) {
       const file = path.join(LIB, path.normalize(p.slice(5)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(LIB) && serveFile(res, file)) return;
@@ -887,6 +892,7 @@ for(const module of ['motions','visemes','stage','scenery-vocabulary','performan
 for(const module of ['rig','assets','rig-animation','tv-rigs','tv-stage','scenery'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
+for(const module of ['sound-library','sound-cues','sound-episode']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['core/tv-audio.mjs','core/tv-cues.mjs','core/tv-camera.mjs','guide.mjs','guide.css']) viewerFiles.set('/'+module,path.join(PUBLIC,module));
 if (process.env.VIEWER_PORT) {
   http.createServer((req,res)=>handle(req,res,true).catch(()=>res.destroy())).listen(Number(process.env.VIEWER_PORT),'127.0.0.1');

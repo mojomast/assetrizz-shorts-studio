@@ -41,6 +41,19 @@
     </div>
     <div id="lines"></div>
   </section>
+  <section id="soundPanel" aria-labelledby="soundHeading">
+    <div class="row"><h2 id="soundHeading">Sound cues</h2><span id="soundCount"></span></div>
+    <div class="row soundBar">
+      <button id="soundToggle" aria-pressed="false" title="Preview non-speech sound cues (voice synthesis stays off)">Sound off</button>
+      <select id="soundRecipe" aria-label="Cue recipe preset"></select>
+      <button id="soundApply">+ Apply cue recipe</button>
+      <button id="soundDerive">Auto-suggest cues</button>
+      <button id="soundClear">Clear cues</button>
+    </div>
+    <p id="soundStatus" role="status">No sound cues yet. Apply a cue recipe or auto-suggest cues; voice synthesis stays off.</p>
+    <div id="soundCues"></div>
+    <p class="soundLinks"><small>Non-speech procedural cues mix into WAV/MP4 renders and preview playback. <a href="/docs/sound-integration.md" target="_blank" rel="noopener">Sound integration docs</a> · <a href="/docs/sound-design.md" target="_blank" rel="noopener">Sound design guide</a> · <a id="renderLink" href="/control.html#output">Render in Control room</a></small></p>
+  </section>
 </main>
 <dialog id="recipes" aria-labelledby="recipeHeading">
   <div class="row"><h2 id="recipeHeading">New episode</h2><button data-close>Cancel</button></div>

@@ -2,6 +2,7 @@ import {position, syncStage, toStage} from '/lib/stage.mjs';
 import {assetId, stockClips} from '/lib/motions.mjs';
 import {cuts} from '/lib/tv-timeline.mjs';
 import {drawFrame} from '/core/tv-frame.mjs';
+import {syncSoundCues} from '/core/tv-audio.mjs';
 import {stageAt} from '/core/tv-stage.mjs';
 import {locations,propCatalog} from '/core/scenery.mjs';
 
@@ -15,7 +16,7 @@ const message = text => $('status').textContent = text;
 const press = (el,on) => el.setAttribute('aria-pressed',on);
 const past = [], future = [];
 let network, episode, station, saved, version, blocking, serial = 0;
-let time = 0, times, index, selection, camera = false, animation, drag;
+let time = 0, times, index, selection, camera = false, animation, drag, soundOn = false;
 const actors = () => episode.stage.actors;
 const scenes = () => episode.stage.scenes;
 const line = () => episode.lines[index];
@@ -122,12 +123,22 @@ function guides() {
     pen.beginPath(); pen.arc(b.x,b.y,active?12:8,0,Math.PI*2); pen.fill(); pen.stroke();
   }
 }
+function syncCues() {
+  if (episode) syncSoundCues(episode, frameTime(), soundOn && animation !== null && animation !== undefined, { station });
+}
+function setSound(on) {
+  soundOn = Boolean(on);
+  $('soundToggle').setAttribute('aria-pressed', String(soundOn));
+  $('soundToggle').textContent = soundOn ? 'Sound on' : 'Sound off';
+}
+$('soundToggle').onclick = () => { setSound(!soundOn); syncCues(); };
 function draw() {
   // Keep the editing plane aligned with stage pixels without changing the program camera.
   drawFrame(ctx,camera?episode:blocking,station,frameTime());
   if (!camera) guides();
   $('seek').value = time;
   $('clock').textContent = `${stamp(time)} / ${stamp(length())}`;
+  syncCues();
 }
 function mode(program) {
   camera = program;
@@ -237,6 +248,7 @@ function pause() {
   cancelAnimationFrame(animation);
   animation = null;
   $('play').textContent = '▶ Play';
+  if (episode) syncSoundCues(episode, time, false);
 }
 function seek(t) {
   pause(); time = t; render();
@@ -429,6 +441,7 @@ function open(source,isNew=false) {
   past.length = future.length = 0;
   selection = undefined;
   time = 0;
+  setSound(false);
   options('episode',[...network.episodes,...(isNew?[episode]:[])].map(e=>({id:e.id,name:e.title})),episode.id);
   const query = '?episodeId='+encodeURIComponent(episode.id);
   history.replaceState(null,'',query);

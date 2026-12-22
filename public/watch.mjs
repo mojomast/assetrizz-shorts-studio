@@ -1,5 +1,5 @@
 import { schedule } from '/lib/schedule.mjs';
-import { syncAudio } from '/core/tv-audio.mjs';
+import { syncAudio, syncSoundCues } from '/core/tv-audio.mjs';
 import { updateGuide } from '/guide.mjs';
 let audible=false;
 document.getElementById('audioToggle').onclick=event=>{
@@ -182,9 +182,10 @@ function render(ms) {
     guide(ms);
     window.dispatchEvent(new CustomEvent('tune', { detail: { station, episode } }));
   }
-  if (!slot) return syncAudio(null,0,false);
+  if (!slot) { syncAudio(null,0,false); syncSoundCues(null,0,false); return; }
   const elapsed = (ms - slot.start) / 1000;
   syncAudio(episode,elapsed,audible);
+  syncSoundCues(episode,elapsed,audible,{station});
   $('progress').value = (ms - slot.start) / (slot.end - slot.start);
   text($('remaining'), `${Math.ceil((slot.end - ms) / 1000)}s left`);
   let end = 0;
