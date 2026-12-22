@@ -6,35 +6,129 @@ import { readLayoutPreference, writeLayoutPreference } from '/unification-contex
 
 const $ = id => document.getElementById(id);
 const enc = encodeURIComponent;
-const DEFAULT_LAYOUT = { chatWidth: 356, sideWidth: 340, chatCollapsed: false, sideCollapsed: false };
-let layoutPrefs = { ...DEFAULT_LAYOUT };
-function loadLayout() {
-  const saved = readLayoutPreference(localStorage, DEFAULT_LAYOUT);
-  const clampW = (v, lo, hi, fallback) => { const n = Number(v); return Number.isFinite(n) ? clamp(n, lo, hi) : fallback; };
-  layoutPrefs = {
-    chatWidth: clampW(saved.chatWidth, 260, 480, DEFAULT_LAYOUT.chatWidth),
-    sideWidth: clampW(saved.sideWidth, 260, 460, DEFAULT_LAYOUT.sideWidth),
-    chatCollapsed: Boolean(saved.chatCollapsed),
-    sideCollapsed: Boolean(saved.sideCollapsed),
-  };
+const panes = [
+  { name: 'chat', size: 'chatWidth', toggle: 'toggleChatPane', direction: 1 },
+  { name: 'side', size: 'sideWidth', toggle: 'toggleSidePane', direction: -1 },
+  { name: 'dock', size: 'dockHeight', toggle: 'toggleDockPane', direction: -1 },
+];
+const layoutPrefs = {};
+let focused = false;
+function layoutStorage() {
+  try { return window.localStorage; } catch { return null; }
 }
-function persistLayout() {
-  writeLayoutPreference(localStorage, { ...readLayoutPreference(localStorage, {}), ...layoutPrefs });
-}
-function applyLayout() {
-  const ws = document.querySelector('.workspace');
-  if (ws) {
-    ws.style.setProperty('--rz-chat-w', `${layoutPrefs.chatWidth}px`);
-    ws.style.setProperty('--rz-side-w', `${layoutPrefs.sideWidth}px`);
-    ws.classList.toggle('chat-collapsed', layoutPrefs.chatCollapsed);
-    ws.classList.toggle('side-collapsed', layoutPrefs.sideCollapsed);
+function loadLayout(saved = readLayoutPreference(layoutStorage(), {})) {
+  for (const { name, size } of panes) {
+    const range = $(size);
+    range.value = Number.isFinite(saved[size]) ? saved[size] : range.defaultValue;
+    layoutPrefs[size] = range.valueAsNumber;
+    layoutPrefs[name + 'Collapsed'] = saved[name + 'Collapsed'] === true;
   }
-  const chatToggle = $('toggleChatPane'), sideToggle = $('toggleSidePane');
-  if (chatToggle) { chatToggle.textContent = layoutPrefs.chatCollapsed ? 'Show Director chat' : 'Hide Director chat'; chatToggle.setAttribute('aria-pressed', String(layoutPrefs.chatCollapsed)); }
-  if (sideToggle) { sideToggle.textContent = layoutPrefs.sideCollapsed ? 'Show side panel' : 'Hide side panel'; sideToggle.setAttribute('aria-pressed', String(layoutPrefs.sideCollapsed)); }
-  const chatRange = $('chatWidth'), sideRange = $('sideWidth');
-  if (chatRange) chatRange.value = String(layoutPrefs.chatWidth);
-  if (sideRange) sideRange.value = String(layoutPrefs.sideWidth);
+}
+function applyLayout(save = false) {
+  const ws = document.querySelector('.workspace');
+  document.querySelector('.app').classList.toggle('focus-mode', focused);
+  $('focusBtn').setAttribute('aria-pressed', String(focused));
+  $('focusBtn').textContent = focused ? 'Exit focus' : 'Focus';
+  for (const { name, size, toggle } of panes) {
+    const collapsed = focused || layoutPrefs[name + 'Collapsed'];
+    ws.classList.toggle(name + '-collapsed', collapsed);
+    ws.style.setProperty('--rz-' + name + '-size', layoutPrefs[size] + 'px');
+    $(toggle).setAttribute('aria-expanded', String(!collapsed));
+    $(name + 'Split').setAttribute('aria-valuenow', layoutPrefs[size]);
+    $(name + 'Split').setAttribute('aria-valuetext', layoutPrefs[size] + ' pixels');
+  }
+  if (save) {
+    const storage = layoutStorage();
+    writeLayoutPreference(storage, { ...readLayoutPreference(storage, {}), ...layoutPrefs });
+  }
+}
+function revealChat() {
+  if (focused || layoutPrefs.chatCollapsed) {
+    focused = false;
+    layoutPrefs.chatCollapsed = false;
+    applyLayout(true);
+  }
+}
+function bindLayout() {
+  const btn = $('layoutBtn'), pop = $('layoutPopover');
+  function menu(open) {
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) $('resetLayoutBtn').focus();
+  }
+  btn.onclick = () => menu(pop.hidden);
+  $('resetLayoutBtn').onclick = () => {
+    focused = false;
+    loadLayout({}); applyLayout(true);
+    menu(false); btn.focus(); toast('Workspace layout reset.');
+  };
+  $('focusBtn').onclick = () => {
+    focused = !focused;
+    applyLayout();
+    $('focusBtn').focus();
+    if (focused) window.scrollTo(0, 0);
+  };
+  for (const { name, size, toggle, direction } of panes) {
+    const key = name + 'Collapsed', range = $(size), grip = $(name + 'Split');
+    const vertical = name !== 'dock';
+    $(toggle).onclick = () => {
+      layoutPrefs[key] = !focused && !layoutPrefs[key];
+      focused = false;
+      applyLayout(true);
+      if (!layoutPrefs[key] && matchMedia('(max-width: 900px)').matches) {
+        $($(toggle).getAttribute('aria-controls')).scrollIntoView({ block: 'nearest' });
+      }
+    };
+    // Range inputs supply the same clamping and step rounding for all inputs.
+    function resize(value, save) {
+      range.value = value;
+      layoutPrefs[size] = range.valueAsNumber;
+      applyLayout(save);
+    }
+    range.oninput = () => resize(range.value, true);
+    grip.setAttribute('aria-valuemin', range.min);
+    grip.setAttribute('aria-valuemax', range.max);
+    grip.onkeydown = e => {
+      const delta = vertical ? { ArrowLeft: -1, ArrowRight: 1 } : { ArrowUp: -1, ArrowDown: 1 };
+      const absolute = { Home: range.min, End: range.max, Enter: range.defaultValue };
+      if (!delta[e.key] && !absolute[e.key]) return;
+      e.preventDefault();
+      resize(absolute[e.key] ?? layoutPrefs[size] + direction * delta[e.key] * (e.shiftKey ? 40 : 8), true);
+    };
+    const coordinate = e => vertical ? e.clientX : e.clientY;
+    grip.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const start = coordinate(e), initial = layoutPrefs[size];
+      grip.setPointerCapture(e.pointerId);
+      grip.onpointermove = ev => resize(initial + direction * (coordinate(ev) - start), false);
+      grip.onlostpointercapture = () => { grip.onpointermove = null; applyLayout(true); };
+    };
+    grip.ondblclick = () => resize(range.defaultValue, true);
+  }
+  // Reveal the composer before the unified shell attempts to focus it.
+  document.addEventListener('click', e => {
+    if (e.target.closest('#rz-director-btn, .skipLink, #newProjectBtn')) revealChat();
+  }, true);
+  window.addEventListener('rz:open-director', revealChat, true);
+  document.addEventListener('pointerdown', e => {
+    if (!pop.hidden && !e.target.closest('#layoutPopover, #layoutBtn')) menu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.isComposing || e.repeat || document.querySelector('dialog[open]') || document.fullscreenElement) return;
+    if (e.key === 'Escape') {
+      if (!pop.hidden) { menu(false); btn.focus(); }
+      else if (focused) $('focusBtn').click();
+      return;
+    }
+    if (!pop.hidden || e.ctrlKey || e.metaKey || e.target.closest('textarea,input,select,[contenteditable],video,[role="separator"]')) return;
+    const key = e.key.toLowerCase();
+    if (e.altKey) { if (key === 'd') revealChat(); return; }
+    const actions = e.shiftKey ? { d: 'toggleChatPane', i: 'toggleSidePane', t: 'toggleDockPane' }
+      : { f: 'focusBtn', ' ': 'playBtn', arrowleft: 'prevSceneBtn', arrowright: 'nextSceneBtn' };
+    if (!actions[key] || (key === ' ' && e.target.closest('button,summary,a')) ||
+        (key.startsWith('arrow') && e.target.closest('[role="radiogroup"], .railLinks, #storyDock'))) return;
+    e.preventDefault(); $(actions[key]).click();
+  }, true);
 }
 
 const MODES = {
@@ -616,6 +710,7 @@ function renderMode() {
     b.tabIndex = on ? 0 : -1;
   }
   $('modeHelp').textContent = MODES[state.mode].help;
+  for (const mode of MODE_ORDER) $('mode-' + mode).title = MODES[mode].help;
 }
 function renderProjectList() { renderHeader(); }
 function renderHeader() {
@@ -643,13 +738,11 @@ function renderBanner() {
   dot.classList.toggle('mock', mockActive());
   if (mockActive()) {
     banner.hidden = false; banner.classList.add('mock');
-    text.textContent = 'Demo writer (mock) is active — a deterministic offline writer, labelled mock everywhere. No AI model is being called.';
+    text.textContent = 'Demo writer (mock) · Offline · No AI calls';
     mockBtn.hidden = true; setupBtn.textContent = 'Configure model';
   } else if (!eff.ready) {
     banner.hidden = false; banner.classList.remove('mock');
-    text.textContent = state.providers?.models?.length
-      ? 'No AI model is configured yet. Pick a model and paste a key, or try the built-in demo writer — it is always labelled mock.'
-      : 'No AI model is configured yet. Open model setup to add a key or custom endpoint, or try the built-in demo writer (labelled mock).';
+    text.textContent = 'No model configured. Choose a writer to start.';
     mockBtn.hidden = false; setupBtn.textContent = 'Configure model';
   } else { banner.hidden = true; banner.classList.remove('mock'); }
 }
@@ -1283,7 +1376,7 @@ async function sendMessage(textArg) {
   const eff = effectiveProvider();
   if (eff.kind !== 'mock' && !eff.ready) {
     toast('Choose an AI model or the demo writer first.', true);
-    openSetup('No AI model is ready yet. Pick an AI model and paste a key, or use the built-in demo writer (labelled mock).');
+    openSetup('No AI model is ready yet. Pick an AI model from Settings, or use the built-in demo writer (labelled mock).');
     return;
   }
   state.sending = true;
@@ -1474,9 +1567,9 @@ function renderSetupStatus() {
   const el = $('setupStatus');
   const eff = effectiveProvider();
   el.classList.remove('ready', 'notready');
-  if (eff.kind === 'mock') { el.textContent = 'Current writer: Built-in demo writer (mock) — no AI model calls. Saving a model or endpoint below switches to that model.'; return; }
+  if (eff.kind === 'mock') { el.textContent = 'Current writer: Built-in demo writer (mock) — no AI model calls. Choosing a model below switches to that model.'; return; }
   if (eff.ready) { el.textContent = `Current model: ${eff.model.name} · ${eff.model.providerName} · ready.`; el.classList.add('ready'); return; }
-  el.textContent = 'Current: no ready AI model configured. Pick a model and paste a key, add a custom endpoint, or use the demo writer below.'; el.classList.add('notready');
+  el.textContent = 'No model ready. Configure one in Settings or use the demo writer below.'; el.classList.add('notready');
 }
 function fillModelOptions(providerId, selectedId) {
   const sel = $('setupModel');
@@ -1496,7 +1589,7 @@ function updateSetupInfo() {
   const m = catalogModels().find(x => x.id === modelId);
   const pmap = catalogProviders();
   if (!m) {
-    $('setupModelInfo').textContent = pmap.has($('setupProvider').value) ? `${pmap.get($('setupProvider').value).name} has no listed models here. Add a custom OpenAI-compatible endpoint below, or pick another provider.` : 'No models are listed. Refresh status or add a custom endpoint below.';
+    $('setupModelInfo').textContent = pmap.has($('setupProvider').value) ? `${pmap.get($('setupProvider').value).name} has no listed models here. Manage endpoints in Settings, or pick another provider.` : 'No models are listed. Refresh status or manage endpoints in Settings.';
     return;
   }
   const f = m.features || {};
@@ -1509,9 +1602,6 @@ function updateSetupInfo() {
   if (feat.length) parts.push(feat.join(', '));
   if (m.recommended) parts.push('Recommended');
   $('setupModelInfo').textContent = parts.join(' · ');
-  const prov = pmap.get(m.provider);
-  const base = $('setupBaseUrl');
-  if (prov) base.placeholder = prov.baseUrl ? `Current: ${prov.baseUrl}` : 'https://api.example.com/v1';
 }
 function populateSetup({ preferModel = null } = {}) {
   if (!state.providers) return;
@@ -1534,7 +1624,6 @@ function populateSetup({ preferModel = null } = {}) {
   renderSetupStatus();
 }
 function openSetup(message = '') {
-  $('setupKey').value = ''; $('setupBaseUrl').value = '';
   $('setupMessage').textContent = message;
   populateSetup();
   const dlg = $('setupDialog');
@@ -1551,95 +1640,34 @@ async function applyMock() {
   } catch (err) { toast(`Could not switch to the demo writer: ${err.message}`, true); }
   renderAll();
 }
-async function useModel(modelId) {
-  state.providerChoice = { kind: 'model', model: modelId }; saveLocal('providerChoice', state.providerChoice);
-  try {
-    if (state.project && (state.project.provider?.kind !== 'model' || state.project.provider?.model !== modelId)) await patchProject({ provider: { kind: 'model', model: modelId } });
-  } catch (err) { toast(`Model saved for new projects, but this project could not switch: ${err.message}`, true); }
-}
 async function saveSetupModel() {
-  const modelId = $('setupModel').value;
-  const m = catalogModels().find(x => x.id === modelId);
-  if (!m) { $('setupMessage').textContent = 'Pick a provider with at least one model, or add a custom OpenAI-compatible endpoint below.'; return; }
-  const body = { model: modelId };
-  const key = $('setupKey').value.trim();
-  if (key) body.providerKeys = { [m.provider]: key };
-  const base = $('setupBaseUrl').value.trim();
-  if (base && !m.provider.startsWith('custom-')) {
-    if (!/^https?:\/\//i.test(base)) { $('setupMessage').textContent = 'Base URL must start with http:// or https://'; return; }
-    body.providerBaseUrls = { [m.provider]: base };
+  const model = catalogModels().find(m => m.id === $('setupModel').value);
+  if (!modelReady(model)) {
+    $('setupMessage').textContent = 'Configure this model in Settings, then refresh readiness.';
+    return;
   }
-  $('setupMessage').textContent = 'Saving…';
+  const provider = { kind: 'model', model: model.id };
   try {
-    await api('/api/settings', { method: 'PUT', body });
-    $('setupKey').value = ''; $('setupBaseUrl').value = '';
-    await refreshCatalog();
-    const fresh = catalogModels().find(x => x.id === modelId) || catalogModels().find(x => x.modelId === m.modelId && x.provider === m.provider);
-    if (fresh && fresh.configured) {
-      await useModel(fresh.id);
-      closeSetup();
-      toast(`Using ${fresh.name} (${fresh.providerName}).`);
-    } else {
-      $('setupMessage').textContent = `Saved, but ${m.providerName} is not ready yet — paste an API key above and save again, or use the demo writer.`;
-    }
-    populateSetup({ preferModel: fresh?.id || modelId });
-  } catch (err) { $('setupMessage').textContent = `Could not save: ${err.message}`; }
-  renderAll();
+    if (state.project) await patchProject({ provider });
+    state.providerChoice = provider;
+    saveLocal('providerChoice', provider);
+    closeSetup();
+    renderAll();
+    toast(`Using ${model.name} (${model.providerName}).`);
+  } catch (err) { $('setupMessage').textContent = `Could not switch: ${err.message}`; }
 }
 async function testReadiness() {
   $('setupMessage').textContent = 'Checking provider readiness…';
-  const keepModel = $('setupModel').value;
+  const preferModel = $('setupModel').value;
   await refreshCatalog();
-  populateSetup({ preferModel: keepModel });
-  const m = catalogModels().find(x => x.id === keepModel);
-  const typedKey = $('setupKey').value.trim();
-  $('setupMessage').textContent = m
-    ? (m.configured ? `${m.name} is configured and ready.${typedKey ? ' Save to replace the stored key.' : ''}` : typedKey ? `${m.name} still needs to be saved with your key — press “Save & use this model”.` : `${m.name} is not configured yet — paste an API key, then save.`)
-    : 'Model list refreshed.';
+  populateSetup({ preferModel });
+  $('setupMessage').textContent = 'Model list refreshed.';
   renderAll();
-}
-async function saveCustomEndpoint() {
-  const name = $('customName').value.trim();
-  const baseUrl = $('customBaseUrl').value.trim().replace(/\/+$/, '');
-  const models = $('customModels').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
-  const key = $('customKey').value.trim();
-  if (!name) { $('setupMessage').textContent = 'Give the custom endpoint a name.'; return; }
-  if (!/^https?:\/\//i.test(baseUrl)) { $('setupMessage').textContent = 'Base URL must start with http:// or https://'; return; }
-  if (!models.length) { $('setupMessage').textContent = 'List at least one model ID served by the endpoint.'; return; }
-  const id = 'ep_' + Math.random().toString(36).slice(2, 10);
-  const existing = (state.settings?.customEndpoints || []).map(ep => ({ id: ep.id, name: ep.name, baseUrl: ep.baseUrl, models: ep.models || [], apiKey: ep.apiKey || '', headers: ep.headers || {} }));
-  const next = [...existing, { id, name, baseUrl, models, apiKey: key, headers: {} }];
-  $('setupMessage').textContent = 'Adding endpoint…';
-  try {
-    await api('/api/settings', { method: 'PUT', body: { customEndpoints: next } });
-    $('customKey').value = '';
-    await refreshCatalog();
-    const target = catalogModels().find(x => x.provider === `custom-${id}`) || catalogModels().find(x => String(x.id).startsWith(`custom-${id}:`));
-    if (target) {
-      await useModel(target.id);
-      closeSetup();
-      toast(`Custom endpoint “${name}” added. Using ${target.name}.`);
-    } else {
-      $('setupMessage').textContent = 'Endpoint saved, but it did not appear in the model catalog yet. Press Test readiness or refresh the page.';
-    }
-    populateSetup({ preferModel: target?.id || null });
-    renderAll();
-  } catch (err) { $('setupMessage').textContent = `Could not add the endpoint: ${err.message}`; }
 }
 
 /* ---------------- event wiring ---------------- */
 function bindEvents() {
-  // Workspace layout popover (collapsible/resizable panels, browser-local prefs)
-  const layoutBtn = $('layoutBtn'), layoutPop = $('layoutPopover');
-  const setLayoutOpen = open => { if (!layoutPop || !layoutBtn) return; layoutPop.hidden = !open; layoutBtn.setAttribute('aria-expanded', String(open)); };
-  layoutBtn?.addEventListener('click', e => { e.stopPropagation(); setLayoutOpen(layoutPop.hidden); });
-  $('toggleChatPane')?.addEventListener('click', () => { layoutPrefs.chatCollapsed = !layoutPrefs.chatCollapsed; applyLayout(); persistLayout(); });
-  $('toggleSidePane')?.addEventListener('click', () => { layoutPrefs.sideCollapsed = !layoutPrefs.sideCollapsed; applyLayout(); persistLayout(); });
-  $('chatWidth')?.addEventListener('input', e => { layoutPrefs.chatWidth = clamp(Number(e.target.value) || DEFAULT_LAYOUT.chatWidth, 260, 480); applyLayout(); persistLayout(); });
-  $('sideWidth')?.addEventListener('input', e => { layoutPrefs.sideWidth = clamp(Number(e.target.value) || DEFAULT_LAYOUT.sideWidth, 260, 460); applyLayout(); persistLayout(); });
-  $('resetLayoutBtn')?.addEventListener('click', () => { layoutPrefs = { ...DEFAULT_LAYOUT }; applyLayout(); persistLayout(); setLayoutOpen(false); toast('Workspace layout reset.'); });
-  document.addEventListener('pointerdown', e => { if (layoutPop && !layoutPop.hidden && !e.target.closest('#layoutPopover, #layoutBtn')) setLayoutOpen(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && layoutPop && !layoutPop.hidden) { setLayoutOpen(false); layoutBtn?.focus(); } });
+  bindLayout();
   // Mode selector (radio group with roving tabindex)
   const modeSwitch = $('modeSwitch');
   modeSwitch.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
@@ -1737,11 +1765,9 @@ function bindEvents() {
   $('useMockBtn').addEventListener('click', applyMock);
   $('setupSaveBtn').addEventListener('click', saveSetupModel);
   $('setupTestBtn').addEventListener('click', testReadiness);
-  $('customSaveBtn').addEventListener('click', saveCustomEndpoint);
   $('setupProvider').addEventListener('change', e => { fillModelOptions(e.target.value, null); $('setupMessage').textContent = ''; });
   $('setupModel').addEventListener('change', updateSetupInfo);
   $('setupDialog').addEventListener('click', e => { if (e.target === $('setupDialog')) closeSetup(); });
-  // Global shortcuts: space toggles preview when not typing.
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   });
