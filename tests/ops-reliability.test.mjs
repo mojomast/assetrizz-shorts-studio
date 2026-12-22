@@ -3,7 +3,9 @@
 // summary/resume helpers. Existing HLS/schedule/factory tests remain untouched.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer as createNetServer } from 'node:net';
 import {
   mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, appendFileSync, utimesSync,
 } from 'node:fs';
@@ -31,6 +33,18 @@ const DAY = 86400000;
 const UUID_A = '11111111-1111-1111-1111-111111111111';
 const UUID_B = '22222222-2222-2222-2222-222222222222';
 const UUID_C = '33333333-3333-3333-3333-333333333333';
+const hlsMediaAvailable = spawnSync('ffmpeg', ['-version'], { timeout: 3000 }).status === 0 &&
+  await import('@napi-rs/canvas').then(() => true, () => false);
+
+async function freePort() {
+  const probe = createNetServer();
+  probe.listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const port = probe.address().port;
+  probe.close();
+  await once(probe, 'close');
+  return port;
+}
 
 function tempDir(t, prefix = 'ops-') {
   const dir = mkdtempSync(join(tmpdir(), prefix));
@@ -813,4 +827,140 @@ test('soak summary computes honest measured duration, resume totals, interruptio
       assert.deepEqual(dirUsage(join(usageDir, 'missing')), { bytes: 0, files: 0, dirs: 0 });
     } finally { rmSync(usageDir, { recursive: true, force: true }); }
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('live disposable server serves viewer modules and guarded ops HTTP routes', { timeout: 60000 }, async (t) => {
+  // Own the cleanup order: kill the server before removing DATA_DIR so an
+  // assertion failure cannot leave a live child holding the test process open.
+  const dir = tempDir(null, 'ops-http-live-');
+  const port = await freePort();
+  let viewerPort = await freePort();
+  while (viewerPort === port) viewerPort = await freePort();
+  const child = spawn(process.execPath, ['server.mjs'], {
+    cwd: process.cwd(),
+    env: {
+      ...process.env, DATA_DIR: dir, PORT: String(port), VIEWER_PORT: String(viewerPort),
+      HOSTS: '127.0.0.1', TV_AGENT_PORT: '', TV_AGENT_TOKEN: '', ASSETRIZZ_SHA: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let stdout = '', stderr = '';
+  child.stdout.on('data', chunk => { stdout += chunk; });
+  child.stderr.on('data', chunk => { stderr += chunk; });
+  t.after(async () => {
+    if (child.exitCode === null && !child.signalCode) {
+      const exited = once(child, 'exit');
+      child.kill();
+      await Promise.race([exited, sleep(3000).then(() => { if (child.exitCode === null) child.kill('SIGKILL'); })]);
+      await sleep(100);
+    }
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
+  const deadline = Date.now() + 30000;
+  while (!stdout.includes(`listening on 127.0.0.1:${port}`) && child.exitCode === null && Date.now() < deadline) await sleep(100);
+  assert.ok(stdout.includes(`listening on 127.0.0.1:${port}`), `server boot failed: ${stderr || stdout}`);
+  const base = `http://127.0.0.1:${port}`, viewerBase = `http://127.0.0.1:${viewerPort}`;
+  const call = async (url, { body, headers = {} } = {}) => {
+    const res = await fetch(url, {
+      method: body !== undefined ? 'POST' : 'GET',
+      headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = await res.text();
+    let data = text;
+    try { data = JSON.parse(text); } catch { /* keep raw text */ }
+    return { status: res.status, data, text };
+  };
+
+  // Viewer allowlist: browser playout modules imported by the watch page must be served.
+  for (const path of ['/lib/performance.mjs', '/lib/vector-art.mjs', '/core/rig-animation.mjs']) {
+    const res = await call(viewerBase + path);
+    assert.equal(res.status, 200, `viewer module ${path}`);
+  }
+  // Operator/loopback guards on real sockets.
+  assert.equal((await call(viewerBase + '/api/ops/commands')).status, 403);
+  assert.equal((await call(viewerBase + '/api/ops/inventory')).status, 403);
+  assert.equal((await call(viewerBase + '/api/ops/inventory/prune', { body: { dryRun: true } })).status, 403);
+  assert.equal((await call(base + '/api/ops/inventory', { headers: { 'x-forwarded-for': '203.0.113.1' } })).status, 403);
+  assert.equal((await call(base + '/api/ops/inventory', { headers: { forwarded: 'for=203.0.113.1' } })).status, 403);
+  assert.equal((await call(base + '/api/ops/inventory', { headers: { authorization: 'Bearer invalid' } })).status, 403);
+
+  const commands = await call(base + '/api/ops/commands');
+  assert.equal(commands.status, 200);
+  assert.ok(commands.data.commands.pruneRenders.includes('/api/ops/inventory/prune'));
+  assert.ok(commands.data.commands.cleanupLibrary.includes('/api/ops/library/cleanup'));
+  // The library is created lazily on first use (seeding starter resources).
+  const lib = await call(base + '/api/tv/library?status=all&limit=1');
+  assert.equal(lib.status, 200);
+  const inventory = await call(base + '/api/ops/inventory');
+  assert.equal(inventory.status, 200);
+  assert.equal(inventory.data.retention.dryRun, true);
+  assert.equal(inventory.data.library.exists, true);
+  assert.ok(inventory.data.library.total > 0);
+  assert.equal((await call(base + '/api/ops/inventory/prune', { body: { bogus: true } })).status, 400);
+  const dry = await call(base + '/api/ops/inventory/prune', { body: { dryRun: true, policy: {
+    maxAgeDays: 0, keepLatestPerEpisode: 0, keepLatestPerStation: 0, keepReferenced: true } } });
+  assert.equal(dry.status, 200);
+  assert.equal(dry.data.dryRun, true);
+
+  // Draft cleanup via real HTTP; published rows remain immutable (409).
+  const draft = { id: 'test-draft', version: '0.1.0', type: 'other', name: 'Test draft', data: { note: 'temp' } };
+  const saved = await call(base + '/api/tv/library', { body: { revision: lib.data.revision, action: 'save', item: draft } });
+  assert.equal(saved.status, 200, saved.text.slice(0, 200));
+  const preview = await call(base + '/api/ops/library/cleanup', { body: { dryRun: true, ids: ['test-draft@0.1.0'] } });
+  assert.equal(preview.status, 200);
+  assert.equal(preview.data.deletedCount, 0);
+  assert.equal(preview.data.candidates.length, 1);
+  assert.equal(preview.data.usage.drafts, 1);
+  const applied = await call(base + '/api/ops/library/cleanup', { body: { dryRun: false, ids: ['test-draft@0.1.0'] } });
+  assert.equal(applied.status, 200);
+  assert.equal(applied.data.deletedCount, 1);
+  assert.equal(applied.data.usage.drafts, 0);
+  const repeat = await call(base + '/api/ops/library/cleanup', { body: { dryRun: false, ids: ['test-draft@0.1.0'] } });
+  assert.equal(repeat.status, 200);
+  assert.equal(repeat.data.deletedCount, 0);
+  const published = lib.data.items.find(item => item.status === 'published');
+  assert.ok(published);
+  const immutable = await call(base + '/api/ops/library/cleanup', { body: { dryRun: false, ids: [`${published.id}@${published.version}`] } });
+  assert.equal(immutable.status, 409);
+
+  const now = Date.now();
+  const guide = await call(`${base}/api/ops/guide/validate?from=${now}&to=${now + 3600000}`);
+  assert.equal(guide.status, 200);
+  assert.equal(guide.data.ok, true);
+  assert.ok(guide.data.programmes > 0);
+  assert.equal((await call(`${base}/api/ops/guide/validate?from=${now + 1}&to=${now}`)).status, 400);
+  const xml = await call(base + '/api/tv/guide.xml');
+  assert.equal(xml.status, 200);
+  const xmlCheck = validateXmltv(xml.text);
+  assert.equal(xmlCheck.ok, true, xmlCheck.errors.join('; '));
+  assert.ok(xmlCheck.programmes > 0);
+});
+
+test('HLS does not report a live-window continuity error before 3x target duration is published', { timeout: 30000, skip: !hlsMediaAvailable }, async (t) => {
+  const dir = tempDir(t, 'hls-window-');
+  const network = seed(pilots);
+  const call = hlsClient(createHls(dir, () => network, { list: () => [] }));
+  const previousPath = process.env.PATH;
+  t.after(async () => {
+    process.env.PATH = previousPath;
+    try { await call('stop', { stationId: 'ch1' }, true); } catch { /* ignore */ }
+  });
+  process.env.PATH = '/nonexistent';
+  const started = await call('start', { stationId: 'ch1' }, true);
+  assert.equal(started.code, 200);
+  // Wait past the old fixed 8 s startup grace while no encoder can run.
+  await sleep(8500);
+  let row = (await call('status')).data.stations.find(item => item.stationId === 'ch1');
+  assert.equal(row.running, true);
+  assert.equal(row.continuityErrors, 0, `unexpected continuity error while stalled: ${row.continuityError}`);
+  process.env.PATH = previousPath;
+  row = await until(async () => {
+    const next = (await call('status')).data.stations.find(item => item.stationId === 'ch1');
+    return next?.playlist && next.error === null && next.continuityOk !== null ? next : null;
+  });
+  assert.equal(row.continuityErrors, 0, `unexpected continuity error after recovery: ${row.continuityError}`);
+  assert.equal(row.continuityOk, true);
+  assert.ok(row.windowSeconds > 0 && row.windowSeconds < 6, `only one short-window segment published (${row.windowSeconds}s)`);
 });

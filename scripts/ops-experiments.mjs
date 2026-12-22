@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import {
-  appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync,
+  appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
@@ -15,7 +15,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { validatePlaylist } from '../lib/hls-validate.mjs';
 import { validateXmltv } from '../lib/xmltv.mjs';
-import { createOps } from '../server/inventory.mjs';
 import { loadPlaywright } from './playwright-module.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -89,19 +88,32 @@ async function bootServer(dataDir, tmpDir, reuse = null) {
 }
 
 async function api(base, path, { method = 'GET', body, headers = {}, timeout = 15000, raw = false } = {}) {
-  const res = await fetch(base + path, {
-    method: body !== undefined ? 'POST' : method,
-    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(timeout),
-  });
-  const text = await res.text();
-  const type = res.headers.get('content-type') || '';
-  let data = text;
-  if (!raw && type.includes('application/json') && text) {
-    try { data = JSON.parse(text); } catch { /* Keep text for diagnostics. */ }
+  const requestMethod = body !== undefined ? 'POST' : method;
+  const attempts = requestMethod === 'GET' ? 2 : 1;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(base + path, {
+        method: requestMethod,
+        headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(timeout),
+      });
+      const text = await res.text();
+      const type = res.headers.get('content-type') || '';
+      let data = text;
+      if (!raw && type.includes('application/json') && text) {
+        try { data = JSON.parse(text); } catch { /* Keep text for diagnostics. */ }
+      }
+      return { status: res.status, ok: res.ok, data, text, headers: res.headers };
+    } catch (error) {
+      const cause = error?.cause?.code || error?.cause?.message || error?.message || String(error);
+      // Retry an idempotent GET once when a pooled keep-alive socket is reset
+      // under load; real outages surface as ECONNREFUSED and are not retried.
+      const transient = /ECONNRESET|EPIPE|other side closed|UND_ERR_SOCKET/i.test(cause);
+      if (attempt + 1 < attempts && transient) { await sleep(150); continue; }
+      throw new Error(`${requestMethod} ${path} failed: ${cause}`);
+    }
   }
-  return { status: res.status, ok: res.ok, data, text, headers: res.headers };
 }
 
 async function waitFor(fn, label, timeout = 15000, interval = 100) {
@@ -116,72 +128,6 @@ async function waitFor(fn, label, timeout = 15000, interval = 100) {
     await sleep(interval);
   }
   throw new Error(`Timed out waiting for ${label}${last !== undefined ? ` (last: ${typeof last === 'string' ? last : JSON.stringify(last)})` : ''}`);
-}
-
-function readNetwork(dataDir) {
-  const state = JSON.parse(readFileSync(join(dataDir, 'network.json'), 'utf8'));
-  return state.network;
-}
-
-function rendererStub(dataDir) {
-  const dir = join(dataDir, 'renders');
-  function list() {
-    if (!existsSync(dir)) return [];
-    const jobs = [];
-    for (const name of readdirSync(dir)) {
-      if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
-      try {
-        const job = JSON.parse(readFileSync(join(dir, name), 'utf8'));
-        if (`${job.id}.json` === name) jobs.push(job);
-      } catch { /* Ignore unreadable snapshot. */ }
-    }
-    return jobs.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-  }
-  function file(id) {
-    if (!/^[a-f0-9-]{36}$/.test(String(id))) return null;
-    const job = list().find(item => item.id === id);
-    if (!job || job.status !== 'done') return null;
-    const mp4 = join(dir, `${id}.mp4`);
-    try {
-      const stat = statSync(mp4);
-      return stat.isFile() && stat.size === job.size && stat.mtimeMs === job.mtimeMs ? mp4 : null;
-    } catch { return null; }
-  }
-  return { list, file };
-}
-
-function factoryStub(dataDir) {
-  const file = join(dataDir, 'factory.json');
-  return {
-    status() {
-      try { return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []; }
-      catch { return []; }
-    },
-  };
-}
-
-// Invoke the real ops API handler in-process against a disposable DATA_DIR.
-// This works before server/network.mjs wiring lands and exercises the same
-// route, validation and filesystem code the wired server will use.
-function opsClient(dataDir) {
-  const handler = createOps(dataDir, () => readNetwork(dataDir), rendererStub(dataDir), factoryStub(dataDir));
-  return async (path, { method = 'GET', body = null } = {}) => {
-    let result = null;
-    const res = {
-      writeHead(code, headers) { result = { code, headers }; },
-      end(data) { if (result) result.data = JSON.parse(data); },
-    };
-    const url = new URL(path, 'http://localhost');
-    await handler({ socket: { remoteAddress: '127.0.0.1' }, method, headers: {} }, res, url, body, true);
-    if (!result) throw new Error(`No ops response for ${method} ${path}`);
-    if (result.code >= 400) {
-      const error = new Error(result.data?.error || `HTTP ${result.code}`);
-      error.status = result.code;
-      error.data = result.data;
-      throw error;
-    }
-    return result.data;
-  };
 }
 
 async function openViewer(browser, viewerBase, errors, httpFailures, { isExpectedRequestFailure = null } = {}) {
@@ -481,9 +427,9 @@ async function experimentScheduleChange(ctx, env) {
     check('guide XML valid after schedule change', guide.status === 200 && guideCheck.ok, guideCheck.errors);
     check('guide lists override episode', guide.text.includes(`<title>${target.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</title>`),
       { targetTitle: target.title });
-    const guideOps = await opsClient(dataDir)('/api/ops/guide/validate');
-    check('ops guide validator accepts guide', guideOps.ok === true && guideOps.programmes > 0,
-      { programmes: guideOps.programmes, channels: guideOps.channels });
+    const guideOps = await api(server.base, '/api/ops/guide/validate');
+    check('ops guide validator accepts guide', guideOps.status === 200 && guideOps.data.ok === true && guideOps.data.programmes > 0,
+      { status: guideOps.status, programmes: guideOps.data.programmes, channels: guideOps.data.channels });
     const hlsAfter = await waitFor(async () => {
       const status = (await api(server.base, '/api/hls/status')).data;
       const row = hlsRow(status, 'ch1');
@@ -537,11 +483,12 @@ async function experimentMissingRender(ctx, env) {
   const { check, evidence } = ctx;
   const dataDir = env.dataDir('missing-render');
   const server = await bootServer(dataDir, env.tmpDir);
-  const ops = opsClient(dataDir);
   const pageErrors = [], httpFailures = [];
   let viewer = null;
   try {
-    const initial = await ops('/api/ops/inventory');
+    const initialRes = await api(server.base, '/api/ops/inventory');
+    check('ops inventory route succeeds over HTTP', initialRes.status === 200, initialRes.status);
+    const initial = initialRes.data;
     const ch1Initial = initial.inventory.stations.find(item => item.stationId === 'ch1');
     check('inventory reports empty ready-to-air for fresh station', ch1Initial.actual.readyToAir === 0 &&
       ch1Initial.categories.readyToAir.gap > 0, ch1Initial.categories.readyToAir);
@@ -590,7 +537,9 @@ async function experimentMissingRender(ctx, env) {
     const renderSeg = await fetchValidSegment(server.base, 'ch1');
     check('HLS promotes verified render inventory', renderSeg.validTs && renderRow.source === 'render',
       { bytes: renderSeg.bytes.length, sequence: renderRow.sequence, episodeId: renderRow.episodeId });
-    const afterRender = await ops('/api/ops/inventory');
+    const afterRenderRes = await api(server.base, '/api/ops/inventory');
+    check('ops inventory route reports render over HTTP', afterRenderRes.status === 200, afterRenderRes.status);
+    const afterRender = afterRenderRes.data;
     const ch1Render = afterRender.inventory.stations.find(item => item.stationId === 'ch1');
     check('inventory counts verified ready-to-air render', ch1Render.actual.readyToAir === 1 &&
       !ch1Render.missingEpisodes.includes('ops-short'),
@@ -612,7 +561,7 @@ async function experimentMissingRender(ctx, env) {
     const tamperedSeg = await fetchValidSegment(server.base, 'ch1');
     check('tampered render reverts to fallback card', tamperedSeg.validTs && tampered.source === 'fallback',
       { bytes: tamperedSeg.bytes.length, sequence: tampered.sequence });
-    const afterTamper = await ops('/api/ops/inventory');
+    const afterTamper = (await api(server.base, '/api/ops/inventory')).data;
     const ch1Tamper = afterTamper.inventory.stations.find(item => item.stationId === 'ch1');
     check('inventory drops tampered render', ch1Tamper.actual.readyToAir === 0 && ch1Tamper.missingEpisodes.includes('ops-short'),
       { readyToAir: ch1Tamper.actual.readyToAir, missing: ch1Tamper.missingEpisodes });
@@ -907,8 +856,28 @@ async function experimentInventoryRetention(ctx, env) {
   const { check, evidence } = ctx;
   const dataDir = env.dataDir('inventory-retention');
   const server = await bootServer(dataDir, env.tmpDir);
-  const ops = opsClient(dataDir);
   try {
+    // Real HTTP guard checks on both the operator port and the viewer port.
+    const commandsRes = await api(server.base, '/api/ops/commands');
+    check('ops commands route lists commands over HTTP', commandsRes.status === 200 &&
+      typeof commandsRes.data.commands?.inventory === 'string' &&
+      commandsRes.data.commands.pruneRenders.includes('/api/ops/inventory/prune') &&
+      commandsRes.data.commands.cleanupLibrary.includes('/api/ops/library/cleanup'),
+      { status: commandsRes.status, commands: Object.keys(commandsRes.data?.commands ?? {}) });
+    const guardResults = {};
+    for (const [label, base, path, options] of [
+      ['viewer inventory', server.viewerBase, '/api/ops/inventory', {}],
+      ['viewer commands', server.viewerBase, '/api/ops/commands', {}],
+      ['viewer prune', server.viewerBase, '/api/ops/inventory/prune', { body: { dryRun: true } }],
+      ['forwarded', server.base, '/api/ops/inventory', { headers: { 'x-forwarded-for': '203.0.113.9' } }],
+      ['Forwarded', server.base, '/api/ops/inventory', { headers: { forwarded: 'for=203.0.113.9' } }],
+      ['bad agent token', server.base, '/api/ops/inventory', { headers: { authorization: 'Bearer not-a-real-token' } }],
+    ]) {
+      const res = await api(base, path, options);
+      guardResults[label] = res.status;
+      check(`ops guard rejects ${label}`, res.status === 403, { status: res.status, error: res.data?.error });
+    }
+
     const network = (await api(server.base, '/api/tv')).data;
     const ch1 = network.stations.find(item => item.id === 'ch1');
     const source = network.episodes.find(episode => episode.id === ch1.playlist[0]);
@@ -931,43 +900,97 @@ async function experimentInventoryRetention(ctx, env) {
     const dropJson = join(dataDir, 'renders', `${jobs['ops-drop'].id}.json`);
     check('both rendered files exist', existsSync(keepPath) && existsSync(dropPath), { keepPath, dropPath });
     const policy = { maxAgeDays: 0, keepReferenced: true, keepPinned: true, keepLatestPerEpisode: 0, keepLatestPerStation: 0 };
-    const preview = await ops('/api/ops/inventory/prune', { method: 'POST', body: { dryRun: true, policy } });
+    const malformed = await api(server.base, '/api/ops/inventory/prune', { body: { bogus: true } });
+    check('ops prune rejects unknown body fields', malformed.status === 400, { status: malformed.status, error: malformed.data?.error });
+    const previewRes = await api(server.base, '/api/ops/inventory/prune', { body: { dryRun: true, policy } });
+    check('ops prune dry-run route succeeds', previewRes.status === 200 && previewRes.data.dryRun === true, previewRes.status);
+    const preview = previewRes.data;
     const actionIds = preview.retention.actions.map(action => action.id);
     check('dry-run selects unreferenced expired render only',
       preview.retention.dryRun === true && actionIds.includes(jobs['ops-drop'].id) && !actionIds.includes(jobs['ops-keep'].id),
       { actionIds, reasons: preview.retention.kept.map(item => [item.id, item.reasons]) });
     check('dry-run leaves files untouched', existsSync(dropPath) && existsSync(keepPath) && existsSync(dropJson), null);
-    const applied = await ops('/api/ops/inventory/prune', { method: 'POST', body: { dryRun: false, policy } });
+    const appliedRes = await api(server.base, '/api/ops/inventory/prune', { body: { dryRun: false, policy } });
+    check('ops prune apply route succeeds', appliedRes.status === 200 && appliedRes.data.dryRun === false, appliedRes.status);
+    const applied = appliedRes.data;
     check('apply deletes only unreferenced render files',
       applied.retention.deleted.some(action => action.id === jobs['ops-drop'].id) &&
       !applied.retention.deleted.some(action => action.id === jobs['ops-keep'].id) &&
       !existsSync(dropPath) && !existsSync(dropJson) && existsSync(keepPath),
       { deleted: applied.retention.deleted.map(action => action.id), failures: applied.retention.failures });
-    check('prune is idempotent on repeat apply', await (async () => {
-      const again = await ops('/api/ops/inventory/prune', { method: 'POST', body: { dryRun: false, policy } });
-      return again.retention.deleted.length === 0 && again.retention.actions.length === 0;
-    })(), null);
-    const status = await ops('/api/ops/inventory');
+    const repeatRes = await api(server.base, '/api/ops/inventory/prune', { body: { dryRun: false, policy } });
+    check('prune is idempotent on repeat apply', repeatRes.status === 200 &&
+      repeatRes.data.retention.deleted.length === 0 && repeatRes.data.retention.actions.length === 0,
+      { deleted: repeatRes.data.retention.deleted.length, actions: repeatRes.data.retention.actions.length });
+    const statusRes = await api(server.base, '/api/ops/inventory');
+    check('ops inventory route returns station readiness', statusRes.status === 200, statusRes.status);
+    const status = statusRes.data;
     const ch1Row = status.inventory.stations.find(item => item.stationId === 'ch1');
     check('inventory status reports retained referenced render', ch1Row.actual.readyToAir === 1 &&
       status.retention.actions.length === 0, { readyToAir: ch1Row.actual.readyToAir, score: ch1Row.scheduleHealth.score });
-    const libraryResponse = await api(server.base, '/api/tv/library');
+
+    const libraryResponse = await api(server.base, '/api/tv/library?status=all&limit=1');
     check('library endpoint available', libraryResponse.status === 200 && libraryResponse.data.total >= 1,
       { total: libraryResponse.data?.total });
-    const library = await ops('/api/ops/library');
-    check('ops library usage reports immutable rows', library.library.exists === true &&
+    const libraryRes = await api(server.base, '/api/ops/library');
+    const library = libraryRes.data;
+    check('ops library usage reports immutable rows', libraryRes.status === 200 && library.library.exists === true &&
       library.library.total >= 99 && Object.keys(library.library.byStatus).length > 0,
       { total: library.library.total, byStatus: library.library.byStatus, bytes: library.library.bytes });
-    const cleanup = await ops('/api/ops/library/cleanup', { method: 'POST', body: { dryRun: true, allDrafts: true } });
-    check('library draft cleanup dry-run is safe', cleanup.dryRun === true && cleanup.deletedCount === 0 &&
-      cleanup.candidates.length === 0, { candidates: cleanup.candidates.length });
-    const guide = await ops('/api/ops/guide/validate');
-    check('XMLTV guide validation passes', guide.ok === true && guide.programmes > 0,
-      { channels: guide.channels, programmes: guide.programmes, bytes: guide.bytes });
-    Object.assign(evidence, { keepJobId: jobs['ops-keep'].id, dropJobId: jobs['ops-drop'].id,
+    const draftItem = { id: 'ops-draft', version: '0.1.0', type: 'other', name: 'Ops cleanup draft',
+      data: { note: 'disposable cleanup verification' } };
+    const draftKey = `${draftItem.id}@${draftItem.version}`;
+    const saveDraft = await api(server.base, '/api/tv/library', {
+      body: { revision: libraryResponse.data.revision, action: 'save', item: draftItem },
+    });
+    check('draft library item created over HTTP', saveDraft.status === 200 &&
+      saveDraft.data.items.some(item => item.id === draftItem.id && item.version === draftItem.version && item.status === 'draft'),
+      { status: saveDraft.status, error: saveDraft.data?.error });
+    const cleanupPreviewRes = await api(server.base, '/api/ops/library/cleanup', { body: { dryRun: true, ids: [draftKey] } });
+    check('library draft cleanup dry-run is safe', cleanupPreviewRes.status === 200 && cleanupPreviewRes.data.dryRun === true &&
+      cleanupPreviewRes.data.deletedCount === 0 && cleanupPreviewRes.data.candidates.length === 1 &&
+      cleanupPreviewRes.data.usage.drafts === 1,
+      { candidates: cleanupPreviewRes.data.candidates, drafts: cleanupPreviewRes.data.usage?.drafts });
+    const cleanupApplyRes = await api(server.base, '/api/ops/library/cleanup', { body: { dryRun: false, ids: [draftKey] } });
+    check('library cleanup apply deletes only the draft', cleanupApplyRes.status === 200 &&
+      cleanupApplyRes.data.deletedCount === 1 && cleanupApplyRes.data.usage.drafts === 0,
+      { deleted: cleanupApplyRes.data.deleted, drafts: cleanupApplyRes.data.usage?.drafts, revision: cleanupApplyRes.data.revision });
+    const cleanupRepeat = await api(server.base, '/api/ops/library/cleanup', { body: { dryRun: false, ids: [draftKey] } });
+    check('library cleanup is idempotent', cleanupRepeat.status === 200 && cleanupRepeat.data.deletedCount === 0,
+      { deletedCount: cleanupRepeat.data.deletedCount });
+    const allDrafts = await api(server.base, '/api/ops/library/cleanup', { body: { dryRun: true, allDrafts: true } });
+    check('allDrafts dry-run reports zero drafts after cleanup', allDrafts.status === 200 &&
+      allDrafts.data.deletedCount === 0 && allDrafts.data.candidates.length === 0,
+      { candidates: allDrafts.data.candidates.length });
+    const published = libraryResponse.data.items.find(item => item.status === 'published');
+    const pubKey = `${published.id}@${published.version}`;
+    const immutable = await api(server.base, '/api/ops/library/cleanup', { body: { dryRun: false, ids: [pubKey] } });
+    check('library cleanup rejects immutable publication over HTTP', immutable.status === 409 &&
+      /Immutable publication|Only drafts/.test(immutable.data.error ?? ''),
+      { status: immutable.status, key: pubKey, error: immutable.data?.error });
+
+    const guideNow = Date.now();
+    const guideRes = await api(server.base, `/api/ops/guide/validate?from=${guideNow}&to=${guideNow + 6 * 3600000}`);
+    check('XMLTV guide validation route passes', guideRes.status === 200 && guideRes.data.ok === true &&
+      guideRes.data.programmes > 0 && guideRes.data.window.from === guideNow,
+      { status: guideRes.status, channels: guideRes.data.channels, programmes: guideRes.data.programmes, bytes: guideRes.data.bytes });
+    const guide = guideRes.data;
+    const badWindow = await api(server.base, `/api/ops/guide/validate?from=${guideNow + 1000}&to=${guideNow}`);
+    check('guide validation rejects inverted window', badWindow.status === 400, badWindow.status);
+    const wideWindow = await api(server.base, '/api/ops/guide/validate?from=0&to=2764800000');
+    check('guide validation caps window at 31 days', wideWindow.status === 400, wideWindow.status);
+    const xmlRes = await api(server.base, '/api/tv/guide.xml', { raw: true });
+    const xmlCheck = validateXmltv(xmlRes.text);
+    check('served guide.xml validates structurally', xmlRes.status === 200 && xmlCheck.ok && xmlCheck.channels >= 10,
+      { status: xmlRes.status, channels: xmlCheck.channels, programmes: xmlCheck.programmes, errors: xmlCheck.errors });
+    Object.assign(evidence, { commands: Object.keys(commandsRes.data.commands), guardResults,
+      keepJobId: jobs['ops-keep'].id, dropJobId: jobs['ops-drop'].id,
       actionIds, deletedIds: applied.retention.deleted.map(action => action.id), freedBytes: applied.retention.freedBytes,
       inventoryScore: ch1Row.scheduleHealth.score, library: { total: library.library.total, bytes: library.library.bytes,
-        byStatus: library.library.byStatus }, guide: { channels: guide.channels, programmes: guide.programmes } });
+        byStatus: library.library.byStatus }, draftCleanup: { key: draftKey, deletedCount: cleanupApplyRes.data.deletedCount,
+        revision: cleanupApplyRes.data.revision, immutableKey: pubKey, immutableStatus: immutable.status },
+      guide: { channels: guide.channels, programmes: guide.programmes, bytes: guide.bytes },
+      guideXml: { channels: xmlCheck.channels, programmes: xmlCheck.programmes } });
   } finally {
     await server.stop().catch(() => {});
   }
@@ -981,7 +1004,7 @@ const EXPERIMENTS = [
   ['interrupted-render', 'Server restart during render job', experimentInterruptedRender],
   ['ai-unavailable', 'AI provider unavailable during live playout', experimentAiUnavailable],
   ['station-switch', 'Station switch, two viewers and multi-station HLS capacity', experimentStationSwitch],
-  ['inventory-retention', 'Inventory status, retention prune safety/idempotency, library and guide', experimentInventoryRetention],
+  ['inventory-retention', 'Ops HTTP routes (commands, inventory, prune, library cleanup, guide) and retention safety', experimentInventoryRetention],
 ];
 
 function reportMarkdown(report) {
