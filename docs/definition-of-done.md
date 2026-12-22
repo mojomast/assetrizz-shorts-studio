@@ -49,4 +49,4 @@ $env:TV_VERIFY_EXPORT='1'
 npm test
 ```
 
-Wave 2 owner branches, detached soak details and acceptance details are in [`docs/wave2-ledger.md`](wave2-ledger.md) and the historical Wave 1 ledger [`docs/program-ledger.md`](program-ledger.md). Do not weaken criteria to obtain passing results; report failures and remaining limitations in the ledger.
+Wave 2 owner branches, detached soak details and acceptance details are in [`docs/wave2-ledger.md`](wave2-ledger.md) and the historical Wave 1 ledger [`docs/program-ledger.md`](program-ledger.md). Wave 2 was merged into `main` via PR #2 at merge commit `14931d8` on 2026-12-22. Do not weaken criteria to obtain passing results; report failures and remaining limitations in the ledger.

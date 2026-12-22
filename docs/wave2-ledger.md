@@ -61,7 +61,7 @@ integration branch.
 
 ---
 
-## Wave 2 integration status — 2026-12-22 (coordinator)
+## Wave 2 integration status ï¿½ 2026-12-22 (coordinator)
 
 Integration branch `studio/completion-program` now contains the verified Wave 2 workstreams below. Full suite
 at `28ec1de`/`49ede05`: **294 passed, 0 failed, 0 skipped** (with `TMPDIR=data/tmp`,
@@ -85,14 +85,14 @@ at `28ec1de`/`49ede05`: **294 passed, 0 failed, 0 skipped** (with `TMPDIR=data/t
 
 ### Active Wave 2 continuation workstreams (subagents, isolated worktrees from `49ede05`)
 
-| Owner | Branch · worktree | Goal |
+| Owner | Branch ï¿½ worktree | Goal |
 | --- | --- | --- |
-| Moose production | `studio/moose-production` · `worktrees/moose-prod` | Author missing shows/commercials/schedule/interactive/library recipes, compile/install/render/verify Moose Crossing |
-| Guided Director UX | `studio/guided-experience-2` · `worktrees/experience2` | Six Director modes, reversible intents, parity API, guide UI, tests |
-| QA/UX fixes | `studio/ux-fixes` · `worktrees/ux-fixes` | Studio demo 404s, timeline overflow, Producer render/sound/acting, Control tabs, Watch guide/search, a11y |
-| Sound integration | `studio/sound-integration` · `worktrees/sound-int` | MP4 AAC mux, HTTP sound API, browser playback, Producer sound UI, demo/evidence |
-| Flagship re-render | `studio/flagships-wave2` · `worktrees/flagships-wave2` | Re-render 9 flagships with Wave 2 animation/camera/art direction; before/after static-hold metrics |
-| Ops experiments | `studio/ops-experiments` · `worktrees/ops-exp` | Run recovery experiments + short enhanced soak/resume, fix bugs, evidence |
+| Moose production | `studio/moose-production` ï¿½ `worktrees/moose-prod` | Author missing shows/commercials/schedule/interactive/library recipes, compile/install/render/verify Moose Crossing |
+| Guided Director UX | `studio/guided-experience-2` ï¿½ `worktrees/experience2` | Six Director modes, reversible intents, parity API, guide UI, tests |
+| QA/UX fixes | `studio/ux-fixes` ï¿½ `worktrees/ux-fixes` | Studio demo 404s, timeline overflow, Producer render/sound/acting, Control tabs, Watch guide/search, a11y |
+| Sound integration | `studio/sound-integration` ï¿½ `worktrees/sound-int` | MP4 AAC mux, HTTP sound API, browser playback, Producer sound UI, demo/evidence |
+| Flagship re-render | `studio/flagships-wave2` ï¿½ `worktrees/flagships-wave2` | Re-render 9 flagships with Wave 2 animation/camera/art direction; before/after static-hold metrics |
+| Ops experiments | `studio/ops-experiments` ï¿½ `worktrees/ops-exp` | Run recovery experiments + short enhanced soak/resume, fix bugs, evidence |
 
 ### 24-hour soak (in progress, detached)
 
@@ -138,3 +138,4 @@ All six continuation workstreams are integrated on `studio/completion-program`:
 - Combined verification: **336 tests passed, 0 failed, 0 skipped**; `accept-ui.mjs`, `accept-ux-fixes.mjs`, `accept-director.mjs`, `render-sound-demo.mjs`, `verify-sound-browser.mjs` passed.
 - 24-hour soak remains running in the background on isolated ports 18960/18961 (PIDs 77972/78392, `cache/soak-24h-2.log`); it is not yet complete and is not claimed as 24h evidence.
 - Remaining gaps are tracked in `docs/definition-of-done.md`; QA baseline resolution status is in `docs/qa-wave2-review.md`.
+- **Merged:** PR #2 merged into `main` at merge commit `14931d8` on 2026-12-22; local `main` synced to `origin/main`. The 24-hour soak continues independently on isolated ports 18960/18961.

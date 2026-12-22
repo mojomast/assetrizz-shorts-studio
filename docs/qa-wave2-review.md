@@ -93,7 +93,7 @@ and bridge/renderer support for transitions/parallel playback is partial.
 
 ## Release recommendation
 
-**Ready for integration review / merge as a verified Wave 2 candidate, not a claim of every long-term
-target.** The P0/P1 usability and flagship static-hold defects from this baseline review are resolved and
-re-verified; the remaining gaps are explicit in the ledger and definition-of-done. Do not claim 24-hour
-broadcast verification until the running 24-hour soak completes and its log is inspected.
+**Merged into `main` via PR #2 (merge commit `14931d8`) as a verified Wave 2 candidate, not a claim of
+every long-term target.** The P0/P1 usability and flagship static-hold defects from this baseline review
+are resolved and re-verified; the remaining gaps are explicit in the ledger and definition-of-done. Do not
+claim 24-hour broadcast verification until the running 24-hour soak completes and its log is inspected.
