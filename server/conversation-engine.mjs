@@ -1405,7 +1405,7 @@ export function createCreativeDirector(deps = {}) {
       case 'cast': return { type: 'object', required: ['characters'], properties: { characters: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, role: { type: 'string' }, description: { type: 'string' }, personality: { type: 'string' }, appearance: { type: 'string' }, emotion: { type: 'string' } } } } } };
       case 'visual': return { type: 'object', properties: { palette: { type: 'array', items: { type: 'string' } }, style: { type: 'string' }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, era: { type: 'string' }, mood: { type: 'string' }, notes: { type: 'string' } } };
       case 'outline': return { type: 'object', required: ['scenes'], properties: { scenes: { type: 'array', items: { type: 'object', required: ['id', 'title', 'location', 'summary'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string', enum: STAGE_LOCATIONS }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, summary: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } } } } } } };
-      case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['speaker', 'text', 'duration'], properties: { speaker: { type: 'string' }, text: { type: 'string', maxLength: 240 }, duration: { type: 'number', minimum: 1, maximum: 30 } } } } } } } };
+      case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['speaker', 'text', 'duration'], properties: { speaker: { anyOf: [{ type: 'string' }, { type: 'null' }] }, text: { type: 'string', maxLength: 240 }, duration: { type: 'number', minimum: 1, maximum: 30 }, silent: { type: 'boolean' }, action: { type: 'string' }, emotion: { type: 'string' }, gesture: { type: 'string' }, prop: { type: 'string' } } } } } } } };
       case 'scene.direction': return { type: 'object', properties: { sceneId: { type: 'string' }, lighting: { type: 'string' }, backdropHint: { type: 'string' }, placements: { type: 'array', items: { type: 'object' } }, props: { type: 'array', items: { type: 'object' } }, soundEvents: { type: 'array', items: { type: 'object' } } } };
       case 'revision.plan': return {
         type: 'object', required: ['summary', 'operations'], properties: {
@@ -2224,7 +2224,9 @@ export function createCreativeDirector(deps = {}) {
         input.existingCharacters = ctx.options.baseCharacters; input.keepExisting = true;
       }
       const resp = await callCreative(project, ctx, 'cast', 'cast', input, { validate: v => { const list = Array.isArray(v) ? v : (isObject(v) ? (v.characters ?? v.cast) : null); if (!Array.isArray(list) || !list.length) throw new Error('Expected a non-empty characters array'); return true; } });
-      let characters = normalizeCharactersValue(resp.value, project, count);
+      const rawCast = unwrap(resp.value, ['characters', 'cast']);
+      const castLen = Array.isArray(rawCast) ? rawCast.filter(isObject).length : 0;
+      let characters = normalizeCharactersValue(resp.value, project, clamp(Math.max(count, castLen), 1, MAX_CAST));
       const baseCharacters = arr(input.existingCharacters);
       if (baseCharacters.length && (input.keepExisting || ctx.options.variation)) {
         // Sequels and variations keep the exact same cast identities, rigs and looks;
