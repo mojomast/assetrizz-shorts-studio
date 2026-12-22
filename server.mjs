@@ -427,7 +427,7 @@ async function handle(req, res, viewer = false) {
   const p = u.pathname;
   const method = req.method;
   if (!sameOrigin(req)) return send(res,403,{error:'Cross-origin access denied'});
-  if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls|ops|showrunner)(\/|$)/.test(p)) return tv(req,res,u,viewer);
+  if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls|ops|showrunner|director)(\/|$)/.test(p)) return tv(req,res,u,viewer);
   if (viewer) {
     if(method==='GET' && p.startsWith('/assets/rizz/'))return tv(req,res,u,true);
     if (method === 'GET' && viewerFiles.has(p) && serveFile(res,viewerFiles.get(p))) return;
@@ -864,6 +864,10 @@ async function handle(req, res, viewer = false) {
     if (p.startsWith("/public/")) {
       const file = path.join(PUBLIC, path.normalize(p.slice(8)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(PUBLIC) && serveFile(res, file)) return;
+    }
+    if (p.startsWith("/docs/") && /^\/docs\/[A-Za-z0-9._-]+\.md$/.test(p)) {
+      const file = path.join(ROOT, "docs", p.slice(7));
+      if (file.startsWith(path.join(ROOT, "docs")) && serveFile(res, file)) return;
     }
     let fp = p === "/" ? "/index.html" : p;
     fp = path.normalize(fp).replace(/^(\.\.[/\\])+/, "");

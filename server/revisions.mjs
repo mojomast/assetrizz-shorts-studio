@@ -25,8 +25,8 @@ function trackValue(item,key){
 }
 export function enforceLocks(state,next){
   for(const lock of state.locks||[]){
-    const old=object(state.network,lock.kind,lock.id), updated=object(next,lock.kind,lock.id);
-    requireValue(equal(trackValue(old,lock.track),trackValue(updated,lock.track)),`${old.title||old.name}: ${lock.track} locked`,409);
+    const old=object(state.network,lock.kind,lock.id), updated=next[lock.kind+'s'].find(e=>e.id===lock.id);
+    requireValue(updated&&equal(trackValue(old,lock.track),trackValue(updated,lock.track)),`${old.title||old.name}: ${lock.track} locked`,409);
   }
 }
 // Snapshots are of one object. Branches and restores are regular, validated saves.

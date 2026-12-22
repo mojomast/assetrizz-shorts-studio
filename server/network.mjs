@@ -29,6 +29,7 @@ import {createLibrary} from './library.mjs';
 import {createForge} from './asset-forge.mjs';
 import {createOps} from './inventory.mjs';
 import {createShowrunner} from './showrunner-engine.mjs';
+import {createDirector} from './director.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -76,7 +77,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
     }
     enforceLocks(state,network);
     if(request.preview===true) return network;
-    const record={revision:network.revision,actor,at:Date.now(),operations:request.operations.map(o=>({type:o.type,id:o.station?.id??o.episode?.id??o.stationId}))};
+    const record={revision:network.revision,actor,at:Date.now(),operations:request.operations.map(o=>({type:o.type,id:o.station?.id??o.episode?.id??o.episodeId??o.stationId}))};
     persist({...state,network,history:[record,...state.history].slice(0,200),winners:winner?[...state.winners,winner]:state.winners});
     return network;
   }
@@ -147,6 +148,20 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   const autopilot=createAutopilot(dir,get,request=>change(request,['edit'],'autopilot'),factory.queue,factory.status,factory.cancel);
   const ops=createOps(dir,get,renderer,factory);
   const showrunner=createShowrunner(dir,get,change);
+  async function callAutopilot(path,body,method='POST'){
+    let status=200,data=null;
+    const res={writeHead(code){status=code;},end(text){try{data=JSON.parse(text);}catch{data=text;}}};
+    await autopilot({method,headers:{'Content-Type':'application/json'}},res,new URL('/api/autopilot/'+path,'http://director.local'),body);
+    return {status,data};
+  }
+  const director=createDirector(dir,get,change,{
+    getLocks:()=>state.locks||[],
+    library:(query,body,scopes)=>openLibrary()(query,body,scopes),
+    renderFrame:(episode,station,t,options)=>renderer.frame(episode,station,t,options),
+    runShowrunner:({brief,policy})=>showrunner.run({brief,policy}),
+    queueFactory:(stationId,episodeId)=>factory.queue(stationId,episodeId),
+    autopilotStart:(request)=>callAutopilot('start',request),
+  });
   async function route(req,res,url,viewer=false) {
     const p=url.pathname, post=req.method==='POST';
     const reply=(data,status=200)=>send(res,status,data);
@@ -182,6 +197,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       }
       if(p.startsWith('/api/ops/')) return await ops(req,res,url,body,operator);
       if(p.startsWith('/api/showrunner/')) return await showrunner(req,res,url,body,operator||scopes.includes('edit'));
+      if(p.startsWith('/api/director/')) return await director(req,res,url,body,{operator,viewer,scopes,agent});
       if(p.startsWith('/api/hls/')) return await hls(req,res,url,body,operator||(!viewer&&scopes.includes('broadcast')));
       if(p.startsWith('/api/audience/')) {
         if(await audience(req,res,url,body,operator||(!viewer&&scopes.includes('moderate'))) || res.writableEnded) return;
