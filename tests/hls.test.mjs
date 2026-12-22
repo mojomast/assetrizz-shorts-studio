@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {createRenderer} from '../server/render.mjs';
-import {createHls} from '../server/hls.mjs';
+import {createHls, playlist} from '../server/hls.mjs';
 import {seed} from '../lib/network.mjs';
 import {pilots} from '../lib/pilots.mjs';
 
@@ -22,6 +22,19 @@ function client(handler) {
 }
 
 const target = {stationId:'ch1'};
+test('live playlist keeps at least three target durations when boundary segments are short',()=>{
+  const segments = Array.from({length:14},(_,seq)=>({seq,at:1700000000000+seq*125,seconds:seq<4?2:.125}));
+  const text = playlist(segments);
+  const durations = [...text.matchAll(/#EXTINF:([\d.]+),/g)].map(m=>Number(m[1]));
+  assert.ok(durations.length>8,'extends beyond the normal eight entries');
+  assert.ok(durations.reduce((a,b)=>a+b,0)>=6,'at least 3× the 2 s target duration');
+  const first = Number(text.match(/#EXT-X-MEDIA-SEQUENCE:(\d+)/)[1]);
+  assert.equal(first,segments.length-durations.length);
+  assert.match(text,new RegExp(`#EXT-X-MEDIA-SEQUENCE:${first}`));
+  const normal = playlist(Array.from({length:12},(_,seq)=>({seq,at:1700000000000+seq*2000,seconds:2})));
+  assert.equal([...normal.matchAll(/#EXTINF:/g)].length,8,'normal segments keep the concise eight-entry window');
+});
+
 test('local reads only; operator controls accept only an enabled station',async()=>{
   const network = seed(pilots);
   const call = client(createHls('.',()=>network,{}));

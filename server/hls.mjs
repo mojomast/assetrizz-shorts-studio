@@ -56,8 +56,18 @@ async function encode(signal, file, png, offset, seconds, audio) {
   return stdout;
 }
 
-function playlist(segments) {
-  const live = segments.slice(-8);
+export function playlist(segments) {
+  // RFC 8216 §6.2.2: a live playlist must expose at least 3× target duration
+  // (6 s here). Normally keep the latest 8 segments, extending back toward the
+  // retained 18 when short boundary segments would leave a sub-6 s window.
+  let start = Math.max(0, segments.length - 8);
+  let live = segments.slice(start);
+  let total = live.reduce((sum, s) => sum + s.seconds, 0);
+  while (start > 0 && total < 6) {
+    start--;
+    live = segments.slice(start);
+    total += segments[start].seconds;
+  }
   const first = live[0].seq;
   return ['#EXTM3U','#EXT-X-VERSION:3','#EXT-X-TARGETDURATION:2',`#EXT-X-MEDIA-SEQUENCE:${first}`,
     `#EXT-X-DISCONTINUITY-SEQUENCE:${first}`, '#EXT-X-INDEPENDENT-SEGMENTS',
@@ -199,7 +209,7 @@ export function createHls(dataDir,getNetwork,renderer) {
     return {stations:getNetwork().stations.filter(s=>s.enabled).map(({id,name})=>{
       const state = active.get(id), last = state?.segments.at(-1);
       const publicationAgeMs = last && Math.floor(performance.now()-state.published);
-      const stale = publicationAgeMs > 3000; // 1.5 × target duration (RFC 8216 §6.2.3)
+      const stale = publicationAgeMs > 3000; // 1.5 × target duration (RFC 8216 §6.2.1)
       return {stationId:id,name,running:!!state,source:last?.source,episodeId:last?.episodeId,
         publicationAgeMs, stale, restarts:state?.restarts,
         autoStart:intent.stations.includes(id), supervisor:true,

@@ -8,7 +8,7 @@ Playout starts off. Closing the control room leaves it running. **Stop** aborts 
 
 - `POST /api/hls/start` or `/api/hls/stop` (operator only): JSON `{"stationId":"ch1"}`. Repeated requests are idempotent.
 - `GET /api/hls/status`: like both controls, returns `{stations: [...]}` for enabled stations. Each entry includes `stationId`, `name`, `running`, `autoStart` (saved start intent), `supervisor: true` and `playlist` (null until ready). Active rows include `restarts`, and after encoding, `sequence`, `segmentAt` (epoch ms), `source` (`render` or `fallback`) and `episodeId` (null on station breaks). Check `error` if the playlist stalls. Set `DATA_DIR` to a writable directory.
-- `GET /api/hls/ch1/index.m3u8` and its relative numeric `.ts` URLs: read-only, no-store, 404 before readiness or after stop. Media lives in memory; eight recent segments are advertised and up to eighteen retained per station.
+- `GET /api/hls/ch1/index.m3u8` and its relative numeric `.ts` URLs: read-only, no-store, 404 before readiness or after stop. Media lives in memory; the latest eight segments are advertised and up to eighteen retained per station, extending the advertised window backward when short boundary segments would otherwise total less than three target durations (6 s, RFC 8216 §6.2.2).
 
 ## How it follows the schedule
 
