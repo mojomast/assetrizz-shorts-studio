@@ -25,6 +25,7 @@ export function plan(episode, station, options = {}) {
   if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end > seconds + 1e-9 || end - start < 1 / 48000) {
     throw new Error('Invalid export range: expected 0 <= start < end <= episode duration');
   }
+  if (options.soundMix !== undefined) normalizeSoundMix(options.soundMix);
   const [width, height] = presets[preset];
   const frames = Math.ceil((end - start) * fps - 1e-9);
   return { preset, fps, start, end, width, height, frames, duration: frames / fps };
@@ -55,7 +56,10 @@ export function subtitles(episode, { start = 0, end = Infinity } = {}) {
   }).join('\n');
 }
 
-import {prepareRenderCast} from './rig-assets.mjs';
+import { prepareRenderCast } from './rig-assets.mjs';
+import {
+  mixEpisodeSoundtrack, resolveEpisodeSound, normalizeSoundMix,
+} from '../lib/sound-mix.mjs';
 async function drawing(episode) {
   const { createCanvas, Path2D } = await import('@napi-rs/canvas');
   globalThis.Path2D ??= Path2D;
@@ -143,30 +147,85 @@ function wav(audio) {
 }
 
 // Dialogue slots never overlap. Concatenate exact sample counts, including silent gaps.
-function audioArgs(episode, dir, { start, end }) {
-  if (!dir) return ['-an'];
+// Optional procedural soundtrack WAV (already trimmed to the export range) and
+// line audio are combined with amix so existing line-only renders stay identical.
+function audioArgs(episode, dir, { start, end, duration }, soundtrack) {
   const slots = timeline(episode);
   const clips = slots.filter(({ line }) => line.audio);
+  if (!clips.length && !soundtrack) return { args: ['-an'], info: { mode: 'none', lineClips: 0, cues: 0 } };
   const sample = seconds => Math.round(seconds * 48000);
   const args = [], filters = [];
-  for (const [i, { line, start, end }] of clips.entries()) {
+  const expected = Math.round(duration * 48000);
+  for (const [i, { line, start: clipStart, end: clipEnd }] of clips.entries()) {
     const path = join(dir, `${i}.wav`);
     writeFileSync(path, wav(line.audio));
     args.push('-f', 'wav', '-i', path);
-    const length = sample(end) - sample(start);
-    const slot = sample(clips[i + 1]?.start ?? slots.at(-1).end) - sample(start);
+    const length = sample(clipEnd) - sample(clipStart);
+    const slot = sample(clips[i + 1]?.start ?? slots.at(-1).end) - sample(clipStart);
     filters.push(`[${i + 1}:a]aresample=48000,aformat=channel_layouts=mono,atrim=end_sample=${length},asetpts=PTS-STARTPTS,apad=whole_len=${slot}[a${i}]`);
   }
-  const inputs = clips.map((_, i) => `[a${i}]`).join('');
-  filters.push(`${inputs}concat=n=${clips.length}:v=0:a=1,adelay=${sample(clips[0].start)}S,atrim=start_sample=${sample(start)}:end_sample=${sample(end)},asetpts=PTS-STARTPTS[mix]`);
-  return [...args, '-filter_complex_threads', '1', '-filter_complex', filters.join(';'), '-map', '0:v', '-map', '[mix]', '-c:a', 'aac'];
+  let dialogue = null;
+  if (clips.length) {
+    const inputs = clips.map((_, i) => `[a${i}]`).join('');
+    dialogue = soundtrack ? 'dlg' : 'mix';
+    filters.push(`${inputs}concat=n=${clips.length}:v=0:a=1,adelay=${sample(clips[0].start)}S,atrim=start_sample=${sample(start)}:end_sample=${sample(end)},asetpts=PTS-STARTPTS[${dialogue}]`);
+  }
+  let sndInput = null;
+  if (soundtrack) {
+    const path = join(dir, 'soundtrack.wav');
+    writeFileSync(path, soundtrack.wav);
+    args.push('-f', 'wav', '-i', path);
+    sndInput = clips.length + 1;
+    filters.push(`[${sndInput}:a]atrim=end_sample=${expected},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo[${dialogue ? 'snd' : 'mix'}]`);
+  }
+  if (soundtrack && dialogue) {
+    filters.push(`[${dialogue}]aformat=sample_rates=48000:channel_layouts=stereo[dialogue]`);
+    filters.push(`[snd][dialogue]amix=inputs=2:duration=first:normalize=0,atrim=end_sample=${expected},asetpts=PTS-STARTPTS[mix]`);
+  }
+  let info;
+  if (soundtrack) {
+    info = {
+      mode: dialogue ? 'mixed' : 'soundtrack', lineClips: clips.length, cues: soundtrack.cues,
+      source: soundtrack.source, voice: 'disabled', sampleRate: soundtrack.sampleRate, channels: soundtrack.channels,
+      duration: soundtrack.duration, range: soundtrack.range, lufs: soundtrack.lufs, peakDb: soundtrack.peakDb,
+      targetLufs: soundtrack.targetLufs, ceilingDb: soundtrack.ceilingDb, masterGain: soundtrack.masterGain,
+      buses: soundtrack.buses, warnings: soundtrack.warnings,
+    };
+  } else info = { mode: 'line', lineClips: clips.length, cues: 0, voice: 'disabled' };
+  return {
+    args: [...args, '-filter_complex_threads', '1', '-filter_complex', filters.join(';'), '-map', '0:v', '-map', '[mix]',
+      '-c:a', 'aac', ...(soundtrack ? ['-b:a', '192k'] : [])],
+    info,
+  };
+}
+
+async function measureLoudness(file, signal) {
+  try {
+    const { stderr } = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-vn',
+      '-filter_complex', 'ebur128=peak=true', '-f', 'null', '-'], { signal, timeout: 60000, maxBuffer: 4 * 1024 * 1024 });
+    const num = text => (text === undefined ? null : /^-inf$/i.test(text) ? -Infinity : Number(text));
+    const integrated = stderr.match(/Integrated loudness:\s*\n\s*I:\s*(-?[\d.]+|-inf)\s*LUFS/i);
+    const peak = stderr.match(/True peak:\s*\n\s*Peak:\s*(-?[\d.]+|-inf)\s*dBFS/i);
+    if (!integrated || !peak) return null;
+    const i = num(integrated[1]), p = num(peak[1]);
+    if (!Number.isFinite(i) && i !== -Infinity) return null;
+    return { integratedLufs: Number.isFinite(i) ? i : null, truePeakDb: Number.isFinite(p) ? p : null, method: 'ffmpeg-ebur128' };
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    return null;
+  }
 }
 
 export async function renderMp4(episode, station, output, signal, options, onProgress, onManifest) {
   const spec = plan(episode, station, options);
-  const dir = episode.lines.some(l => l.audio) ? mkdtempSync(join(tmpdir(), 'tv-wav-')) : null;
+  const hasLines = episode.lines.some(l => l.audio);
+  // Silent default: no soundtrack WAV unless cues/settings resolve to audible cues.
+  const soundtrack = resolveEpisodeSound(episode, { station, soundMix: options?.soundMix }).enabled
+    ? mixEpisodeSoundtrack(episode, { station, soundMix: options?.soundMix, from: spec.start, to: spec.start + spec.duration })
+    : null;
+  const dir = hasLines || soundtrack ? mkdtempSync(join(tmpdir(), 'tv-wav-')) : null;
   try {
-    const result = await encode(episode, station, output, signal, spec, audioArgs(episode, dir, spec), onProgress);
+    const result = await encode(episode, station, output, signal, spec, audioArgs(episode, dir, spec, soundtrack), onProgress);
     onManifest?.(result.manifest);
     onProgress?.(1);
     return result.target;
@@ -184,7 +243,7 @@ async function encode(episode, station, output, signal, spec, audio, onProgress)
   mkdirSync(dirname(target), { recursive: true });
   const temp = `${target}.${randomUUID()}.part.mp4`;
   const child = spawn('ffmpeg', ['-v', 'error', '-nostdin', '-f', 'rawvideo', '-pixel_format', 'rgba',
-    '-video_size', `${width}x${height}`, '-framerate', String(fps), '-i', 'pipe:0', ...audio, '-c:v', 'libx264',
+    '-video_size', `${width}x${height}`, '-framerate', String(fps), '-i', 'pipe:0', ...audio.args, '-c:v', 'libx264',
     '-threads', '2', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', temp],
     { signal, stdio: ['pipe', 'ignore', 'pipe'] });
   const deadline = setTimeout(() => child.kill('SIGKILL'), 7200000).unref();
@@ -204,18 +263,33 @@ async function encode(episode, station, output, signal, spec, audio, onProgress)
     }
     child.stdin.end();
     if (await closed !== 0 || failure) throw failure || new Error('ffmpeg failed');
-    const { stdout } = await run('ffprobe', ['-v', 'error',
-      '-show_entries', 'stream=codec_name,width,height,nb_frames,avg_frame_rate', '-of', 'json', temp], { signal, timeout: 30000 });
-    const [video, sound] = JSON.parse(stdout).streams;
-    if (episode.lines.some(l => l.audio) && sound?.codec_name !== 'aac') throw new Error('Missing AAC audio');
+    const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries',
+      'stream=codec_name,codec_type,width,height,nb_frames,avg_frame_rate,sample_rate,channels,channel_layout,duration,bit_rate:format=duration', '-of', 'json', temp], { signal, timeout: 30000 });
+    const streams = JSON.parse(stdout).streams;
+    const video = streams.find(s => s.codec_type === 'video');
+    const sound = streams.find(s => s.codec_type === 'audio');
+    const expectsAudio = audio.info.mode !== 'none';
+    if (expectsAudio && sound?.codec_name !== 'aac') throw new Error('Missing AAC audio');
+    if (!expectsAudio && sound) throw new Error('Unexpected audio stream');
     if (video?.codec_name !== 'h264' || video.width !== width || video.height !== height ||
         video.avg_frame_rate !== `${fps}/1` || Number(video.nb_frames) !== count) {
       throw new Error('Incomplete MP4');
     }
+    const measured = sound ? await measureLoudness(temp, signal) : null;
     const hash = createHash('sha256');
     for await (const chunk of createReadStream(temp, { signal })) hash.update(chunk);
+    const audioStream = sound ? {
+      codec: sound.codec_name, sampleRate: Number(sound.sample_rate), channels: Number(sound.channels),
+      channelLayout: sound.channel_layout ?? null, duration: Number(sound.duration), bitRate: Number(sound.bit_rate),
+    } : null;
+    const mixer = audio.info.lufs !== undefined ? {
+      estimatedLufs: audio.info.lufs, peakDb: audio.info.peakDb, targetLufs: audio.info.targetLufs,
+      ceilingDb: audio.info.ceilingDb, method: 'mixer-rms-approx',
+    } : null;
     const manifest = { episodeId: episode.id, stationId: station.id, ...spec, video: video.codec_name,
-      audio: sound?.codec_name ?? null, size: lstatSync(temp).size, sha256: hash.digest('hex') };
+      audio: sound?.codec_name ?? null, audioStream, sound: audio.info,
+      loudness: sound ? { mixer, measured } : null,
+      size: lstatSync(temp).size, sha256: hash.digest('hex') };
     signal?.throwIfAborted();
     renameSync(temp, target);
     return { target, manifest };
@@ -291,8 +365,10 @@ export function createRenderer(dataDir) {
     submit(episode, station, options) {
       const { preset, fps, start, end, width, height, frames } = plan(episode, station, options);
       for (const line of episode.lines) if (line.audio) wav(line.audio);
+      const soundMix = options?.soundMix === undefined ? undefined : normalizeSoundMix(options.soundMix);
+      resolveEpisodeSound(episode, { station, soundMix });
       const job = { id: randomUUID(), episodeId: episode.id, stationId: station.id, title: episode.title,
-        options: { preset, fps, start, end }, preset, fps, start, end, width, height, frames, progress: 0,
+        options: { preset, fps, start, end, ...(soundMix !== undefined ? { soundMix } : {}) }, preset, fps, start, end, width, height, frames, progress: 0,
         status: 'queued', createdAt: Date.now(), readyAt: Date.now(), attempts: 0,
         episode: structuredClone(episode), station: structuredClone(station) };
       save(job);
