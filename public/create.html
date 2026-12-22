@@ -215,13 +215,14 @@
     <!-- Side: progress, export, versions, assets, advanced -->
     <aside class="side" id="sidePanel" aria-label="Progress, export, versions and assets">
       <section class="sideCard" aria-labelledby="progressHeading">
-        <div class="blockHead"><h3 id="progressHeading">Production progress</h3></div>
+        <div class="blockHead"><h3 id="progressHeading">Production progress</h3><button id="debugBtn" type="button" class="ghost" aria-haspopup="dialog">Debug</button></div>
         <p class="latest" id="latestMessage" aria-live="polite">Nothing in production yet.</p>
         <div class="errorBox" id="errorBox" role="alert" hidden>
           <p id="errorText"></p>
           <div class="row">
             <button type="button" id="retryBtn" class="primary">Retry stage</button>
             <button type="button" id="resumeBtn">Resume production</button>
+            <button type="button" id="errorDebugBtn" aria-haspopup="dialog">Debug error</button>
           </div>
         </div>
         <details class="activityDetails" id="stageDetails" open>
@@ -307,6 +308,15 @@
   </main>
 </div>
 
+<dialog id="debugDialog" aria-labelledby="debugHeading">
+  <div class="dialogCard">
+    <header class="dialogHead"><h2 id="debugHeading">Director diagnostics</h2><button type="button" id="debugClose">Close</button></header>
+    <p id="debugSummary"></p>
+    <div class="row"><label><input type="checkbox" id="debugIssues"> Problems only</label><button type="button" id="debugCopy">Copy report</button><span role="status" id="debugNotice"></span></div>
+    <div id="debugList" tabindex="0" aria-label="Recent model requests"></div>
+    <p class="small muted">Last 80 requests, newest first. Reports exclude prompts, responses, API keys and endpoint URLs. Estimated tokens are marked ~.</p>
+  </div>
+</dialog>
 <dialog id="setupDialog" aria-labelledby="setupTitle">
   <div class="dialogCard">
     <header class="dialogHead">

@@ -750,6 +750,9 @@ async function main() {
     assert.equal(p2.usage.repairs, 1);
     assert.equal(p2.usage.attempts, reqs2.length, 'engine attempts match HTTP requests');
     assert.equal(p2.usage.calls, reqs2.length, 'engine calls match HTTP requests');
+    assert.equal(p2.modelTrace.length,reqs2.length);
+    assert.ok(p2.modelTrace.some(row=>row.retry==='repair'));
+    assert.ok(p2.modelTrace.some(row=>row.task==='scene.direction' && row.scene===1 && row.status==='accepted'));
     assert.ok(p2.usage.inputTokens > 0 && p2.usage.outputTokens > 0);
     assert.equal(p2.usage.costUsd, 0);
     assert.equal(p2.usage.costKnown, false, 'unpriced model marks cost unknown rather than silently known');
@@ -832,6 +835,8 @@ async function main() {
     assert.equal(p3.status, 'failed');
     assert.ok(p3.lastError, 'lastError recorded');
     assert.equal(p3.lastError.stage, 'visual');
+    assert.equal(p3.modelTrace.at(-1).http,500);
+    assert.equal(p3.modelTrace.at(-1).stage,'visual');
     assert.equal(p3.lastError.code, 'provider_error');
     assert.equal(p3.lastError.retryable, true);
     assert.match(p3.lastError.message, /temporarily unavailable \(HTTP 500\)/);
@@ -906,6 +911,7 @@ async function main() {
     const fallbackOk = reqs4.filter(r => r.status === 200 && r.toolMode === false && r.responseMode === 'json-content');
     assert.ok(rejected.length > 0, 'fake server rejected native tools with HTTP 400');
     assert.ok(fallbackOk.length > 0, 'adapter fell back to JSON-content prompt mode');
+    assert.ok(p4.modelTrace.some(row=>row.http===400 && row.retry==='use JSON instead'));
     assert.equal(rejected.length, fallbackOk.length, 'one rejected tool attempt followed by one JSON fallback per task');
     assert.equal(p4.usage.calls, fallbackOk.length, 'engine usage counts completed complete() calls, not rejected HTTP attempts');
     assert.equal(p4.usage.byStage.concept.calls, 1);

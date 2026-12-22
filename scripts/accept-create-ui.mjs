@@ -582,8 +582,8 @@ try {
   console.log('1. Empty workspace + setup banner');
   await page.goto(base + '/create.html');
   await $('#previewTitle').waitFor();
-  assert.equal(await text('#stagePanel h1, h1'), 'Create with Director');
-  assert.equal(await $('h1').innerText(), 'Create with Director');
+  assert.equal(await text('#stagePanel h1'), 'No episode yet');
+  assert.equal(await $('.brandText strong').innerText(), 'Create with Director');
   await $('#setupBanner').waitFor({ state: 'visible' });
   assert.match(await text('#setupBannerText'), /No AI model is configured yet/i);
   assert.equal(await $('#bannerMockBtn').isVisible(), true);
@@ -907,6 +907,20 @@ try {
   await $('#projectPick').selectOption('cp-0001');
   await waitText('#previewTitle', /Moon for Sale/);
   await waitStatus('Completed');
+  await $('#debugBtn').click();
+  await $('#debugDialog').waitFor({state:'visible'});
+  assert.match(await text('#debugList'), /Demo writer: no external model calls/);
+  await $('#debugClose').click();
+  // Exercise the real report renderer with a synthetic malformed tool call.
+  await page.evaluate(async () => {
+    const {renderDebug}=await import('/model-debug.mjs');
+    const trace={at:Date.now(),scene:2,task:'scene.direction',attempt:1,maxAttempts:2,model:'test',wire:'cc',mode:'tools',maxTokens:32000,status:'invalid JSON',finish:'length',parseError:'Unterminated string',position:5448};
+    renderDebug({status:'failed',modelTrace:[trace]});
+  });
+  const debugText=await $('#debugList').textContent();
+  assert.match(debugText,/Unterminated string at character 5448/);
+  assert.match(debugText,/Max output 32000 tokens/);
+  assert.match(debugText,/Provider reported an output limit/);
   await noOverflow('desktop workspace', { width: 1366, height: 768 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot('02-workspace-1366');

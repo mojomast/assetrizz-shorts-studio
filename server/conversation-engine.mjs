@@ -1378,6 +1378,16 @@ export function createCreativeDirector(deps = {}) {
     return provider;
   }
 
+  // Keep diagnostics separate from the conversation and normal activity feed.
+  // The current stage's normal checkpoint persists these metadata-only rows.
+  function traceFor(project, stage, input) {
+    return attempt => {
+      attempt.stage = stage;
+      if (Number.isInteger(input?.sceneIndex)) attempt.scene = input.sceneIndex + 1;
+      project.modelTrace = [...(project.modelTrace || []).slice(-79), attempt];
+    };
+  }
+
   function recordUsage(project, stageId, resp) {
     const usage = isObject(resp?.usage) ? resp.usage : {};
     const row = { inputTokens: Number(usage.inputTokens) || 0, outputTokens: Number(usage.outputTokens) || 0, costUsd: Number(usage.costUsd) || 0 };
@@ -1486,6 +1496,7 @@ export function createCreativeDirector(deps = {}) {
     try {
       resp = await provider.complete({
         task, role: roleForTask(task),
+        onAttempt: traceFor(project, stageId, input),
         system: `You are the creative team for a short animated TV episode. Task: ${task}. Return only valid JSON matching the requested shape. Be original, concise and production-ready.`,
         prompt: promptForTask(task, input), input, schema: schemaForTask(task), validate, signal: ctx.signal,
         maxTokens: maxTokensForTask(task), temperature: ['revision.plan','scene.direction'].includes(task) ? 0.3 : 0.7, model: project.provider.model || undefined,
@@ -3426,6 +3437,7 @@ export function createCreativeDirector(deps = {}) {
         const provider = await ensureProvider(project, ctx);
         const resp = await provider.complete({
           task: 'assistant.reply', role: 'assistant',
+          onAttempt: traceFor(project, 'assistant.reply'),
           system: 'You are a warm, concise animation director. Answer questions about the current episode. Never claim that edits were made or that something was saved.',
           prompt: `Task: assistant.reply.\nQuestion: ${text}\n\nEpisode summary: ${JSON.stringify(latestPlanList(project))}`, input: { question: text, questionText: text, text },
           schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
