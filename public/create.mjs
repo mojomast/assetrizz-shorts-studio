@@ -1099,6 +1099,7 @@ function renderProgress() {
   // user's expansion, and the status and recovery controls stay outside.
   if (pill.dataset.status !== st || pill.dataset.project !== (p?.id || '')) {
     $('stageDetails').open = st !== 'completed';
+    $('activityDetails').open = st !== 'completed';
     pill.dataset.project = p?.id || '';
   }
   pill.textContent = STATUS_LABEL[st] || st; pill.dataset.status = st;

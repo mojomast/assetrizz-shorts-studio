@@ -137,6 +137,12 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
 }
 .setupBanner.mock { background: var(--rz-info-soft); border-color: var(--rz-info-border); color: var(--rz-info); }
 .bannerActions button { padding: 4px 8px; }
+/* A loaded project already identifies the writer in chat and in the preview. */
+.app:has(#projectPick option:checked:not([value=""])) .setupBanner.mock { display: none; }
+@media (min-width: 1100px) {
+  body.rz-has-shell .topbar .brand { display: none; }
+  body.rz-has-shell .topbar { min-height: 0; padding-block: 3px; }
+}
 
 /* ---------- Workspace grid ---------- */
 .workspace {

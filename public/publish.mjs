@@ -394,8 +394,8 @@ async function manageCut(action, cutId) {
   const { episodeId, revision } = index;
   const cut = index.cuts.find(c => c.id === cutId);
   const messages = {
-    publish: 'Publish the saved working copy for all stations and existing schedules? This does not schedule a new airing.',
-    rollback: `Roll back all stations to “${cut?.title}” (revision ${cut?.revision})? The working copy will be kept.`,
+    publish: 'Publish the saved draft to rotation and unpinned schedules? Pinned broadcasts keep their version.',
+    rollback: `Roll back rotation and unpinned schedules to “${cut?.title}” (revision ${cut?.revision})? The draft and pinned broadcasts will be kept.`,
     restore: `Replace the saved working copy with “${cut?.title}” (revision ${cut?.revision})? Unpublished changes will be lost. The pinned cut stays on air.`,
   };
   if (!messages[action] || !window.confirm(messages[action])) return;
@@ -410,7 +410,7 @@ async function manageCut(action, cutId) {
     const fresh = await fetchJson('/api/tv');
     applyNetworkRefresh(fresh, { adoptLiveTitle: action === 'restore' });
     if (fresh.revision !== saved.revision) throw new Error('Network changed again. Review the current versions.');
-    state.cutNotice = action === 'restore' ? `Restored working copy from ${cutId}.` : `Published cut ${saved.publishedCutId} across all stations.`;
+    state.cutNotice = action === 'restore' ? `Restored working copy from ${cutId}.` : `Published cut ${saved.publishedCutId} for rotation and unpinned schedules.`;
     shellSaveState('saved', `Revision ${fresh.revision}`);
   } catch (error) {
     state.cutNotice = `${saved ? 'Saved, but readback needs review. ' : ''}${error.message}`;
@@ -1494,15 +1494,17 @@ function renderVersions(d) {
       <dt>Saved working copy</dt><dd>${esc(d.liveEpisode.title)} · ${hash(index.workingHash)} ${pillHtml(!active ? 'Unpublished' : index.dirty ? 'Unpublished changes' : 'Matches published cut', index.dirty ? 'warning' : 'success')}</dd>
       <dt>What airs now</dt><dd>${active ? `Published cut · ${esc(active.title)} · revision ${esc(active.revision)} · ${hash(active.hash)}<br><code>${esc(active.id)}</code>` : 'Legacy · schedules follow the working copy until the first publication.'}</dd>
     </dl>
-    <p>Publishing pins this episode across all stations, including existing playlists, overrides and weekly slots. Future edits stay in the working copy. Rollback changes what airs; restore replaces only the working copy.</p>
+    <p>Publishing updates rotation and unpinned schedules. Pinned broadcasts keep their version until you replace the slot in Step 5. Restore changes only the draft.</p>
     ${action('publish', 'Publish working copy only', null, draft || !index.dirty || !broadcastable(d.liveEpisode))}
-    <span class="pub-hint">${draft ? 'Use Step 6 to include the title draft, or undo that edit first.' : 'Updates existing airings without adding a schedule.'}</span>`;
+    <span class="pub-hint">${draft ? 'Use Step 6 to include the title draft, or undo that edit first.' : 'Does not add a schedule.'}</span>`;
   $('cutCount').textContent = `Published cut history (${index.cuts.length})`;
   $('cutList').innerHTML = index.cuts.map(c => {
     const current = c.id === active?.id;
+    const pinned = state.network.stations.filter(s=>[...(s.programming?.slots || []), ...(s.programming?.overrides || [])].some(row=>row.cutId === c.id));
     const params = new URLSearchParams({ episodeId: index.episodeId, cutId: c.id, stationId: d.station?.id || '' });
     return `<li><strong>${esc(c.title)}</strong> ${current ? pillHtml('Published', 'success') : ''}
       <div>Revision ${esc(c.revision)} · ${esc(fmtBrowser(c.createdAt))} · ${esc(c.actor)}</div>
+      ${pinned.length ? `<div>Pinned on ${esc(pinned.map(s=>s.name).join(', '))}</div>` : ''}
       <div><code>${esc(c.id)}</code> · ${hash(c.hash)}</div>
       <div class="rz-toolbar">
         ${d.station ? `<a class="rz-btn rz-btn-ghost rz-btn-sm" target="_blank" rel="noopener" href="/api/tv/storyboard.png?${esc(params)}">Preview storyboard</a>` : ''}
