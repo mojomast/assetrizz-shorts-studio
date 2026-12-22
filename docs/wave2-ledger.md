@@ -117,3 +117,17 @@ inspected; do not disturb ports 18960/18961.
 ### Integration update (10:00 local)
 
 - **Guided Director UX integrated** (`60d3725`, `14f8fc1`): six modes, six deterministic intents, reversible apply/undo, capability matrix, `/api/director/*`, `/director.html`, 12-guide coach overlay, 16 tests, `scripts/accept-director.mjs` passed; docs/director.md. Full suite **320 passed, 0 failed**.
+
+### Final Wave 2 integration (10:05 local)
+
+All six continuation workstreams are integrated on `studio/completion-program`:
+
+- **Moose Crossing production** (`fc9b251..4b73647`): 26 recipes + 5 encores = 31 episodes, 37 library items, 6 forge requests, 20 profiles/56 relationships/13 proposed-only canon events, 189 schedule slots; real-API install receipt, 31/31 rendered/media-verified (145,440 frames, 101 min), live 3-option audience decision winner `ride` + follow-up override verified, `--verify` passed; 7 tests; docs/moose-crossing-production.md.
+- **Sound integration** (`a1589db..461aabb`): episode sound adapter, range-aware mixer, MP4/AAC mux with EBU R128/loudness metadata, `/api/sound` scoped API, browser cue playback (Watch/Stage/Producer), Producer/Control sound UI; demo MP4 12.000 s AAC 48 kHz stereo, **-16.8 LUFS integrated, -1.0 dBFS true peak**, 0 silent seconds; 11 integration tests; docs/sound-integration.md.
+- **Guided Director UX** (`60d3725`, `14f8fc1`): six modes, six deterministic intents, reversible apply/undo, capability matrix, `/api/director/*`, `/director.html`, coach overlay, 16 tests, `accept-director.mjs` passed; docs/director.md.
+- **Flagship Wave 2** (`2b9fe5b..54210c7`): 9/9 re-rendered/verified, static holds 19.1% ? 0.0%, 84 runs =1.5 s ? 0; docs/flagships-wave2.md + evidence.
+- **Ops experiments** (`52dd0e0..7125975`): 9/9 experiments, 116/116 checks, 180 s enhanced soak + interrupt/resume, 12 ops tests; docs/ops-experiments.md.
+- **UX fixes** (`7a978d3..3be06b5`): Studio demo 0 broken images/404s, timeline/mobile containment, Producer render/sound links + 12 acting presets, Control 15 tab semantics, Watch guide/search/channels, Library scoped inspector; `accept-ux-fixes.mjs` passed; docs/ux-fixes.md.
+- **Coordinator fixes:** viewer allowlist (`performance`, `rig-animation`, `vector-art`), `/public/*` module serving, docs serving, duplicate `renderLink` id fix (`c5f2f81`).
+
+**Verification on combined branch:** full `npm test` **336 passed, 0 failed, 0 skipped**; `accept-ui.mjs`, `accept-ux-fixes.mjs`, `accept-director.mjs` passed; `render-sound-demo.mjs` and `verify-sound-browser.mjs` passed. **24-hour soak** still running from ~09:03 on ports 18960/18961 (PIDs 77972/78392), no errors so far; not yet complete and not claimed as 24h evidence.
