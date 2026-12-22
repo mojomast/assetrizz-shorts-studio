@@ -4,7 +4,7 @@ import {
   NAV_REGISTRY, WORKSPACE_RAIL, DEFAULT_CONTEXT,
   normalizeContext, readContextFromUrl, buildContextUrl, buildContextQuery,
   navItemForPath, workspaceTarget, resolveProjectForContext,
-  readStoredContext, writeStoredContext, createContextStore,
+  readStoredContext, writeStoredContext, createContextStore, restoreCursor,
   readLayoutPreference, writeLayoutPreference,
 } from '../public/unification-context.mjs';
 
@@ -161,6 +161,24 @@ test('context store locks explicit URL selections, persists convenience state, a
   assert.equal(store.get().episodeId, 'ep-9');
   writeStoredContext(null, store.get());
   assert.deepEqual(readStoredContext(null), {});
+});
+
+test('editor cursor follows its production across reloads and cannot target a different draft', () => {
+  const storage = memoryStorage();
+  const store = createContextStore({storage, initial:{project:'p1', episodeId:'e1'}});
+  const selection = { selectedActors:['hero'], selectedProps:['hat'], selectedTracks:['cues'], sceneId:'scene', playhead:4, timeRange:{start:3,end:6}, motionId:'wave' };
+  store.setFromPage({...selection, revision:11, unsaved:true});
+  const url = new URL(store.link('/motion.html',{extra:{episodeId:'e2'}}),'http://localhost');
+  assert.equal(url.search,'?episodeId=e2');
+  store.setFromPage({episodeId:'e2'});
+  assert.equal(store.get().creativeProjectId,'');
+  assert.deepEqual(store.get().selectedActors,[]);
+  assert.equal(store.get().revision,null);
+  assert.deepEqual(restoreCursor(storage,{project:'p1',episodeId:'e1'}),selection);
+  assert.deepEqual(restoreCursor(storage,{project:'p2',episodeId:'e1'}).selectedActors,[]);
+  store.setFromPage({project:'p1',episodeId:'e1'});
+  assert.equal(store.get().motionId,'wave');
+  assert.equal(store.get().unsaved,false);
 });
 
 test('layout preferences are recoverable and tolerate corrupt storage', () => {

@@ -471,6 +471,13 @@ function openEpisode() {
   past.length = future.length = 0;
   track = 'lines';
   index = time = 0;
+  const cursor = window.RizzShell?.getContext?.();
+  if (cursor?.episodeId === draft.id) {
+    times = cuts(draft);
+    track = cursor.selectedTracks.find(k=>Object.hasOwn(labels,k) && draft[k]?.length) || 'lines';
+    time = Math.min(cursor.playhead, times.at(-1));
+    for (let i=0; i<draft[track].length; i++) if (at(track,i)<=time) index=i;
+  }
   $('scroll').scrollLeft = 0;
   zoom();
   message('Ready');

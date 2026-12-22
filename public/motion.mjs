@@ -40,6 +40,7 @@ function motionContext() {
     const actorId = Number.isInteger(seat) && seat >= 0
       ? (episode?.stage?.actors?.[seat]?.id || episode?.cast?.[seat] || '') : '';
     patch.selectedActors = actorId ? [actorId] : [];
+    patch.motionId = clip?.id || '';
     const lineIndex = +$('line').value;
     const line = episode?.lines?.[lineIndex];
     const start = episode ? episode.lines.slice(0, lineIndex).reduce((sum, l) => sum + Number(l.duration || 0), 0) : 0;
@@ -418,11 +419,20 @@ async function openEpisode(id) {
   $('seat').disabled = !episode.cast.length;
   if (!episode.cast.length) $('seat').add(new Option('No actor', '-1'));
   else $('seat').value = Math.max(0, episode.rigs?.findIndex(Boolean) ?? 0);
+  const ctx = window.RizzShell?.getContext?.();
+  const cursor = ctx?.episodeId === episode.id ? ctx : null;
+  if (cursor) {
+    const seat = episode.cast.findIndex((name,i) => cursor.selectedActors.includes(episode.stage?.actors?.[i]?.id || name));
+    if (seat >= 0) $('seat').value = seat;
+    let end = 0;
+    const targetLine = episode.lines.findIndex(l => (end += Number(l.duration)) > cursor.playhead);
+    if (targetLine >= 0) $('line').value = targetLine;
+  }
   try {
     // The cast cache is keyed by the exact episode object passed to drawFrame.
     audition = structuredClone(episode);
     castErrors = (await prepareCast(audition)).errors;
-    selectClip(episode.motions[0] || generateMotion({id:uid(), name:'Wave', gesture:'wave', loop:true}));
+    selectClip(episode.motions.find(m=>m.id===cursor?.motionId) || episode.motions[0] || generateMotion({id:uid(), name:'Wave', gesture:'wave', loop:true}));
     status(episode.motions.length ? 'Saved' : 'Starter motion · Edit or apply to keep');
     main.hidden = false;
   } catch (error) {

@@ -49,6 +49,7 @@ export const DEFAULT_CONTEXT = Object.freeze({
   selectedActors: Object.freeze([]),
   selectedProps: Object.freeze([]),
   selectedTracks: Object.freeze([]),
+  motionId: '',
   timeRange: null,
   playhead: 0,
   workspace: '',
@@ -129,11 +130,12 @@ export function normalizeContext(input = {}, base = DEFAULT_CONTEXT) {
     selectedActors: Object.hasOwn(src, 'selectedActors') ? cleanList(src.selectedActors) : [...(prev.selectedActors || [])],
     selectedProps: Object.hasOwn(src, 'selectedProps') ? cleanList(src.selectedProps) : [...(prev.selectedProps || [])],
     selectedTracks: Object.hasOwn(src, 'selectedTracks') ? cleanList(src.selectedTracks) : [...(prev.selectedTracks || [])],
+    motionId: cleanId(src.motionId ?? prev.motionId),
     timeRange,
     playhead: Math.max(0, cleanNumber(Object.hasOwn(src, 'playhead') ? src.playhead : prev.playhead, 0)),
     workspace: cleanId(Object.hasOwn(src, 'workspace') ? src.workspace : prev.workspace, 48),
     page: cleanId(Object.hasOwn(src, 'page') ? src.page : prev.page, 48),
-    revision: Object.hasOwn(src, 'revision') ? (Number.isFinite(Number(src.revision)) ? Number(src.revision) : null) : prev.revision,
+    revision: Object.hasOwn(src, 'revision') ? (src.revision != null && Number.isFinite(Number(src.revision)) ? Number(src.revision) : null) : prev.revision,
     unsaved: Object.hasOwn(src, 'unsaved') ? Boolean(src.unsaved) : Boolean(prev.unsaved),
     activeRenderId: cleanId(Object.hasOwn(src, 'activeRenderId') ? src.activeRenderId : prev.activeRenderId),
     conversationId: cleanId(Object.hasOwn(src, 'conversationId') ? src.conversationId : (rawProject ?? prev.conversationId)),
@@ -212,6 +214,11 @@ export function buildContextUrl(pathname, context, options = {}) {
   const existing = new URLSearchParams(qIndex >= 0 ? baseAndQuery.slice(qIndex + 1) : '');
   const ctx = normalizeContext(context);
   const generated = contextParams(ctx, options);
+  const extra = options.extra || {};
+  if ((Object.hasOwn(extra, 'project') && extra.project !== ctx.creativeProjectId) ||
+      (Object.hasOwn(extra, 'episodeId') && extra.episodeId !== ctx.episodeId)) {
+    for (const key of ['project','episodeId','sceneId','t','rangeStart','rangeEnd','return']) generated.delete(key);
+  }
   if (options.keepReturn === false) generated.delete('return');
   for (const key of Object.values(URL_KEYS)) {
     if (key === 'return' && !options.keepReturn) continue;
@@ -293,10 +300,36 @@ export function readStoredContext(storage) {
   } catch { return {}; }
 }
 
+// A bounded recent list, never draft data, locks or revision authority. A link
+// specifying only an episode can recover its selection but never another project.
+const RECENT_KEY = `${STORAGE_KEY}.recent`;
+function recent(storage) {
+  try {
+    const list = JSON.parse(storage?.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(list) ? list.slice(0, 24).filter(v => v && typeof v === 'object') : [];
+  } catch { return []; }
+}
+function cursor(ctx) {
+  const { sceneId, playhead, timeRange, selectedActors, selectedProps, selectedTracks, motionId } = ctx;
+  return { sceneId, playhead, timeRange, selectedActors, selectedProps, selectedTracks, motionId };
+}
+export function restoreCursor(storage, identity) {
+  const { creativeProjectId: project, episodeId: episode } = normalizeContext(identity);
+  if (!episode && !project) return cursor(DEFAULT_CONTEXT);
+  const match = recent(storage).find(row => (!episode || row.episodeId === episode) && (!project || row.creativeProjectId === project));
+  return cursor(normalizeContext(match));
+}
+
 export function writeStoredContext(storage, context) {
   try {
     if (!storage) return;
     const ctx = normalizeContext(context);
+    const { creativeProjectId, episodeId } = ctx;
+    if (creativeProjectId || episodeId) {
+      const rows = recent(storage).filter(row => row.creativeProjectId !== creativeProjectId || row.episodeId !== episodeId);
+      rows.unshift({ creativeProjectId, episodeId, ...cursor(ctx) });
+      storage.setItem(RECENT_KEY, JSON.stringify(rows.slice(0, 24)));
+    }
     storage.setItem(STORAGE_KEY, JSON.stringify({
       version: CONTEXT_VERSION,
       creativeProjectId: ctx.creativeProjectId,
@@ -349,7 +382,17 @@ export function createContextStore({ initial = {}, explicit = [], storage = null
       if (!force && source !== 'url' && locked.has(field)) continue;
       filtered[key] = value;
     }
-    const next = normalizeContext(filtered, state);
+    let next = normalizeContext(filtered, state);
+    if (next.episodeId !== state.episodeId || next.creativeProjectId !== state.creativeProjectId) {
+      if (next.episodeId !== state.episodeId && !['creativeProjectId','projectId','project'].some(k => Object.hasOwn(filtered,k))) {
+        filtered.creativeProjectId = '';
+        locked.delete('creativeProjectId');
+      }
+      if (next.creativeProjectId !== state.creativeProjectId && !Object.hasOwn(filtered,'episodeId')) filtered.episodeId = '';
+      const identity = normalizeContext(filtered, state);
+      for (const key of Object.keys(cursor(DEFAULT_CONTEXT))) locked.delete(key);
+      next = normalizeContext({ ...restoreCursor(storage, identity), revision:null, activeRenderId:'', unsaved:false, ...filtered }, state);
+    }
     const changed = Object.keys(DEFAULT_CONTEXT).filter(k => JSON.stringify(next[k]) !== JSON.stringify(state[k]));
     state = next;
     if (source === 'url') {
