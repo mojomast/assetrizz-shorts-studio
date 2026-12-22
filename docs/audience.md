@@ -6,6 +6,8 @@ Choose 2–8 saved episodes and set a duration of 1–86400 seconds. Each statio
 
 If scheduling fails, voting stays closed. Correct the scheduling issue and retry, or cancel to allow a new poll. Retries use the original poll ID. Cancelling does not undo a schedule change that has already been applied.
 
+Episodes can also define timed mid-episode `decisions`. While the parent episode airs, a decision automatically opens a poll at its line/offset for `openSeconds`, closes itself, airs the winning prepared branch episode for its own duration, then resumes the parent schedule at the correct wall-clock position. Operators and `moderate`-scoped agents can arm a decision immediately, inspect status, close early or cancel; viewers vote with the same signed cookie. See [interactive branching](branching.md) for the episode schema, winner/fallback rules, APIs and playout details.
+
 ## Integration
 
 Load `/audience.mjs` as a module on both pages. It mounts in `#audience` on Watch and `#moderator` on Control. Watch dispatches a window `tune` event with `detail: { station, episode }`; the station can be an object with `id` or an ID. The UI refreshes every two seconds.
@@ -14,12 +16,14 @@ All routes below are relative to `/api/audience/`. POST requests use JSON and in
 
 | Route | Access | Parameters |
 | --- | --- | --- |
-| GET `state` | Public | `?stationId=…` (defaults to first); establishes viewer cookie, returns approved messages, poll totals and own choice |
+| GET `state` | Public | `?stationId=…` (defaults to first); establishes viewer cookie, returns approved messages, poll totals, own choice and the live audience `branch` (if any) |
 | POST `chat` | Viewer | `text`, optional `name`; returns 202 pending review |
-| POST `vote` | Viewer | `pollId`, `episodeId` |
-| GET `control` | Operator | `?stationId=…`; includes pending messages and station/episode catalog |
+| POST `vote` | Viewer | `pollId` with `episodeId` for manual polls, or `optionId` (or branch `episodeId`) for decision polls |
+| GET `control` | Operator | `?stationId=…`; includes pending messages, station/episode catalog and saved decision catalog |
+| GET `status` | Operator | `?stationId=…`; current poll, live branch, next scheduled decision, armed decisions and recent occurrences |
+| POST `arm` | Operator | `decisionId`, optional `episodeId`, optional integer `seconds`; opens that decision's poll immediately |
 | POST `moderate` | Operator | `messageId`, `decision` (`approve` or `remove`) |
-| POST `poll` | Operator | Ordered `episodeIds` array, integer `seconds` |
+| POST `poll` | Operator | Ordered `episodeIds` array, integer `seconds` (manual whole-episode pick) |
 | POST `close` | Operator | `pollId`; also retries a failed scheduling attempt |
 | POST `cancel` | Operator | `pollId` |
 
@@ -27,4 +31,6 @@ Clients must retain the signed `tv_viewer` cookie from `state` for chat and voti
 
 Run one `createAudience(dataDir, getNetwork, commitWinner)` instance per data directory. Keep `audience.json` private; it stores the signing key, messages, current polls and vote records. Timers resume from saved deadlines on startup. `commitWinner(stationId, episodeId, pollId)` must be synchronous, throw on failure and deduplicate by poll ID so retry after an interrupted write is safe.
 
-Run `node --test tests/audience.test.mjs` to verify moderation, voting, expiry and recovery.
+`audience.json` rooms also keep decision occurrences and explicit arms; see [branching](branching.md) for how timers, restarts and branch windows commit to the network and universe.
+
+Run `node --test tests/audience.test.mjs` and `node --test tests/branching.test.mjs` to verify moderation, voting, expiry, branching and recovery.

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {seed,transact,commands,sparseStageExample} from '../lib/network.mjs';
+import {seed,transact,commands,branching,sparseStageExample} from '../lib/network.mjs';
+import {episodeDurationMs} from '../lib/branching.mjs';
 import {pilots} from '../lib/pilots.mjs';
 import {stageRecipe} from '../lib/production-pack.mjs';
 import {episode as validateEpisode} from '../lib/network.mjs';
@@ -84,13 +85,51 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
     persist(state);
   }
   for(const winner of state.winners) if(!winner.published) publish(winner);
+  // Branch winners never touch the parent station clock. A wall-clock window on the
+  // network snapshot overlays the branch episode; canon comes only from that episode.
+  // The branch window and the canon receipt are both idempotent by poll ID.
+  function commitDecision(outcome) {
+    const {stationId,pollId,episodeId,decisionId,parentEpisodeId,optionId,label,start,end}=outcome;
+    const existingWinner=state.winners.find(w=>w.pollId===pollId);
+    const existingBranch=(state.network.branches||[]).find(b=>b.pollId===pollId);
+    if(existingWinner&&existingBranch){
+      if(!existingWinner.published) publish(existingWinner);
+      return {episodeId:existingBranch.episodeId,start:existingBranch.start,end:existingBranch.end};
+    }
+    let network=state.network;
+    let branch=existingBranch;
+    if(!branch){
+      const draft=structuredClone(state.network);
+      const episode=draft.episodes.find(e=>e.id===episodeId);
+      if(!episode||!episodeDurationMs(episode)||!broadcastable(episode))throw Error('Winning branch episode is unavailable');
+      branch={stationId,pollId,decisionId,parentEpisodeId,optionId,label,episodeId,start,end};
+      const kept=(draft.branches||[]).filter(b=>b.pollId!==pollId);
+      const station=kept.filter(b=>b.stationId===stationId).sort((a,b)=>a.start-b.start);
+      const dropped=new Set(station.slice(0,Math.max(0,station.length-19)).map(b=>b.pollId));
+      draft.branches=[...kept.filter(b=>!dropped.has(b.pollId)),branch];
+      draft.revision++;
+      network=draft;
+    }
+    const winner=existingWinner??{stationId,episodeId,pollId,kind:'decision',decisionId,parentEpisodeId,optionId,label};
+    const record={revision:network.revision,actor:'audience',at:Date.now(),operations:[{type:'branch.aired',id:stationId}]};
+    persist({...state,network,
+      history:network===state.network?state.history:[record,...state.history].slice(0,200),
+      winners:existingWinner?state.winners:[...state.winners,winner]});
+    const pending=state.winners.find(w=>w.pollId===pollId);
+    if(pending&&!pending.published) publish(pending);
+    return {episodeId:branch.episodeId,start:branch.start,end:branch.end};
+  }
   const audience=createAudience(dir,get,(stationId,episodeId,pollId)=>{
     const previous=state.winners.find(w=>w.pollId===pollId);
     if(previous) {if(!previous.published) publish(previous);return;}
     const winner={stationId,episodeId,pollId};
     change({revision:get().revision,operations:[{type:'station.take',stationId,episodeId}]},['schedule'],'audience',winner);
     publish(winner);
-  });
+  },{commitDecision});
+  const viewerBranches=network=>{
+    const ids=new Set(network.stations.filter(s=>s.enabled).map(s=>s.id));
+    return (network.branches||[]).filter(b=>ids.has(b.stationId));
+  };
   const voice=createVoice(dir);
   const renderer=createRenderer(dir);
   const hls=createHls(dir,get,renderer);
@@ -101,7 +140,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
     change({revision:get().revision,operations:[{type:'station.save',station:{...station,playlist:[...station.playlist,episodeId]}}]},['schedule'],'factory');
   });
   const autopilot=createAutopilot(dir,get,request=>change(request,['edit'],'autopilot'),factory.queue,factory.status,factory.cancel);
-  return async function route(req,res,url,viewer=false) {
+  async function route(req,res,url,viewer=false) {
     const p=url.pathname, post=req.method==='POST';
     const reply=(data,status=200)=>send(res,status,data);
     const denied=()=>reply({error:'Not authorized'},403);
@@ -115,8 +154,9 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       const body=post?await readBody(req):{};
       if(!post && (p==='/api/tv/catalog'||(viewer&&p.startsWith('/assets/rizz/')))){
         if(!viewer)return reply(await assets.loadCatalog());
-        const ids=new Set(get().stations.filter(s=>s.enabled).flatMap(s=>[...s.playlist,...scheduledIds(s)]));
-        const rigs=get().episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).flatMap(e=>e.rigs||[]).filter(Boolean);
+        const network=get();
+        const ids=new Set([...network.stations.filter(s=>s.enabled).flatMap(s=>[...s.playlist,...scheduledIds(s)]),...viewerBranches(network).map(b=>b.episodeId)]);
+        const rigs=network.episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).flatMap(e=>e.rigs||[]).filter(Boolean);
         if(!rigs.length)return denied();
         const rel=decodeURIComponent(p.slice('/assets/rizz/'.length));
         let allowed=rigs.some(r=>[r.base,...Object.values(r.parts||{})].some(id=>rel.startsWith(`assets/characters/${id}/`)))||rel.startsWith('assets/shared/');
@@ -141,10 +181,12 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       if(!post && p==='/api/tv') {
         if(url.searchParams.get('since')===String(get().revision)) return reply({revision:get().revision});
         if(!viewer) return reply(get());
-        const stations=get().stations.filter(s=>s.enabled);
-        const ids=new Set(stations.flatMap(s=>[...s.playlist,...scheduledIds(s)]));
-        const episodes=get().episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).map(e=>e.editorial?{...e,editorial:{mode:e.editorial.mode}}:e);
-        return reply({...get(),stations,episodes});
+        const network=get();
+        const stations=network.stations.filter(s=>s.enabled);
+        const branches=viewerBranches(network);
+        const ids=new Set([...stations.flatMap(s=>[...s.playlist,...scheduledIds(s)]),...branches.map(b=>b.episodeId)]);
+        const episodes=network.episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).map(e=>e.editorial?{...e,editorial:{mode:e.editorial.mode}}:e);
+        return reply({...network,stations,episodes,branches});
       }
       if(!post && p==='/api/tv/guide.xml') {
         const now=Date.now();
@@ -214,7 +256,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       }
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);
-      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,library:'/api/tv/library',forge:{endpoint:'/api/tv/forge',run:'POST /api/tv/forge/run',approve:'POST /api/tv/forge/approve',cancel:'POST /api/tv/forge/cancel',status:'GET /api/tv/forge/status?id=…',presets:'GET /api/tv/forge/presets',guide:'docs/asset-forge.md'},stage:{preview:'POST /api/tv/stage (non-writing migration preview; returns a new stage ID unless replace:true)',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions,example:sparseStageExample},transaction:{endpoint:'POST /api/tv',preview:'Add preview:true to run revision, lock, pin and playlist checks without persisting; resend without preview to commit.'},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
+      if(p==='/api/tv/commands') return reply({version:1,commands,branching,scopes,library:'/api/tv/library',forge:{endpoint:'/api/tv/forge',run:'POST /api/tv/forge/run',approve:'POST /api/tv/forge/approve',cancel:'POST /api/tv/forge/cancel',status:'GET /api/tv/forge/status?id=…',presets:'GET /api/tv/forge/presets',guide:'docs/asset-forge.md'},stage:{preview:'POST /api/tv/stage (non-writing migration preview; returns a new stage ID unless replace:true)',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions,example:sparseStageExample},transaction:{endpoint:'POST /api/tv',preview:'Add preview:true to run revision, lock, pin and playlist checks without persisting; resend without preview to commit.'},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
       if(post&&p==='/api/tv/motion')return scopes.includes('edit')?reply(generateMotion(body)):denied();
       if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();
@@ -255,5 +297,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
     } catch(error) {
       if(!res.headersSent) reply({error:error.message},error.status||400); else res.end();
     }
-  };
+  }
+  route.close=()=>audience.close?.();
+  return route;
 }
