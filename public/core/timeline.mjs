@@ -110,13 +110,20 @@ export function renderTimeline(studio) {
     el.style.left = 140 + info.start * PPS + "px";
     el.style.width = Math.max(18, info.beat.duration * PPS) + "px";
     el.textContent = info.beat.name || info.beat.id;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", "Beat " + (info.beat.name || info.beat.id) + ", " + info.beat.duration.toFixed(1) + " seconds");
     el.onclick = (e) => {
       if (e.target.classList.contains("tlTrim")) return;
       state.selectedBeat = info.beat.id;
       state.selectedScene = info.scene.id;
       state.selectedAction = null;
+      state.selectedActor = null;
       state.time = info.start;
       studio.refresh();
+    };
+    el.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
     };
     const trim = document.createElement("span");
     trim.className = "tlTrim right";
@@ -169,6 +176,9 @@ export function renderTimeline(studio) {
         chip.style.left = 140 + first.start * PPS + "px";
         chip.style.width = Math.max(24, (scene.transitionIn.duration || 0.6) * PPS) + "px";
         chip.textContent = "⇢ " + scene.transitionIn.type;
+        chip.tabIndex = 0;
+        chip.setAttribute("role", "button");
+        chip.setAttribute("aria-label", "Transition " + scene.transitionIn.type + " on " + (scene.name || scene.id));
         chip.onclick = () => {
           state.selectedBeat = first.beat.id;
           state.selectedScene = scene.id;
@@ -176,6 +186,10 @@ export function renderTimeline(studio) {
           state.inspectorFocus = "transition";
           studio.showTab("inspect");
           studio.refresh();
+          studio.revealInspector?.();
+        };
+        chip.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chip.click(); }
         };
         row.appendChild(chip);
       }
@@ -190,7 +204,16 @@ export function renderTimeline(studio) {
         const dur = action.duration || Math.max(0.3, info.beat.duration - start);
         clip.style.left = 140 + (info.start + start) * PPS + "px";
         clip.style.width = Math.max(16, dur * PPS) + "px";
-        clip.textContent = clipLabel(action, state.project);
+        const label = clipLabel(action, state.project);
+        clip.textContent = label;
+        clip.title = label;
+        clip.tabIndex = 0;
+        clip.setAttribute("role", "button");
+        clip.setAttribute("aria-label", "Clip " + label + ", starts " + start.toFixed(2) + " seconds, lasts " + dur.toFixed(2) + " seconds");
+        clip.onkeydown = (e) => {
+          if (e.target !== clip) return;
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); studio.selectClip?.(action, info); }
+        };
         clip.onclick = (e) => {
           if (e.target.classList.contains("tlTrim")) return;
           studio.selectClip?.(action, info);

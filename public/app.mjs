@@ -2,7 +2,7 @@ import { loadCatalog } from "./core/assets.mjs";
 import { renderFrame, preloadProject, resetRenderer, drawEditorOverlay } from "./core/render.mjs";
 import { evaluate, projectDuration } from "./core/evaluate.mjs";
 import { loadClientPlugins } from "./core/plugin-host.mjs";
-import { createHistory } from "/lib/reducer.mjs";
+import { createHistory, applyOps } from "/lib/reducer.mjs";
 import { repairProject } from "/lib/schema.mjs";
 import { bindAuthoring } from "./core/authoring.mjs";
 import { renderTimeline as renderMultiTrackTimeline, PPS } from "./core/timeline.mjs";
@@ -11,7 +11,13 @@ const $ = (id) => document.getElementById(id);
 const api = async (url, opts = {}) => {
   const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  if (!r.ok) {
+    const error = new Error(j.error || ("HTTP " + r.status));
+    error.status = r.status;
+    error.code = j.code;
+    error.data = j;
+    throw error;
+  }
   return j;
 };
 
@@ -21,6 +27,8 @@ const state = {
   history: null,
   project: null,
   projectId: "demo_coffee",
+  projects: [],
+  lastRightTab: "cast",
   session: null,
   time: 0,
   playing: false,
@@ -57,8 +65,30 @@ localStorage.setItem("shorts.peer", state.peer.id);
 const studio = {
   $, state, api,
   toast, showError, applyLocal, draw, refresh, resizeStage, loadProjectId, createProject, quickPrompt, showTab,
+  showDialog, hideDialog, refreshProjectList, revealInspector,
   refreshInspector: () => { renderInspector(); studio.renderActorInspector?.(); },
 };
+
+function showDialog(id) {
+  const el = typeof id === "string" ? $(id) : id;
+  if (!el) return;
+  el.classList.remove("hidden");
+  if (typeof el.showModal === "function") {
+    if (!el.open) el.showModal();
+  } else {
+    el.setAttribute("open", "");
+  }
+}
+
+function hideDialog(id) {
+  const el = typeof id === "string" ? $(id) : id;
+  if (!el) return;
+  if (typeof el.close === "function" && el.open) {
+    try { el.close(); } catch {}
+  }
+  el.removeAttribute("open");
+  el.classList.add("hidden");
+}
 
 function toast(msg, ms = 1800) {
   const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
@@ -77,10 +107,54 @@ function resizeStage() {
   canvas.height = state.project.stage.height;
 }
 
+function syncProjectChrome() {
+  if (!state.project) return;
+  const titleEl = $("projectTitle");
+  if (titleEl && document.activeElement !== titleEl) titleEl.value = state.project.title || "";
+  const pick = $("projectPick");
+  if (pick && [...pick.options].some((o) => o.value === state.projectId)) pick.value = state.projectId;
+  const demo = $("demoPick");
+  if (demo) demo.value = state.projectId.startsWith("demo_") && [...demo.options].some((o) => o.value === state.projectId) ? state.projectId : "";
+  document.title = (state.project.title || "Studio") + " · AssetRizz Studio";
+}
+
+function syncProjectUrl(id) {
+  const url = new URL(location.href);
+  if (id) url.searchParams.set("room", id);
+  else url.searchParams.delete("room");
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
+}
+
+async function refreshProjectList() {
+  const raw = await api("/api/projects");
+  const projects = Array.isArray(raw) ? raw : (raw.projects || []);
+  projects.sort((a, b) => (a.id.startsWith("demo_") ? 0 : 1) - (b.id.startsWith("demo_") ? 0 : 1)
+    || String(a.title || "").localeCompare(String(b.title || "")) || String(a.id).localeCompare(String(b.id)));
+  state.projects = projects;
+  const sel = $("projectPick");
+  if (!sel) return projects;
+  sel.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.textContent = "Choose a saved project…";
+  sel.appendChild(placeholder);
+  for (const p of projects) {
+    const o = document.createElement("option");
+    o.value = p.id;
+    o.textContent = (p.title || "Untitled") + " · " + p.id;
+    sel.appendChild(o);
+  }
+  if (state.projectId && projects.some((p) => p.id === state.projectId)) sel.value = state.projectId;
+  else sel.value = "";
+  return projects;
+}
+
 function refresh() {
   renderTimeline();
   renderInspector();
   renderCast();
+  syncProjectChrome();
   studio.renderAuthoring?.();
   draw();
 }
@@ -93,8 +167,16 @@ function setProject(project, { resetHistory = true, syncHistory = true } = {}) {
   if (!state.selectedScene || !repaired.scenes.some((s) => s.id === state.selectedScene)) {
     state.selectedScene = repaired.scenes[0]?.id || null;
   }
+  if (!state.selectedBeat || !repaired.scenes.some((s) => s.beats.some((b) => b.id === state.selectedBeat))) {
+    state.selectedBeat = repaired.scenes.find((s) => s.id === state.selectedScene)?.beats?.[0]?.id || repaired.scenes[0]?.beats?.[0]?.id || null;
+  }
   resizeStage();
   resetRenderer();
+  // Reflect the freshly loaded document immediately so inspectors never show the previous project.
+  renderTimeline();
+  renderInspector();
+  syncProjectChrome();
+  studio.renderActorInspector?.();
   $("stageStatus").textContent = "Loading assets…";
   $("stageStatus").classList.remove("hidden");
   return preloadProject(repaired, state.catalog).then(() => {
@@ -173,10 +255,10 @@ function enqueueApply(fn) {
 }
 
 async function applyLocal(ops) {
-  const id=state.projectId;
+  const id = state.projectId;
   return enqueueApply(async () => {
-    if (id!==state.projectId) return;
-    const saved = await commitEdit(id,{ops});
+    if (id !== state.projectId) return;
+    const saved = await commitEdit(id, { ops });
     if (!saved) return;
     state.project = saved;
     state.history.replace(saved);
@@ -186,26 +268,44 @@ async function applyLocal(ops) {
       await preloadProject(state.project, state.catalog).catch(() => {});
     }
     refresh();
+    if (ops.some((o) => o.op === "set_title")) await refreshProjectList().catch(() => {});
   });
 }
 
 async function loadProjectId(id) {
-  state.projectId = id;
-  const project = await api("/api/projects/" + id);
+  let project;
+  try {
+    project = await api("/api/projects/" + encodeURIComponent(id));
+  } catch (e) {
+    if (id !== "demo_coffee") {
+      toast("Project “" + id + "” was not found — opened the demo", 2600);
+      return loadProjectId("demo_coffee");
+    }
+    throw e;
+  }
+  state.projectId = project.id || id;
+  syncProjectUrl(state.projectId);
   state.selectedScene = project.scenes?.[0]?.id || null;
   state.selectedBeat = project.scenes?.[0]?.beats?.[0]?.id || null;
   state.selectedActor = null;
-  await setProject(project);
+  state.selectedAction = null;
+  state.inspectorFocus = null;
+  state.pickDestination = false;
   state.time = 0;
+  state.playing = false;
+  $("playBtn").textContent = "Play";
+  await setProject(project);
+  await refreshProjectList().catch(() => {});
+  syncProjectChrome();
   connectRoom();
-  if (state.session) await api("/api/sessions/" + state.session.id, { method: "PATCH", body: { projectId: id } });
+  if (state.session) await api("/api/sessions/" + state.session.id, { method: "PATCH", body: { projectId: state.projectId } }).catch(() => {});
   renderCast();
   loadHistory();
 }
 
 async function createProject(template) {
   const project = await api("/api/projects", { method: "POST", body: { template, title: undefined } });
-  $("demoPick").value = "demo_coffee";
+  await refreshProjectList().catch(() => {});
   await loadProjectId(project.id);
   toast("Created " + (project.title || "new short"));
 }
@@ -246,6 +346,8 @@ function renderPresence(list) {
     a.className = "avatar";
     a.style.background = p.color || "#f0b429";
     a.title = p.name;
+    a.setAttribute("role", "img");
+    a.setAttribute("aria-label", p.name || "Guest");
     a.textContent = (p.name || "?").slice(0, 1).toUpperCase();
     box.appendChild(a);
   }
@@ -368,11 +470,82 @@ function quickPrompt(text) {
   sendChat({ message: text });
 }
 
+const mobileQuery = window.matchMedia("(max-width: 1100px)");
+
 function showTab(tab) {
-  for (const b of $("rightTabs").children) b.classList.toggle("active", b.dataset.tab === tab);
-  for (const p of document.querySelectorAll(".tabpane")) p.classList.add("hidden");
-  $("tab-" + tab).classList.remove("hidden");
+  const tabs = [...$("rightTabs").querySelectorAll("[role=tab], button")];
+  const target = tabs.find((b) => b.dataset.tab === tab);
+  if (!target) return;
+  state.lastRightTab = tab;
+  for (const b of tabs) {
+    const on = b === target;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+    const panel = $(b.getAttribute("aria-controls"));
+    if (panel) {
+      panel.classList.toggle("hidden", !on);
+      panel.hidden = !on;
+    }
+  }
+  if (mobileQuery.matches) {
+    const rightOpen = $("rightPane")?.classList.contains("open");
+    $("toggleLeft")?.setAttribute("aria-expanded", String(rightOpen && tab === "cast"));
+    $("toggleRight")?.setAttribute("aria-expanded", String(rightOpen && tab !== "cast"));
+  }
 }
+
+function setDrawer(side) {
+  const chat = $("chatPane"), right = $("rightPane"), backdrop = $("drawerBackdrop");
+  const mobile = mobileQuery.matches;
+  const openChat = mobile && side === "chat";
+  const openRight = mobile && side === "right";
+  chat?.classList.toggle("open", openChat);
+  right?.classList.toggle("open", openRight);
+  $("toggleChat")?.setAttribute("aria-expanded", String(openChat));
+  $("toggleRight")?.setAttribute("aria-expanded", String(openRight && state.lastRightTab !== "cast"));
+  $("toggleLeft")?.setAttribute("aria-expanded", String(openRight && state.lastRightTab === "cast"));
+  backdrop?.classList.toggle("hidden", !openChat && !openRight);
+  document.body.classList.toggle("drawerOpen", openChat || openRight);
+  const topbar = document.querySelector(".topbar"), stage = document.querySelector(".stagepane");
+  if (mobile) {
+    if (chat) chat.toggleAttribute("inert", !openChat);
+    if (right) right.toggleAttribute("inert", !openRight);
+    // While a drawer is open, keep keyboard and pointer focus inside it.
+    topbar?.toggleAttribute("inert", openChat || openRight);
+    stage?.toggleAttribute("inert", openChat || openRight);
+  } else {
+    chat?.removeAttribute("inert");
+    right?.removeAttribute("inert");
+    topbar?.removeAttribute("inert");
+    stage?.removeAttribute("inert");
+  }
+}
+
+function drawerOpen() {
+  return $("chatPane")?.classList.contains("open") || $("rightPane")?.classList.contains("open");
+}
+
+function revealInspector() {
+  if (!mobileQuery.matches) return;
+  showTab("inspect");
+  setDrawer("right");
+}
+
+$("rightTabs").addEventListener("keydown", (e) => {
+  const tabs = [...$("rightTabs").querySelectorAll("[role=tab]")];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  let next = null;
+  if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+  else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+  else if (e.key === "Home") next = tabs[0];
+  else if (e.key === "End") next = tabs[tabs.length - 1];
+  if (!next) return;
+  e.preventDefault();
+  showTab(next.dataset.tab);
+  next.focus();
+});
 
 async function loadModels() {
   const data = await api("/api/models");
@@ -468,7 +641,7 @@ async function openSettings() {
   const settings = await api("/api/settings");
   renderProviderStatus(settings);
   $("settingsMsg").textContent = "";
-  $("settingsModal").classList.remove("hidden");
+  showDialog("settingsModal");
 }
 
 async function refreshWorkspace() {
@@ -479,8 +652,14 @@ async function refreshWorkspace() {
   tabs.innerHTML = "";
   for (const f of w.files) {
     const b = document.createElement("button");
+    b.type = "button";
     b.textContent = f.replace(".md", "");
-    b.onclick = () => { state.currentFile = f; $("editor").value = state.contents[f]; };
+    b.setAttribute("aria-pressed", f === state.currentFile ? "true" : "false");
+    b.onclick = () => {
+      state.currentFile = f;
+      $("editor").value = state.contents[f];
+      for (const other of tabs.children) other.setAttribute("aria-pressed", other === b ? "true" : "false");
+    };
     tabs.appendChild(b);
   }
   $("editor").value = state.contents[state.currentFile] || "";
@@ -497,31 +676,115 @@ $("scrub").oninput = () => {
   state.time = (Number($("scrub").value) / 1000) * total;
   draw();
 };
-async function commitEdit(id,edit) {
-  try {
-    const saved=await api('/api/projects/'+id+'/ops',{method:'POST',body:{...edit,baseRevision:state.project.meta?.revision||0,peerId:state.peer.id,author:state.peer.name}});
-    if(id===state.projectId && saved.revision >= (state.project.meta?.revision||0)) return saved.project;
-  } catch(error) {
-    const fresh=await api('/api/projects/'+id).catch(()=>null);
-    if(fresh && id===state.projectId) await setProject(fresh);
-    showError(error.message);
+// Every edit is an op batch. If another writer moved the revision, rebase the
+// attempted batch onto the fresh server copy and retry instead of dropping it.
+async function commitEdit(id, edit) {
+  const isOps = !edit.type || edit.type === "ops";
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const baseRevision = state.project?.meta?.revision || 0;
+    try {
+      const saved = await api("/api/projects/" + id + "/ops", {
+        method: "POST",
+        body: { ...edit, baseRevision, peerId: state.peer.id, author: state.peer.name },
+      });
+      if (id === state.projectId && saved.project && saved.revision >= (state.project.meta?.revision || 0)) return saved.project;
+      return null;
+    } catch (error) {
+      const fresh = await api("/api/projects/" + id).catch(() => null);
+      const conflict = error.status === 409 || error.code === "revision_conflict";
+      if (conflict && isOps && id === state.projectId && fresh) {
+        // Check the attempted ops still make sense on top of the newer revision.
+        const probe = applyOps(fresh, edit.ops || [], { partial: false });
+        if (probe.ok && attempt < 3) {
+          state.project = fresh;
+          state.history?.replace(fresh);
+          continue;
+        }
+        if (fresh) await setProject(fresh, { resetHistory: false, syncHistory: true });
+        showError("That edit conflicted with a newer save" + (probe.error ? " (" + probe.error + ")" : "") + ", so the latest version was loaded and your change was not applied.");
+        return null;
+      }
+      if (fresh && id === state.projectId) await setProject(fresh, { resetHistory: false, syncHistory: true });
+      showError(error.message || String(error));
+      return null;
+    }
   }
+  showError("Could not save after repeated edit conflicts. Your last change was not applied.");
+  return null;
 }
 async function persistHistory(type) {
-  const id=state.projectId;
+  const id = state.projectId;
   return enqueueApply(async () => {
-    if (id!==state.projectId) return;
-    const saved=await commitEdit(id,{type});
-    if(saved) await setProject(saved);
+    if (id !== state.projectId) return;
+    const saved = await commitEdit(id, { type });
+    if (saved) {
+      await setProject(saved);
+      await refreshProjectList().catch(() => {});
+    }
   });
 }
 $("undoBtn").onclick = () => persistHistory('undo');
 $("redoBtn").onclick = () => persistHistory('redo');
-$("demoPick").onchange = () => {
+
+async function openProjectFromSwitcher(id) {
+  if (!id || id === state.projectId) return;
   localStorage.setItem("shorts.started", "1");
-  $("welcome")?.classList.add("hidden");
-  loadProjectId($("demoPick").value);
+  for (const d of ["welcome", "templateModal", "modal", "settingsModal"]) hideDialog(d);
+  try {
+    await loadProjectId(id);
+    toast("Opened " + (state.project?.title || id));
+  } catch (e) {
+    showError(String(e.message || e));
+    await refreshProjectList().catch(() => {});
+  }
+}
+$("projectPick").onchange = () => openProjectFromSwitcher($("projectPick").value);
+$("projectTitle").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); e.target.blur(); }
+});
+$("projectTitle").addEventListener("change", async () => {
+  if (!state.project) return;
+  const next = $("projectTitle").value.trim();
+  if (!next) { $("projectTitle").value = state.project.title || ""; return; }
+  if (next === state.project.title) return;
+  await applyLocal([{ op: "set_title", title: next }]);
+  if (state.project?.title === next) toast("Renamed to " + next);
+  syncProjectChrome();
+});
+$("demoPick").onchange = () => {
+  const id = $("demoPick").value;
+  if (!id) return;
+  localStorage.setItem("shorts.started", "1");
+  hideDialog("welcome");
+  loadProjectId(id).catch((e) => showError(String(e.message || e)));
 };
+$("toggleChat").onclick = () => {
+  const open = $("chatPane").classList.contains("open");
+  setDrawer(open ? null : "chat");
+  (open ? $("toggleChat") : $("input"))?.focus?.();
+};
+$("toggleLeft").onclick = () => {
+  const already = $("rightPane").classList.contains("open") && state.lastRightTab === "cast";
+  if (already) { setDrawer(null); $("toggleLeft").focus(); return; }
+  showTab("cast");
+  setDrawer("right");
+  $("closeRight")?.focus();
+};
+$("toggleRight").onclick = () => {
+  const already = $("rightPane").classList.contains("open") && state.lastRightTab !== "cast";
+  if (already) { setDrawer(null); $("toggleRight").focus(); return; }
+  showTab("inspect");
+  setDrawer("right");
+  $("closeRight")?.focus();
+};
+$("closeChat").onclick = () => { setDrawer(null); $("toggleChat")?.focus(); };
+$("closeRight").onclick = () => { const id = state.lastRightTab === "cast" ? "toggleLeft" : "toggleRight"; setDrawer(null); $(id)?.focus(); };
+$("drawerBackdrop").onclick = () => {
+  const wasChat = $("chatPane").classList.contains("open");
+  setDrawer(null);
+  (wasChat ? $("toggleChat") : $("toggleLeft"))?.focus();
+};
+mobileQuery.addEventListener?.("change", () => setDrawer(null));
 $("composer").onsubmit = (e) => {
   e.preventDefault();
   const v = $("input").value;
@@ -559,13 +822,13 @@ $("inspectBtn").onclick = async () => {
   $("promptView").classList.remove("hidden");
   $("exportBox").classList.add("hidden");
   $("promptView").textContent = p.system || "";
-  $("modal").classList.remove("hidden");
+  showDialog("modal");
 };
 $("exportBtn").onclick = () => {
   $("modalTitle").textContent = "Export";
   $("promptView").classList.add("hidden");
   $("exportBox").classList.remove("hidden");
-  $("modal").classList.remove("hidden");
+  showDialog("modal");
 };
 $("exportBox").onclick = async (e) => {
   const id = e.target.dataset.export;
@@ -584,9 +847,9 @@ $("exportBox").onclick = async (e) => {
     $("exportProgress").textContent = String(err.message || err);
   }
 };
-$("closeModal").onclick = () => $("modal").classList.add("hidden");
+$("closeModal").onclick = () => hideDialog("modal");
 $("settingsBtn").onclick = () => openSettings();
-$("closeSettings").onclick = () => $("settingsModal").classList.add("hidden");
+$("closeSettings").onclick = () => hideDialog("settingsModal");
 $("saveProviderKey").onclick = async () => {
   const id = $("providerKeyId").value;
   const key = $("providerKeyValue").value.trim();
@@ -636,12 +899,26 @@ $("temp").oninput = () => { $("tempVal").textContent = Number($("temp").value).t
 $("temp").onchange = async () => { await api("/api/settings", { method: "PUT", body: { temperature: Number($("temp").value) } }); };
 $("model").onchange = async () => { await api("/api/settings", { method: "PUT", body: { model: $("model").value } }); };
 window.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented) return;
+  if (e.key === "Escape" && drawerOpen()) {
+    const wasChat = $("chatPane").classList.contains("open");
+    setDrawer(null);
+    (wasChat ? $("toggleChat") : $("toggleLeft"))?.focus();
+    return;
+  }
+  if (e.target.closest?.("dialog")) return;
   if (e.target.matches("textarea, input, select")) return;
-  if (e.code === "Space") { e.preventDefault(); $("playBtn").click(); }
+  if (e.code === "Space") {
+    if (e.target.closest?.("button, a, [role=tab], [role=button]")) return;
+    e.preventDefault();
+    $("playBtn").click();
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && e.shiftKey) { e.preventDefault(); $("redoBtn").click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("undoBtn").click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); $("redoBtn").click(); return; }
-  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); studio.deleteSelected?.(); }
+  if (e.target.closest?.("button, a, [role=tab], [role=button]")) return;
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); studio.deleteSelected?.(); return; }
   const step = e.shiftKey ? 10 : 1;
   if (e.key === "ArrowLeft") { e.preventDefault(); studio.nudgeSelected?.(-step, 0); }
   if (e.key === "ArrowRight") { e.preventDefault(); studio.nudgeSelected?.(step, 0); }
@@ -651,8 +928,12 @@ window.addEventListener("keydown", (e) => {
 
 (async function init() {
   try {
+    for (const d of document.querySelectorAll("dialog")) {
+      d.addEventListener("close", () => d.classList.add("hidden"));
+      d.addEventListener("click", (e) => { if (e.target === d && d.id !== "welcome") hideDialog(d); });
+    }
     const params = new URLSearchParams(location.search);
-    if (params.get("room")) state.projectId = params.get("room");
+    const wanted = params.get("room");
     state.registry = await loadClientPlugins();
     state.catalog = await loadCatalog();
     bindAuthoring(studio);
@@ -665,6 +946,12 @@ window.addEventListener("keydown", (e) => {
     const health = await api("/api/health");
     const ready = (health.providers || []).filter((p) => p.configured).map((p) => p.name);
     $("keyHint").textContent = ready.length ? "· " + ready.join(", ") + " ready" : "· no provider key (demos still play)";
+    const projects = await refreshProjectList();
+    if (wanted && projects.some((p) => p.id === wanted)) state.projectId = wanted;
+    else {
+      if (wanted) showError("Room “" + wanted + "” was not found — opened the built-in demo instead.");
+      state.projectId = "demo_coffee";
+    }
     const sessions = await api("/api/sessions");
     state.session = sessions[0] ? await api("/api/sessions/" + sessions[0].id) : await api("/api/sessions", { method: "POST", body: { projectId: state.projectId } });
     $("messages").innerHTML = "<div class='empty muted'>Ask the director to rewrite a beat, search assets, or stage a new short. Built-in demos play without an API key.</div>";
@@ -672,7 +959,8 @@ window.addEventListener("keydown", (e) => {
       $("messages").innerHTML = "";
       for (const m of state.session.messages) appendChat(m);
     }
-    $("demoPick").value = state.projectId.startsWith("demo_") ? state.projectId : "demo_coffee";
+    showTab("cast");
+    setDrawer(null);
     await loadProjectId(state.projectId);
     await refreshWorkspace();
     requestAnimationFrame(tick);
