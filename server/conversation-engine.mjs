@@ -2225,6 +2225,29 @@ export function createCreativeDirector(deps = {}) {
       }
       const resp = await callCreative(project, ctx, 'cast', 'cast', input, { validate: v => { const list = Array.isArray(v) ? v : (isObject(v) ? (v.characters ?? v.cast) : null); if (!Array.isArray(list) || !list.length) throw new Error('Expected a non-empty characters array'); return true; } });
       let characters = normalizeCharactersValue(resp.value, project, count);
+      const baseCharacters = arr(input.existingCharacters);
+      if (baseCharacters.length && (input.keepExisting || ctx.options.variation)) {
+        // Sequels and variations keep the exact same cast identities, rigs and looks;
+        // only their roles/fresh story situations may change.
+        const freshByName = new Map(characters.map(c => [String(c.name || '').toLowerCase(), c]));
+        const reused = baseCharacters.map((raw, i) => {
+          const fb = freshByName.get(String(raw.name || '').toLowerCase()) || characters[i] || {};
+          const out = {
+            id: str(raw.id, 48) || fb.id || `char-${i + 1}`,
+            name: str(raw.name, 44) || fb.name || `Character ${i + 1}`,
+            role: str(raw.role, 40) || fb.role || 'cast',
+            description: str(raw.description, 400) || fb.description || '',
+            personality: str(raw.personality, 300) || fb.personality || '',
+            appearance: str(raw.appearance, 300) || fb.appearance || '',
+            emotion: EMOTIONS.includes(raw.emotion) ? raw.emotion : (EMOTIONS.includes(fb.emotion) ? fb.emotion : 'neutral'),
+          };
+          if (isObject(raw.rig)) out.rig = clone(raw.rig);
+          else if (isObject(fb.rig)) out.rig = clone(fb.rig);
+          for (const key of ['actorId', 'card', 'appearanceNotes', 'characterId']) if (raw[key] !== undefined) out[key] = clone(raw[key]);
+          return out;
+        }).filter(c => c.name);
+        if (reused.length) characters = reused;
+      }
       const castMod = await CAST();
       if (typeof castMod?.resolveCast === 'function') {
         try {
@@ -3049,6 +3072,7 @@ export function createCreativeDirector(deps = {}) {
       if (project.creative?.concept?.title || arr(project.stages).some(s => s.status === 'succeeded')) return 'produce_resume';
       return 'produce';
     }
+    if (/\b(sequel|continuation|next episode|new episode|another episode|follow[- ]?up episode)\b/i.test(lower)) return 'sequel';
     const question = isQuestionBuiltin(text);
     if (question && !/\b(change|rewrite|replace|make|remove|add|cut|shorten|shorter|funnier|faster|slower|turn|fix|improve|redo|undo)\b/i.test(text)) return 'chat';
     const intent = detectRevisionIntentBuiltin(text);
@@ -3149,6 +3173,41 @@ export function createCreativeDirector(deps = {}) {
     return { station: { id: station.id, name: station.name, playlist, scheduled: action === 'add' && playlist.includes(project.episodeId) }, revision: next?.revision ?? null };
   }
 
+  async function createSequelProject(project, text, selection = {}) {
+    const baseCharacters = arr(project.creative?.characters);
+    const prev = project.creative?.concept || {};
+    const prevTitle = prev.title || project.episode?.title || project.title || 'Previous episode';
+    const chars = baseCharacters.map(c => `${c.name} (${c.role || 'cast'})`).join(', ');
+    const lastScenes = arr(project.creative?.screenplay?.scenes).slice(-1);
+    const endingLines = lastScenes.flatMap(sc => arr(sc.lines)).slice(-4).map(l => String(l.text || '').trim()).filter(Boolean).join(' / ');
+    const raw = [
+      `Sequel to “${prevTitle}” using the same characters and universe.`,
+      text,
+      `Continuity: same cast — ${chars || 'the original cast'}. Previous episode: ${str(prev.logline || prev.premise || '', 600)}`,
+      endingLines ? `Where it left off: ${endingLines}` : '',
+      'The new story must deal with the consequences of the previous episode while standing on its own.',
+      project.brief?.raw ? `Original brief: ${project.brief.raw}` : '',
+    ].filter(Boolean).join('\n').slice(0, 4000);
+    const copyId = store.newId();
+    const now = nowMs();
+    const mode = project.mode || 'quick';
+    const copy = normalizeProject({
+      version: CONVERSATION_VERSION, id: copyId,
+      title: `${prevTitle} — Sequel`.slice(0, 120), mode, status: 'idle', createdAt: now, updatedAt: now,
+      brief: { raw, structured: normalizeStructured(undefined, raw) },
+      provider: clone(project.provider), checkpoints: normalizeCheckpoints(mode), creative: { ...emptyCreative(), characters: clone(baseCharacters) },
+      stages: normalizeStages(), usage: normalizeUsage(), conversationSummary: `Sequel to “${prevTitle}” with the same cast and continuity.`,
+      decisions: { sequelOf: project.id, previousEpisodeId: project.episodeId || null },
+    });
+    store.create(copy);
+    appendActivity(copy, { type: 'project', status: 'created', message: `Sequel project created from “${prevTitle}” — same characters and continuity · ${mode === 'quick' ? 'Quick Create' : mode === 'collaborative' ? 'Collaborative' : 'Full Control'} mode` });
+    addMessage(copy, { role: 'system', text: `Continuing with a new episode using the same characters and universe as “${prevTitle}”.`, selection: {} });
+    addMessage(copy, { role: 'user', text, selection });
+    store.save(copy);
+    const ctx = startJob(copy, 'produce', { variation: true, baseCharacters: clone(baseCharacters), variationOf: project.id, sequel: true, previousEpisodeId: project.episodeId || null, sourceBrief: project.brief?.raw || '' }, null);
+    return { project: copy, job: ctx.job };
+  }
+
   async function handleUserMessage(project, body = {}) {
     if (activeRun(project.id) && project.status === 'running' && false) throw errorWith(409, 'job_running', '');
     const text = str(body.text, 4000);
@@ -3226,6 +3285,10 @@ export function createCreativeDirector(deps = {}) {
     if (intent === 'chat') {
       const ctx = startJob(project, 'chat', {}, { text, selection });
       return { project, job: ctx.job, message, turnId, kind: 'chat' };
+    }
+    if (intent === 'sequel') {
+      const seq = await createSequelProject(project, text, selection);
+      return { project: seq.project, job: seq.job, message: seq.project.messages.at(-1) || message, turnId, kind: 'sequel', sourceProjectId: project.id };
     }
     if (intent === 'produce' || intent === 'produce_resume') {
       if (intent === 'produce') {
