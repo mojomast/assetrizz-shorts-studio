@@ -16,6 +16,7 @@ import {
   projectSummary, creativeSummary, formatDuration, providerStatusLabel, ENDPOINTS,
 } from '../lib/conversation-contract.mjs';
 import { createConversationStore } from './conversation-store.mjs';
+import { editSceneCast } from '../lib/scene-cast.mjs';
 import { episode as validateNetworkEpisode } from '../lib/network.mjs';
 import {
   resolveModel, providerReady, defaultModelId, publicModels, publicProviders,
@@ -2303,7 +2304,8 @@ export function createCreativeDirector(deps = {}) {
         try {
           let catalog = null;
           if (deps.assets && typeof deps.assets.catalogWithAvailability === 'function') catalog = await deps.assets.catalogWithAvailability();
-          const resolved = await castMod.resolveCast(characters, { catalog, existingCharacters: input.existingCharacters || [], seed: variationSeed });
+          const allowCustomLooks = (await getSettings())?.allowCustomLooks === true;
+          const resolved = await castMod.resolveCast(characters, { catalog, allowCustomLooks, existingCharacters: input.existingCharacters || [], seed: variationSeed });
           if (Array.isArray(resolved) && resolved.length) characters = characters.map((c, i) => ({ ...c, ...(isObject(resolved[i]) ? resolved[i] : {}) }));
         } catch (error) {
           if (isAbortError(error)) throw error;
@@ -3089,7 +3091,8 @@ export function createCreativeDirector(deps = {}) {
             if (p && p.rig) delete copy.rig;
             return copy;
           });
-          const resolved = await castMod.resolveCast(inputs, { catalog, existingCharacters: beforeChars, seed: `${project.id}|${summary}|${text}` });
+          const allowCustomLooks = (await getSettings())?.allowCustomLooks === true;
+          const resolved = await castMod.resolveCast(inputs, { catalog, allowCustomLooks, existingCharacters: beforeChars, seed: `${project.id}|${summary}|${text}` });
           if (Array.isArray(resolved)) {
             for (const r of resolved) {
               const idx = list.findIndex(c => c.id === r.id || c.name === r.name);
@@ -3107,7 +3110,7 @@ export function createCreativeDirector(deps = {}) {
                     const input = inputs.find(i => i.id === r.id || i.name === r.name) || r;
                     const used = new Map([...otherBases, oldBase].filter(Boolean).map(b => [b, 1]));
                     const alt = castMod.selectCastRig({ ...input, rig: null }, catalog, {
-                      usedBase: used, usedClothing: new Set(), usedAccessories: new Set(),
+                      allowCustomLooks, usedBase: used, usedClothing: new Set(), usedAccessories: new Set(),
                       seed: `${project.id}|alt|${text}`, index: idx, varyFlip: false,
                     });
                     if (alt && alt.base && alt.base !== oldBase && !otherBases.has(alt.base)) found = alt;
@@ -3122,7 +3125,7 @@ export function createCreativeDirector(deps = {}) {
                     if (rigChar && typeof castMod.selectCastRig === 'function') {
                       const input = inputs.find(i => i.id === r.id || i.name === r.name) || r;
                       const alt = castMod.selectCastRig({ ...input, rig: null }, { ...catalog, characters: [rigChar] }, {
-                        usedBase: new Map(), usedClothing: new Set(), usedAccessories: new Set(),
+                        allowCustomLooks, usedBase: new Map(), usedClothing: new Set(), usedAccessories: new Set(),
                         seed: `${project.id}|alt|${text}`, index: idx, varyFlip: false,
                       });
                       if (alt && alt.base === oldBase) styled = alt;
@@ -4053,6 +4056,40 @@ export function createCreativeDirector(deps = {}) {
           return reply(200, { ok: true, deleted: project.id });
         }
         return methodNotAllowed(res, ['GET', 'PATCH', 'DELETE']);
+      }
+      if (rest === 'scene-cast' && method === 'POST') {
+        if (!isObject(body)) return reply(400, {error:'Expected a cast edit.'});
+        const catalog = body.base !== undefined ? await deps.assets?.catalogWithAvailability?.() : null;
+        // Re-read after catalog I/O. No asynchronous gap between CAS and commit.
+        const current = getProjectOr404(id);
+        if (activeRun(id) || !current.episode || current.status !== 'completed') return reply(409, {error:'Finish production before editing the cast.'});
+        const network = getNetwork();
+        const latest = network.episodes.find(e=>e.id===current.episodeId);
+        if (body.episodeRevision !== current.episodeRevision || !deepEqual(latest,current.episode)) return reply(409,{error:'The episode has newer edits. Reload Create before editing the cast.'});
+        const edit = editSceneCast(current,body,catalog);
+        let episode;
+        try { episode = validateNetworkEpisode(edit.episode); }
+        catch (error) { return reply(422,{error:error.message}); }
+        const locks = arr(current.protected?.episodeTracks).concat(arr(getLocks?.()).filter(l=>l.kind==='episode' && l.id===current.episodeId).map(l=>l.track));
+        if (locks.some(k=>k==='all' || !deepEqual(episodeTrackValue(latest,k),episodeTrackValue(episode,k)))) return reply(409,{error:'This edit would change a locked track.'});
+        const next = changeNetwork({revision:network.revision,operations:[{type:'episode.save',episode}]}, ['edit','editorial'],'creative-director');
+        current.episode = episode;
+        current.episodeRevision = next.revision;
+        current.creative = edit.creative;
+        current.preview = {renderId:null,status:null,url:null};
+        current.storyboard = {...current.storyboard,revision:-1};
+        current.versions.splice(current.versionIndex+1);
+        pushVersion(current,{label:edit.label,episode,creative:current.creative,reason:'manual-sync'});
+        appendActivity(current,{type:'artifact',status:'done',message:edit.label});
+        persist(current);
+        return reply(200,{project:current,actorId:edit.actorId,message:edit.label});
+      }
+      if (rest === 'messages/clear' && method === 'POST') {
+        if (activeRun(id)) return reply(409,{error:'Wait for the Director to finish or stop the job before clearing chat.'});
+        if (body?.lastMessageId !== (project.messages.at(-1)?.id ?? null)) return reply(409,{error:'New messages arrived. Reload before clearing chat.'});
+        project.messages = [];
+        persist(project);
+        return reply(200,project);
       }
       if (rest === 'messages' && method === 'POST') {
         if (!isObject(body)) return reply(400, { error: 'Expected a JSON object', code: 'invalid_body' });

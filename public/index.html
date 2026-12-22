@@ -48,7 +48,10 @@
 </header>
 <div class="studio">
   <aside class="chatpane" id="chatPane" aria-label="Director chat">
-    <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span><button id="closeChat" class="drawerClose" type="button" aria-label="Close Director chat">✕</button></div>
+    <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span>
+      <button id="clearChat" type="button" class="small" disabled>Clear chat</button>
+      <button id="closeChat" class="drawerClose" type="button" aria-label="Close Director chat">✕</button>
+    </div>
     <div id="stageContext" class="stageContext muted small">Stage context loads with the project.</div>
     <div id="messages" class="messages"></div>
     <div id="directorChips" class="directorChips"></div>
@@ -110,15 +113,16 @@
       <div id="castList" class="placedCast"></div>
     </section>
     <section id="tab-assets" class="tabpane hidden" role="tabpanel" aria-labelledby="tabbtn-assets" tabindex="0" hidden>
+      <label><input type="checkbox" id="customLooks"> Advanced custom looks</label>
       <div class="row">
-        <input id="propQ" placeholder="Search props, backdrops, accessories, clothing…" aria-label="Search props, backdrops, accessories and clothing">
+        <input id="propQ" placeholder="Search props and backdrops…" aria-label="Search assets">
         <button id="propSearch" type="button">Search</button>
       </div>
       <div id="propPills" class="pills" role="group" aria-label="Asset kinds">
         <button data-kind="props" class="active" type="button" aria-pressed="true">Props</button>
         <button data-kind="backdrops" type="button" aria-pressed="false">Backdrops</button>
-        <button data-kind="accessories" type="button" aria-pressed="false">Accessories</button>
-        <button data-kind="clothing" type="button" aria-pressed="false">Clothing</button>
+        <button data-kind="accessories" type="button" aria-pressed="false" hidden>Accessories</button>
+        <button data-kind="clothing" type="button" aria-pressed="false" hidden>Clothing</button>
       </div>
       <div id="propGrid" class="assetGrid"></div>
       <div id="assetGrid" class="hidden"></div>
@@ -127,6 +131,7 @@
       <button id="assetSearch" class="hidden" type="button">Search</button>
     </section>
     <section id="tab-inspect" class="tabpane hidden" role="tabpanel" aria-labelledby="tabbtn-inspect" tabindex="0" hidden>
+      <label><input type="checkbox" id="inspectLooks"> Advanced custom looks</label>
       <div id="actorInspector" class="inspector"></div>
       <hr class="split">
       <div id="inspector" class="inspector muted">Select a beat or actor.</div>

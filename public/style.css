@@ -40,6 +40,8 @@ button.primary { background: var(--accent); color: #1a1400; border-color: var(--
 .rightpane { border-left: 1px solid var(--line); }
 .paneHead { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-weight: 650; }
 .drawerClose { display: none; padding: 3px 8px; line-height: 1.1; }
+.chatpane .paneHead { flex-wrap: wrap; }
+#clearChat { margin-left: auto; white-space: nowrap; }
 .rightHead { display: none; justify-content: space-between; }
 .messages { flex: 1; overflow: auto; padding: 12px; }
 .msg { margin: 0 0 10px; }

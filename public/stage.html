@@ -61,6 +61,9 @@
           <label>Name<input id="name" maxlength="48"></label>
           <div id="actor">
             <label>Rig base<input id="rig" list="rigs" placeholder="Default · enter ID"></label><datalist id="rigs"></datalist>
+            <label class="check"><input type="checkbox" id="customLooks"> Advanced custom looks</label>
+            <small>Enable to keep mods when changing the rig base.</small>
+            <button id="clearMods" hidden>Clear mods</button>
             <label>Animation on this line<select id="clip"></select></label>
             <label class="check"><input type="checkbox" id="visible"> Visible in episode</label>
             <button id="place"></button>

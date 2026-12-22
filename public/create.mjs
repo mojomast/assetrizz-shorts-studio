@@ -1402,6 +1402,9 @@ function renderPreviewMeta() {
   $('previewSub').textContent = bits.join(' · ');
 }
 function renderAll() {
+  $('sceneCastBtn').hidden = !state.project?.episode?.stage?.actors?.length;
+  $('sceneCastBtn').disabled = isJobActive() || state.project?.status !== 'completed';
+  $('clearDirectorChat').disabled = isJobActive() || state.sending;
   renderHeader(); renderMode(); renderBanner(); renderModelSummary();
   renderMessages(); renderContext(); renderCheckpoint(); renderComposerState();
   renderPreviewMeta(); renderStoryboard(); renderTimeline(); renderSceneDetail(); renderCast();
@@ -1509,6 +1512,8 @@ async function newProject() {
   try {
     await createProject();
     $('composerInput').focus();
+    $('composerInput').value = '';
+    $('composerInput').dispatchEvent(new Event('input'));
     toast('New project ready — describe your episode.');
   } catch (err) { toast(`Could not create a project: ${err.message}`, true); }
 }
@@ -1848,6 +1853,37 @@ function bindEvents() {
   $('renderPreviewBtn').addEventListener('click', () => requestRender('preview'));
   $('renderFinalBtn').addEventListener('click', () => requestRender('export'));
   $('scheduleAddBtn').addEventListener('click', addToSchedule);
+  $('clearDirectorChat').addEventListener('click', async () => {
+    const project = state.project;
+    if (isJobActive() || state.sending) return;
+    if (!confirm('Clear this conversation and draft message? The episode, brief and saved versions will stay.')) return;
+    try {
+      if (project?.messages?.length) {
+        const updated = await api(projectPath('/messages/clear'), {method:'POST',body:{lastMessageId:project.messages.at(-1).id}});
+        if (state.project?.id !== project.id) return;
+        applyProject(updated);
+      }
+      state.context = []; state.optimistic = null;
+      $('composerInput').value = '';
+      $('composerInput').dispatchEvent(new Event('input'));
+      renderAll(); $('composerInput').focus();
+      toast('Chat cleared.');
+    } catch (error) { toast(error.message,true); }
+  });
+  $('sceneCastBtn').addEventListener('click', async () => {
+    setPlaying(false);
+    const {openSceneCast} = await import('./scene-cast.mjs');
+    openSceneCast({project:state.project,sceneId:state.selectedSceneId,api,
+      onSelect(id) { selectScene(id,{jump:true}); },
+      onSave(result,sceneId) {
+        state.preferCanvas = true; state.videoRenderId = null;
+        applyProject(result.project);
+        selectScene(sceneId,{jump:true});
+        window.RizzShell?.setContext({selectedActors:[result.actorId]});
+        window.RizzShell?.setSaveState('saved','Cast saved');
+      }
+    });
+  });
   for (const id of ['captionsLink', 'packageLink', 'publishLink', 'advancedEditorLink']) $(id).addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
   window.addEventListener('rz:urlchange', e => {
     const ctx = e.detail?.context;

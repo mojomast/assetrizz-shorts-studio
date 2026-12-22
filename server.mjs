@@ -78,6 +78,7 @@ const DEFAULT_SETTINGS = {
   model: "opencode-go:deepseek-v4.1-flash",
   temperature: 0.7,
   maxTokens: 4096,
+  allowCustomLooks: false,
   providerKeys: {},
   providerBaseUrls: {},
   customEndpoints: [],
@@ -188,6 +189,19 @@ const newId = () => Date.now().toString(36) + crypto.randomBytes(3).toString("he
 
 async function loadSession(id) { return safeId(id) ? readJson(path.join(SESSIONS, id + ".json"), null) : null; }
 async function saveSession(s) { s.updated = new Date().toISOString(); await writeJson(path.join(SESSIONS, s.id + ".json"), s); }
+// Keep the lock through the final stream save, even if the browser disconnects.
+const sessionWriters = new Set();
+async function withSessionWrite(id, res, write) {
+  if (sessionWriters.has(id)) return send(res, 409, { error: "Director chat is busy. Try again when it finishes." });
+  sessionWriters.add(id);
+  try {
+    const sess = await loadSession(id);
+    if (!sess) return send(res, 404, { error: "no such session" });
+    return await write(sess);
+  } finally {
+    sessionWriters.delete(id);
+  }
+}
 async function listSessions() {
   const out = [];
   for (const f of await fsp.readdir(SESSIONS)) {
@@ -567,11 +581,13 @@ async function handle(req, res, viewer = false) {
     return send(res, 200, sess);
   }
   if ((m = p.match(/^\/api\/sessions\/([A-Za-z0-9_-]+)$/))) {
-    const sess = await loadSession(m[1]);
-    if (!sess) return send(res, 404, { error: "no such session" });
-    if (method === "GET") return send(res, 200, sess);
-    if (method === "PATCH") {
-      const b = await readBody(req);
+    if (method === "GET") {
+      const sess = await loadSession(m[1]);
+      return sess ? send(res, 200, sess) : send(res, 404, { error: "no such session" });
+    }
+    const b = method === "PATCH" ? await readBody(req) : null;
+    if (method === "PATCH" || method === "DELETE") return withSessionWrite(m[1], res, async (sess) => {
+      if (method === "DELETE") { await fsp.unlink(path.join(SESSIONS, sess.id + ".json")); return send(res, 200, { ok: true }); }
       if (typeof b.title === "string") sess.title = b.title.slice(0, 120);
       if (b.model) {
         const catalog = await currentCatalog();
@@ -581,17 +597,20 @@ async function handle(req, res, viewer = false) {
       if (b.projectId && safeId(b.projectId)) sess.projectId = b.projectId;
       await saveSession(sess);
       return send(res, 200, sess);
-    }
-    if (method === "DELETE") { await fsp.unlink(path.join(SESSIONS, sess.id + ".json")); return send(res, 200, { ok: true }); }
+    });
   }
   if ((m = p.match(/^\/api\/sessions\/([A-Za-z0-9_-]+)\/truncate$/)) && method === "POST") {
-    const sess = await loadSession(m[1]);
-    if (!sess) return send(res, 404, { error: "no such session" });
     const b = await readBody(req);
-    const keep = Math.max(0, Math.min(sess.messages.length, Number(b.keep ?? sess.messages.length)));
-    sess.messages = sess.messages.slice(0, keep);
-    await saveSession(sess);
-    return send(res, 200, sess);
+    return withSessionWrite(m[1], res, async (sess) => {
+      const keep = Number(b.keep ?? sess.messages.length);
+      if (b.expectedUpdated !== undefined && sess.updated !== b.expectedUpdated) return send(res, 409, {error:'This chat has newer messages. Reload before clearing it.'});
+      if (!Number.isSafeInteger(keep) || keep < 0) return send(res, 400, { error: "Invalid message count" });
+      if (!keep || keep < sess.messages.length) delete sess.lastPrompt;
+      if (!keep) sess.title = "New chat";
+      sess.messages = sess.messages.slice(0, keep);
+      await saveSession(sess);
+      return send(res, 200, sess);
+    });
   }
   if ((m = p.match(/^\/api\/sessions\/([A-Za-z0-9_-]+)\/prompt$/)) && method === "GET") {
     const sess = await loadSession(m[1]);
@@ -736,8 +755,9 @@ async function handle(req, res, viewer = false) {
   // chat
   if (p === "/api/chat" && method === "POST") {
     const b = await readBody(req);
-    const sess = await loadSession(b.sessionId);
-    if (!sess) return send(res, 404, { error: "no such session" });
+    return withSessionWrite(b.sessionId, res, (sess) => streamChat(sess, b));
+  }
+  async function streamChat(sess, b) {
     const settings = await getSettings();
     const catalog = await currentCatalog(settings);
     const model = resolveModel(catalog, b.model, "") || resolveModel(catalog, sess.model, "") || resolveModel(catalog, settings.model, "");

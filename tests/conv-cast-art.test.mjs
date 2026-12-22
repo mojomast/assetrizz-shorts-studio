@@ -69,6 +69,48 @@ function libraryItem(library, id, version) {
 // ---------------------------------------------------------------------------
 // Casting
 // ---------------------------------------------------------------------------
+const sampleCatalog = {
+  characters: [{id: 'host', name: 'Host', group: 'human'}, {id: 'bot', name: 'Bot', group: 'robot'}],
+  clothing: [{id: 'suit', name: 'Suit', slot: 'outfit'}],
+  accessories: [{id: 'coffee', name: 'Coffee', slot: 'hand'}]
+};
+const brief = {id: 'sam', name: 'Sam', appearance: 'formal suit with coffee'};
+const layers = {parts: {hair: 'bob'}, clothing: {outfit: 'suit'}, accessories: {hand: {id: 'coffee'}}};
+
+test('initial casting and alternate picks use stock looks unless explicitly enabled', () => {
+  const stock = {base: 'host', fullBody: true};
+  assert.deepEqual(selectCastRig(brief, sampleCatalog, {varyFlip: false}), stock);
+  const [actor] = resolveCast([brief], {catalog: sampleCatalog});
+  assert.deepEqual({...actor.rig, flip: false}, {...stock, flip: false});
+  assert.deepEqual(actor.card.wardrobe, []);
+  assert.deepEqual(actor.card.accessories, []);
+  const [custom] = resolveCast([brief], {catalog: sampleCatalog, allowCustomLooks: true});
+  assert.deepEqual(custom.rig.clothing, layers.clothing);
+  assert.deepEqual(custom.rig.accessories, layers.accessories);
+});
+
+test('explicit base and staging survive while model layers require opt-in', () => {
+  const stock = {base: 'bot', fullBody: false, flip: true, scale: 1.1};
+  const input = {...brief, ...layers, rig: {...stock, ...layers}};
+  const [actor] = resolveCast([input], {catalog: sampleCatalog});
+  assert.deepEqual(actor.rig, stock);
+  for (const field of Object.keys(layers)) assert.ok(!Object.hasOwn(actor, field));
+  const [custom] = resolveCast([input], {catalog: sampleCatalog, allowCustomLooks: true});
+  assert.deepEqual(custom.rig, {...stock, ...layers});
+});
+
+test('only unchanged saved looks retain manual layers during stock recasting', () => {
+  const saved = {...brief, rig: {base: 'host', fullBody: true, ...layers}};
+  const options = {catalog: sampleCatalog, existingCharacters: [saved]};
+  for (const input of [brief, saved, {...brief, rig: {base: 'host', parts: {hair: 'other'}}}]) {
+    assert.deepEqual(resolveCast([input], options)[0].rig, saved.rig);
+  }
+  const [changed] = resolveCast([{...brief, appearance: 'tall barista with coffee'}], options);
+  assert.deepEqual({...changed.rig, flip: false}, {base: 'host', fullBody: true, scale: 1.06, flip: false});
+  const [switched] = resolveCast([{...brief, rig: {...saved.rig, base: 'bot'}}], options);
+  assert.deepEqual(switched.rig, {base: 'bot', fullBody: true});
+});
+
 test('casting picks distinct available rigs, preserves identity and falls back safely', async t => {
   if (!REAL_RIGS) { t.skip('local real-rigs snapshot not found (set ASSETRIZZ_ROOT=data/real-rigs)'); return; }
   const assets = createAssetService({cacheDir: path.join(tmpDir('conv-assets-'), 'cache'), root: REAL_RIGS});
@@ -83,7 +125,7 @@ test('casting picks distinct available rigs, preserves identity and falls back s
     {id: 'ada', name: 'Prof. Ada', role: 'Librarian', description: 'older scholarly librarian'},
     {id: 'vex', name: 'Vex', role: 'Alien Envoy', description: 'single-eyed alien visitor from a distant moon'}
   ];
-  const cast = resolveCast(characters, {catalog, seed: 'cast-a'});
+  const cast = resolveCast(characters, {catalog, seed: 'cast-a', allowCustomLooks: true});
   assert.equal(cast.length, 4);
   const bases = cast.map(c => c.rig?.base);
   assert.ok(bases.every(Boolean), 'every character should get an available rig');
@@ -127,7 +169,7 @@ test('casting picks distinct available rigs, preserves identity and falls back s
   }
   // A larger cast stays distinct where rigs exist, then reuses bases with different layers.
   const crowd = Array.from({length: 7}, (_, i) => ({id: `guest-${i + 1}`, name: `Guest ${i + 1}`, role: i === 0 ? 'Captain' : 'Reporter', description: i === 0 ? 'retro 1970s spaceship captain' : `reporter number ${i + 1} with a phone`}));
-  const crowdCast = resolveCast(crowd, {catalog, seed: 'crowd'});
+  const crowdCast = resolveCast(crowd, {catalog, seed: 'crowd', allowCustomLooks: true});
   assert.ok(crowdCast.every(c => c.rig && availableIds.has(c.rig.base)));
   // Regular guests stay on human rigs; the first pass uses every available human rig.
   const humanPool = available.filter(c => c.group === 'human');
@@ -163,10 +205,10 @@ test('appearance descriptors update wardrobe/rig while keeping character identit
   const assets = createAssetService({cacheDir: path.join(tmpDir('conv-assets-'), 'cache'), root: REAL_RIGS});
   const catalog = await assets.catalogWithAvailability();
   const original = [{id: 'victor', name: 'Victor Hale', role: 'Villain', actorId: 'victor', description: 'tall intimidating villain', personality: 'sarcastic and cunning'}];
-  const first = resolveCast(original, {catalog, seed: 'rev-1'});
+  const first = resolveCast(original, {catalog, seed: 'rev-1', allowCustomLooks: true});
   assert.ok(first[0].rig);
   // Revision: older, more intimidating, formal outfit; personality preserved.
-  const revised = resolveCast([{...original[0], description: 'older, more intimidating, formal outfit'}], {catalog, existingCharacters: first, seed: 'rev-2'});
+  const revised = resolveCast([{...original[0], description: 'older, more intimidating, formal outfit'}], {catalog, existingCharacters: first, seed: 'rev-2', allowCustomLooks: true});
   assert.equal(revised[0].id, 'victor');
   assert.equal(revised[0].actorId, 'victor');
   assert.equal(revised[0].name, 'Victor Hale');

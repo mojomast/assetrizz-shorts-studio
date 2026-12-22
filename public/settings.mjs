@@ -850,6 +850,7 @@ function renderDirectorServer() {
   const maxTokens = Number.isFinite(Number(s.maxTokens)) ? Number(s.maxTokens) : 4096;
   $('serverTemperature').value = String(temp);
   $('serverMaxTokens').value = String(maxTokens);
+  $('allowCustomLooks').checked = s.allowCustomLooks === true;
 }
 
 async function handleDirectorServerSave(event) {
@@ -871,7 +872,7 @@ async function handleDirectorServerSave(event) {
   setFeedback('directorServerFeedback', 'Saving server parameters…', '');
   setShellSave('saving', 'Saving Director parameters…');
   try {
-    await api('/api/settings', { method: 'PUT', body: { temperature, maxTokens } });
+    await api('/api/settings', { method: 'PUT', body: { temperature, maxTokens, allowCustomLooks: $('allowCustomLooks').checked } });
     await reloadCatalog();
     renderDirectorServer();
     setFeedback('directorServerFeedback', `Saved. Server defaults are temperature ${state.settings?.temperature ?? temperature} and ${state.settings?.maxTokens ?? maxTokens} max tokens per call.`, 'success');
