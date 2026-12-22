@@ -1,0 +1,8 @@
+{
+  "id": "screen-fx",
+  "name": "Screen FX",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "Letterbox, vignette, tint, spotlight, speed lines, flash, grain."
+}

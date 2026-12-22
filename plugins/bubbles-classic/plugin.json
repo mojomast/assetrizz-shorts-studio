@@ -1,0 +1,8 @@
+{
+  "id": "bubbles-classic",
+  "name": "Classic dialog bubbles",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "Speech, thought, shout, whisper, narration, JRPG box, caption, off-screen."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "assetrizz-rigs",
+  "name": "AssetRizz riggable characters",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "server": "server.mjs",
+  "description": "1,932 riggable characters, 580 accessories, 359 clothing packs."
+}

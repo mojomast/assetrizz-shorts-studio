@@ -1,0 +1,88 @@
+{
+  "schema": "assetrizz-short/1",
+  "id": "demo_lantern",
+  "title": "Night Shift Lantern",
+  "stage": { "aspect": "9:16", "width": 1080, "height": 1920, "fps": 30, "background": "#070914", "letterbox": false },
+  "cast": {
+    "fae": {
+      "kind": "rig",
+      "source": "assetrizz-rigs",
+      "base": "rigchar_2301_plussize_fantasy_fae",
+      "label": "Lumen",
+      "accessories": {
+        "head_top": "nonhuman_starry_midnight_wizard_hat_head_top",
+        "right_hand_prop": "camping_lantern_right_hand_prop"
+      }
+    },
+    "bot": {
+      "kind": "rig",
+      "source": "assetrizz-rigs",
+      "base": "rigchar_2001_tall_robot_service_butler",
+      "label": "Butler-9"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s_night",
+      "name": "Night town",
+      "background": {
+        "layers": [
+          { "id": "n_sky", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_sky_sky" }, "parallax": 0.06 },
+          { "id": "n_far", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_far_far" }, "parallax": 0.28 },
+          { "id": "n_mid", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_mid_mid" }, "parallax": 0.55 },
+          { "id": "n_near", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/night_town_near_near" }, "parallax": 1.0 }
+        ]
+      },
+      "actors": [
+        { "id": "a_fae", "cast": "fae", "x": 360, "y": 1680, "scale": 0.58, "z": 12 },
+        { "id": "a_bot", "cast": "bot", "x": 760, "y": 1700, "scale": 0.56, "z": 11, "flip": true }
+      ],
+      "props": [
+        { "id": "p_lantern", "slug": "cel_shaded_anime/props/object/hanging_lantern_lit", "x": 540, "y": 620, "scale": 0.45, "z": 6 }
+      ],
+      "transitionIn": { "type": "fade_from_black", "duration": 0.9 },
+      "beats": [
+        {
+          "id": "nb1",
+          "duration": 4.0,
+          "actions": [
+            { "id": "nm_walk", "type": "motion", "target": "a_fae", "clip": "walk", "to": [480, 1680], "start": 0, "duration": 2.0 },
+            { "id": "nc_follow", "type": "camera", "move": "follow", "target": "a_fae", "to": { "zoom": 1.05 }, "start": 0, "duration": 4.0 },
+            { "id": "nd1", "type": "dialogue", "speaker": "a_fae", "text": "If this lantern goes out, the whole street forgets its name.", "bubble": "speech", "start": 2.0, "fx": ["typewriter"] },
+            { "id": "nf_spot", "type": "fx", "fx": "spotlight", "params": { "target": "a_fae" }, "start": 0, "duration": 4.0 }
+          ]
+        },
+        {
+          "id": "nb2",
+          "duration": 3.6,
+          "actions": [
+            { "id": "nc_close", "type": "camera", "shot": "close", "target": "a_bot", "move": "static", "start": 0, "duration": 3.6 },
+            { "id": "nd2", "type": "dialogue", "speaker": "a_bot", "text": "Then we do not let it go out.", "bubble": "jrpg", "start": 0.3, "fx": ["typewriter"] },
+            { "id": "nm_bot", "type": "motion", "target": "a_bot", "clip": "speaking", "start": 0.3, "duration": 2.8 }
+          ]
+        },
+        {
+          "id": "nb3",
+          "duration": 3.8,
+          "actions": [
+            { "id": "nc_push", "type": "camera", "move": "push_in", "to": { "x": 540, "y": 1100, "zoom": 1.25 }, "start": 0, "duration": 1.5 },
+            { "id": "nd3", "type": "dialogue", "speaker": "a_fae", "text": "Hold it higher. {color=#ffd27a}Higher.{/color}", "bubble": "shout", "start": 0.4, "fx": ["typewriter"] },
+            { "id": "nf_flash", "type": "fx", "fx": "flash", "start": 0.2, "duration": 0.3 },
+            { "id": "nc_shake", "type": "camera", "move": "shake", "trauma": 0.55, "start": 0.2, "duration": 0.7 }
+          ]
+        },
+        {
+          "id": "nb4",
+          "duration": 3.4,
+          "actions": [
+            { "id": "nd4", "type": "dialogue", "speaker": "a_bot", "text": "Night shift: complete. Please rate your butler.", "bubble": "neon", "start": 0.3, "fx": ["typewriter"] },
+            { "id": "nf_vig", "type": "fx", "fx": "vignette", "params": { "strength": 0.5 }, "start": 0, "duration": 3.4 },
+            { "id": "nc_wide", "type": "camera", "move": "static", "to": { "x": 540, "y": 960, "zoom": 1 }, "start": 0, "duration": 1.2 }
+          ]
+        }
+      ]
+    }
+  ],
+  "audio": [],
+  "meta": { "revision": 1, "pluginsRequired": ["assetrizz-rigs", "example-neon"] }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "assetrizz-static",
+  "name": "AssetRizz static 2D assets",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "server": "server.mjs",
+  "description": "14,641 sprites, tiles, backgrounds, and VFX from the assetrizz repo."
+}

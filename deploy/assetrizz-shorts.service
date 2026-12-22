@@ -1,0 +1,28 @@
+[Unit]
+Description=AssetRizz Shorts Studio
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/your-user/assetrizz-shorts
+Environment=PORT=8795
+Environment=HOSTS=127.0.0.1
+Environment=DATA_DIR=/home/your-user/assetrizz-shorts/data
+# Environment=OPENAI_API_KEY=
+# Environment=ANTHROPIC_API_KEY=
+# Environment=XAI_API_KEY=
+# Environment=OPENROUTER_API_KEY=
+# Environment=GEMINI_API_KEY=
+# Environment=OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
+# Environment=OPENCODE_GO_NEW_KEY=
+# Environment=OPENCODE_GO_API_KEY=
+# Environment=OPENCODE_API_KEY=
+# Environment=CUSTOM_OPENAI_BASE_URL=
+# Environment=CUSTOM_OPENAI_API_KEY=
+# Environment=CUSTOM_OPENAI_MODEL=
+ExecStart=/usr/bin/node server.mjs
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

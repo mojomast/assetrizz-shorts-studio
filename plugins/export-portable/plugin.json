@@ -1,0 +1,8 @@
+{
+  "id": "export-portable",
+  "name": "Portable exports",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "Project JSON, standalone HTML player, and storyboard PNG contact sheet."
+}

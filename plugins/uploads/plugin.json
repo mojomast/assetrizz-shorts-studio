@@ -1,0 +1,8 @@
+{
+  "id": "uploads",
+  "name": "Project uploads",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "User images and audio stored in the project folder."
+}

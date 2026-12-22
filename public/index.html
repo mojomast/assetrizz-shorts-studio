@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AssetRizz Shorts Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">AssetRizz Shorts Studio</div>
+  <select id="demoPick" title="Built-in shorts">
+    <option value="demo_coffee">16:9 · The Last Pastry</option>
+    <option value="demo_lantern">9:16 · Night Shift Lantern</option>
+  </select>
+  <button id="playBtn" class="primary">Play</button>
+  <button id="undoBtn" title="Undo">Undo</button>
+  <button id="redoBtn" title="Redo">Redo</button>
+  <label class="modelpick">Model <select id="model"></select></label>
+  <label class="temppick">Temp <input id="temp" type="range" min="0" max="2" step="0.05" value="0.7"><span id="tempVal">0.70</span></label>
+  <span class="spacer"></span>
+  <div id="presence" class="presence"></div>
+  <button id="shareBtn">Share room</button>
+  <button id="exportBtn">Export</button>
+  <button id="settingsBtn">Settings</button>
+  <button id="inspectBtn">Inspect prompt</button>
+</header>
+<div class="studio">
+  <aside class="chatpane">
+    <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span></div>
+    <div id="messages" class="messages"></div>
+    <div id="errorBar" class="errorbar hidden"></div>
+    <form id="composer" class="composer">
+      <textarea id="input" rows="2" placeholder="Ask the director to stage, rewrite, or search assets…"></textarea>
+      <div class="composerBtns">
+        <button type="button" id="regen">Regen</button>
+        <button type="submit" class="primary">Send</button>
+        <button type="button" id="stop" class="hidden">Stop</button>
+      </div>
+    </form>
+  </aside>
+  <main class="stagepane">
+    <div class="stageWrap">
+      <canvas id="stage" width="1920" height="1080"></canvas>
+      <div id="stageStatus" class="stageStatus">Loading stage…</div>
+    </div>
+    <div class="transport">
+      <button id="toStart">⏮</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0">
+      <span id="timeLabel">0.00s</span>
+      <label class="chk"><input type="checkbox" id="safeArea"> Safe area</label>
+      <label class="chk"><input type="checkbox" id="followDirector"> Follow director</label>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </main>
+  <aside class="rightpane">
+    <div class="tabs" id="rightTabs">
+      <button data-tab="assets" class="active">Assets</button>
+      <button data-tab="inspect">Inspector</button>
+      <button data-tab="cast">Cast</button>
+      <button data-tab="director">Director</button>
+      <button data-tab="comments">Comments</button>
+      <button data-tab="history">History</button>
+    </div>
+    <section id="tab-assets" class="tabpane">
+      <div class="row">
+        <input id="assetQ" placeholder="Search characters, backgrounds, props…" value="forest">
+        <button id="assetSearch">Search</button>
+      </div>
+      <div class="row">
+        <select id="assetKind">
+          <option value="">All</option>
+          <option value="characters">Characters</option>
+          <option value="backgrounds">Backgrounds</option>
+          <option value="props">Props</option>
+          <option value="accessories">Accessories</option>
+        </select>
+      </div>
+      <div id="assetGrid" class="assetGrid"></div>
+    </section>
+    <section id="tab-inspect" class="tabpane hidden">
+      <div id="inspector" class="inspector muted">Select a beat or actor.</div>
+    </section>
+    <section id="tab-cast" class="tabpane hidden">
+      <div id="castList"></div>
+      <button id="randomCast">Random character</button>
+    </section>
+    <section id="tab-director" class="tabpane hidden">
+      <div class="tabs" id="fileTabs"></div>
+      <textarea id="editor" spellcheck="false"></textarea>
+      <div class="row"><button id="saveFile" class="primary">Save</button><label class="chk"><input type="checkbox" id="memoryWrite"> Memory writes</label></div>
+    </section>
+    <section id="tab-comments" class="tabpane hidden">
+      <div id="commentList"></div>
+      <div class="row"><input id="commentText" placeholder="Pin a note on this beat"><button id="addComment">Pin</button></div>
+    </section>
+    <section id="tab-history" class="tabpane hidden">
+      <div id="historyList" class="muted"></div>
+    </section>
+  </aside>
+</div>
+<div id="modal" class="modal hidden">
+  <div class="modalBox">
+    <div class="modalHead"><b id="modalTitle">Assembled prompt</b><span class="spacer"></span><button id="closeModal">✕</button></div>
+    <pre id="promptView"></pre>
+    <div id="exportBox" class="hidden exportBox">
+      <button data-export="webcodecs-video" class="primary">MP4 / WebM</button>
+      <button data-export="project-json">Project JSON</button>
+      <button data-export="html-player">HTML player</button>
+      <button data-export="storyboard">Storyboard PNG</button>
+      <div id="exportProgress" class="muted"></div>
+    </div>
+  </div>
+</div>
+<div id="settingsModal" class="modal hidden">
+  <div class="modalBox settingsBox">
+    <div class="modalHead"><b>Provider settings</b><span class="spacer"></span><button id="closeSettings">✕</button></div>
+    <div class="settingsBody">
+      <p class="muted small">Keys stay on the server. Saved values are shown only as a hint, never in full.</p>
+      <div id="providerStatus" class="providerStatus"></div>
+      <h3>Save a provider key</h3>
+      <div class="row">
+        <select id="providerKeyId"></select>
+        <input id="providerKeyValue" type="password" placeholder="Paste API key" autocomplete="off">
+        <button id="saveProviderKey" class="primary">Save key</button>
+      </div>
+      <h3>Custom OpenAI-compatible endpoints</h3>
+      <div id="customEndpointList"></div>
+      <div class="endpointForm">
+        <input id="epName" placeholder="Name">
+        <input id="epBase" placeholder="Base URL, e.g. https://llm.example/v1">
+        <input id="epModels" placeholder="Model IDs, comma-separated">
+        <input id="epKey" type="password" placeholder="Optional API key" autocomplete="off">
+        <input id="epHeaders" placeholder='Optional headers JSON, e.g. {"X-Title":"shorts"}'>
+        <div class="row">
+          <button id="saveEndpoint" class="primary">Add endpoint</button>
+          <button id="resetEndpoint">Clear form</button>
+        </div>
+      </div>
+      <div id="settingsMsg" class="muted small"></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

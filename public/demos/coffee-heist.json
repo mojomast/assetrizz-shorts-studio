@@ -1,0 +1,121 @@
+{
+  "schema": "assetrizz-short/1",
+  "id": "demo_coffee",
+  "title": "The Last Pastry",
+  "stage": { "aspect": "16:9", "width": 1920, "height": 1080, "fps": 30, "background": "#1a2418", "letterbox": false },
+  "cast": {
+    "mara": {
+      "kind": "rig",
+      "source": "assetrizz-rigs",
+      "base": "rigchar_001_average_workwear",
+      "label": "Mara",
+      "accessories": { "head_top": "brown_bowler_hat_head_top", "right_hand_prop": "camping_lantern_right_hand_prop" }
+    },
+    "dex": {
+      "kind": "rig",
+      "source": "assetrizz-rigs",
+      "base": "rigchar_002_athletic_tailored",
+      "label": "Dex",
+      "accessories": { "left_hand_prop": "acoustic_guitar_left_hand_prop" }
+    },
+    "jun": {
+      "kind": "rig",
+      "source": "assetrizz-rigs",
+      "base": "rigchar_004_petite_streetwear",
+      "label": "Jun",
+      "accessories": { "head_top": "party_cone_hat_head_top" }
+    }
+  },
+  "scenes": [
+    {
+      "id": "s_clearing",
+      "name": "Forest clearing",
+      "background": {
+        "layers": [
+          { "id": "bg_sky", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_sky_sky" }, "parallax": 0.08 },
+          { "id": "bg_far", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_far_far" }, "parallax": 0.3 },
+          { "id": "bg_mid", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_mid_mid" }, "parallax": 0.6 },
+          { "id": "bg_near", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_near_near" }, "parallax": 1.0 }
+        ]
+      },
+      "actors": [
+        { "id": "a_mara", "cast": "mara", "x": 420, "y": 1000, "scale": 0.40, "z": 12 },
+        { "id": "a_dex", "cast": "dex", "x": 1280, "y": 1000, "scale": 0.42, "z": 11, "flip": true }
+      ],
+      "props": [
+        { "id": "p_barrel", "slug": "cozy_cartoon/props/object/barrel_plain", "x": 960, "y": 980, "scale": 0.55, "z": 8 }
+      ],
+      "transitionIn": { "type": "fade_from_black", "duration": 0.8 },
+      "beats": [
+        {
+          "id": "b1",
+          "duration": 4.2,
+          "actions": [
+            { "id": "m_mara_in", "type": "motion", "target": "a_mara", "clip": "walk", "to": [700, 1000], "start": 0, "duration": 2.2, "ease": "easeInOutCubic" },
+            { "id": "c_wide", "type": "camera", "move": "static", "to": { "x": 960, "y": 540, "zoom": 1 }, "start": 0, "duration": 4.2 },
+            { "id": "d_mara1", "type": "dialogue", "speaker": "a_mara", "text": "Dex. Tell me you did **not** eat the last pastry.", "bubble": "speech", "start": 2.2, "fx": ["typewriter"] },
+            { "id": "f_vig", "type": "fx", "fx": "vignette", "params": { "strength": 0.35 }, "start": 0, "duration": 4.2 }
+          ]
+        },
+        {
+          "id": "b2",
+          "duration": 3.6,
+          "actions": [
+            { "id": "m_dex_wave", "type": "motion", "target": "a_dex", "clip": "wave", "start": 0, "duration": 2.6 },
+            { "id": "c_push", "type": "camera", "move": "push_in", "to": { "x": 1100, "y": 620, "zoom": 1.28 }, "start": 0, "duration": 1.4, "ease": "easeInOutCubic" },
+            { "id": "d_dex1", "type": "dialogue", "speaker": "a_dex", "text": "Define {shake}eat{/shake}. I was… *guarding* it.", "bubble": "speech", "start": 0.3, "fx": ["typewriter"] }
+          ]
+        },
+        {
+          "id": "b3",
+          "duration": 3.4,
+          "actions": [
+            { "id": "c_close", "type": "camera", "move": "static", "shot": "close", "target": "a_mara", "start": 0, "duration": 3.4 },
+            { "id": "d_mara2", "type": "dialogue", "speaker": "a_mara", "text": "Guarding it with your **mouth**?!", "bubble": "shout", "start": 0.2, "fx": ["typewriter"] },
+            { "id": "f_speed", "type": "fx", "fx": "speed_lines", "start": 0.2, "duration": 1.2 },
+            { "id": "c_shake", "type": "camera", "move": "shake", "trauma": 0.7, "start": 0.2, "duration": 0.8 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s_reveal",
+      "name": "The culprit",
+      "background": {
+        "layers": [
+          { "id": "bg2_sky", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_sky_sky" }, "parallax": 0.08 },
+          { "id": "bg2_far", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/scene/forest_clearing_wide" }, "parallax": 0.5 }
+        ]
+      },
+      "actors": [
+        { "id": "a_mara2", "cast": "mara", "x": 520, "y": 1000, "scale": 0.40, "z": 12 },
+        { "id": "a_dex2", "cast": "dex", "x": 900, "y": 1000, "scale": 0.42, "z": 11 },
+        { "id": "a_jun", "cast": "jun", "x": 1380, "y": 1000, "scale": 0.38, "z": 13, "flip": true }
+      ],
+      "props": [],
+      "transitionIn": { "type": "iris", "duration": 0.7 },
+      "beats": [
+        {
+          "id": "b4",
+          "duration": 4.0,
+          "actions": [
+            { "id": "m_jun_in", "type": "motion", "target": "a_jun", "clip": "walk", "to": [1180, 1000], "start": 0, "duration": 1.8 },
+            { "id": "c_med", "type": "camera", "move": "pan", "to": { "x": 1000, "y": 560, "zoom": 1.1 }, "start": 0, "duration": 1.6 },
+            { "id": "d_jun", "type": "dialogue", "speaker": "a_jun", "text": "Wow. You two argue like a {wave}married{/wave} documentary.", "bubble": "speech", "start": 1.8, "fx": ["typewriter"] }
+          ]
+        },
+        {
+          "id": "b5",
+          "duration": 3.8,
+          "actions": [
+            { "id": "c_dutch", "type": "camera", "move": "dutch", "to": { "x": 1180, "y": 620, "zoom": 1.35, "rotation": 0.08 }, "start": 0, "duration": 1.2 },
+            { "id": "d_jun2", "type": "dialogue", "speaker": "a_jun", "text": "Also I ate it. It was mid.", "bubble": "whisper", "start": 0.4, "fx": ["typewriter"] },
+            { "id": "d_narr", "type": "dialogue", "speaker": "a_mara2", "text": "The last pastry never stood a chance.", "bubble": "narration", "start": 2.0, "fx": ["typewriter"] }
+          ]
+        }
+      ]
+    }
+  ],
+  "audio": [],
+  "meta": { "revision": 1, "pluginsRequired": ["assetrizz-rigs", "bubbles-classic"] }
+}

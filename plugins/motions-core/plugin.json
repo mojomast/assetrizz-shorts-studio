@@ -1,0 +1,8 @@
+{
+  "id": "motions-core",
+  "name": "Character motions",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "Idle, walk, wave, speaking, typing, hop, bounce, squash."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "example-neon",
+  "name": "Example: neon bubble",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "server": "server.mjs",
+  "description": "Drop-in example: a neon speech bubble, a sparkle flash transition, and a matching agent action."
+}

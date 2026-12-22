@@ -1,0 +1,8 @@
+{
+  "id": "camera-core",
+  "name": "Camera rig",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "Static, pan, zoom, dolly, push-in, Dutch tilt, follow, shake."
+}

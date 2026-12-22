@@ -1,0 +1,8 @@
+{
+  "id": "transitions-core",
+  "name": "Core transitions",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "Cut, crossfade, wipe, iris, whip-pan, fades, comic panel split."
+}

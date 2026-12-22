@@ -1,0 +1,9 @@
+{
+  "id": "actions-core",
+  "name": "Core stage actions",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "server": "server.mjs",
+  "description": "Registers the v1 agent action catalog compiled into the director prompt."
+}

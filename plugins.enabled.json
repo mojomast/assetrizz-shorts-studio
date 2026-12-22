@@ -1,0 +1,22 @@
+{
+  "plugins": [
+    "assetrizz-rigs",
+    "assetrizz-static",
+    "uploads",
+    "bubbles-classic",
+    "kinetic-text",
+    "transitions-core",
+    "camera-core",
+    "screen-fx",
+    "motions-core",
+    "actions-core",
+    "export-webcodecs",
+    "export-portable",
+    "collab-relay",
+    "example-neon"
+  ],
+  "config": {
+    "assetrizz-rigs": { "pin": "" },
+    "example-neon": { "glow": true }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "collab-relay",
+  "name": "Room relay transport",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "WebSocket room relay with SSE+POST fallback. Yjs can replace this transport later."
+}

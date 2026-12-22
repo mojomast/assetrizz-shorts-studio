@@ -1,0 +1,178 @@
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+
+const PAGES = "https://mojomast.github.io/assetrizz/";
+const RAW = "https://raw.githubusercontent.com/mojomast/assetrizz/main/";
+
+const PAGE_PREFIXES = [
+  "data/",
+  "assets/characters/",
+  "assets/accessories/",
+  "assets/clothing/",
+  "assets/shared/",
+  "gallery/",
+];
+
+export function createAssetService({ cacheDir, pinSha }) {
+  let catalog = null;
+  let manifest = null;
+  let indexReady = null;
+
+  function safeRel(rel) {
+    const cleaned = String(rel || "").replace(/^\/+/, "").replace(/\\/g, "/");
+    if (!cleaned || cleaned.includes("..") || cleaned.includes("\0")) return null;
+    return cleaned;
+  }
+
+  function upstreamUrl(rel) {
+    const pin = pinSha ? String(pinSha) : "";
+    if (PAGE_PREFIXES.some((p) => rel === p.slice(0, -1) || rel.startsWith(p))) {
+      return PAGES + rel;
+    }
+    if (pin && rel.startsWith("assets/")) {
+      return "https://raw.githubusercontent.com/mojomast/assetrizz/" + pin + "/" + rel;
+    }
+    return RAW + rel;
+  }
+
+  function cachePath(rel) {
+    const hash = crypto.createHash("sha1").update(rel).digest("hex").slice(0, 10);
+    return path.join(cacheDir, hash + "-" + rel.replace(/[^\w./-]+/g, "_"));
+  }
+
+  async function fetchCached(rel) {
+    const safe = safeRel(rel);
+    if (!safe) throw new Error("bad asset path");
+    const dest = cachePath(safe);
+    await fsp.mkdir(path.dirname(dest), { recursive: true });
+    if (fs.existsSync(dest) && fs.statSync(dest).size > 0) {
+      return { file: dest, rel: safe, cached: true };
+    }
+    const url = upstreamUrl(safe);
+    const res = await fetch(url, { headers: { "User-Agent": "assetrizz-shorts/1.0" } });
+    if (!res.ok) throw new Error("upstream " + res.status + " for " + safe);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const tmp = dest + ".tmp-" + crypto.randomBytes(3).toString("hex");
+    await fsp.mkdir(path.dirname(dest), { recursive: true });
+    await fsp.writeFile(tmp, buf);
+    await fsp.rename(tmp, dest);
+    return { file: dest, rel: safe, cached: false, bytes: buf.length };
+  }
+
+  async function loadCatalog() {
+    if (catalog) return catalog;
+    const { file } = await fetchCached("data/catalog.json");
+    catalog = JSON.parse(await fsp.readFile(file, "utf8"));
+    return catalog;
+  }
+
+  async function loadManifest() {
+    if (manifest) return manifest;
+    const { file } = await fetchCached("assets/manifest.jsonl");
+    const text = await fsp.readFile(file, "utf8");
+    manifest = [];
+    for (const line of text.split("\n")) {
+      const s = line.trim();
+      if (!s) continue;
+      try { manifest.push(JSON.parse(s)); } catch {}
+    }
+    return manifest;
+  }
+
+  function score(hay, tokens) {
+    const h = hay.toLowerCase();
+    let s = 0;
+    for (const t of tokens) {
+      if (!t) continue;
+      if (h === t) s += 8;
+      else if (h.includes(t)) s += 3;
+    }
+    return s;
+  }
+
+  async function ensureIndex() {
+    if (!indexReady) indexReady = Promise.all([loadCatalog(), loadManifest()]);
+    await indexReady;
+  }
+
+  async function searchCharacters(query, filters = {}) {
+    await ensureIndex();
+    const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const out = [];
+    for (const c of catalog.characters) {
+      if (filters.group && c.group !== filters.group) continue;
+      if (filters.body_type && c.body_type !== filters.body_type) continue;
+      if (filters.theme && c.theme !== filters.theme) continue;
+      const hay = [c.id, c.name, c.full_name, c.group, c.body_type, c.theme, ...(c.tags || [])].join(" ");
+      const s = tokens.length ? score(hay, tokens) : 1;
+      if (s > 0) out.push({ ...c, score: s, kind: "character", source: "assetrizz-rigs", thumb: "assets/characters/" + c.id + "/thumb.webp" });
+    }
+    out.sort((a, b) => b.score - a.score);
+    return out.slice(0, filters.limit || 40);
+  }
+
+  async function searchAccessories(query, filters = {}) {
+    await ensureIndex();
+    const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    return catalog.accessories
+      .filter((a) => !filters.slot || a.slot === filters.slot)
+      .map((a) => ({ ...a, score: tokens.length ? score([a.id, a.name, a.slot, ...(a.tags || [])].join(" "), tokens) : 1, kind: "accessory", source: "assetrizz-rigs" }))
+      .filter((a) => a.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, filters.limit || 40);
+  }
+
+  async function searchClothing(query, filters = {}) {
+    await ensureIndex();
+    const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    return catalog.clothing
+      .filter((c) => (!filters.slot || c.slot === filters.slot) && (!filters.body_type || c.body_type === filters.body_type))
+      .map((c) => ({ ...c, score: tokens.length ? score([c.id, c.name, c.slot, c.body_type, ...(c.tags || [])].join(" "), tokens) : 1, kind: "clothing", source: "assetrizz-rigs" }))
+      .filter((c) => c.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, filters.limit || 40);
+  }
+
+  async function searchSprites(query, filters = {}) {
+    await ensureIndex();
+    const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const out = [];
+    for (const row of manifest) {
+      if (filters.category && row.category !== filters.category) continue;
+      if (filters.style_pack && row.style_pack !== filters.style_pack) continue;
+      if (filters.subcategory && row.subcategory !== filters.subcategory) continue;
+      const hay = [row.slug, row.category, row.subcategory, row.subject, row.style_pack, row.description, ...(row.tags || [])].join(" ");
+      const s = tokens.length ? score(hay, tokens) : 1;
+      if (s > 0) out.push({ ...row, score: s, kind: "sprite", source: "assetrizz-static" });
+    }
+    out.sort((a, b) => b.score - a.score);
+    return out.slice(0, filters.limit || 40);
+  }
+
+  async function searchAssets(query, filters = {}) {
+    const kind = filters.kind || filters.category;
+    if (kind === "characters" || filters.source === "assetrizz-rigs") return searchCharacters(query, filters);
+    if (kind === "accessories") return searchAccessories(query, filters);
+    if (kind === "clothing") return searchClothing(query, filters);
+    const sprites = await searchSprites(query, filters);
+    if (filters.category) return sprites;
+    const chars = await searchCharacters(query, { ...filters, limit: 12 });
+    return [...chars, ...sprites].slice(0, filters.limit || 40);
+  }
+
+  return {
+    fetchCached, loadCatalog, loadManifest, searchCharacters, searchSprites,
+    searchAccessories, searchClothing, searchAssets, safeRel, upstreamUrl,
+    stats: async () => {
+      await ensureIndex();
+      return {
+        characters: catalog.characters.length,
+        accessories: catalog.accessories.length,
+        clothing: catalog.clothing.length,
+        sprites: manifest.length,
+      };
+    },
+  };
+}

@@ -1,0 +1,8 @@
+{
+  "id": "kinetic-text",
+  "name": "Kinetic text animators",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "client": "client.mjs",
+  "description": "Typewriter, word pop, wave, shake, and emphasis markup."
+}
