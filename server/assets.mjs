@@ -77,8 +77,18 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
 
   async function loadManifest() {
     if (manifest) return manifest;
-    const { file } = await fetchCached("assets/manifest.jsonl");
-    const text = await fsp.readFile(file, "utf8");
+    let text;
+    try {
+      const { file } = await fetchCached("assets/manifest.jsonl");
+      text = await fsp.readFile(file, "utf8");
+    } catch (error) {
+      // A local rig-only library (data/catalog.json + selected rig files) need
+      // not contain the optional static-sprite manifest. Do not turn that into
+      // a 500 for every Studio screen; remote mode still reports upstream errors.
+      if (!root) throw error;
+      manifest = [];
+      return manifest;
+    }
     manifest = [];
     for (const line of text.split("\n")) {
       const s = line.trim();
@@ -170,6 +180,7 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
   }
 
   return {
+    hasRoot: !!root,
     fetchCached, loadCatalog, loadManifest, searchCharacters, searchSprites,
     searchAccessories, searchClothing, searchAssets, safeRel, upstreamUrl,
     stats: async () => {

@@ -86,7 +86,20 @@ async function writeJson(file, obj) {
   await fsp.mkdir(path.dirname(file), { recursive: true });
   const tmp = file + ".tmp-" + crypto.randomBytes(4).toString("hex");
   await fsp.writeFile(tmp, JSON.stringify(obj, null, 2));
-  await fsp.rename(tmp, file);
+  try {
+    // Windows can reject a rename while a reader, indexer or antivirus briefly
+    // holds the destination open. Retry transient sharing violations so a
+    // concurrent read never turns a valid save into a 500.
+    for (let attempt = 0; ; attempt++) {
+      try { await fsp.rename(tmp, file); return; }
+      catch (error) {
+        if (!["EPERM", "EBUSY", "EACCES"].includes(error.code) || attempt >= 6) throw error;
+        await new Promise(resolve => setTimeout(resolve, 10 * 2 ** attempt));
+      }
+    }
+  } finally {
+    await fsp.unlink(tmp).catch(() => {});
+  }
 }
 async function readJson(file, fallback) {
   try { return JSON.parse(await fsp.readFile(file, "utf8")); } catch { return fallback; }
@@ -616,7 +629,9 @@ async function handle(req, res, viewer = false) {
       const hit = await assets.fetchCached(rel);
       return serveFile(res, hit.file, "public, max-age=86400") || send(res, 404, { error: "missing" });
     } catch (e) {
-      return send(res, 502, { error: String(e.message || e) });
+      // A local library intentionally disables the remote fallback: a file that
+      // is not in the snapshot is simply missing (404), not a bad gateway.
+      return send(res, assets.hasRoot ? 404 : 502, { error: String(e.message || e) });
     }
   }
 
