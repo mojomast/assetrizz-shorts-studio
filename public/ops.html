@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RizzTV · Operations inventory</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1020; --panel:#141b31; --line:#27324f; --text:#edf1fb; --muted:#9aa7c2; --accent:#56efdb; --warn:#ffc042; --bad:#ff7b72; --ok:#7ee787; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text); font:14px/1.5 system-ui,Segoe UI,sans-serif; }
+  h1 { margin:0 0 4px; font-size:22px; } h2 { margin:22px 0 8px; font-size:16px; }
+  p { margin:6px 0; color:var(--muted); } code { background:#1b2440; padding:1px 5px; border-radius:4px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  button:hover { border-color:var(--accent); } button:disabled { opacity:.5; cursor:default; }
+  button.danger { border-color:#7a3030; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:10px 0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .card b { display:block; font-size:20px; } .card span { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; font-size:13px; }
+  th { color:var(--muted); font-weight:600; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .muted { color:var(--muted); }
+  #status { min-height:20px; } #output { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; white-space:pre-wrap; overflow:auto; max-height:300px; }
+</style>
+</head>
+<body>
+  <h1>Operations inventory</h1>
+  <p>Station inventory coverage, schedule health, render retention and guide validation. Destructive actions are dry-run first and require operator confirmation. See <code>docs/inventory-management.md</code>; the API requires wiring in <code>server/network.mjs</code>.</p>
+  <div class="bar">
+    <button id="refresh">Refresh</button>
+    <button id="prunePreview">Prune renders (dry-run)</button>
+    <button id="pruneApply" class="danger">Apply prune…</button>
+    <button id="library">Library usage</button>
+    <button id="draftPreview">Cleanup drafts (dry-run)</button>
+    <button id="draftApply" class="danger">Apply draft cleanup…</button>
+    <button id="validate">Validate 24h guide</button>
+  </div>
+  <p id="status" role="status"></p>
+  <div id="content"></div>
+  <h2>Output</h2>
+  <pre id="output"></pre>
+  <script type="module" src="/ops.mjs"></script>
+</body>
+</html>

@@ -6,10 +6,24 @@ import {isDeepStrictEqual, promisify} from 'node:util';
 import {current} from '../lib/schedule.mjs';
 import {broadcastable} from '../lib/editorial.mjs';
 import {drawFrame} from '../public/core/tv-frame.mjs';
+import {validatePlaylist} from '../lib/hls-validate.mjs';
+
+export {parsePlaylist, validatePlaylist, playlistTransition} from '../lib/hls-validate.mjs';
 
 const run = promisify(execFile);
+const TARGET_DURATION = 2;
+const STALE_MS = 3000; // 1.5 × target duration (RFC 8216 §6.2.1)
 const slate = {title:'RizzTV • Station break', kind:'talk', cast:['RizzTV','Studio'],
   lines:[{speaker:0, text:'Stay tuned. More programming coming up.', shot:'wide', duration:4}]};
+
+function envInt(name, fallback, min, max) {
+  const raw = Number(process.env[name]);
+  return Number.isInteger(raw) && raw >= min && raw <= max ? raw : fallback;
+}
+
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
 
 async function fallback(station) {
   const {createCanvas, Path2D} = await import('@napi-rs/canvas');
@@ -52,14 +66,16 @@ async function encode(signal, file, png, offset, seconds, audio) {
     {signal, timeout:8000, killSignal:'SIGKILL', maxBuffer:1024*1024, encoding:'buffer'});
   task.child.stdin.on('error',()=>{}).end(png);
   const {stdout} = await task;
-  if (!stdout.length || stdout.length % 188) throw new Error('Incomplete segment');
+  if (stdout.length < 188 || stdout.length % 188 || stdout[0] !== 0x47 || stdout[stdout.length - 188] !== 0x47) {
+    throw new Error('Incomplete segment');
+  }
   return stdout;
 }
 
 export function playlist(segments) {
   // RFC 8216 §6.2.2: a live playlist must expose at least 3× target duration
   // (6 s here). Normally keep the latest 8 segments, extending back toward the
-  // retained 18 when short boundary segments would leave a sub-6 s window.
+  // retained segments when short boundary segments would leave a sub-6 s window.
   let start = Math.max(0, segments.length - 8);
   let live = segments.slice(start);
   let total = live.reduce((sum, s) => sum + s.seconds, 0);
@@ -69,7 +85,7 @@ export function playlist(segments) {
     total += segments[start].seconds;
   }
   const first = live[0].seq;
-  return ['#EXTM3U','#EXT-X-VERSION:3','#EXT-X-TARGETDURATION:2',`#EXT-X-MEDIA-SEQUENCE:${first}`,
+  return ['#EXTM3U','#EXT-X-VERSION:3',`#EXT-X-TARGETDURATION:${TARGET_DURATION}`,`#EXT-X-MEDIA-SEQUENCE:${first}`,
     `#EXT-X-DISCONTINUITY-SEQUENCE:${first}`, '#EXT-X-INDEPENDENT-SEGMENTS',
     live.map(s => `#EXT-X-PROGRAM-DATE-TIME:${new Date(s.at).toISOString()}\n#EXTINF:${s.seconds.toFixed(3)},\n${s.seq}.ts`)
       .join('\n#EXT-X-DISCONTINUITY\n'),''].join('\n');
@@ -79,6 +95,9 @@ export function createHls(dataDir,getNetwork,renderer) {
   const active = new Map();
   const MAX_ENCODERS = 2;
   const STALL_MS = 12000;
+  // Bounded in-memory retention: segment count and total bytes per station.
+  const RETAIN_SEGMENTS = envInt('HLS_RETAIN_SEGMENTS', 18, 3, 120);
+  const MAX_RETAIN_BYTES = envInt('HLS_MAX_RETAIN_BYTES', 48 * 1024 * 1024, 1024 * 1024, 512 * 1024 * 1024);
   const stationFor = id => getNetwork().stations.find(s => s.id === id && s.enabled);
   // Durable operator intent: explicitly started stations are resumed after a
   // process restart. Playback media stays in memory and each segment re-verifies
@@ -94,8 +113,17 @@ export function createHls(dataDir,getNetwork,renderer) {
   function persistIntent() {
     try {
       mkdirSync(dataDir,{recursive:true});
-      writeFileSync(intentFile+'.tmp',JSON.stringify(intent),{mode:0o600,flush:true});
-      renameSync(intentFile+'.tmp',intentFile);
+      for (let attempt = 0; attempt < 6; attempt++) {
+        try {
+          writeFileSync(intentFile+'.tmp',JSON.stringify(intent),{mode:0o600,flush:true});
+          renameSync(intentFile+'.tmp',intentFile);
+          return;
+        } catch (error) {
+          // Windows can transiently refuse a rename while a reader holds the file.
+          if (!['EPERM','EBUSY','EACCES'].includes(error.code) || attempt === 5) return;
+          sleepSync(5 * 2 ** attempt);
+        }
+      }
     } catch { /* Intent persistence is best effort; an unwritable DATA_DIR is reported elsewhere. */ }
   }
   function remember(id,on) {
@@ -116,7 +144,10 @@ export function createHls(dataDir,getNetwork,renderer) {
   function startInternal(id) {
     if (active.has(id) || !stationFor(id) || active.size>=MAX_ENCODERS) return false;
     const state = {segments:[],seq:Date.now(),next:Date.now(),restarts:0,controller:new AbortController(),
-      timer:null,working:false,timerStarted:Date.now(),heartbeat:Date.now()};
+      timer:null,working:false,timerStarted:Date.now(),heartbeat:Date.now(),run:0,
+      consecutiveFailures:0,stallCount:0,encoderStalled:false,continuityErrors:0,continuityError:null,
+      timestampAnomalies:0,lastAt:null,lastPublishedAt:null,lastValidation:null,lastErrorAt:null,
+      retainedBytes:0,evictedSegments:0,startedAt:Date.now()};
     active.set(id,state);
     void tick(id,state);
     return true;
@@ -124,6 +155,7 @@ export function createHls(dataDir,getNetwork,renderer) {
 
   async function tick(id,state) {
     if (active.get(id)!==state || state.working) return;
+    const token = ++state.run;
     state.working = true;
     state.heartbeat = Date.now();
     const {signal} = state.controller;
@@ -133,11 +165,12 @@ export function createHls(dataDir,getNetwork,renderer) {
       if (!station) { stop(id,false); return; }
       const now = Date.now();
       const at = Math.abs(now-state.next) < 500 ? state.next : now;
+      if (state.lastAt != null && at <= state.lastAt) state.timestampAnomalies++;
       const slot = current(getNetwork(),station,at);
       const seconds = Math.min(2, Math.max(.125, ((slot?.end ?? at+2000)-at)/1000));
       let file;
       try { file = await inventory(dataDir, renderer, station, slot?.episode); }
-      catch { state.restarts++; } // Inventory failure must not interrupt the station break.
+      catch { state.restarts++; state.consecutiveFailures++; } // Inventory failure must not interrupt the station break.
       if (signal.aborted) return;
       let bytes;
       if (file) {
@@ -146,25 +179,51 @@ export function createHls(dataDir,getNetwork,renderer) {
         } catch {
           if (signal.aborted) return;
           state.restarts++;
+          state.consecutiveFailures++;
         }
       }
       const source = bytes ? 'render' : 'fallback';
       if (!bytes) bytes = await encode(signal,null,await fallback(station),0,seconds,false);
       if (signal.aborted) return;
       if (!stationFor(id)) { stop(id,false); return; }
-      state.segments.push({seq:state.seq++, at, seconds, bytes, source, episodeId:file && source==='render' ? slot.episode.id : null});
-      if (state.segments.length > 18) state.segments.shift();
+      const segment = {seq:state.seq++, at, seconds, bytes, source,
+        episodeId:file && source==='render' ? slot.episode.id : null, publishedAt:Date.now()};
+      state.segments.push(segment);
+      state.retainedBytes += bytes.length;
+      while (state.segments.length > RETAIN_SEGMENTS ||
+             (state.segments.length > 3 && state.retainedBytes > MAX_RETAIN_BYTES)) {
+        const evicted = state.segments.shift();
+        state.retainedBytes -= evicted.bytes.length;
+        state.evictedSegments++;
+      }
       state.published = performance.now();
+      state.lastPublishedAt = segment.publishedAt;
+      state.lastAt = at;
+      state.consecutiveFailures = 0;
+      state.encoderStalled = false;
       state.error = null;
+      // Validate sequence, discontinuity, target duration, live window and PDT
+      // continuity of the newly published window after every segment.
+      const check = validatePlaylist(playlist(state.segments), state.lastValidation,
+        {ignoreWindow: Date.now() - state.startedAt < 8000});
+      if (!check.ok) {
+        state.continuityErrors++;
+        state.continuityError = check.errors[0];
+      } else {
+        state.continuityError = null;
+      }
+      state.lastValidation = check;
       state.next = at + seconds*1000;
       delay = Math.max(50,state.next-Date.now());
     } catch {
       if (signal.aborted || active.get(id)!==state) return;
       state.error = 'Encoder unavailable. Check FFmpeg and canvas. Retrying…';
       state.restarts++;
+      state.consecutiveFailures++;
+      state.lastErrorAt = Date.now();
       delay = 3000;
     } finally {
-      if (active.get(id)===state) {
+      if (active.get(id)===state && state.run===token) {
         state.working = false;
         state.heartbeat = Date.now();
         if (!signal.aborted) {
@@ -179,47 +238,97 @@ export function createHls(dataDir,getNetwork,renderer) {
   // Supervisor: recover a dead timer, abort a hung encoder, and resume flagged
   // enabled stations after boot or after a slot frees up.
   function supervise() {
-    for (const [id,state] of active) {
-      if (!stationFor(id)) { stop(id,false); continue; }
-      if (state.working) {
-        if (Date.now()-state.heartbeat > STALL_MS) {
+    try {
+      for (const [id,state] of active) {
+        if (!stationFor(id)) { stop(id,false); continue; }
+        if (state.working) {
+          if (Date.now()-state.heartbeat > STALL_MS) {
+            state.restarts++;
+            state.stallCount++;
+            state.encoderStalled = true;
+            state.lastErrorAt = Date.now();
+            state.controller.abort();
+            state.controller = new AbortController();
+            // Invalidate the aborted tick before starting its replacement so its
+            // finally block cannot clear the new tick's working flag or timer.
+            state.run++;
+            state.working = false;
+            state.heartbeat = Date.now();
+            state.error = 'Encoder stalled. Restarting…';
+            void tick(id,state);
+          }
+        } else if (!state.timer) {
           state.restarts++;
-          state.controller.abort();
-          state.controller = new AbortController();
-          state.working = false;
-          state.heartbeat = Date.now();
-          state.error = 'Encoder stalled. Restarting…';
           void tick(id,state);
         }
-      } else if (!state.timer) {
-        state.restarts++;
-        void tick(id,state);
       }
-    }
-    for (const id of intent.stations) {
-      if (active.size>=MAX_ENCODERS) break;
-      if (!active.has(id) && stationFor(id)) startInternal(id);
-    }
+      for (const id of intent.stations) {
+        if (active.size>=MAX_ENCODERS) break;
+        if (!active.has(id) && stationFor(id)) startInternal(id);
+      }
+    } catch { /* Keep the supervisor interval alive; retry on the next tick. */ }
   }
   const supervisor = setInterval(supervise,1000);
   supervisor.unref?.();
   for (const id of intent.stations) if (active.size<MAX_ENCODERS && stationFor(id)) startInternal(id);
 
-  function status() {
-    return {stations:getNetwork().stations.filter(s=>s.enabled).map(({id,name})=>{
-      const state = active.get(id), last = state?.segments.at(-1);
-      const publicationAgeMs = last && Math.floor(performance.now()-state.published);
-      const stale = publicationAgeMs > 3000; // 1.5 × target duration (RFC 8216 §6.2.1)
-      return {stationId:id,name,running:!!state,source:last?.source,episodeId:last?.episodeId,
-        publicationAgeMs, stale, restarts:state?.restarts,
-        autoStart:intent.stations.includes(id), supervisor:true,
-        error:state?.error || (stale ? 'Playlist update overdue. Check encoder load.' : state?.error),
-        sequence:last?.seq, segmentAt:last?.at,
-        playlist:last ? `/api/hls/${id}/index.m3u8` : null};
-    })};
+  function stationRow(station) {
+    const state = active.get(station.id), last = state?.segments.at(-1);
+    const publicationAgeMs = last && state?.published != null ? Math.max(0, Math.floor(performance.now()-state.published)) : null;
+    const stale = publicationAgeMs != null && publicationAgeMs > STALE_MS;
+    const windowSeconds = state ? state.segments.reduce((sum, s) => sum + s.seconds, 0) : 0;
+    const first = state?.segments[0];
+    return {
+      stationId:station.id,name:station.name,enabled:true,running:!!state,
+      source:last?.source,episodeId:last?.episodeId,publicationAgeMs,stale,
+      restarts:state?.restarts ?? 0,autoStart:intent.stations.includes(station.id),supervisor:true,
+      error:state?.error || (stale ? 'Playlist update overdue. Check encoder load.' : state?.error ?? null),
+      sequence:last?.seq,segmentAt:last?.at,
+      // Health and continuity metrics.
+      lastSegmentAt:last?.at ?? null,lastPublishedAt:state?.lastPublishedAt ?? null,
+      lastSegmentBytes:last?.bytes.length ?? null,lastSegmentDuration:last?.seconds ?? null,
+      lastSegmentSource:last?.source ?? null,lastSegmentEpisodeId:last?.episodeId ?? null,
+      consecutiveFailures:state?.consecutiveFailures ?? 0,stallCount:state?.stallCount ?? 0,
+      encoderStalled:!!state?.encoderStalled,
+      continuityErrors:state?.continuityErrors ?? 0,continuityError:state?.continuityError ?? null,
+      continuityOk:state?.lastValidation ? state.lastValidation.ok : null,
+      timestampAnomalies:state?.timestampAnomalies ?? 0,
+      discontinuitySequence:first?.seq ?? null,
+      segmentsRetained:state?.segments.length ?? 0,retainedBytes:state?.retainedBytes ?? 0,
+      evictedSegments:state?.evictedSegments ?? 0,windowSeconds:Number(windowSeconds.toFixed(3)),
+      targetDuration:TARGET_DURATION,lastErrorAt:state?.lastErrorAt ?? null,startedAt:state?.startedAt ?? null,
+      playlist:last ? `/api/hls/${station.id}/index.m3u8` : null,
+    };
   }
 
-  return async (req,res,url,body,operator)=>{
+  function status() {
+    const network = getNetwork();
+    const stations = network.stations.filter(s=>s.enabled).map(stationRow);
+    const disabledStations = network.stations.filter(s=>!s.enabled).map(({id,name}) => ({
+      stationId:id,name,enabled:false,running:false,autoStart:intent.stations.includes(id),supervisor:true,
+    }));
+    const activeRows = stations.filter(row=>row.running);
+    return {
+      stations,
+      disabledStations,
+      summary: {
+        enabledStations:stations.length,disabledStations:disabledStations.length,
+        runningStations:activeRows.length,maxEncoders:MAX_ENCODERS,
+        availableEncoders:Math.max(0,MAX_ENCODERS-activeRows.length),activeEncoders:active.size,
+        retainedSegments:activeRows.reduce((sum,row)=>sum+row.segmentsRetained,0),
+        retainedBytes:activeRows.reduce((sum,row)=>sum+row.retainedBytes,0),
+        staleStations:activeRows.filter(row=>row.stale).length,
+        stalledStations:activeRows.filter(row=>row.encoderStalled).length,
+        totalRestarts:activeRows.reduce((sum,row)=>sum+row.restarts,0),
+        continuityErrors:activeRows.reduce((sum,row)=>sum+row.continuityErrors,0),
+      },
+      limits:{maxEncoders:MAX_ENCODERS,retainSegments:RETAIN_SEGMENTS,maxRetainBytes:MAX_RETAIN_BYTES,
+        targetDuration:TARGET_DURATION,staleMs:STALE_MS,stallMs:STALL_MS},
+      timestamp:Date.now(),
+    };
+  }
+
+  const handler = async (req,res,url,body,operator)=>{
     const path = url.pathname;
     if (!path.startsWith('/api/hls/')) return false;
     function send(code,data,type='application/json') {
@@ -243,6 +352,12 @@ export function createHls(dataDir,getNetwork,renderer) {
     }
     if (req.method!=='GET') return send(405,{error:'Method not allowed'});
     if (path==='/api/hls/status') return send(200,status());
+    if (path==='/api/hls/health') {
+      const snapshot = status();
+      const {summary} = snapshot;
+      const ok = summary.staleStations===0 && summary.stalledStations===0 && summary.continuityErrors===0;
+      return send(200,{ok,...snapshot});
+    }
     const match = /^\/api\/hls\/([a-zA-Z0-9_-]{1,96})\/(index\.m3u8|\d+\.ts)$/.exec(path);
     const segments = match && stationFor(match[1]) && active.get(match[1])?.segments;
     if (segments?.length) {
@@ -252,4 +367,10 @@ export function createHls(dataDir,getNetwork,renderer) {
     }
     return send(404,{error:'HLS media unavailable'});
   };
+  // Close clears timers/encoders without forgetting saved start intent.
+  handler.close = () => {
+    clearInterval(supervisor);
+    for (const id of [...active.keys()]) stop(id,false);
+  };
+  return handler;
 }

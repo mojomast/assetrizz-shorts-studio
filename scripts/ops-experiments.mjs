@@ -1,0 +1,1035 @@
+// Disruptive recovery experiments on disposable RizzTV server instances.
+// Every experiment boots its own server with a fresh DATA_DIR and OS-assigned
+// loopback ports, runs assertions, and records pass/fail evidence. The script
+// never touches a running production/soak port or data directory.
+import assert from 'node:assert/strict';
+import { execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import {
+  appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync,
+} from 'node:fs';
+import { createServer } from 'node:net';
+import { join, resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { validatePlaylist } from '../lib/hls-validate.mjs';
+import { validateXmltv } from '../lib/xmltv.mjs';
+import { createOps } from '../server/inventory.mjs';
+import { loadPlaywright } from './playwright-module.mjs';
+
+const execFileAsync = promisify(execFile);
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+function parseArgs(argv) {
+  const options = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (!arg.startsWith('--')) { options._.push(arg); continue; }
+    const key = arg.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    const next = argv[i + 1];
+    if (next !== undefined && !next.startsWith('--')) { options[key] = next; i++; }
+    else options[key] = true;
+  }
+  return options;
+}
+
+async function freePort() {
+  const probe = createServer().listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const port = probe.address().port;
+  probe.close();
+  await once(probe, 'close');
+  return port;
+}
+
+function serverEnv() {
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (/_API_KEY$|^TV_AGENT_TOKEN$|^OPENAI_|^ANTHROPIC_|^GEMINI_|^OPENROUTER_|^OPENCODE_/i.test(key)) delete env[key];
+    if (/^(TV_VERIFY_EXPORT|TV_AGENT_SCOPES|TV_FORGE_MAX_ATTEMPTS)$/i.test(key)) delete env[key];
+  }
+  return env;
+}
+
+async function bootServer(dataDir, tmpDir) {
+  const port = await freePort();
+  let viewerPort = await freePort();
+  while (viewerPort === port) viewerPort = await freePort();
+  const env = {
+    ...serverEnv(), DATA_DIR: dataDir, PORT: String(port), VIEWER_PORT: String(viewerPort),
+    HOSTS: '127.0.0.1', TV_AGENT_PORT: '', TV_AGENT_TOKEN: '', ASSETRIZZ_SHA: '', TMPDIR: tmpDir,
+  };
+  const child = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '', stderr = '';
+  child.stdout.on('data', chunk => { stdout = (stdout + chunk).slice(-65536); });
+  child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-65536); });
+  const deadline = Date.now() + 25000;
+  while (!stdout.includes(`listening on 127.0.0.1:${port}`) && child.exitCode === null && Date.now() < deadline) {
+    await sleep(50);
+  }
+  if (!stdout.includes(`listening on 127.0.0.1:${port}`)) {
+    if (child.exitCode === null) child.kill();
+    throw new Error(`Server failed to start: ${stderr || stdout || 'timeout'}`);
+  }
+  const server = {
+    child, port, viewerPort, pid: child.pid,
+    base: `http://127.0.0.1:${port}`, viewerBase: `http://127.0.0.1:${viewerPort}`,
+    dataDir, tmpDir, logs: () => ({ stdout, stderr }),
+  };
+  server.stop = async () => {
+    if (child.exitCode !== null || child.signalCode) return;
+    const exited = once(child, 'exit');
+    child.kill();
+    const timeout = sleep(3000).then(() => { if (child.exitCode === null) child.kill('SIGKILL'); });
+    await Promise.race([exited, timeout]);
+    await sleep(50);
+  };
+  return server;
+}
+
+async function api(base, path, { method = 'GET', body, headers = {}, timeout = 15000, raw = false } = {}) {
+  const res = await fetch(base + path, {
+    method: body !== undefined ? 'POST' : method,
+    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(timeout),
+  });
+  const text = await res.text();
+  const type = res.headers.get('content-type') || '';
+  let data = text;
+  if (!raw && type.includes('application/json') && text) {
+    try { data = JSON.parse(text); } catch { /* Keep text for diagnostics. */ }
+  }
+  return { status: res.status, ok: res.ok, data, text, headers: res.headers };
+}
+
+async function waitFor(fn, label, timeout = 15000, interval = 100) {
+  const deadline = Date.now() + timeout;
+  let last;
+  while (Date.now() < deadline) {
+    try {
+      const value = await fn();
+      if (value) return value;
+      last = value;
+    } catch (error) { last = error.message; }
+    await sleep(interval);
+  }
+  throw new Error(`Timed out waiting for ${label}${last !== undefined ? ` (last: ${typeof last === 'string' ? last : JSON.stringify(last)})` : ''}`);
+}
+
+function readNetwork(dataDir) {
+  const state = JSON.parse(readFileSync(join(dataDir, 'network.json'), 'utf8'));
+  return state.network;
+}
+
+function rendererStub(dataDir) {
+  const dir = join(dataDir, 'renders');
+  function list() {
+    if (!existsSync(dir)) return [];
+    const jobs = [];
+    for (const name of readdirSync(dir)) {
+      if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
+      try {
+        const job = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+        if (`${job.id}.json` === name) jobs.push(job);
+      } catch { /* Ignore unreadable snapshot. */ }
+    }
+    return jobs.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  }
+  function file(id) {
+    if (!/^[a-f0-9-]{36}$/.test(String(id))) return null;
+    const job = list().find(item => item.id === id);
+    if (!job || job.status !== 'done') return null;
+    const mp4 = join(dir, `${id}.mp4`);
+    try {
+      const stat = statSync(mp4);
+      return stat.isFile() && stat.size === job.size && stat.mtimeMs === job.mtimeMs ? mp4 : null;
+    } catch { return null; }
+  }
+  return { list, file };
+}
+
+function factoryStub(dataDir) {
+  const file = join(dataDir, 'factory.json');
+  return {
+    status() {
+      try { return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []; }
+      catch { return []; }
+    },
+  };
+}
+
+// Invoke the real ops API handler in-process against a disposable DATA_DIR.
+// This works before server/network.mjs wiring lands and exercises the same
+// route, validation and filesystem code the wired server will use.
+function opsClient(dataDir) {
+  const handler = createOps(dataDir, () => readNetwork(dataDir), rendererStub(dataDir), factoryStub(dataDir));
+  return async (path, { method = 'GET', body = null } = {}) => {
+    let result = null;
+    const res = {
+      writeHead(code, headers) { result = { code, headers }; },
+      end(data) { if (result) result.data = JSON.parse(data); },
+    };
+    const url = new URL(path, 'http://localhost');
+    await handler({ socket: { remoteAddress: '127.0.0.1' }, method, headers: {} }, res, url, body, true);
+    if (!result) throw new Error(`No ops response for ${method} ${path}`);
+    if (result.code >= 400) {
+      const error = new Error(result.data?.error || `HTTP ${result.code}`);
+      error.status = result.code;
+      error.data = result.data;
+      throw error;
+    }
+    return result.data;
+  };
+}
+
+async function openViewer(browser, viewerBase, errors, httpFailures) {
+  const context = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
+  page.on('response', response => {
+    if (response.status() >= 400) httpFailures.push(`${response.status()} ${new URL(response.url()).pathname}`);
+  });
+  page.on('requestfailed', request => {
+    const failure = request.failure()?.errorText ?? '';
+    if (!/ERR_ABORTED|ERR_INTERNET_DISCONNECTED/i.test(failure)) {
+      httpFailures.push(`requestfailed ${failure} ${new URL(request.url()).pathname}`);
+    }
+  });
+  await page.goto(viewerBase + '/', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#info:not([hidden]) #live:not([hidden])', { timeout: 20000 });
+  await page.waitForFunction(() => document.querySelector('#dialogue.sr')?.textContent, null, { timeout: 20000 });
+  return { context, page };
+}
+
+async function currentViewer(page) {
+  return page.evaluate(() => ({
+    station: document.getElementById('station').textContent,
+    title: document.getElementById('title').textContent,
+    dialogue: document.getElementById('dialogue').textContent,
+    live: document.getElementById('standby').hidden && !document.getElementById('live').hidden &&
+      document.getElementById('dialogue').classList.contains('sr') && !document.getElementById('connection').textContent,
+    connection: document.getElementById('connection').textContent,
+    standby: document.getElementById('standby').textContent,
+    standbyHidden: document.getElementById('standby').hidden,
+  }));
+}
+
+async function fetchValidSegment(base, stationId) {
+  const index = await api(base, `/api/hls/${stationId}/index.m3u8`, { raw: true });
+  assert.equal(index.status, 200, 'playlist HTTP status');
+  const parsed = validatePlaylist(index.text, null, { ignoreWindow: true });
+  assert.equal(parsed.ok, true, `playlist validation: ${parsed.errors.join('; ')}`);
+  const last = parsed.segments.at(-1);
+  const seg = await fetch(`${base}/api/hls/${stationId}/${last.uri}`, { signal: AbortSignal.timeout(5000) });
+  assert.equal(seg.status, 200, 'segment HTTP status');
+  const bytes = Buffer.from(await seg.arrayBuffer());
+  return { playlist: parsed, playlistText: index.text, uri: last.uri, bytes,
+    validTs: bytes.length >= 188 && bytes.length % 188 === 0 && bytes[0] === 0x47 && bytes[bytes.length - 188] === 0x47 };
+}
+
+function hlsRow(status, stationId) {
+  return (status.stations ?? []).find(row => row.stationId === stationId);
+}
+
+function childFfmpegPids(parentPid) {
+  return (async () => {
+    try {
+      if (process.platform === 'win32') {
+        const command = `Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq ${Number(parentPid)} -and $_.Name -like 'ffmpeg*' } | ForEach-Object { $_.ProcessId }`;
+        const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { timeout: 6000 });
+        return stdout.trim().split(/\s+/).filter(Boolean).map(Number).filter(Number.isFinite);
+      }
+      const { stdout } = await execFileAsync('pgrep', ['-P', String(parentPid), 'ffmpeg'], { timeout: 3000 });
+      return stdout.trim().split(/\s+/).filter(Boolean).map(Number).filter(Number.isFinite);
+    } catch { return []; }
+  })();
+}
+
+async function createShortEpisode(base, sourceEpisodeId, id, title, duration = 1) {
+  const network = (await api(base, '/api/tv')).data;
+  const source = network.episodes.find(episode => episode.id === sourceEpisodeId);
+  assert(source, `source episode ${sourceEpisodeId}`);
+  const episode = {
+    ...structuredClone(source), id, title,
+    lines: [{ ...structuredClone(source.lines[0]), duration, silent: false, text: `Short test clip for ${title}.` }],
+  };
+  delete episode.decisions;
+  const res = await api(base, '/api/tv', { body: { revision: network.revision, operations: [{ type: 'episode.save', episode }] } });
+  assert.equal(res.status, 200, `save episode ${id}: ${res.text}`);
+  return res.data;
+}
+
+async function waitRenderDone(base, jobId, timeout = 90000) {
+  return waitFor(async () => {
+    const jobs = (await api(base, '/api/tv/jobs')).data;
+    const job = jobs.find(item => item.id === jobId);
+    if (!job) return null;
+    if (job.status === 'failed') throw new Error(`Render failed: ${job.error || 'unknown error'}`);
+    return job.status === 'done' ? job : null;
+  }, `render job ${jobId}`, timeout, 250);
+}
+async function experimentHlsRestart(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('hls-server-restart');
+  let server = await bootServer(dataDir, env.tmpDir);
+  let viewer = null;
+  const pageErrors = [], httpFailures = [];
+  try {
+    const tv = (await api(server.base, '/api/tv')).data;
+    checks.check('network seeded', tv.stations.length >= 10 && tv.episodes.length >= 35,
+      { stations: tv.stations.length, episodes: tv.episodes.length });
+    const start = await api(server.base, '/api/hls/start', { body: { stationId: 'ch1' } });
+    checks.check('hls start accepted', start.status === 200 && hlsRow(start.data, 'ch1')?.running === true, start.data?.summary);
+    const first = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.playlist && row.sequence !== undefined ? row : null;
+    }, 'first ch1 playlist', 20000);
+    const seg1 = await fetchValidSegment(server.base, 'ch1');
+    checks.check('first segment is valid MPEG-TS', seg1.validTs && seg1.bytes.length > 188,
+      { bytes: seg1.bytes.length, sequence: first.sequence });
+    const firstSeq = first.sequence;
+    if (env.browser) {
+      viewer = await openViewer(env.browser, server.viewerBase, pageErrors, httpFailures);
+      const before = await currentViewer(viewer.page);
+      evidence.viewerBefore = before;
+      checks.check('viewer live before restart', before.live, before);
+    }
+    await server.stop();
+    if (viewer) {
+      const warned = await waitFor(async () => {
+        const value = await currentViewer(viewer.page);
+        return value.connection ? value : null;
+      }, 'viewer connection warning', 8000, 200).catch(() => null);
+      checks.check('viewer reports reconnect during outage', Boolean(warned), warned || 'no warning observed');
+      evidence.viewerConnectionWarning = warned?.connection ?? null;
+    }
+    await sleep(600);
+    server = await bootServer(dataDir, env.tmpDir);
+    const resumed = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.autoStart && row.playlist && row.sequence > firstSeq ? row : null;
+    }, 'auto-resumed ch1 playlist', 20000);
+    const seg2 = await fetchValidSegment(server.base, 'ch1');
+    checks.check('resumed after restart without POST', resumed.autoStart === true && resumed.running === true,
+      { firstSequence: firstSeq, resumedSequence: resumed.sequence, restarts: resumed.restarts });
+    checks.check('resumed segment is valid MPEG-TS', seg2.validTs, { bytes: seg2.bytes.length, sequence: resumed.sequence });
+    checks.check('playlist sequence advanced across restart', seg2.playlist.lastSequence > firstSeq,
+      { firstSeq, lastSeq: seg2.playlist.lastSequence });
+    if (viewer) {
+      const after = await waitFor(async () => {
+        const value = await currentViewer(viewer.page);
+        return value.live && !value.connection ? value : null;
+      }, 'viewer recovery', 12000, 250);
+      evidence.viewerAfter = after;
+      checks.check('viewer recovers automatically', after.live && !after.connection, after);
+      checks.check('no viewer page errors or HTTP failures', pageErrors.length === 0 && httpFailures.length === 0,
+        { pageErrors, httpFailures });
+    }
+    const stopped = await api(server.base, '/api/hls/stop', { body: { stationId: 'ch1' } });
+    const stopRow = hlsRow(stopped.data, 'ch1');
+    checks.check('stop clears auto-resume intent', stopped.status === 200 && stopRow?.running === false && stopRow?.autoStart === false,
+      { running: stopRow?.running, autoStart: stopRow?.autoStart });
+    Object.assign(evidence, { firstSequence: firstSeq, resumedSequence: resumed.sequence, restarts: resumed.restarts,
+      firstSegmentBytes: seg1.bytes.length, resumedSegmentBytes: seg2.bytes.length });
+  } finally {
+    if (viewer) await viewer.context.close().catch(() => {});
+    await server.stop().catch(() => {});
+  }
+}
+
+async function experimentEncoderKill(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('encoder-kill');
+  const server = await bootServer(dataDir, env.tmpDir);
+  try {
+    await api(server.base, '/api/hls/start', { body: { stationId: 'ch1' } });
+    await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.playlist && row.sequence !== undefined ? row : null;
+    }, 'first playlist before kill', 20000);
+    await sleep(900);
+    const before = hlsRow((await api(server.base, '/api/hls/status')).data, 'ch1');
+    const killed = [];
+    for (let round = 0; round < 2; round++) {
+      const pids = await waitFor(async () => {
+        const found = await childFfmpegPids(server.pid);
+        return found.length ? found : null;
+      }, 'ffmpeg child process', 6000, 50).catch(() => []);
+      for (const pid of pids) {
+        try { process.kill(pid); killed.push(pid); } catch { /* Already exited. */ }
+      }
+      await sleep(300);
+    }
+    checks.check('encoder child process was killed', killed.length > 0, { killed });
+    const recovered = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row && row.running && row.error === null && !row.stale &&
+        row.restarts > before.restarts && row.sequence > before.sequence ? row : null;
+    }, 'encoder recovery', 30000, 250);
+    const segment = await fetchValidSegment(server.base, 'ch1');
+    checks.check('restart count incremented after kill', recovered.restarts > before.restarts,
+      { before: before.restarts, after: recovered.restarts });
+    checks.check('playlist continues with valid segment', segment.validTs && recovered.sequence > before.sequence,
+      { beforeSeq: before.sequence, afterSeq: recovered.sequence, bytes: segment.bytes.length });
+    checks.check('health metrics recorded', typeof recovered.lastPublishedAt === 'number' &&
+      typeof recovered.lastSegmentBytes === 'number' && recovered.lastSegmentBytes > 0 && recovered.continuityErrors === 0,
+      { lastPublishedAt: recovered.lastPublishedAt, lastSegmentBytes: recovered.lastSegmentBytes,
+        continuityErrors: recovered.continuityErrors, continuityOk: recovered.continuityOk });
+    const health = await api(server.base, '/api/hls/health');
+    checks.check('HLS health endpoint reports ok', health.status === 200 && health.data.ok === true,
+      { ok: health.data?.ok, summary: health.data?.summary });
+    const alive = await api(server.base, '/api/tv');
+    checks.check('server stays responsive', alive.status === 200 && alive.data.stations.length >= 10,
+      { revision: alive.data?.revision });
+    Object.assign(evidence, { killedPids: killed, restartsBefore: before.restarts, restartsAfter: recovered.restarts,
+      sequenceBefore: before.sequence, sequenceAfter: recovered.sequence, segmentBytes: segment.bytes.length,
+      stallCount: recovered.stallCount });
+  } finally {
+    await server.stop().catch(() => {});
+  }
+}
+async function experimentScheduleChange(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('schedule-change');
+  const server = await bootServer(dataDir, env.tmpDir);
+  const pageErrors = [], httpFailures = [];
+  let viewer = null;
+  try {
+    const network = (await api(server.base, '/api/tv')).data;
+    const station = network.stations.find(item => item.id === 'ch1');
+    const original = network.episodes.find(episode => episode.id === station.playlist[0]);
+    const target = network.episodes.find(episode => episode.id !== original.id);
+    if (env.browser) {
+      viewer = await openViewer(env.browser, server.viewerBase, pageErrors, httpFailures);
+      await viewer.page.evaluate(() => {
+        window.__tunes = [];
+        window.addEventListener('tune', event => window.__tunes.push({ station: event.detail?.station?.id ?? null,
+          episodeId: event.detail?.episode?.id ?? null, title: event.detail?.episode?.title ?? null }));
+      });
+      const before = await currentViewer(viewer.page);
+      evidence.viewerBefore = before;
+      checks.check('viewer starts on original schedule', before.live && before.title === original.title,
+        { expected: original.title, actual: before.title });
+    }
+    await api(server.base, '/api/hls/start', { body: { stationId: 'ch1' } });
+    const hlsBefore = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.playlist && row.sequence !== undefined ? row : null;
+    }, 'HLS before schedule change', 20000);
+    const now = Date.now();
+    const programming = { timeZone: 'UTC', slots: [], overrides: [{ start: now, minutes: 1, episodeId: target.id }] };
+    const saved = await api(server.base, '/api/tv', {
+      body: { revision: network.revision, operations: [{ type: 'station.save', station: { ...station, programming } }] },
+    });
+    checks.check('mid-slot programming override saved', saved.status === 200 && saved.data.revision > network.revision,
+      { revisionBefore: network.revision, revisionAfter: saved.data?.revision ?? saved.status });
+    const guide = await api(server.base, '/api/tv/guide.xml', { raw: true });
+    const guideCheck = validateXmltv(guide.text);
+    checks.check('guide XML valid after schedule change', guide.status === 200 && guideCheck.ok, guideCheck.errors);
+    checks.check('guide lists override episode', guide.text.includes(`<title>${target.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</title>`),
+      { targetTitle: target.title });
+    const guideOps = await opsClient(dataDir)('/api/ops/guide/validate');
+    checks.check('ops guide validator accepts guide', guideOps.ok === true && guideOps.programmes > 0,
+      { programmes: guideOps.programmes, channels: guideOps.channels });
+    const hlsAfter = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.error === null && !row.stale && row.sequence > hlsBefore.sequence ? row : null;
+    }, 'HLS publishing through schedule change', 15000);
+    const segment = await fetchValidSegment(server.base, 'ch1');
+    checks.check('HLS keeps publishing after schedule change', segment.validTs && hlsAfter.sequence > hlsBefore.sequence,
+      { beforeSeq: hlsBefore.sequence, afterSeq: hlsAfter.sequence, bytes: segment.bytes.length });
+    let during = null;
+    if (viewer) {
+      during = await waitFor(async () => {
+        const value = await currentViewer(viewer.page);
+        return value.title === target.title ? value : null;
+      }, 'viewer to adopt override', 6000, 200);
+      checks.check('viewer updates title mid-slot without reload', during.live && during.title === target.title,
+        { expected: target.title, actual: during.title, live: during.live });
+      const tunes = await viewer.page.evaluate(() => window.__tunes ?? []);
+      checks.check('tune event fired for schedule change', tunes.some(item => item.episodeId === target.id),
+        { tunes: tunes.slice(-3) });
+    }
+    const current = (await api(server.base, '/api/tv')).data;
+    const currentStation = current.stations.find(item => item.id === 'ch1');
+    const { programming: _removed, ...restored } = currentStation;
+    const restoredRes = await api(server.base, '/api/tv', {
+      body: { revision: current.revision, operations: [{ type: 'station.save', station: restored }] },
+    });
+    checks.check('programming cleared', restoredRes.status === 200, restoredRes.status);
+    if (viewer) {
+      const after = await waitFor(async () => {
+        const value = await currentViewer(viewer.page);
+        return value.title === original.title ? value : null;
+      }, 'viewer return to loop schedule', 6000, 200);
+      checks.check('viewer returns to playlist episode after restore', after.live && after.title === original.title,
+        { expected: original.title, actual: after.title });
+      checks.check('no viewer page errors or HTTP failures', pageErrors.length === 0 && httpFailures.length === 0,
+        { pageErrors, httpFailures });
+      evidence.viewerDuring = during;
+      evidence.viewerAfter = after;
+    }
+    Object.assign(evidence, { targetEpisodeId: target.id, targetTitle: target.title,
+      revisionBefore: network.revision, revisionAfter: saved.data.revision,
+      hlsSequenceBefore: hlsBefore.sequence, hlsSequenceAfter: hlsAfter.sequence,
+      guideProgrammes: guideCheck.programmes });
+  } finally {
+    if (viewer) await viewer.context.close().catch(() => {});
+    await server.stop().catch(() => {});
+  }
+}
+
+async function experimentMissingRender(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('missing-render');
+  const server = await bootServer(dataDir, env.tmpDir);
+  const ops = opsClient(dataDir);
+  const pageErrors = [], httpFailures = [];
+  let viewer = null;
+  try {
+    const initial = await ops('/api/ops/inventory');
+    const ch1Initial = initial.inventory.stations.find(item => item.stationId === 'ch1');
+    checks.check('inventory reports empty ready-to-air for fresh station', ch1Initial.actual.readyToAir === 0 &&
+      ch1Initial.categories.readyToAir.gap > 0, ch1Initial.categories.readyToAir);
+    checks.check('fallback card counted as evergreen fallback', ch1Initial.actual.evergreenFallback >= 1 &&
+      ch1Initial.fallback.cardAvailable === true, ch1Initial.fallback);
+
+    const networkBefore = (await api(server.base, '/api/tv')).data;
+    const sourceEpisode = networkBefore.episodes.find(episode => episode.id === networkBefore.stations.find(s => s.id === 'ch1').playlist[0]);
+    const saved = await createShortEpisode(server.base, sourceEpisode.id, 'ops-short', 'Ops Short', 1);
+    const station = saved.stations.find(item => item.id === 'ch1');
+    const updated = await api(server.base, '/api/tv', {
+      body: { revision: saved.revision, operations: [{ type: 'station.save',
+        station: { ...station, playlist: ['ops-short'], start: Date.now() } }] },
+    });
+    checks.check('short single-episode station saved', updated.status === 200, updated.status);
+    if (env.browser) {
+      viewer = await openViewer(env.browser, server.viewerBase, pageErrors, httpFailures);
+      const shown = await waitFor(async () => {
+        const value = await currentViewer(viewer.page);
+        return value.live && value.title === 'Ops Short' ? value : null;
+      }, 'viewer plays short episode without render', 8000, 200);
+      checks.check('browser playout works from episode data without a render', shown.live && shown.title === 'Ops Short', shown);
+    }
+    await api(server.base, '/api/hls/start', { body: { stationId: 'ch1' } });
+    const fallbackRow = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.source === 'fallback' && row.playlist && row.episodeId === null && row.error === null ? row : null;
+    }, 'HLS fallback card', 20000);
+    const fallbackSeg = await fetchValidSegment(server.base, 'ch1');
+    checks.check('missing render falls back to station break card', fallbackSeg.validTs, { bytes: fallbackSeg.bytes.length, sequence: fallbackRow.sequence });
+
+    const queued = await api(server.base, '/api/tv/jobs', { body: { stationId: 'ch1', episodeId: 'ops-short' } });
+    checks.check('render job accepted', queued.status === 202 && queued.data?.id, { status: queued.status });
+    const job = await waitRenderDone(server.base, queued.data.id, 90000);
+    const media = await fetch(`${server.base}/api/tv/media/${job.id}`, { signal: AbortSignal.timeout(10000) });
+    const mediaBytes = Buffer.from(await media.arrayBuffer());
+    checks.check('rendered MP4 is downloadable', media.status === 200 && mediaBytes.subarray(4, 8).toString() === 'ftyp',
+      { status: media.status, bytes: mediaBytes.length });
+
+    const renderRow = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.source === 'render' && row.episodeId === 'ops-short' && row.error === null ? row : null;
+    }, 'HLS switches to rendered export', 25000, 250);
+    const renderSeg = await fetchValidSegment(server.base, 'ch1');
+    checks.check('HLS promotes verified render inventory', renderSeg.validTs && renderRow.source === 'render',
+      { bytes: renderSeg.bytes.length, sequence: renderRow.sequence, episodeId: renderRow.episodeId });
+    const afterRender = await ops('/api/ops/inventory');
+    const ch1Render = afterRender.inventory.stations.find(item => item.stationId === 'ch1');
+    checks.check('inventory counts verified ready-to-air render', ch1Render.actual.readyToAir === 1 &&
+      !ch1Render.missingEpisodes.includes('ops-short'),
+      { readyToAir: ch1Render.actual.readyToAir, score: ch1Render.scheduleHealth.score });
+    checks.check('schedule health improves after render', ch1Render.scheduleHealth.score > ch1Initial.scheduleHealth.score,
+      { before: ch1Initial.scheduleHealth.score, after: ch1Render.scheduleHealth.score });
+    checks.check('verified render appears in retention keep list', afterRender.retention.kept.some(item => item.id === job.id &&
+      item.reasons?.includes('referenced')),
+      afterRender.retention.kept.find(item => item.id === job.id)?.reasons ?? []);
+    checks.check('referenced render is not eligible for prune', !afterRender.retention.actions.some(action => action.id === job.id),
+      afterRender.retention.actions.map(action => action.id));
+
+    appendFileSync(join(dataDir, 'renders', `${job.id}.mp4`), 'tampered');
+    const tampered = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.source === 'fallback' && row.episodeId === null && row.error === null ? row : null;
+    }, 'HLS fallback after render tamper', 15000, 250);
+    const tamperedSeg = await fetchValidSegment(server.base, 'ch1');
+    checks.check('tampered render reverts to fallback card', tamperedSeg.validTs && tampered.source === 'fallback',
+      { bytes: tamperedSeg.bytes.length, sequence: tampered.sequence });
+    const afterTamper = await ops('/api/ops/inventory');
+    const ch1Tamper = afterTamper.inventory.stations.find(item => item.stationId === 'ch1');
+    checks.check('inventory drops tampered render', ch1Tamper.actual.readyToAir === 0 && ch1Tamper.missingEpisodes.includes('ops-short'),
+      { readyToAir: ch1Tamper.actual.readyToAir, missing: ch1Tamper.missingEpisodes });
+    if (viewer) checks.check('no viewer page errors or HTTP failures', pageErrors.length === 0 && httpFailures.length === 0,
+      { pageErrors, httpFailures });
+    Object.assign(evidence, { renderJobId: job.id, renderBytes: job.size,
+      fallbackSequence: fallbackRow.sequence, renderSequence: renderRow.sequence, tamperSequence: tampered.sequence,
+      healthBefore: ch1Initial.scheduleHealth.score, healthAfterRender: ch1Render.scheduleHealth.score,
+      healthAfterTamper: ch1Tamper.scheduleHealth.score, fallbackSegmentBytes: fallbackSeg.bytes.length });
+  } finally {
+    if (viewer) await viewer.context.close().catch(() => {});
+    await server.stop().catch(() => {});
+  }
+}
+async function experimentFallbackAndDisabled(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('fallback-disabled');
+  const server = await bootServer(dataDir, env.tmpDir);
+  const pageErrors = [], httpFailures = [];
+  let viewer = null;
+  try {
+    await api(server.base, '/api/hls/start', { body: { stationId: 'ch1' } });
+    const runningBefore = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.playlist && row.source === 'fallback' ? row : null;
+    }, 'HLS fallback before disable', 20000);
+    const playlistBefore = await fetchValidSegment(server.base, 'ch1');
+    checks.check('HLS station break runs with empty render inventory', playlistBefore.validTs,
+      { bytes: playlistBefore.bytes.length, sequence: runningBefore.sequence });
+    if (env.browser) {
+      viewer = await openViewer(env.browser, server.viewerBase, pageErrors, httpFailures);
+      const live = await currentViewer(viewer.page);
+      checks.check('viewer plays ch1 before disable', live.live, live);
+    }
+    const network = (await api(server.base, '/api/tv')).data;
+    const ch1 = network.stations.find(item => item.id === 'ch1');
+    const originalPlaylist = [...ch1.playlist];
+    const disabled = await api(server.base, '/api/tv', {
+      body: { revision: network.revision, operations: [{ type: 'station.save', station: { ...ch1, enabled: false } }] },
+    });
+    checks.check('station disabled mid-playout', disabled.status === 200, disabled.status);
+    const stopped = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const disabledRow = (status.disabledStations ?? []).find(row => row.stationId === 'ch1');
+      return !hlsRow(status, 'ch1') && disabledRow && status.summary.activeEncoders === 0 ? status : null;
+    }, 'disabled station stopped by supervisor', 8000, 150);
+    const disabledRow = stopped.disabledStations.find(row => row.stationId === 'ch1');
+    checks.check('disabled station reported separately with pending auto-resume',
+      disabledRow.enabled === false && disabledRow.running === false && disabledRow.autoStart === true,
+      disabledRow);
+    const media404 = await api(server.base, '/api/hls/ch1/index.m3u8', { raw: true });
+    checks.check('disabled station media returns 404', media404.status === 404, media404.status);
+    const startDisabled = await api(server.base, '/api/hls/start', { body: { stationId: 'ch1' } });
+    checks.check('starting a disabled station is rejected', startDisabled.status === 404, startDisabled.status);
+    const viewerNetwork = (await api(server.viewerBase, '/api/tv')).data;
+    checks.check('viewer snapshot omits disabled station', !viewerNetwork.stations.some(item => item.id === 'ch1'),
+      viewerNetwork.stations.map(item => item.id));
+
+    const current = (await api(server.base, '/api/tv')).data;
+    const ch1Again = current.stations.find(item => item.id === 'ch1');
+    const enabled = await api(server.base, '/api/tv', {
+      body: { revision: current.revision, operations: [{ type: 'station.save', station: { ...ch1Again, enabled: true } }] },
+    });
+    checks.check('station re-enabled', enabled.status === 200, enabled.status);
+    const resumed = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.autoStart && row.playlist ? row : null;
+    }, 'disabled station auto-resumed on re-enable', 15000);
+    const afterEnable = await fetchValidSegment(server.base, 'ch1');
+    checks.check('re-enabled station resumes auto-start without POST', resumed.autoStart === true && afterEnable.validTs,
+      { sequence: resumed.sequence, bytes: afterEnable.bytes.length, restarts: resumed.restarts });
+
+    // Empty playlist programming: viewer goes off air while HLS keeps a station break card.
+    const latest = (await api(server.base, '/api/tv')).data;
+    const stationNow = latest.stations.find(item => item.id === 'ch1');
+    const emptied = await api(server.base, '/api/tv', {
+      body: { revision: latest.revision, operations: [{ type: 'station.save',
+        station: { ...stationNow, playlist: [], start: Date.now() } }] },
+    });
+    checks.check('station playlist emptied', emptied.status === 200, emptied.status);
+    const seqBefore = resumed.sequence;
+    const fallbackContinued = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.source === 'fallback' && row.sequence > seqBefore && row.error === null ? row : null;
+    }, 'HLS fallback continues when playlist empty', 15000);
+    const emptySeg = await fetchValidSegment(server.base, 'ch1');
+    checks.check('HLS keeps encoding station break for off-air playlist', emptySeg.validTs && fallbackContinued.sequence > seqBefore,
+      { before: seqBefore, after: fallbackContinued.sequence, bytes: emptySeg.bytes.length });
+    let offAir = null;
+    if (viewer) {
+      offAir = await waitFor(async () => {
+        const value = await currentViewer(viewer.page);
+        return !value.standbyHidden && /Off air|No channels|Starts at/.test(value.standby) ? value : null;
+      }, 'viewer off-air state', 6000, 200).catch(() => null);
+      checks.check('browser viewer handles off-air station gracefully', Boolean(offAir) && offAir.title === 'Off air',
+        offAir || await currentViewer(viewer.page));
+    }
+    const restoreNet = (await api(server.base, '/api/tv')).data;
+    const emptyStation = restoreNet.stations.find(item => item.id === 'ch1');
+    const restored = await api(server.base, '/api/tv', {
+      body: { revision: restoreNet.revision, operations: [{ type: 'station.save',
+        station: { ...emptyStation, playlist: originalPlaylist, start: Date.now() } }] },
+    });
+    checks.check('playlist restored', restored.status === 200, restored.status);
+    if (viewer) {
+      const recovered = await waitFor(async () => {
+        const value = await currentViewer(viewer.page);
+        return value.live ? value : null;
+      }, 'viewer resumes after playlist restore', 8000, 200);
+      checks.check('viewer returns live after playlist restore', recovered.live, recovered);
+    }
+    if (viewer) checks.check('no viewer page errors or HTTP failures', pageErrors.length === 0 && httpFailures.length === 0,
+      { pageErrors, httpFailures });
+    Object.assign(evidence, { disabledStatus: disabledRow, resumedSequence: resumed.sequence,
+      emptyPlaylistSequence: fallbackContinued.sequence, viewerOffAir: offAir });
+  } finally {
+    if (viewer) await viewer.context.close().catch(() => {});
+    await server.stop().catch(() => {});
+  }
+}
+
+async function experimentInterruptedRender(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('interrupted-render');
+  let server = await bootServer(dataDir, env.tmpDir);
+  try {
+    const network = (await api(server.base, '/api/tv')).data;
+    const station = network.stations.find(item => item.id === 'ch1');
+    const saved = await createShortEpisode(server.base, station.playlist[0], 'ops-interrupt', 'Ops Interrupt', 6);
+    const submit = await api(server.base, '/api/tv/jobs', {
+      body: { stationId: 'ch1', episodeId: 'ops-interrupt', options: { preset: '1080p', fps: 30 } },
+    });
+    checks.check('render job accepted', submit.status === 202 && submit.data?.id, { status: submit.status });
+    const jobId = submit.data.id;
+    const running = await waitFor(async () => {
+      const jobs = (await api(server.base, '/api/tv/jobs')).data;
+      const job = jobs.find(item => item.id === jobId);
+      return job?.status === 'running' ? job : null;
+    }, 'render job running', 15000, 20).catch(() => null);
+    checks.check('render job observed running before interrupt', Boolean(running), running ? { attempts: running.attempts } : 'job finished too quickly or never started');
+    const diskBefore = readFileSync(join(dataDir, 'renders', `${jobId}.json`), 'utf8');
+    evidence.jobStateBeforeKill = JSON.parse(diskBefore).status;
+    await server.stop();
+    const killedAt = Date.now();
+    server = await bootServer(dataDir, env.tmpDir);
+    const restarted = await waitFor(async () => {
+      const jobs = (await api(server.base, '/api/tv/jobs')).data;
+      return jobs.find(item => item.id === jobId) ?? null;
+    }, 'render job visible after restart', 5000, 50);
+    evidence.jobOnRestart = { status: restarted.status, error: restarted.error ?? null, attempts: restarted.attempts };
+    checks.check('interrupted running job requeued after restart', restarted.attempts >= 1 && ['queued', 'running', 'done'].includes(restarted.status),
+      { status: restarted.status, error: restarted.error, attempts: restarted.attempts });
+    const done = await waitRenderDone(server.base, jobId, 120000);
+    const recoveryMs = Date.now() - killedAt;
+    checks.check('interrupted render completes after restart', done.status === 'done' && done.size > 0,
+      { status: done.status, size: done.size, attempts: done.attempts, error: done.error ?? null });
+    const media = await fetch(`${server.base}/api/tv/media/${jobId}`, { signal: AbortSignal.timeout(10000) });
+    const bytes = Buffer.from(await media.arrayBuffer());
+    checks.check('recovered MP4 is downloadable', media.status === 200 && bytes.subarray(4, 8).toString() === 'ftyp',
+      { status: media.status, bytes: bytes.length });
+    checks.check('render attempts stayed within retry budget', done.attempts >= 1 && done.attempts <= 3, { attempts: done.attempts });
+    Object.assign(evidence, { jobId, recoveryMs, size: done.size, attempts: done.attempts,
+      residualError: done.error ?? null, downloadedBytes: bytes.length });
+  } finally {
+    await server.stop().catch(() => {});
+  }
+}
+async function experimentAiUnavailable(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('ai-unavailable');
+  const server = await bootServer(dataDir, env.tmpDir);
+  try {
+    const health = await api(server.base, '/api/health');
+    checks.check('provider keys are absent', health.status === 200 && health.data.keyConfigured === false,
+      { keyConfigured: health.data?.keyConfigured });
+    await api(server.base, '/api/hls/start', { body: { stationId: 'ch1' } });
+    const hlsBefore = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.playlist && row.error === null ? row : null;
+    }, 'HLS before provider failure', 20000);
+    const created = await api(server.base, '/api/sessions', { body: { title: 'ops-ai' } });
+    checks.check('chat session created', created.status === 200 && created.data?.id, created.status);
+    const chat = await api(server.base, '/api/chat', {
+      body: { sessionId: created.data.id, message: 'hello' }, raw: true, timeout: 20000,
+    });
+    const text = chat.text;
+    const sseError = chat.status === 200 && /event: error/.test(text);
+    const jsonError = chat.status >= 400 && chat.status < 500 && /"error"/.test(text);
+    checks.check('unavailable provider fails gracefully (SSE error or 4xx)', sseError || jsonError,
+      { status: chat.status, sample: text.slice(0, 240) });
+    checks.check('failure does not return 500 or crash', chat.status !== 500, chat.status);
+    checks.check('no secret-shaped token leaked in error', !/sk-[A-Za-z0-9]{8,}/.test(text), null);
+    const healthAfter = await api(server.base, '/api/health');
+    checks.check('server healthy after provider failure', healthAfter.status === 200 && healthAfter.data.ok === true,
+      healthAfter.status);
+    const hlsAfter = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch1');
+      return row?.running && row.error === null && row.sequence > hlsBefore.sequence ? row : null;
+    }, 'HLS continuing after provider failure', 12000, 250);
+    const segment = await fetchValidSegment(server.base, 'ch1');
+    checks.check('HLS keeps publishing during provider outage', segment.validTs, { bytes: segment.bytes.length });
+    const errorLine = text.split(/\r?\n/).find(line => line.startsWith('data:') && /error/i.test(line));
+    Object.assign(evidence, { sessionId: created.data.id, chatStatus: chat.status, sseBytes: text.length,
+      errorLine: (errorLine ?? text).slice(0, 240), hlsSequenceBefore: hlsBefore.sequence, hlsSequenceAfter: hlsAfter.sequence });
+  } finally {
+    await server.stop().catch(() => {});
+  }
+}
+
+async function experimentStationSwitch(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('station-switch');
+  const server = await bootServer(dataDir, env.tmpDir);
+  const errors1 = [], http1 = [], errors2 = [], http2 = [];
+  let v1 = null, v2 = null;
+  const seen = [];
+  try {
+    for (const stationId of ['ch1', 'ch2']) {
+      await api(server.base, '/api/hls/start', { body: { stationId } });
+    }
+    const both = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const ch1 = hlsRow(status, 'ch1'), ch2 = hlsRow(status, 'ch2');
+      return ch1?.playlist && ch2?.playlist && status.summary.runningStations === 2 && status.summary.maxEncoders === 2 ? status : null;
+    }, 'two HLS stations', 25000, 250);
+    checks.check('multi-station status summary reports capacity', both.summary.runningStations === 2 &&
+      both.summary.activeEncoders === 2 && both.summary.maxEncoders === 2, both.summary);
+    checks.check('both station rows expose health fields', ['ch1', 'ch2'].every(id => {
+      const row = hlsRow(both, id);
+      return row && row.continuityOk === true && typeof row.lastSegmentBytes === 'number' && row.lastSegmentBytes > 0;
+    }), ['ch1', 'ch2'].map(id => ({ id, bytes: hlsRow(both, id)?.lastSegmentBytes, continuityOk: hlsRow(both, id)?.continuityOk })));
+    if (env.browser) {
+      [v1, v2] = await Promise.all([
+        openViewer(env.browser, server.viewerBase, errors1, http1),
+        openViewer(env.browser, server.viewerBase, errors2, http2),
+      ]);
+      const first = await currentViewer(v1.page);
+      const second = await currentViewer(v2.page);
+      checks.check('two concurrent viewers are live', first.live && second.live,
+        { viewer1: first.station, viewer2: second.station });
+      seen.push(first.station);
+      for (let round = 0; round < 2; round++) {
+        const previous = await currentViewer(v1.page);
+        await v1.page.click('#next');
+        const next = await waitFor(async () => {
+          const value = await currentViewer(v1.page);
+          return value.station !== previous.station && value.live ? value : null;
+        }, `station switch ${round + 1}`, 6000, 150);
+        seen.push(next.station);
+      }
+      checks.check('station switches change channel and stay live', new Set(seen).size >= 3, { seen });
+      const secondAfter = await currentViewer(v2.page);
+      checks.check('second viewer unaffected by first viewer switch', secondAfter.live && secondAfter.station === second.station,
+        { before: second.station, after: secondAfter.station });
+      checks.check('no viewer page errors or HTTP failures',
+        errors1.length === 0 && http1.length === 0 && errors2.length === 0 && http2.length === 0,
+        { errors1, http1, errors2, http2 });
+    }
+    const capacity = await api(server.base, '/api/hls/start', { body: { stationId: 'ch3' } });
+    checks.check('third encoder rejected at two-encoder capacity', capacity.status === 409, capacity.status);
+    const stopped = await api(server.base, '/api/hls/stop', { body: { stationId: 'ch1' } });
+    checks.check('stop frees an encoder slot', stopped.status === 200 && hlsRow(stopped.data, 'ch1')?.running === false &&
+      stopped.data.summary.availableEncoders === 1, stopped.data?.summary);
+    const started = await api(server.base, '/api/hls/start', { body: { stationId: 'ch3' } });
+    checks.check('third station starts after slot freed', started.status === 200 && hlsRow(started.data, 'ch3')?.running === true,
+      started.status);
+    const ch3 = await waitFor(async () => {
+      const status = (await api(server.base, '/api/hls/status')).data;
+      const row = hlsRow(status, 'ch3');
+      return row?.running && row.playlist && row.error === null ? row : null;
+    }, 'ch3 playlist', 20000, 250);
+    const segment = await fetchValidSegment(server.base, 'ch3');
+    checks.check('new station publishes valid segment', segment.validTs, { sequence: ch3.sequence, bytes: segment.bytes.length });
+    const after = (await api(server.base, '/api/hls/status')).data;
+    checks.check('multi-station status remains healthy', after.summary.runningStations === 2 &&
+      after.summary.staleStations === 0 && after.summary.continuityErrors === 0, after.summary);
+    Object.assign(evidence, { seenStations: seen, summaryBefore: both.summary, summaryAfter: after.summary,
+      ch3Sequence: ch3.sequence, ch3SegmentBytes: segment.bytes.length });
+  } finally {
+    if (v1) await v1.context.close().catch(() => {});
+    if (v2) await v2.context.close().catch(() => {});
+    await server.stop().catch(() => {});
+  }
+}
+
+async function experimentInventoryRetention(ctx, env) {
+  const { checks, evidence } = ctx;
+  const dataDir = env.dataDir('inventory-retention');
+  const server = await bootServer(dataDir, env.tmpDir);
+  const ops = opsClient(dataDir);
+  try {
+    const network = (await api(server.base, '/api/tv')).data;
+    const ch1 = network.stations.find(item => item.id === 'ch1');
+    const source = network.episodes.find(episode => episode.id === ch1.playlist[0]);
+    await createShortEpisode(server.base, source.id, 'ops-keep', 'Ops Keep', 1);
+    const current = await createShortEpisode(server.base, source.id, 'ops-drop', 'Ops Drop', 1);
+    const station = current.stations.find(item => item.id === 'ch1');
+    const saved = await api(server.base, '/api/tv', {
+      body: { revision: current.revision, operations: [{ type: 'station.save',
+        station: { ...station, playlist: ['ops-keep'], start: Date.now() } }] },
+    });
+    checks.check('station references only keep episode', saved.status === 200, saved.status);
+    const jobs = {};
+    for (const episodeId of ['ops-keep', 'ops-drop']) {
+      const queued = await api(server.base, '/api/tv/jobs', { body: { stationId: 'ch1', episodeId } });
+      checks.check(`render queued for ${episodeId}`, queued.status === 202 && queued.data?.id, queued.status);
+      jobs[episodeId] = await waitRenderDone(server.base, queued.data.id, 90000);
+    }
+    const keepPath = join(dataDir, 'renders', `${jobs['ops-keep'].id}.mp4`);
+    const dropPath = join(dataDir, 'renders', `${jobs['ops-drop'].id}.mp4`);
+    const dropJson = join(dataDir, 'renders', `${jobs['ops-drop'].id}.json`);
+    checks.check('both rendered files exist', existsSync(keepPath) && existsSync(dropPath), { keepPath, dropPath });
+    const policy = { maxAgeDays: 0, keepReferenced: true, keepPinned: true };
+    const preview = await ops('/api/ops/inventory/prune', { method: 'POST', body: { dryRun: true, policy } });
+    const actionIds = preview.retention.actions.map(action => action.id);
+    checks.check('dry-run selects unreferenced expired render only',
+      preview.retention.dryRun === true && actionIds.includes(jobs['ops-drop'].id) && !actionIds.includes(jobs['ops-keep'].id),
+      { actionIds, reasons: preview.retention.kept.map(item => [item.id, item.reasons]) });
+    checks.check('dry-run leaves files untouched', existsSync(dropPath) && existsSync(keepPath) && existsSync(dropJson), null);
+    const applied = await ops('/api/ops/inventory/prune', { method: 'POST', body: { dryRun: false, policy } });
+    checks.check('apply deletes only unreferenced render files',
+      applied.retention.deleted.some(action => action.id === jobs['ops-drop'].id) &&
+      !applied.retention.deleted.some(action => action.id === jobs['ops-keep'].id) &&
+      !existsSync(dropPath) && !existsSync(dropJson) && existsSync(keepPath),
+      { deleted: applied.retention.deleted.map(action => action.id), failures: applied.retention.failures });
+    checks.check('prune is idempotent on repeat apply', await (async () => {
+      const again = await ops('/api/ops/inventory/prune', { method: 'POST', body: { dryRun: false, policy } });
+      return again.retention.deleted.length === 0 && again.retention.actions.length === 0;
+    })(), null);
+    const status = await ops('/api/ops/inventory');
+    const ch1Row = status.inventory.stations.find(item => item.stationId === 'ch1');
+    checks.check('inventory status reports retained referenced render', ch1Row.actual.readyToAir === 1 &&
+      status.retention.actions.length === 0, { readyToAir: ch1Row.actual.readyToAir, score: ch1Row.scheduleHealth.score });
+    const libraryResponse = await api(server.base, '/api/tv/library');
+    checks.check('library endpoint available', libraryResponse.status === 200 && libraryResponse.data.total >= 1,
+      { total: libraryResponse.data?.total });
+    const library = await ops('/api/ops/library');
+    checks.check('ops library usage reports immutable rows', library.library.exists === true &&
+      library.library.total >= 99 && Object.keys(library.library.byStatus).length > 0,
+      { total: library.library.total, byStatus: library.library.byStatus, bytes: library.library.bytes });
+    const cleanup = await ops('/api/ops/library/cleanup', { method: 'POST', body: { dryRun: true, allDrafts: true } });
+    checks.check('library draft cleanup dry-run is safe', cleanup.dryRun === true && cleanup.deletedCount === 0 &&
+      cleanup.candidates.length === 0, { candidates: cleanup.candidates.length });
+    const guide = await ops('/api/ops/guide/validate');
+    checks.check('XMLTV guide validation passes', guide.ok === true && guide.programmes > 0,
+      { channels: guide.channels, programmes: guide.programmes, bytes: guide.bytes });
+    Object.assign(evidence, { keepJobId: jobs['ops-keep'].id, dropJobId: jobs['ops-drop'].id,
+      actionIds, deletedIds: applied.retention.deleted.map(action => action.id), freedBytes: applied.retention.freedBytes,
+      inventoryScore: ch1Row.scheduleHealth.score, library: { total: library.library.total, bytes: library.library.bytes,
+        byStatus: library.library.byStatus }, guide: { channels: guide.channels, programmes: guide.programmes } });
+  } finally {
+    await server.stop().catch(() => {});
+  }
+}
+const EXPERIMENTS = [
+  ['hls-server-restart', 'Server restart mid-playout/HLS auto-resume', experimentHlsRestart],
+  ['encoder-kill', 'Encoder process kill and supervisor recovery', experimentEncoderKill],
+  ['schedule-change', 'Schedule change mid-slot (programming override)', experimentScheduleChange],
+  ['missing-render', 'Missing render inventory, fallback card, render recovery and tamper', experimentMissingRender],
+  ['fallback-disabled', 'Fallback programming, disabled station and re-enable auto-resume', experimentFallbackAndDisabled],
+  ['interrupted-render', 'Server restart during render job', experimentInterruptedRender],
+  ['ai-unavailable', 'AI provider unavailable during live playout', experimentAiUnavailable],
+  ['station-switch', 'Station switch, two viewers and multi-station HLS capacity', experimentStationSwitch],
+  ['inventory-retention', 'Inventory status, retention prune safety/idempotency, library and guide', experimentInventoryRetention],
+];
+
+function reportMarkdown(report) {
+  const lines = ['# Ops recovery experiments', ''];
+  lines.push(`Generated: ${new Date(report.generatedAt).toISOString()} · Node ${report.node} · ${report.platform} · browser ${report.browserVersion ?? `unavailable (${report.browserError})`}`, '');
+  lines.push(`Summary: **${report.summary.passed} passed, ${report.summary.failed} failed, ${report.summary.skipped} skipped** (${report.summary.total} experiments)`, '');
+  lines.push('| Experiment | Status | Duration | Checks | Notes |', '| --- | --- | ---: | ---: | --- |');
+  for (const result of report.results) {
+    lines.push(`| ${result.title} (\`${result.name}\`) | **${result.status}** | ${(result.durationMs / 1000).toFixed(1)}s | ${result.checks.filter(c => c.ok).length}/${result.checks.length} | ${result.error ? result.error.replaceAll('|', '/').slice(0, 180) : '—'} |`);
+  }
+  for (const result of report.results) {
+    lines.push('', `## ${result.title} — ${result.status}`, '');
+    if (result.error) lines.push(`Error: ${result.error}`, '');
+    for (const check of result.checks) lines.push(`- ${check.ok ? 'PASS' : 'FAIL'} ${check.name}`);
+    lines.push('', 'Evidence:', '```json');
+    lines.push(JSON.stringify(result.evidence, null, 2));
+    lines.push('```');
+  }
+  return lines.join('\n') + '\n';
+}
+
+async function main(argv = process.argv.slice(2)) {
+  const options = parseArgs(argv);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const outDir = options.out ? resolve(String(options.out)) : resolve('cache', 'ops-experiments', stamp);
+  mkdirSync(outDir, { recursive: true });
+  const tmpDir = join(outDir, 'tmp');
+  mkdirSync(tmpDir, { recursive: true });
+  let browser = null, browserError = null, browserVersion = null;
+  try {
+    const { chromium } = await loadPlaywright();
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+    browserVersion = browser.version();
+  } catch (error) {
+    browserError = error.message;
+    browser = null;
+    console.error('Playwright/Chromium unavailable; browser checks will be omitted:', browserError);
+  }
+  const env = {
+    browser, tmpDir,
+    dataDir(name) {
+      const dir = join(outDir, name, 'data');
+      mkdirSync(dir, { recursive: true });
+      return dir;
+    },
+  };
+  const results = [];
+  const run = async (name, title, fn) => {
+    const startedAt = Date.now();
+    const ctx = {
+      evidence: {},
+      checks: [],
+      check(label, ok, detail) {
+        ctx.checks.push({ name: label, ok: Boolean(ok), detail: detail === undefined ? null : detail });
+        if (!ok) throw new Error(`Check failed: ${label}${detail !== undefined ? ` — ${typeof detail === 'string' ? detail : JSON.stringify(detail)}` : ''}`);
+      },
+    };
+    let status = 'pass', error = null;
+    try {
+      await fn(ctx, env);
+    } catch (caught) {
+      status = caught?.skipped ? 'skipped' : 'fail';
+      error = caught?.message ?? String(caught);
+    }
+    const result = { name, title, status, durationMs: Date.now() - startedAt, checks: ctx.checks, evidence: ctx.evidence, error };
+    results.push(result);
+    console.log(`${status.toUpperCase()} ${name} (${(result.durationMs / 1000).toFixed(1)}s)${error ? ` — ${error}` : ''}`);
+    return result;
+  };
+  try {
+    for (const [name, title, fn] of EXPERIMENTS) {
+      if (options.only && !String(options.only).split(',').includes(name)) continue;
+      await run(name, title, fn);
+    }
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+  }
+  const passed = results.filter(result => result.status === 'pass').length;
+  const failed = results.filter(result => result.status === 'fail').length;
+  const skipped = results.filter(result => result.status === 'skipped').length;
+  const report = {
+    generatedAt: Date.now(), node: process.version, platform: process.platform, outDir,
+    browserAvailable: Boolean(browser), browserVersion, browserError, results,
+    summary: { total: results.length, passed, failed, skipped },
+  };
+  writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 2));
+  writeFileSync(join(outDir, 'report.md'), reportMarkdown(report));
+  console.log(`\nReport: ${join(outDir, 'report.md')}`);
+  console.log(`Result: ${passed} passed, ${failed} failed, ${skipped} skipped`);
+  return failed > 0 ? 1 : 0;
+}
+
+const isMain = process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+if (isMain) {
+  main().then(code => { process.exitCode = code; })
+    .catch(error => { console.error(error?.stack || error?.message || String(error)); process.exitCode = 1; });
+}
