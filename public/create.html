@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Create with Director · AssetRizz RizzTV</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="stylesheet" href="/create.css">
+<script type="module" src="/create.mjs"></script>
+</head>
+<body>
+<a class="skipLink" href="#composerInput">Skip to composer</a>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brandMark" aria-hidden="true">RZ</span>
+      <div class="brandText">
+        <span class="eyebrow">AssetRizz <span aria-hidden="true">·</span> RizzTV Studio</span>
+        <h1>Create with Director</h1>
+      </div>
+    </div>
+    <div class="modeSwitch" role="radiogroup" aria-label="Creation mode" id="modeSwitch">
+      <button type="button" role="radio" aria-checked="true" data-mode="quick" id="mode-quick" tabindex="0">Quick Create</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="collaborative" id="mode-collaborative" tabindex="-1">Collaborative</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="full_control" id="mode-full_control" tabindex="-1">Full Control</button>
+    </div>
+    <div class="projectBar">
+      <label class="srOnly" for="projectPick">Project</label>
+      <select id="projectPick" aria-label="Choose project" title="Choose project"></select>
+      <button type="button" id="newProjectBtn" class="ghost">+ New project</button>
+      <button type="button" id="openSetupBtn" class="ghost modelBtn" title="Configure the AI model or demo writer"><span class="dot" id="setupDot" aria-hidden="true"></span><span>Configure model</span></button>
+    </div>
+  </header>
+  <div class="subbar">
+    <p class="modeHelp" id="modeHelp" aria-live="polite">Quick Create — zero checkpoints. The Director produces the whole episode autonomously.</p>
+    <a class="topLink" href="/">Studio</a>
+    <a class="topLink" href="/produce.html">Producer</a>
+    <a class="topLink" href="/watch.html">Watch</a>
+  </div>
+  <div class="setupBanner" id="setupBanner" role="status" hidden>
+    <p id="setupBannerText"></p>
+    <div class="row bannerActions">
+      <button type="button" id="bannerSetupBtn" class="primary">Configure model</button>
+      <button type="button" id="bannerMockBtn">Try with built-in demo writer (no AI model)</button>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <!-- Conversation -->
+    <section class="panel chat" id="chatPanel" aria-labelledby="chatHeading">
+      <header class="panelHead">
+        <div class="panelHeadText">
+          <h2 id="chatHeading">Director chat</h2>
+          <p class="muted small" id="modelSummary">Checking model…</p>
+        </div>
+        <span class="statusPill" id="chatStatusPill">Idle</span>
+      </header>
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation with Director" tabindex="0">
+        <div class="welcome" id="welcome">
+          <h3>What should we make?</h3>
+          <p>Describe an original episode in your own words. The Director writes it, casts it, draws the scenes and produces a playable episode — then you can chat to revise it.</p>
+          <div class="chips" id="exampleChips" role="group" aria-label="Example prompts">
+            <button type="button" class="chip exampleChip" data-prompt="Sci-fi comedy: two astronauts discover the Moon is for sale — and the homeowners association fees are due by Friday.">Sci-fi comedy: astronauts find the Moon for sale</button>
+            <button type="button" class="chip exampleChip" data-prompt="Cozy library mystery: a librarian finds a book that keeps returning itself to the shelf with a new clue inside.">Library mystery: the book that returns itself</button>
+            <button type="button" class="chip exampleChip" data-prompt="Cartoon: a delivery pizza driver has to outrun a very slow but very determined turtle across town before the pizza gets cold.">Pizza driver cartoon: racing a turtle</button>
+            <button type="button" class="chip exampleChip" data-prompt="Surprise me — you decide the genre, cast and story. Keep it funny and about 45 seconds.">Surprise me — you decide</button>
+            <button type="button" class="chip exampleChip" data-prompt="Mockumentary: the secret inner life of an office break-room fridge, told by the leftovers who live inside it.">Mockumentary: the break-room fridge</button>
+          </div>
+          <p class="muted small">Tip: click a character, asset or storyboard card later to attach it as context for your next message.</p>
+        </div>
+      </div>
+      <div class="contextBar" id="contextBar" hidden>
+        <span class="contextLabel small muted" id="contextLabel">Context</span>
+        <div class="contextChips" id="contextChips" role="list" aria-label="Selected context for the next message"></div>
+      </div>
+      <div class="checkpoint" id="checkpointBox" hidden aria-live="assertive">
+        <p class="checkpointTitle"><span class="badge warn">Checkpoint</span> <strong id="checkpointName">Concept</strong></p>
+        <p class="small" id="checkpointText">The Director is waiting for your decision before continuing.</p>
+        <label class="srOnly" for="checkpointFeedback">Feedback for requested changes</label>
+        <textarea id="checkpointFeedback" rows="2" maxlength="2000" placeholder="Optional: what should change? (used by Request changes)"></textarea>
+        <div class="row checkpointRow">
+          <button type="button" id="checkpointApprove" class="primary">Approve &amp; continue</button>
+          <button type="button" id="checkpointChange">Request changes</button>
+          <button type="button" id="checkpointSkip">Skip</button>
+        </div>
+      </div>
+      <div class="composer">
+        <label class="srOnly" for="composerInput">Message to Director</label>
+        <textarea id="composerInput" rows="3" maxlength="4000" placeholder="Describe an episode or ask for a change… e.g. “make the ending funnier”"></textarea>
+        <div class="composerRow">
+          <span class="hint small muted" id="composerHint">Enter or Ctrl+Enter sends · Shift+Enter adds a line</span>
+          <button type="button" id="stopBtn" class="danger" hidden>■ Stop</button>
+          <button type="button" id="sendBtn" class="primary">Send ➤</button>
+        </div>
+        <div class="toolRow" role="group" aria-label="Project actions">
+          <button type="button" id="undoBtn" title="Undo the last version" disabled>↶ Undo</button>
+          <button type="button" id="redoBtn" title="Redo the next version" disabled>↷ Redo</button>
+          <button type="button" id="saveVersionBtn" title="Save the current episode as a named version">Save version</button>
+          <button type="button" id="duplicateBtn" title="Duplicate this project">Duplicate</button>
+          <button type="button" id="variationBtn" title="Create a new variation with the same cast and universe">Variation</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage: preview, storyboard, timeline, scene + cast -->
+    <section class="panel stage" id="stagePanel" aria-label="Production preview, storyboard and timeline">
+      <div class="screenWrap">
+        <div class="screen" id="screen">
+          <canvas id="previewCanvas" width="1280" height="720" role="img" aria-label="Live animated preview of the current episode"></canvas>
+          <img id="frameFallback" alt="Rendered frame of the current episode" hidden>
+          <video id="renderVideo" controls playsinline hidden aria-label="Rendered MP4 export"></video>
+          <div class="screenPlaceholder" id="screenPlaceholder">
+            <strong>Your preview stage</strong>
+            <span>Send a prompt and the episode is drawn here live, frame by frame.</span>
+          </div>
+          <div class="screenBadges" aria-hidden="true"><span class="badge live" id="previewBadge">PREVIEW</span><span class="badge mockBadge" id="mockBadge" hidden>DEMO WRITER · MOCK</span></div>
+        </div>
+        <div class="transport" role="group" aria-label="Preview playback">
+          <button type="button" id="playBtn" class="primary iconBtn" aria-label="Play preview" title="Play" disabled>▶</button>
+          <button type="button" id="prevSceneBtn" aria-label="Previous scene" title="Previous scene" disabled>⏮</button>
+          <button type="button" id="nextSceneBtn" aria-label="Next scene" title="Next scene" disabled>⏭</button>
+          <span class="time" id="timeLabel">0:00 / 0:00</span>
+          <label class="srOnly" for="scrub">Scrub preview</label>
+          <input type="range" id="scrub" min="0" max="1" step="0.05" value="0" aria-label="Scrub preview" disabled>
+          <button type="button" id="soundBtn" aria-pressed="false" title="Play non-speech sound cues only. Voice synthesis stays off.">Sound off</button>
+          <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" title="Fullscreen">⛶</button>
+        </div>
+        <div class="previewMeta">
+          <h2 id="previewTitle">No episode yet</h2>
+          <p class="muted small" id="previewSub">Your live preview, storyboard and timeline appear here as the Director works.</p>
+        </div>
+      </div>
+
+      <section class="block" aria-labelledby="storyboardHeading">
+        <div class="blockHead"><h3 id="storyboardHeading">Storyboard</h3><span class="muted small" id="storyboardHint">Click a scene card to preview it and attach it as context</span></div>
+        <div class="storyboard" id="storyboardStrip" role="list" aria-label="Storyboard scenes"></div>
+        <p class="empty small muted" id="storyboardEmpty">Scenes will appear here once the outline is written.</p>
+      </section>
+
+      <section class="block" aria-labelledby="timelineHeading">
+        <div class="blockHead"><h3 id="timelineHeading">Timeline</h3><span class="muted small" id="timelineInfo"></span></div>
+        <div class="timeline" id="timeline" aria-label="Scene timeline">
+          <div class="timelineTrack" id="timelineTrack"></div>
+          <div class="playhead" id="timelinePlayhead" hidden aria-hidden="true"></div>
+        </div>
+        <p class="empty small muted" id="timelineEmpty">The scene timeline and cues appear with the episode.</p>
+      </section>
+
+      <div class="twoCol">
+        <section class="block" aria-labelledby="sceneHeading">
+          <div class="blockHead"><h3 id="sceneHeading">Selected scene</h3><span class="badge" id="sceneBadge" hidden></span></div>
+          <div id="sceneDetail"><p class="empty small muted">Select a storyboard card or timeline scene to see its details.</p></div>
+        </section>
+        <section class="block" aria-labelledby="castHeading">
+          <div class="blockHead"><h3 id="castHeading">Characters</h3><span class="muted small" id="castCount"></span></div>
+          <div class="castGrid" id="castGrid"></div>
+          <p class="empty small muted" id="castEmpty">Characters are cast during production. Click a card to attach it as context.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Side: progress, export, versions, assets, advanced -->
+    <aside class="side" id="sidePanel" aria-label="Progress, export, versions and assets">
+      <section class="sideCard" aria-labelledby="progressHeading">
+        <div class="blockHead"><h3 id="progressHeading">Production progress</h3><span class="statusPill" id="projectStatus">No project</span></div>
+        <p class="latest" id="latestMessage" aria-live="polite">Nothing in production yet.</p>
+        <div class="stageList" id="stageList" role="list" aria-label="Production stages"></div>
+        <div class="errorBox" id="errorBox" role="alert" hidden>
+          <p id="errorText"></p>
+          <div class="row">
+            <button type="button" id="retryBtn" class="primary">Retry stage</button>
+            <button type="button" id="resumeBtn">Resume production</button>
+          </div>
+        </div>
+        <p class="pollNote small muted" id="pollNote" hidden></p>
+        <details class="activityDetails" id="activityDetails" open>
+          <summary>Activity feed <span class="muted small" id="activityCount"></span></summary>
+          <ol class="activityFeed" id="activityFeed" aria-label="Recent activity"></ol>
+        </details>
+      </section>
+
+      <section class="sideCard" aria-labelledby="exportHeading" id="exportPanel">
+        <div class="blockHead"><h3 id="exportHeading">Export</h3><span class="muted small" id="exportSummary"></span></div>
+        <div class="exportControls">
+          <label>Preset
+            <select id="exportPreset">
+              <option value="720p">720p · 16:9</option>
+              <option value="1080p">1080p · 16:9</option>
+              <option value="vertical">Vertical · 9:16</option>
+              <option value="square">Square · 1:1</option>
+            </select>
+          </label>
+          <label>FPS
+            <select id="exportFps">
+              <option value="12">12 fps</option>
+              <option value="24">24 fps</option>
+              <option value="30">30 fps</option>
+            </select>
+          </label>
+        </div>
+        <div class="row exportActions">
+          <button type="button" id="renderPreviewBtn">Preview clip</button>
+          <button type="button" id="renderFinalBtn" class="primary">Render MP4</button>
+        </div>
+        <div class="renderList" id="renderList"></div>
+        <p class="empty small muted" id="renderEmpty">No renders yet. A preview renders a short clip from the first scene.</p>
+        <div class="linkRow" role="group" aria-label="Downloads and links">
+          <a id="captionsLink" href="#" aria-disabled="true">Captions (SRT)</a>
+          <a id="packageLink" href="#" aria-disabled="true">Project package</a>
+          <a id="advancedEditorLink" href="/produce.html" aria-disabled="true">Open in advanced editor ↗</a>
+        </div>
+        <div class="scheduleRow" id="scheduleRow" hidden>
+          <label>Station <select id="scheduleStation"></select></label>
+          <button type="button" id="scheduleAddBtn">Add to schedule</button>
+        </div>
+      </section>
+
+      <section class="sideCard" aria-labelledby="versionsHeading">
+        <div class="blockHead"><h3 id="versionsHeading">Versions</h3><span class="muted small" id="versionSummary"></span></div>
+        <div class="versionSave">
+          <label class="srOnly" for="versionLabel">Version label</label>
+          <input id="versionLabel" type="text" maxlength="80" placeholder="Version label (optional)">
+          <button type="button" id="saveVersionBtn2">Save version</button>
+        </div>
+        <ol class="versionList" id="versionList"></ol>
+        <p class="empty small muted" id="versionEmpty">Versions are saved automatically after each production or revision.</p>
+      </section>
+
+      <section class="sideCard" aria-labelledby="assetsHeading">
+        <div class="blockHead"><h3 id="assetsHeading">Assets</h3><span class="muted small" id="assetCount"></span></div>
+        <div class="assetGrid" id="assetGrid"></div>
+        <p class="empty small muted" id="assetEmpty">Reusable props, backdrops and art appear here.</p>
+      </section>
+
+      <p class="usage small muted" id="usageLine">Model: — · Calls: 0 · Cost: $0.00</p>
+
+      <details class="sideCard advanced" id="advancedPanel">
+        <summary>Advanced</summary>
+        <div class="advancedBody" id="advancedBody">
+          <h4>Provider routing</h4>
+          <pre id="advRouting">—</pre>
+          <h4>Budgets</h4>
+          <ul class="budgetList" id="advBudgets"></ul>
+          <details><summary>Stage details (JSON)</summary><pre id="advStages"></pre></details>
+          <details><summary>Activity (JSON)</summary><pre id="advActivity"></pre></details>
+          <p class="small"><a id="advEpisodeLink" href="/api/tv" target="_blank" rel="noopener">Raw network / episode JSON ↗</a></p>
+        </div>
+      </details>
+    </aside>
+  </main>
+</div>
+
+<dialog id="setupDialog" aria-labelledby="setupTitle">
+  <div class="dialogCard">
+    <header class="dialogHead">
+      <h2 id="setupTitle">Set up your Director model</h2>
+      <button type="button" id="setupClose" aria-label="Close setup">✕</button>
+    </header>
+    <p class="muted">Pick an AI model and paste a key (stored masked on the server), add a custom OpenAI-compatible endpoint, or use the built-in demo writer. Keys are never shown again.</p>
+    <p class="setupStatus" id="setupStatus" role="status">Checking model status…</p>
+    <section class="modalSection demo">
+      <h3>No AI model? Use the demo writer</h3>
+      <p class="small">Runs a deterministic offline writer. Every screen labels it <strong>mock</strong>; it never calls an AI provider and costs $0.</p>
+      <button type="button" id="useMockBtn">Try with built-in demo writer (no AI model)</button>
+    </section>
+    <section class="modalSection">
+      <h3>Use an AI model</h3>
+      <div class="fieldGrid">
+        <label>Provider <select id="setupProvider"></select></label>
+        <label>Model <select id="setupModel"></select></label>
+      </div>
+      <p class="small muted" id="setupModelInfo">Select a model to see configuration status, price and capabilities.</p>
+      <div class="fieldGrid">
+        <label>API key (optional if already configured)
+          <input id="setupKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste provider key — stored on the server, never displayed">
+        </label>
+        <label>Base URL override (optional)
+          <input id="setupBaseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+        </label>
+      </div>
+      <div class="row">
+        <button type="button" id="setupTestBtn">Test readiness</button>
+        <button type="button" id="setupSaveBtn" class="primary">Save &amp; use this model</button>
+      </div>
+    </section>
+    <section class="modalSection">
+      <h3>Add a custom OpenAI-compatible endpoint</h3>
+      <div class="fieldGrid">
+        <label>Name <input id="customName" type="text" maxlength="80" placeholder="My local gateway"></label>
+        <label>Base URL <input id="customBaseUrl" type="url" placeholder="http://127.0.0.1:8000/v1"></label>
+        <label>Model IDs (comma separated) <input id="customModels" type="text" placeholder="my-model, my-model-fast"></label>
+        <label>API key (optional) <input id="customKey" type="password" autocomplete="off" placeholder="Optional for local endpoints"></label>
+      </div>
+      <button type="button" id="customSaveBtn">Add endpoint &amp; use it</button>
+    </section>
+    <p class="small setupMsg" id="setupMessage" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
