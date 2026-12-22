@@ -18,7 +18,7 @@ test('a new library publishes the complete starter pack and preserves its payloa
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const library=createLibrary(dir);
   try{
-    const {items}=library(new URLSearchParams('limit=100'));
+    const {items}=library(new URLSearchParams('limit=500'));
     for(const original of starterItems){
       const saved=items.find(i=>i.id===original.id&&i.version==='1.0.0');
       assert.equal(saved?.status,'published',original.id);
