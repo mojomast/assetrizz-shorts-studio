@@ -1,7 +1,8 @@
 # Lantern Bay flagships — Wave 2 re-render, verification and before/after quality
 
 **Branch:** `studio/flagships-wave2` (base `49ede05`).
-**Implementation commit:** `819ee14` (opt-in Wave 2 profile, QA tooling, tests). Evidence/doc commits: see `git log --oneline -- docs/flagships-wave2.md docs/evidence/flagships-wave2`.
+**Implementation commit:** `819ee14` (opt-in Wave 2 profile, QA tooling, tests).
+**Evidence/doc commit:** `a250a0d` (this document, `docs/evidence/flagships-wave2/` contact sheets and `metrics.json`, `docs/flagships.md` pointer; final tiny doc-SHA follow-up).
 **Date:** 2026-12-22. **No paid provider calls; voice disabled; all exports silent.**
 
 This work re-rendered and independently verified all nine Lantern Bay flagship episodes (Productions A–E, including
