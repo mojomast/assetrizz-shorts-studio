@@ -203,9 +203,12 @@ export function createHls(dataDir,getNetwork,renderer) {
       state.encoderStalled = false;
       state.error = null;
       // Validate sequence, discontinuity, target duration, live window and PDT
-      // continuity of the newly published window after every segment.
+      // continuity of the newly published window after every segment. A live
+      // window cannot be 3x target duration until enough segment duration has
+      // been published, so a slow start or encoder restart must not be flagged.
+      const retainedSeconds = state.segments.reduce((sum, segment) => sum + segment.seconds, 0);
       const check = validatePlaylist(playlist(state.segments), state.lastValidation,
-        {ignoreWindow: Date.now() - state.startedAt < 8000});
+        {ignoreWindow: retainedSeconds + 1e-6 < 3 * TARGET_DURATION || Date.now() - state.startedAt < 8000});
       if (!check.ok) {
         state.continuityErrors++;
         state.continuityError = check.errors[0];

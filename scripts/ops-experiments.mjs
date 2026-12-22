@@ -52,9 +52,9 @@ function serverEnv() {
   return env;
 }
 
-async function bootServer(dataDir, tmpDir) {
-  const port = await freePort();
-  let viewerPort = await freePort();
+async function bootServer(dataDir, tmpDir, reuse = null) {
+  const port = reuse?.port ?? await freePort();
+  let viewerPort = reuse?.viewerPort ?? await freePort();
   while (viewerPort === port) viewerPort = await freePort();
   const env = {
     ...serverEnv(), DATA_DIR: dataDir, PORT: String(port), VIEWER_PORT: String(viewerPort),
@@ -184,7 +184,7 @@ function opsClient(dataDir) {
   };
 }
 
-async function openViewer(browser, viewerBase, errors, httpFailures) {
+async function openViewer(browser, viewerBase, errors, httpFailures, { isExpectedRequestFailure = null } = {}) {
   const context = await browser.newContext({ reducedMotion: 'no-preference' });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
@@ -193,9 +193,9 @@ async function openViewer(browser, viewerBase, errors, httpFailures) {
   });
   page.on('requestfailed', request => {
     const failure = request.failure()?.errorText ?? '';
-    if (!/ERR_ABORTED|ERR_INTERNET_DISCONNECTED/i.test(failure)) {
-      httpFailures.push(`requestfailed ${failure} ${new URL(request.url()).pathname}`);
-    }
+    if (/ERR_ABORTED|ERR_INTERNET_DISCONNECTED/i.test(failure)) return;
+    if (isExpectedRequestFailure?.(request, failure)) return;
+    httpFailures.push(`requestfailed ${failure} ${new URL(request.url()).pathname}`);
   });
   await page.goto(viewerBase + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#info:not([hidden]) #live:not([hidden])', { timeout: 20000 });
@@ -247,6 +247,45 @@ function childFfmpegPids(parentPid) {
   })();
 }
 
+// Toolhelp32 snapshot helper: WMI queries take ~1 s each, which misses an
+// ffmpeg segment that only lives for a few hundred milliseconds.
+const WIN_PROCESS_HELPER = `using System; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class RizzProcTree {
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] struct PE { public uint dwSize; public uint cntUsage; public uint th32ProcessID; public IntPtr th32DefaultHeapID; public uint th32ModuleID; public uint cntThreads; public uint th32ParentProcessID; public int pcPriClassBase; public uint dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=260)] public string szExeFile; }
+  [DllImport("kernel32.dll", SetLastError=true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern bool Process32FirstW(IntPtr h, ref PE e);
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern bool Process32NextW(IntPtr h, ref PE e);
+  [DllImport("kernel32.dll", SetLastError=true)] static extern bool CloseHandle(IntPtr h);
+  public static int[] Children(uint parent, string prefix) {
+    var list = new List<int>(); IntPtr snap = CreateToolhelp32Snapshot(0x2, 0);
+    if (snap == (IntPtr)(-1)) return list.ToArray();
+    try { var e = new PE(); e.dwSize = (uint)Marshal.SizeOf(typeof(PE));
+      if (Process32FirstW(snap, ref e)) { do { if (e.th32ParentProcessID == parent && e.szExeFile != null && e.szExeFile.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) list.Add((int)e.th32ProcessID); } while (Process32NextW(snap, ref e)); }
+    } finally { CloseHandle(snap); }
+    return list.ToArray();
+  }
+}`;
+
+async function killChildFfmpeg(parentPid, timeout = 8000) {
+  if (process.platform === 'win32') {
+    const script = `Add-Type -TypeDefinition @'\n${WIN_PROCESS_HELPER}\n'@\n$sw=[Diagnostics.Stopwatch]::StartNew(); $killed=@(); while ($sw.ElapsedMilliseconds -lt ${timeout}) { foreach ($procId in [RizzProcTree]::Children(${Number(parentPid)}, 'ffmpeg')) { try { [Diagnostics.Process]::GetProcessById($procId).Kill(); $killed += $procId } catch {} }; if ($killed.Count -gt 0) { break }; Start-Sleep -Milliseconds 20 }; if ($killed.Count -gt 0) { $killed -join ' ' }`;
+    try {
+      const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: timeout + 15000 });
+      return stdout.trim().split(/\s+/).filter(Boolean).map(Number).filter(Number.isFinite);
+    } catch { return []; }
+  }
+  const deadline = Date.now() + timeout;
+  const killed = [];
+  while (Date.now() < deadline) {
+    for (const pid of await childFfmpegPids(parentPid)) {
+      try { process.kill(pid); killed.push(pid); } catch { /* Already exited. */ }
+    }
+    if (killed.length) return killed;
+    await sleep(50);
+  }
+  return killed;
+}
+
 async function createShortEpisode(base, sourceEpisodeId, id, title, duration = 1) {
   const network = (await api(base, '/api/tv')).data;
   const source = network.episodes.find(episode => episode.id === sourceEpisodeId);
@@ -275,7 +314,8 @@ async function experimentHlsRestart(ctx, env) {
   const dataDir = env.dataDir('hls-server-restart');
   let server = await bootServer(dataDir, env.tmpDir);
   let viewer = null;
-  const pageErrors = [], httpFailures = [];
+  const pageErrors = [], httpFailures = [], outageFailures = [];
+  let serverOutage = false;
   try {
     const tv = (await api(server.base, '/api/tv')).data;
     check('network seeded', tv.stations.length >= 10 && tv.episodes.length >= 35,
@@ -292,11 +332,18 @@ async function experimentHlsRestart(ctx, env) {
       { bytes: seg1.bytes.length, sequence: first.sequence });
     const firstSeq = first.sequence;
     if (env.browser) {
-      viewer = await openViewer(env.browser, server.viewerBase, pageErrors, httpFailures);
+      viewer = await openViewer(env.browser, server.viewerBase, pageErrors, httpFailures, {
+        isExpectedRequestFailure: (request, failure) => {
+          if (!serverOutage || !/ERR_CONNECTION_REFUSED/i.test(failure)) return false;
+          outageFailures.push(`${failure} ${new URL(request.url()).pathname}`);
+          return true;
+        },
+      });
       const before = await currentViewer(viewer.page);
       evidence.viewerBefore = before;
       check('viewer live before restart', before.live, before);
     }
+    serverOutage = true;
     await server.stop();
     if (viewer) {
       const warned = await waitFor(async () => {
@@ -307,7 +354,9 @@ async function experimentHlsRestart(ctx, env) {
       evidence.viewerConnectionWarning = warned?.connection ?? null;
     }
     await sleep(600);
-    server = await bootServer(dataDir, env.tmpDir);
+    // A real restart binds the same configured ports so existing viewers reconnect.
+    server = await bootServer(dataDir, env.tmpDir, { port: server.port, viewerPort: server.viewerPort });
+    serverOutage = false;
     const resumed = await waitFor(async () => {
       const status = (await api(server.base, '/api/hls/status')).data;
       const row = hlsRow(status, 'ch1');
@@ -334,7 +383,8 @@ async function experimentHlsRestart(ctx, env) {
     check('stop clears auto-resume intent', stopped.status === 200 && stopRow?.running === false && stopRow?.autoStart === false,
       { running: stopRow?.running, autoStart: stopRow?.autoStart });
     Object.assign(evidence, { firstSequence: firstSeq, resumedSequence: resumed.sequence, restarts: resumed.restarts,
-      firstSegmentBytes: seg1.bytes.length, resumedSegmentBytes: seg2.bytes.length });
+      firstSegmentBytes: seg1.bytes.length, resumedSegmentBytes: seg2.bytes.length,
+      expectedOutageFailures: outageFailures.length });
   } finally {
     if (viewer) await viewer.context.close().catch(() => {});
     await server.stop().catch(() => {});
@@ -356,13 +406,9 @@ async function experimentEncoderKill(ctx, env) {
     const before = hlsRow((await api(server.base, '/api/hls/status')).data, 'ch1');
     const killed = [];
     for (let round = 0; round < 2; round++) {
-      const pids = await waitFor(async () => {
-        const found = await childFfmpegPids(server.pid);
-        return found.length ? found : null;
-      }, 'ffmpeg child process', 6000, 50).catch(() => []);
-      for (const pid of pids) {
-        try { process.kill(pid); killed.push(pid); } catch { /* Already exited. */ }
-      }
+      const pids = await killChildFfmpeg(server.pid, 8000);
+      killed.push(...pids);
+      if (!pids.length) break;
       await sleep(300);
     }
     check('encoder child process was killed', killed.length > 0, { killed });
