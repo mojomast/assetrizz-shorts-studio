@@ -53,6 +53,33 @@ to use the six examples; Suggest with empty text runs the state-derived review.
 - reusable template — props, placements and scene line counts;
 - graphics/sound advice (no intent writes; links to guides). Voice synthesis is disabled.
 
+### Optional local first-edit recommendation (operator API)
+
+`POST /api/director/plan` with `{"mode":"suggest","options":{"localReview":true}}`
+asks for one existing, available suggestion without locked tracks. Set `DIRECTOR_LOCAL_MODEL`
+on the server process to an installed local Ollama GGUF tag to enable it. Only operator
+episode analysis uses this option. The model sees numeric episode statistics, stage presence,
+suggestion IDs and priorities. It cannot supply operations, advice text or new IDs. Look up
+`localReview.suggestionId` in `suggestions` for the evidence and Preview command. The original
+plan, order and ID are preserved. No model is needed to use Preview, Apply or Undo.
+
+**Owner verification** (repository root, Node 22, authorized local Ollama with structured
+output support and an already installed GGUF model; no downloads or Studio server needed):
+
+1. On a host with port 11434 free, start `OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve`.
+2. In another terminal run `OLLAMA_HOST=127.0.0.1:11434 ollama list`. Pick an installed
+   local `name:tag` (no registry or namespace). Stop if none is available.
+3. Substitute that tag in `DIRECTOR_LOCAL_MODEL='name:tag' node scripts/check-director-local.mjs`.
+   Expect exit 0 and `PASS: Ollama selected ...`. This uses a bundled pilot and removes its
+   temporary directory. Stop the test daemon with Ctrl+C when done.
+
+The reviewer calls `/api/show` then `/api/generate` on that fixed loopback address with
+redirects disabled. Any fallback fails the smoke check: `disabled` means no tag, `not-local`
+means a rejected tag or model, `unavailable` means a service or HTTP failure, `invalid` means
+no valid pick, and `timeout` means the 30-second deadline elapsed. Concurrent requests return
+`busy`; `no-candidates` means no eligible suggestions. Offline tests use an injected transport:
+`node --test tests/director-local.test.mjs`.
+
 ## Locks, permissions and revisions
 
 - **Planning is pure and read-only.** `POST /api/director/plan` never writes the network,
