@@ -18,6 +18,16 @@ const templates = {
   countdown: ['Countdown to cue end', 'Time remaining', 'Lock in your answer'],
 };
 
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
+
 async function request(body) {
   const response = await fetch('/api/tv', body ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -184,9 +194,14 @@ function mount(root) {
       const data = await request();
       if (!data.episodes.length || !data.stations.length) throw new Error('An episode and preview station are required.');
       network = data;
+      const requestedProgram = rzPref('episodeId'), requestedStation = rzPref('stationId');
+      const previousStation = station.value;
       program.replaceChildren(...network.episodes.map(ep => new Option(ep.title, ep.id)));
       station.replaceChildren(...network.stations.map(ch => new Option(ch.name, ch.id)));
-      if (episode && network.episodes.some(ep => ep.id === episode.id)) program.value = episode.id;
+      if (requestedProgram && network.episodes.some(ep => ep.id === requestedProgram)) program.value = requestedProgram;
+      else if (episode && network.episodes.some(ep => ep.id === episode.id)) program.value = episode.id;
+      const wantedStation = [requestedStation, previousStation].find(id => id && network.stations.some(ch => ch.id === id));
+      if (wantedStation) station.value = wantedStation;
       list();
     });
   }
@@ -206,12 +221,12 @@ function mount(root) {
     });
   }
 
-  program.onchange = () => list();
+  program.onchange = () => { list(); rzSet({episodeId: program.value}); };
   saved.onchange = choose;
   resetCue.onclick = () => { saved.value = '-1'; choose(); kind.focus(); };
   kind.onchange = () => fill();
   for (const input of [start, duration, headline, detail, scoreA, scoreB, metric]) input.oninput = edit;
-  station.onchange = paint;
+  station.onchange = () => { paint(); rzSet({stationId: station.value}); };
   seek.oninput = () => { pause(); paint(); };
   mark.onclick = () => { start.value = seek.value; edit(); };
   play.onclick = () => {

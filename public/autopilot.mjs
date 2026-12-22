@@ -9,6 +9,15 @@ async function api(path, body) {
   return data;
 }
 
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
 function mount(root) {
   root.innerHTML = `<style>
     #autopilot fieldset{border:0;padding:0;margin:0;min-width:0}#autopilot textarea{width:100%;font:14px/1.5 monospace}
@@ -54,7 +63,8 @@ function mount(root) {
     fields.disabled = true;
     try {
       const network = await api('tv');
-      const selected = get('template').value, destination = get('station').value;
+      const selected = get('template').value || rzPref('episodeId');
+      const destination = get('station').value || rzPref('stationId');
       get('template').replaceChildren(...network.episodes.map(e => new Option(`${e.title} · ${e.id}`, e.id, false, selected === e.id)));
       get('station').replaceChildren(...network.stations.filter(s => s.enabled).map(s => new Option(`${s.number} · ${s.name}`, s.id, false, destination === s.id)));
       if (!get('template').value || !get('station').value) throw new Error('Save a script and enable a station first.');
@@ -62,6 +72,7 @@ function mount(root) {
     } catch (error) { message.textContent = error.message; }
   }
   get('reload').onclick = load;
+  get('station').onchange = () => rzSet({ stationId: get('station').value });
   get('preview').onclick = async () => {
     invalidate();
     fields.disabled = get('reload').disabled = true;

@@ -1,5 +1,14 @@
 import {drawFrame} from './core/tv-frame.mjs';
 const el=id=>document.getElementById(id);
+function rzPref(key){
+  let explicit='';
+  try{explicit=new URLSearchParams(location.search).get(key)||'';}catch{}
+  if(explicit) return explicit;
+  try{return window.RizzShell?.getContext?.()?.[key]||'';}catch{return '';}
+}
+function rzSet(patch){
+  try{window.RizzShell?.setContext?.(patch);}catch{}
+}
 let network,index;
 function node(tag,copy){const n=document.createElement(tag);n.textContent=copy;return n}
 function report(err){el('versionStatus').textContent=err.message}
@@ -13,7 +22,9 @@ async function load(){
   network=n;index=i;
   const select=el('versionObject'), prev=select.value;
   select.replaceChildren(...['episode','station'].flatMap(kind=>n[kind+'s'].map(v=>new Option(`${kind} · ${v.title||v.name}`,`${kind}:${v.id}`))));
-  if([...select.options].some(o=>o.value===prev)) select.value=prev;
+  const requested=[rzPref('episodeId'),rzPref('stationId')].filter(Boolean).flatMap(id=>[`episode:${id}`,`station:${id}`]);
+  const wanted=[prev,...requested].find(value=>[...select.options].some(o=>o.value===value));
+  if(wanted) select.value=wanted;
   render();
 }
 function button(label,handler){const b=node('button',label);b.onclick=()=>handler().catch(report);return b}
@@ -56,7 +67,20 @@ function render(){
     }),button('Delete',async()=>{if(confirm(`Delete version ${s.name}?`)) await act('remove',{key:s.key})}));return row;
   }));
 }
-el('versionObject').onchange=render;
+function reportObject(){
+  const [kind,id]=el('versionObject').value.split(':');
+  if(!id) return;
+  if(kind==='episode') rzSet({episodeId:id});
+  else if(kind==='station') rzSet({stationId:id});
+}
+el('versionObject').onchange=()=>{reportObject();render();};
+window.addEventListener('rz:urlchange',event=>{
+  const ctx=event.detail?.context||{},select=el('versionObject');
+  if(!select.options.length) return;
+  const wanted=[ctx.episodeId&&`episode:${ctx.episodeId}`,ctx.stationId&&`station:${ctx.stationId}`]
+    .find(value=>value&&[...select.options].some(o=>o.value===value));
+  if(wanted&&select.value!==wanted){select.value=wanted;render();}
+});
 el('reloadVersions').onclick=()=>load().catch(report);
 window.addEventListener('hashchange',()=>{if(location.hash==='#versions') load().catch(report)});
 if(location.hash==='#versions') load().catch(report);

@@ -1,4 +1,13 @@
 const root = document.querySelector('#hls');
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
 if (root) mount(root);
 
 function mount(root) {
@@ -76,7 +85,8 @@ function mount(root) {
       const previous = select.value;
       if (data.stations.length !== stations.length || data.stations.some((s,i) =>
         stations[i].stationId !== s.stationId || stations[i].name !== s.name)) {
-        select.replaceChildren(...data.stations.map(s => new Option(s.name,s.stationId)));
+        const wanted = [previous, rzPref('stationId')].find(id => id && data.stations.some(s => s.stationId === id));
+        select.replaceChildren(...data.stations.map(s => new Option(s.name, s.stationId, false, s.stationId === wanted)));
         if (data.stations.some(s => s.stationId === previous)) select.value = previous;
       }
       stations = data.stations;
@@ -96,7 +106,15 @@ function mount(root) {
       show();
     }
   }
-  select.onchange = () => { error.textContent = ''; show(); };
+  select.onchange = () => { error.textContent = ''; show(); rzSet({stationId: select.value}); };
+  window.addEventListener('rz:urlchange', event => {
+    const wanted = event.detail?.context?.stationId || '';
+    if (!wanted || wanted === select.value) return;
+    if (![...select.options].some(o => o.value === wanted)) return;
+    select.value = wanted;
+    error.textContent = '';
+    show();
+  });
   button.onclick = () => update(selected()?.running ? 'stop' : 'start');
   update();
   setInterval(() => { if (!document.hidden && root.getClientRects().length) update(); }, 2500);

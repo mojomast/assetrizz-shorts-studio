@@ -18,6 +18,16 @@ const samples = bundle([
   ['Night shift', 'branding', { logo: 'NITE', accent: '#ef92ff' }],
 ].map(([name, kind, data]) => ({ id: kind, name, kind, data, version: 1 })));
 
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
+
 async function request(path, body) {
   const res = await fetch('/api/tv' + path, body && {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -115,7 +125,7 @@ function mount(root) {
   }
 
   function inventory() {
-    const ep = program.value, channel = station.value;
+    const ep = program.value || rzPref('episodeId'), channel = station.value || rzPref('stationId');
     program.replaceChildren(...network.episodes.map(e => new Option(e.title, e.id, false, e.id === ep)));
     station.replaceChildren(...network.stations.map(s => new Option(s.name, s.id, false, s.id === channel)));
     lines(program.value === ep);
@@ -195,8 +205,21 @@ function mount(root) {
     if (!grid.children.length) grid.textContent = library.items.length ? 'No matching presets.' : 'Save a preset or add six starter recipes.';
   }
 
-  program.onchange = () => lines(false);
-  station.onchange = field('filter').onchange = field('stars').onchange = field('query').oninput = render;
+  program.onchange = () => { lines(false); rzSet({episodeId: program.value}); };
+  station.onchange = () => { render(); rzSet({stationId: station.value}); };
+  field('filter').onchange = field('stars').onchange = field('query').oninput = render;
+  window.addEventListener('rz:urlchange', event => {
+    const ctx = event.detail?.context || {};
+    if (!network) return;
+    if (ctx.stationId && ctx.stationId !== station.value && [...station.options].some(o => o.value === ctx.stationId)) {
+      station.value = ctx.stationId;
+      render();
+    }
+    if (ctx.episodeId && ctx.episodeId !== program.value && [...program.options].some(o => o.value === ctx.episodeId)) {
+      program.value = ctx.episodeId;
+      lines(false);
+    }
+  });
   first.onchange = () => { last.selectedIndex = first.selectedIndex; render(); };
   last.onchange = () => { if (last.selectedIndex < first.selectedIndex) first.selectedIndex = last.selectedIndex; render(); };
   field('capture').onclick = () => run(async () => {

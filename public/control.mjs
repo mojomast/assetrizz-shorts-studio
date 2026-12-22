@@ -1,4 +1,13 @@
 const el=id=>document.getElementById(id);
+function rzPref(key){
+  let explicit='';
+  try{explicit=new URLSearchParams(location.search).get(key)||'';}catch{}
+  if(explicit) return explicit;
+  try{return window.RizzShell?.getContext?.()?.[key]||'';}catch{return '';}
+}
+function rzSet(patch){
+  try{window.RizzShell?.setContext?.(patch);}catch{}
+}
 const nav=document.querySelector('nav');
 const tabs=[...document.querySelectorAll('nav a[href^="#"]')];
 nav.setAttribute('role','tablist');
@@ -54,11 +63,12 @@ async function api(path='',body){
 function report(error){el('status').textContent=error.message}
 async function refresh(){
   network=await api();
-  const wanted=new URLSearchParams(location.search).get('episodeId');
+  const wantedProgram=rzPref('episodeId'),wantedStation=rzPref('stationId');
   for(const [key,list] of [['channel',network.stations],['program',network.episodes]]){
     const select=el(key),prev=select.value;
+    const requested=key==='program'?wantedProgram:wantedStation;
     select.replaceChildren(...list.map(item=>new Option(item.title||item.name,item.id,false,
-      item.id===(prev || (key==='program'?wanted:'')))));
+      item.id===(prev || requested))));
   }
   el('status').textContent=`Revision ${network.revision} · ${network.episodes.length} programs`;
   downloads(); directorLink();
@@ -103,8 +113,16 @@ function directorLink(){
   if(link && program) link.href='/director.html?episodeId='+encodeURIComponent(program);
 }
 el('rangeFrom').oninput=el('rangeTo').oninput=el('exportSize').onchange=downloads;
-el('program').onchange=()=>{downloads();directorLink();};
-el('channel').onchange=downloads;
+el('program').onchange=()=>{downloads();directorLink();rzSet({episodeId:el('program').value});};
+el('channel').onchange=()=>{downloads();rzSet({stationId:el('channel').value});};
+window.addEventListener('rz:urlchange',event=>{
+  const ctx=event.detail?.context||{};
+  for(const [key,wanted] of [['program',ctx.episodeId],['channel',ctx.stationId]]){
+    const select=el(key);
+    if(wanted&&[...select.options].some(option=>option.value===wanted)&&select.value!==wanted) select.value=wanted;
+  }
+  downloads();directorLink();
+});
 el('refresh').onclick=()=>refresh().catch(report);
 el('take').onclick=()=>api('',{revision:network.revision,operations:[{type:'station.take',...selection()}]}).then(refresh).catch(report);
 el('export').onclick=()=>{

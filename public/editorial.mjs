@@ -1,5 +1,15 @@
 import {broadcastable, disclosure, editorial} from '/lib/editorial.mjs';
 
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
+
 const root = document.getElementById('editorial');
 root.innerHTML = `<h1>Editorial review</h1>
   <p>Every program starts as fiction. For factual news and documentaries, verify the title and every line against the cited evidence. Sources are stored as text and never fetched.</p>
@@ -79,6 +89,10 @@ async function request(body) {
   return data;
 }
 
+function wantedEpisode(network) {
+  return [current?.id, rzPref('episodeId')].find(id => id && network.episodes.some(e => e.id === id)) || '';
+}
+
 async function sync(write = false) {
   form.inert = true;
   status.textContent = write ? 'Saving…' : 'Loading…';
@@ -89,7 +103,8 @@ async function sync(write = false) {
       dirty = false;
     }
     network = await request();
-    program.replaceChildren(...network.episodes.map(e => new Option(`${e.title} · ${e.kind}`, e.id, false, e.id === current?.id)));
+    const requested = wantedEpisode(network);
+    program.replaceChildren(...network.episodes.map(e => new Option(`${e.title} · ${e.kind}`, e.id, false, e.id === requested)));
     selectProgram();
     status.textContent = `${write ? 'Saved · ' : ''}Revision ${network.revision}`;
   } catch (error) {
@@ -101,9 +116,17 @@ async function sync(write = false) {
 
 const discard = () => !dirty || confirm('Discard unsaved editorial changes?');
 program.onchange = () => {
-  if (discard()) selectProgram();
+  if (discard()) { selectProgram(); rzSet({episodeId: program.value}); }
   else program.value = current.id;
 };
+window.addEventListener('rz:urlchange', event => {
+  const wanted = event.detail?.context?.episodeId || '';
+  if (!wanted || wanted === program.value) return;
+  if (![...program.options].some(o => o.value === wanted)) return;
+  if (!discard()) return;
+  program.value = wanted;
+  selectProgram();
+});
 form.oninput = event => {
   if (event.target === program) return;
   dirty = true;

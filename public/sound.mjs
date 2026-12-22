@@ -1,5 +1,15 @@
 import { audioLine, estimateTiming, maxLineBytes, validateEpisodeAudio } from "/lib/audio.mjs";
 
+function rzPref(key) {
+  let explicit = "";
+  try { explicit = new URLSearchParams(location.search).get(key) || ""; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ""; } catch { return ""; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
+
 async function wavData(blob) {
   if (blob.size > maxLineBytes) throw new Error("WAV exceeds 1 MB per line.");
   return new Promise((resolve, reject) => {
@@ -50,6 +60,8 @@ async function mount(root) {
   const config = await json("/api/voice/status").catch(() => ({}));
   if (config.openrouter) source.add(new Option(`OpenRouter · paid · ${config.model}`, "openrouter"));
   for (const item of episodes) episode.add(new Option(item.title, item.id));
+  const wantedEpisode = rzPref("episodeId");
+  if (episodes.some(item => item.id === wantedEpisode)) episode.value = wantedEpisode;
   const lines = () => episodes[episode.selectedIndex]?.lines ?? [];
   const originalDurations = new Map();
   let timing, clipURL, prepared;
@@ -77,13 +89,23 @@ async function mount(root) {
       status.textContent = `Saved audio · ${current.duration}s script`;
     }
   }
-  episode.onchange = () => {
+  function showEpisode() {
     const cast=episodes[episode.selectedIndex]?.cast??[];
     line.replaceChildren(...lines().map((item, i) => new Option(`${i + 1} · ${cast[item.speaker]??'No speaker'} · ${item.text}`, i)));
     reset();
-  };
+  }
+  episode.onchange = () => { showEpisode(); rzSet({episodeId: episode.value}); };
   line.onchange = source.onchange = file.onchange = reset;
-  episode.onchange();
+  window.addEventListener("rz:urlchange", event => {
+    const wanted = event.detail?.context?.episodeId || "";
+    if (!wanted || wanted === episode.value) return;
+    if (!episodes.some(item => item.id === wanted)) return;
+    // Keep an unsaved prepared clip or selected local recording intact.
+    if (prepared || file.files?.length) return;
+    episode.value = wanted;
+    showEpisode();
+  });
+  showEpisode();
 
   prepare.onclick = async () => {
     const mode = source.value;
