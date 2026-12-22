@@ -95,6 +95,27 @@ test('missed handshake reaches do not overlap; group gestures are staggered',()=
   }
 });
 
+test('handshake, high-five and hug close the distance on the beat with distinct contact motion',()=>{
+  const distance=(recipe,at=5)=>{
+    const out=choreograph(input,{recipe,lineIndex:1,beat:.5});
+    const xs=out.stage.scenes[0].placements.map(p=>position(p,at).x);
+    return Math.abs(xs[0]-xs[1]);
+  };
+  assert.ok(distance('hug')<distance('handshake'),'hug stands closer than handshake');
+  assert.ok(distance('handshake')<distance('missed-handshake',0));
+  for(const recipe of ['handshake','high-five','hug']){
+    const out=episode(choreograph(input,{recipe,lineIndex:1,beat:.5}));
+    assert.equal(out.motions.length,2);
+    assert.ok(out.motions.every(m=>m.keys.length>=6 && m.keys.every(k=>k.at>=0&&k.at<=1)));
+    const [a,b]=out.motions.map(m=>sampleMotion(m,2));
+    assert.ok(a.right_wrist[1]<-150||a.left_wrist[1]<-150,recipe+' raises a hand at the beat');
+    assert.ok(b.right_wrist[1]<-150||b.left_wrist[1]<-150,recipe+' raises a hand at the beat');
+  }
+  const hand=choreograph(input,{recipe:'handshake',lineIndex:1,beat:.5}).motions;
+  assert.ok(Math.abs(sampleMotion(hand[0],2).right_wrist[1]-sampleMotion(hand[1],2).left_wrist[1])<75);
+  assert.equal(recipes.length>=8,true);
+});
+
 test('rejects impossible selections, bad timing and performers absent during a line',()=>{
   const src=toStage(input);
   for(const options of [{recipe:'invalid'},{lineIndex:-1},{actorIds:[]},{actorIds:['actor-1','actor-1']},

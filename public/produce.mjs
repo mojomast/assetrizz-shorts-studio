@@ -298,6 +298,7 @@ function openEpisode(ep, t = 0) {
   for (const page of ['motion','timeline','stage','library']) {
     $(page+'Link').href=`/${page}.html?episodeId=${encodeURIComponent(ep.id)}`;
   }
+  $('scheduleLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#programming`;
   $('castingBtn').disabled = !ep.cast.length;
   castStatus(ep);
   selectors();

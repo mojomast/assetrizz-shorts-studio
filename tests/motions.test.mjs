@@ -21,6 +21,27 @@ test('custom clips survive repeated seeks, loops, interpolation, mirroring and h
   assert.equal(sampleMotion(clip,1.5).head_angle,15);
   assert.equal(sampleMotion(clip,3).head_angle,0);
 });
+test('expanded acting gestures are distinct mid-motion poses and stay bounded',()=>{
+  const acting=['present','skeptical','surprised','laugh','think','concerned','deadpan'];
+  const poses=new Set();
+  for(const gesture of acting){
+    const clip=generateMotion({id:'x',name:gesture,gesture,duration:2});
+    const mid=sampleMotion(clip,.9);
+    poses.add(JSON.stringify(mid));
+    for(const joint of ['left_wrist','right_wrist','left_ankle','right_ankle']){
+      assert.ok(Array.isArray(mid[joint])&&mid[joint].every(n=>Number.isFinite(n)),`${gesture} ${joint}`);
+    }
+    assert.ok(Math.abs(mid.head_angle)<=60);
+    assert.notDeepEqual(mid,sampleMotion(clip,0),gesture);
+  }
+  assert.equal(poses.size,acting.length);
+  const mirror=generateMotion({id:'x',name:'Think left',gesture:'think',side:'left',duration:2});
+  const right=generateMotion({id:'x',name:'Think right',gesture:'think',side:'right',duration:2});
+  const a=sampleMotion(mirror,.9),b=sampleMotion(right,.9);
+  assert.ok(Math.abs(a.head_angle+b.head_angle)<1e-6);
+  assert.ok(Math.abs(a.left_wrist[0]+b.right_wrist[0])<1e-6);
+});
+
 test('reject broken motion references, impossible coordinates and asset traversal',()=>{
   assert.throws(()=>episode({...program,motions:[]}),/Unknown animation/);
   assert.throws(()=>episode({...program,rigs:[{base:'../not-a-character'},null]}),/asset ID/);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cuts, editTimeline, normalizeMarkers, snap} from '../lib/tv-timeline.mjs';
+import {addCues, cuts, editTimeline, normalizeMarkers, snap} from '../lib/tv-timeline.mjs';
+import {defaultCue, openingSequence} from '../lib/graphics.mjs';
 import {seed, transact} from '../lib/network.mjs';
 
 const program = {
@@ -61,6 +62,24 @@ test('graphic trim anchors the opposite edge, move preserves length, and edits r
   assert.deepEqual(cue('move',-2),{...program.cues[0],start:0});
   assert.throws(() => editTimeline({...program,markers:[{time:15000,label:'End'}]},
     {track:'lines',index:0,type:'duplicate'}),/limit/);
+});
+
+test('opening sequences and new graphic cues are editable, validated and do not mutate the source', () => {
+  const original = structuredClone(program);
+  const cue = defaultCue('lower-third', 4.25);
+  const added = addCues(program, cue);
+  assert.equal(added.cues.length, 2);
+  assert.equal(added.cues[1].start, 4.25);
+  assert.deepEqual(program, original);
+  const opening = addCues({...program, cues: undefined}, openingSequence(program, 0));
+  assert.deepEqual(opening.cues.map(c => [c.type, c.start, c.duration]), [['bumper', 0, 5], ['explainer', 5, 4], ['lower-third', 9, 4]]);
+  assert.equal(opening.cues[0].title, 'Pilot');
+  const retitled = editTimeline(added, {track: 'cues', type: 'title', index: 1, value: 'BREAKING'});
+  assert.equal(retitled.cues[1].title, 'BREAKING');
+  assert.equal(editTimeline(retitled, {track: 'cues', type: 'detail', index: 1, value: 'Fictional update'}).cues[1].detail, 'Fictional update');
+  assert.throws(() => addCues(program, cue, {locked: {cues: true}}), /locked/);
+  assert.throws(() => editTimeline(added, {track: 'cues', type: 'title', index: 1, value: ''}));
+  assert.throws(() => addCues(program, Array.from({length: 100}, (_, i) => defaultCue('lower-third', i))), /full/);
 });
 
 test('snapping chooses the nearest edge within an eight-pixel window at current zoom', () => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,appendFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,appendFileSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -47,8 +47,10 @@ async function until(check) {
 const available = ['ffmpeg','ffprobe'].every(bin=>spawnSync(bin,['-version'],{timeout:3000}).status===0)
   && await import('@napi-rs/canvas').then(()=>true,()=>false);
 test('watchdog retries a failed encoder against the live clock', {timeout:18000,skip:!available}, async t=>{
+  const dir = mkdtempSync(join(tmpdir(),'hls-watch-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const network = seed(pilots);
-  const call = client(createHls('.',()=>network,{list:()=>[]}));
+  const call = client(createHls(dir,()=>network,{list:()=>[]}));
   const status = async()=> (await call('status')).data.stations[0];
   t.after(()=>call('stop',target,true));
   const path = process.env.PATH;
@@ -123,4 +125,36 @@ test('real scheduled MP4 → fallback on verification failure → stop', {timeou
   await call('stop',target,true);
   assert.equal((await call(first)).code,404);
   assert.equal((await call('ch1/index.m3u8')).code,404);
+});
+
+test('started playout intent survives a restart and stop clears it', {timeout:12000,skip:!available}, async t=>{
+  const dir = mkdtempSync(join(tmpdir(),'hls-resume-'));
+  const network = seed(pilots);
+  const first = client(createHls(dir,()=>network,{list:()=>[]}));
+  let secondCall;
+  const path = process.env.PATH;
+  t.after(async()=>{
+    process.env.PATH = path;
+    await first('stop',target,true);
+    if (secondCall) await secondCall('stop',target,true);
+    rmSync(dir,{recursive:true,force:true});
+  });
+  process.env.PATH = '/nonexistent';
+  const started = await first('start',target,true);
+  assert.equal(started.code,200);
+  assert.equal(started.data.stations[0].autoStart,true);
+  const saved = JSON.parse(readFileSync(join(dir,'hls.json'),'utf8'));
+  assert.deepEqual(saved,{version:1,stations:['ch1']});
+  // A fresh server process opens the same DATA_DIR and resumes without any POST.
+  secondCall = client(createHls(dir,()=>network,{list:()=>[]}));
+  const resumed = await until(async()=>{
+    const row = (await secondCall('status')).data.stations[0];
+    return row.restarts>=1 && row;
+  });
+  assert.equal(resumed.running,true);
+  assert.equal(resumed.autoStart,true);
+  assert.equal(resumed.supervisor,true);
+  await secondCall('stop',target,true);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir,'hls.json'),'utf8')),{version:1,stations:[]});
+  assert.equal((await secondCall('status')).data.stations[0].running,false);
 });

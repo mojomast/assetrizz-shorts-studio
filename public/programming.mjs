@@ -127,5 +127,20 @@ function mount(root) {
       status.textContent = `Draft preview · revision ${network.revision}`;
     } catch (err) { status.textContent = err.message; }
   };
-  sync();
+  sync().then(() => {
+    const wanted = new URLSearchParams(location.search).get('episodeId');
+    if (!wanted || !network.episodes.some(e => e.id === wanted)) return;
+    const candidate = network.stations.find(s => s.playlist.includes(wanted)) || network.stations.find(s => s.enabled);
+    if (!candidate) return;
+    station.value = candidate.id;
+    render();
+    const empty = !selected.programming?.slots?.length && !selected.programming?.overrides?.length;
+    if (empty) {
+      add('slots', {episodeId: wanted, minutes: 30, day: 1, start: '18:00', locked: false});
+      const title = network.episodes.find(e => e.id === wanted)?.title || wanted;
+      status.textContent += ` · Draft weekly slot added for ${title} — review and Save programming`;
+    } else {
+      status.textContent += ' · Episode linked; add a slot or override below';
+    }
+  });
 }

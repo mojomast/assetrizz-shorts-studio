@@ -435,6 +435,7 @@ function open(source,isNew=false) {
   $('library').href = 'library.html'+query;
   $('choreography').href='choreography.html'+query;
   $('coverage').href='coverage.html'+query;
+  $('scheduleLink').href='control.html'+query+'#programming';
   message(isNew?'New draft · save before opening the library.':source.stage?'':'Legacy preview · Convert & save switches this episode to the stage format.');
   render(); mode(false);
 }

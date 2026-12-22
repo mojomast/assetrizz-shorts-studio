@@ -7,7 +7,8 @@ import {tmpdir} from 'node:os';
 import {DatabaseSync} from 'node:sqlite';
 import {starterItems} from '../lib/starter.mjs';
 import {createLibrary} from '../server/library.mjs';
-import {locations,propKinds,drawLocation,drawProp} from '../public/core/scenery.mjs';
+import {locations,propKinds,drawLocation,drawProp,propCatalog} from '../public/core/scenery.mjs';
+import * as vocabulary from '../lib/scenery-vocabulary.mjs';
 import {normalizeStage,position} from '../lib/stage.mjs';
 import {commands} from '../lib/network.mjs';
 
@@ -19,6 +20,9 @@ test('expanded scenery vocabulary is shared and every location or prop renders',
   t.after(()=>{if(previousPath2D===undefined)delete globalThis.Path2D;else globalThis.Path2D=previousPath2D;});
   for(const id of ['street','restaurant','studio','cafe','park','apartment','kitchen','banquet','classroom','library'])assert.ok(locations.includes(id),id);
   for(const id of ['cake','dishwasher','fridge','carton','tray','bouquet','balloons','podium','clipboard','pot','ladle','bowl','phone'])assert.ok(propKinds.includes(id),id);
+  assert.deepEqual([...vocabulary.locations],locations);
+  assert.deepEqual([...vocabulary.propKinds],propKinds);
+  assert.deepEqual(vocabulary.propCatalog,propCatalog);
   const seen=new Set();
   for(const id of locations){
     const frame=canvas.createCanvas(320,180),ctx=frame.getContext('2d');

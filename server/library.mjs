@@ -7,7 +7,7 @@ import {normalizeMotion} from '../lib/motions.mjs';
 import {normalizeStage} from '../lib/stage.mjs';
 import {normalizeCues} from '../lib/graphics.mjs';
 import {episode} from '../lib/network.mjs';
-import {locations,propKinds} from '../public/core/scenery.mjs';
+import {locations,propKinds} from '../lib/scenery-vocabulary.mjs';
 
 function check(ok,message,status=400){if(!ok)throw Object.assign(new Error(message),{status});}
 function record(v){return v!==null&&typeof v==='object'&&!Array.isArray(v);}

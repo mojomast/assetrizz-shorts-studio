@@ -18,9 +18,11 @@ async function api(path='',body){
 function report(error){el('status').textContent=error.message}
 async function refresh(){
   network=await api();
+  const wanted=new URLSearchParams(location.search).get('episodeId');
   for(const [key,list] of [['channel',network.stations],['program',network.episodes]]){
     const select=el(key),prev=select.value;
-    select.replaceChildren(...list.map(item=>new Option(item.title||item.name,item.id,false,item.id===prev)));
+    select.replaceChildren(...list.map(item=>new Option(item.title||item.name,item.id,false,
+      item.id===(prev || (key==='program'?wanted:'')))));
   }
   el('status').textContent=`Revision ${network.revision} · ${network.episodes.length} programs`;
   downloads();

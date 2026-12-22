@@ -85,7 +85,7 @@ export function ensureCast(ctx,episode,redraw){
   });
 }
 
-const gestures={present:'point',point:'point',wave:'wave',nod:'nod',skeptical:'shrug',surprised:'shrug',laugh:'nod',think:'bow',concerned:'bow',cheer:'celebrate'};
+const gestures={present:'present',point:'point',wave:'wave',nod:'nod',skeptical:'skeptical',surprised:'surprised',laugh:'laugh',think:'think',concerned:'concerned',cheer:'celebrate',deadpan:'deadpan'};
 const gesturesByLine=new WeakMap();
 function automatic(line,action,seat,seconds){
   const gesture=gestures[action];if(!gesture)return;

@@ -3,7 +3,7 @@ if (root) mount(root);
 
 function mount(root) {
   root.innerHTML = `<h1>Local HLS playout</h1>
-    <p>Play scheduled exports on this computer. Missing renders show a station break. Up to two stations can run until stopped or the server exits.</p>
+    <p>Play scheduled exports on this computer. Missing renders show a station break. Up to two stations can run; a started station resumes after a server restart until you press Stop.</p>
     <div class="controls"><label>Station<select></select></label>
       <button type="button" disabled>Start</button><a hidden>Local playlist</a></div>
     <p><output role="status"></output></p><p role="alert"></p>`;
@@ -24,7 +24,7 @@ function mount(root) {
     else link.removeAttribute('href');
     const source = row?.source === 'render' ? `Export · ${row.episodeId}` : 'Station break';
     output.textContent = !row ? 'No enabled stations' : !row.running ? 'Stopped' :
-      row.error || (!row.playlist ? 'Starting…' : `${source} · ${new Date(row.segmentAt).toLocaleTimeString()} · ${row.restarts} restarts`);
+      row.error || (!row.playlist ? 'Starting…' : `${source} · ${new Date(row.segmentAt).toLocaleTimeString()} · ${row.restarts} restarts${row.autoStart ? ' · auto-resume' : ''}`);
   }
 
   async function update(action) {

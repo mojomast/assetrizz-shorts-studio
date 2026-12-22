@@ -1,6 +1,7 @@
 import {execFile} from 'node:child_process';
+import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {join, resolve} from 'node:path';
 import {isDeepStrictEqual, promisify} from 'node:util';
 import {current} from '../lib/schedule.mjs';
 import {broadcastable} from '../lib/editorial.mjs';
@@ -66,21 +67,60 @@ function playlist(segments) {
 
 export function createHls(dataDir,getNetwork,renderer) {
   const active = new Map();
+  const MAX_ENCODERS = 2;
+  const STALL_MS = 12000;
   const stationFor = id => getNetwork().stations.find(s => s.id === id && s.enabled);
-  function stop(id) {
+  // Durable operator intent: explicitly started stations are resumed after a
+  // process restart. Playback media stays in memory and each segment re-verifies
+  // renderer inventory against the live station clock.
+  const intentFile = join(dataDir, 'hls.json');
+  let intent = {version:1, stations:[]};
+  try {
+    const saved = JSON.parse(readFileSync(intentFile,'utf8'));
+    if (saved?.version===1 && Array.isArray(saved.stations) && saved.stations.every(id=>typeof id==='string')) {
+      intent = {version:1, stations:[...new Set(saved.stations)]};
+    }
+  } catch { /* No prior playout intent, or unreadable optional state. */ }
+  function persistIntent() {
+    try {
+      mkdirSync(dataDir,{recursive:true});
+      writeFileSync(intentFile+'.tmp',JSON.stringify(intent),{mode:0o600,flush:true});
+      renameSync(intentFile+'.tmp',intentFile);
+    } catch { /* Intent persistence is best effort; an unwritable DATA_DIR is reported elsewhere. */ }
+  }
+  function remember(id,on) {
+    const has = intent.stations.includes(id);
+    if (on===has) return;
+    intent = {version:1, stations:on?[...intent.stations,id]:intent.stations.filter(key=>key!==id)};
+    persistIntent();
+  }
+  function stop(id, forget=true) {
     const state = active.get(id);
+    if (forget) remember(id,false);
     if (!state) return;
     active.delete(id);
     clearTimeout(state.timer);
+    state.timer = null;
     state.controller.abort();
+  }
+  function startInternal(id) {
+    if (active.has(id) || !stationFor(id) || active.size>=MAX_ENCODERS) return false;
+    const state = {segments:[],seq:Date.now(),next:Date.now(),restarts:0,controller:new AbortController(),
+      timer:null,working:false,timerStarted:Date.now(),heartbeat:Date.now()};
+    active.set(id,state);
+    void tick(id,state);
+    return true;
   }
 
   async function tick(id,state) {
+    if (active.get(id)!==state || state.working) return;
+    state.working = true;
+    state.heartbeat = Date.now();
     const {signal} = state.controller;
     let delay;
     try {
       const station = stationFor(id);
-      if (!station) return stop(id);
+      if (!station) { stop(id,false); return; }
       const now = Date.now();
       const at = Math.abs(now-state.next) < 500 ? state.next : now;
       const slot = current(getNetwork(),station,at);
@@ -101,7 +141,7 @@ export function createHls(dataDir,getNetwork,renderer) {
       const source = bytes ? 'render' : 'fallback';
       if (!bytes) bytes = await encode(signal,null,await fallback(station),0,seconds,false);
       if (signal.aborted) return;
-      if (!stationFor(id)) return stop(id);
+      if (!stationFor(id)) { stop(id,false); return; }
       state.segments.push({seq:state.seq++, at, seconds, bytes, source, episodeId:file && source==='render' ? slot.episode.id : null});
       if (state.segments.length > 18) state.segments.shift();
       state.published = performance.now();
@@ -109,12 +149,51 @@ export function createHls(dataDir,getNetwork,renderer) {
       state.next = at + seconds*1000;
       delay = Math.max(50,state.next-Date.now());
     } catch {
+      if (signal.aborted || active.get(id)!==state) return;
       state.error = 'Encoder unavailable. Check FFmpeg and canvas. Retrying…';
       state.restarts++;
       delay = 3000;
+    } finally {
+      if (active.get(id)===state) {
+        state.working = false;
+        state.heartbeat = Date.now();
+        if (!signal.aborted) {
+          state.timer = setTimeout(()=>{ state.timer = null; void tick(id,state); }, delay ?? 3000);
+          state.timer.unref?.();
+          state.timerStarted = Date.now();
+        }
+      }
     }
-    if (!signal.aborted) state.timer = setTimeout(()=>tick(id,state),delay).unref();
   }
+
+  // Supervisor: recover a dead timer, abort a hung encoder, and resume flagged
+  // enabled stations after boot or after a slot frees up.
+  function supervise() {
+    for (const [id,state] of active) {
+      if (!stationFor(id)) { stop(id,false); continue; }
+      if (state.working) {
+        if (Date.now()-state.heartbeat > STALL_MS) {
+          state.restarts++;
+          state.controller.abort();
+          state.controller = new AbortController();
+          state.working = false;
+          state.heartbeat = Date.now();
+          state.error = 'Encoder stalled. Restarting…';
+          void tick(id,state);
+        }
+      } else if (!state.timer) {
+        state.restarts++;
+        void tick(id,state);
+      }
+    }
+    for (const id of intent.stations) {
+      if (active.size>=MAX_ENCODERS) break;
+      if (!active.has(id) && stationFor(id)) startInternal(id);
+    }
+  }
+  const supervisor = setInterval(supervise,1000);
+  supervisor.unref?.();
+  for (const id of intent.stations) if (active.size<MAX_ENCODERS && stationFor(id)) startInternal(id);
 
   function status() {
     return {stations:getNetwork().stations.filter(s=>s.enabled).map(({id,name})=>{
@@ -123,6 +202,7 @@ export function createHls(dataDir,getNetwork,renderer) {
       const stale = publicationAgeMs > 3000; // 1.5 × target duration (RFC 8216 §6.2.3)
       return {stationId:id,name,running:!!state,source:last?.source,episodeId:last?.episodeId,
         publicationAgeMs, stale, restarts:state?.restarts,
+        autoStart:intent.stations.includes(id), supervisor:true,
         error:state?.error || (stale ? 'Playlist update overdue. Check encoder load.' : state?.error),
         sequence:last?.seq, segmentAt:last?.at,
         playlist:last ? `/api/hls/${id}/index.m3u8` : null};
@@ -145,11 +225,9 @@ export function createHls(dataDir,getNetwork,renderer) {
       if (typeof id!=='string' || Object.keys(body).length!==1 || url.search) return send(400,{error:'Expected stationId only'});
       if (path.endsWith('/stop')) stop(id);
       else if (!stationFor(id)) return send(404,{error:'Unknown or disabled station'});
-      else if (!active.has(id)) {
-        if (active.size>=2) return send(409,{error:'Stop a station first (two encoder limit)'});
-        const state = {segments:[],seq:Date.now(),next:Date.now(),restarts:0,controller:new AbortController()};
-        active.set(id,state);
-        void tick(id,state);
+      else {
+        if (!active.has(id) && !startInternal(id)) return send(409,{error:'Stop a station first (two encoder limit)'});
+        remember(id,true);
       }
       return send(200,status());
     }

@@ -24,8 +24,11 @@ Returns a new episode synchronously. Throws on invalid selections. There is no w
 | `greeting` | First actor waves; others nod in sequence. |
 | `celebration` | A ripple of raised hands through the ordered group. |
 | `missed-handshake` | First actor withdraws at the beat and shrugs as the second reaches out. |
+| `handshake` | Two performers step in, offer the facing hand, pump twice on the beat and release together. |
+| `high-five` | Wind up low, slap high on the beat, follow through and shake out the hand. |
+| `hug` | Open both arms, close to a tight interval on the beat, share two slightly staggered pats and release. |
 
-`lineIndex` is zero-based (default 0). The line selects the scene. Omit `actorIds` for all visible actors present for the entire line, or the first two for paired recipes. Explicit lists must contain distinct IDs; paired recipes require exactly two. Omit `propId` to use the first matching table or cup active throughout the line, creating one if needed. Other recipes reject a prop. `beat` is a fraction of the line (0.2–0.8, default 0.5). `intensity` scales expressive gestures (0–1, default 1); it does not shorten stage travel or break the cup grip.
+`lineIndex` is zero-based (default 0). The line selects the scene. Omit `actorIds` for all visible actors present for the entire line, or the first two for paired recipes. Explicit lists must contain distinct IDs; paired recipes (`pass-cup`, `missed-handshake`, `handshake`, `high-five`, `hug`) require exactly two. Handshake, high-five and hug close the performers to contact distance at the beat through editable placement paths and return generated joint motion; the hug interval is tighter than the handshake interval. Omit `propId` to use the first matching table or cup active throughout the line, creating one if needed. Other recipes reject a prop. `beat` is a fraction of the line (0.2–0.8, default 0.5). `intensity` scales expressive gestures (0–1, default 1); it does not shorten stage travel or break the cup grip.
 
 ## Timing and contact constraints
 
