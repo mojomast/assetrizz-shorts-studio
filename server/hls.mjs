@@ -2,7 +2,8 @@ import {execFile} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
-import {isDeepStrictEqual, promisify} from 'node:util';
+import {promisify} from 'node:util';
+import {renderSnapshotMatches} from '../lib/render-source.mjs';
 import {current} from '../lib/schedule.mjs';
 import {broadcastable} from '../lib/editorial.mjs';
 import {drawFrame} from '../public/core/tv-frame.mjs';
@@ -43,7 +44,7 @@ async function inventory(dir, renderer, station, episode) {
     try {
       if (renderer.file(job.id) !== base+'.mp4') continue;
       const saved = JSON.parse(await readFile(base+'.json', 'utf8'));
-      if (isDeepStrictEqual(saved.episode,episode) && ['id','name','logo','number','accent'].every(k => saved.station[k] === station[k])) {
+      if (renderSnapshotMatches(saved,station,episode)) {
         return renderer.file(job.id) === base+'.mp4' ? base+'.mp4' : null;
       }
     } catch { /* Missing or unreadable inventory: try an older matching export. */ }

@@ -32,6 +32,7 @@ import {createShowrunner} from './showrunner-engine.mjs';
 import {createDirector} from './director.mjs';
 import {createSound} from './sound.mjs';
 import {createCreativeDirector} from './conversation-engine.mjs';
+import {activeCuts,cutIndex,findCut,playout,publishCut,verifyCuts} from './cuts.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -53,6 +54,9 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
   if(!state) persist({network:seed(recipes),history:[],winners:[]});
   if(state.network.version!==1) throw new Error('Unsupported network version');
   const get=()=>state.network;
+  verifyCuts(state);
+  const live=()=>playout(state);
+  const resolveEpisode=(episodeId,cutId)=>cutId==null?get().episodes.find(e=>e.id===episodeId):findCut(state,episodeId,cutId).episode;
   // Open lazily but synchronously on first need. Every writer (HTTP, factory, autopilot)
   // validates immutable resource pins against the same SQLite catalogue, including a
   // cold process whose first operation is an autopilot or factory commit.
@@ -68,7 +72,14 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
         if(JSON.stringify(previous?.editorial)!==JSON.stringify(op.episode?.editorial)) throw Object.assign(new Error('Requires editorial permission'),{status:403});
       }
     }
-    const network=transact(get(),request,scopes);
+    let publication;
+    const network=transact(get(),request,scopes,Date.now(),next=>{
+      if(request.publishEpisodeId===undefined) return playout(state,next);
+      if(actor!=='operator') throw Object.assign(new Error('Requires operator'),{status:403});
+      // Use the normalized, post-operation episode and its timing for station.take.
+      publication=publishCut({...state,network:next},{action:'publish',episodeId:request.publishEpisodeId,revision:request.revision},actor);
+      return playout(publication,next);
+    });
     for(const op of request.operations)if(op.type==='episode.save'&&op.episode.resources?.length){
       const previous=get().episodes.find(e=>e.id===op.episode.id)?.resources??[];
       for(const pin of op.episode.resources){
@@ -80,10 +91,11 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
     enforceLocks(state,network);
     if(request.preview===true) return network;
     const record={revision:network.revision,actor,at:Date.now(),operations:request.operations.map(o=>({type:o.type,id:o.station?.id??o.episode?.id??o.episodeId??o.stationId}))};
-    persist({...state,network,history:[record,...state.history].slice(0,200),winners:winner?[...state.winners,winner]:state.winners});
+    if(publication) record.operations.push(...publication.history[0].operations);
+    persist({...(publication??state),network,history:[record,...state.history].slice(0,200),winners:winner?[...state.winners,winner]:state.winners});
     return network;
   }
-  const universe=createUniverse(dir,get);
+  const universe=createUniverse(dir,live);
   function publish(winner) {
     universe.publish(winner.episodeId,winner.pollId);
     winner.published=true;
@@ -106,7 +118,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
     let branch=existingBranch;
     if(!branch){
       const draft=structuredClone(state.network);
-      const episode=draft.episodes.find(e=>e.id===episodeId);
+      const episode=live().episodes.find(e=>e.id===episodeId);
       const full=episodeDurationMs(episode);
       if(!episode||!full||!broadcastable(episode))throw Error('Winning branch episode is unavailable');
       if(offsetMs>=full)throw Error('Winning branch offset is outside the episode');
@@ -127,7 +139,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
     if(pending&&!pending.published) publish(pending);
     return {episodeId:branch.episodeId,...(branch.offsetMs?{offsetMs:branch.offsetMs}:{}),start:branch.start,end:branch.end};
   }
-  const audience=createAudience(dir,get,(stationId,episodeId,pollId)=>{
+  const audience=createAudience(dir,live,(stationId,episodeId,pollId)=>{
     const previous=state.winners.find(w=>w.pollId===pollId);
     if(previous) {if(!previous.published) publish(previous);return;}
     const winner={stationId,episodeId,pollId};
@@ -140,15 +152,15 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
   };
   const voice=createVoice(dir);
   const renderer=createRenderer(dir);
-  const hls=createHls(dir,get,renderer);
-  const factory=createFactory(dir,get,renderer,(stationId,episodeId)=>{
+  const hls=createHls(dir,live,renderer);
+  const factory=createFactory(dir,live,renderer,(stationId,episodeId)=>{
     const station=get().stations.find(s=>s.id===stationId);
     if(!station?.enabled) throw new Error('Station unavailable');
     if(station.playlist.includes(episodeId)) return;
     change({revision:get().revision,operations:[{type:'station.save',station:{...station,playlist:[...station.playlist,episodeId]}}]},['schedule'],'factory');
-  });
+  },episodeId=>activeCuts(state).get(episodeId)?.id);
   const autopilot=createAutopilot(dir,get,request=>change(request,['edit'],'autopilot'),factory.queue,factory.status,factory.cancel);
-  const ops=createOps(dir,get,renderer,factory);
+  const ops=createOps(dir,live,renderer,factory);
   // The showrunner pipeline owns editorial review gating (auto for fiction/satire, human approval
   // for factual/human review) and sets the episode's editorial policy when it saves a scheduled episode.
   const showrunner=createShowrunner(dir,get,(request,scopes,actor)=>change(request,actor==='showrunner'?[...new Set([...scopes,'editorial'])]:scopes,actor));
@@ -196,7 +208,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
       const body=post?await readBody(req):{};
       if(!post && (p==='/api/tv/catalog'||(viewer&&p.startsWith('/assets/rizz/')))){
         if(!viewer)return reply(await assets.loadCatalog());
-        const network=get();
+        const network=live();
         const ids=new Set([...network.stations.filter(s=>s.enabled).flatMap(s=>[...s.playlist,...scheduledIds(s)]),...viewerBranches(network).map(b=>b.episodeId)]);
         const rigs=network.episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).flatMap(e=>e.rigs||[]).filter(Boolean);
         if(!rigs.length)return denied();
@@ -225,8 +237,8 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
       }
       if(!post && p==='/api/tv') {
         if(url.searchParams.get('since')===String(get().revision)) return reply({revision:get().revision});
-        if(!viewer) return reply(get());
-        const network=get();
+        if(!viewer) return reply(url.searchParams.get('playout')==='1'?live():get());
+        const network=live();
         const stations=network.stations.filter(s=>s.enabled);
         const branches=viewerBranches(network);
         const ids=new Set([...stations.flatMap(s=>[...s.playlist,...scheduledIds(s)]),...branches.map(b=>b.episodeId)]);
@@ -235,13 +247,23 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
       }
       if(!post && p==='/api/tv/guide.xml') {
         const now=Date.now();
-        return send(res,200,xmltv(get(),now,now+3600000),{'Content-Type':'application/xml; charset=utf-8'});
+        return send(res,200,xmltv(live(),now,now+3600000),{'Content-Type':'application/xml; charset=utf-8'});
       }
       if(p==='/api/sound'||p.startsWith('/api/sound/')) {
         if(viewer) return denied();
         return await sound(req,res,url,post?body:{},{scopes,operator,agent});
       }
       if(viewer) return denied();
+      if(p==='/api/tv/cuts') {
+        if(!operator) return denied();
+        if(!post) return reply(cutIndex(state,url.searchParams.get('episodeId'),url.searchParams.get('cutId')));
+        const {action,episodeId,cutId,revision}=body;
+        if(action==='restore') {
+          const episode=findCut(state,episodeId,cutId).episode;
+          change({revision,operations:[{type:'episode.save',episode}]},scopes,'operator');
+        } else persist(publishCut(state,body,'operator'));
+        return reply(cutIndex(state,episodeId));
+      }
       if(post&&p==='/api/tv/harvest'){
         if(!scopes.includes('edit'))return denied();
         const ids=body.episodeIds;
@@ -309,7 +331,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
       if(post&&p==='/api/tv/motion')return scopes.includes('edit')?reply(generateMotion(body)):denied();
       if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();
-        const episode=get().episodes.find(e=>e.id===url.searchParams.get('episodeId'));
+        const episode=resolveEpisode(url.searchParams.get('episodeId'),url.searchParams.get('cutId'));
         const station=get().stations.find(s=>s.id===url.searchParams.get('stationId'));
         if(!episode||!station) return reply({error:'Select episode and station'},400);
         const options={};
@@ -325,11 +347,11 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
         if(!scopes.includes('render')) return denied();
         if(!post) return reply(await renderer.list());
         if(body.cancel) {await renderer.cancel(body.cancel);return reply(await renderer.list());}
-        const episode=get().episodes.find(e=>e.id===body.episodeId);
+        const episode=resolveEpisode(body.episodeId,body.cutId);
         const station=get().stations.find(s=>s.id===body.stationId);
         if(!episode||!station) return reply({error:'Select episode and station'},400);
         if(!broadcastable(episode)) return reply({error:'Editorial review required'},400);
-        return reply(await renderer.submit(episode,station,body.options),202);
+        return reply(await renderer.submit(episode,station,body.options,body.cutId),202);
       }
       if(!post && p.startsWith('/api/tv/media/')) {
         if(!scopes.includes('render')) return denied();

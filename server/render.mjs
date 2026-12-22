@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { episodeHash } from '../lib/render-source.mjs';
 import { createReadStream } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -323,6 +324,16 @@ export function createRenderer(dataDir) {
     if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
     const job = JSON.parse(readFileSync(join(dir, name), 'utf8'));
     if (`${job.id}.json` !== name) continue;
+    if (job.episode) {
+      const hash = episodeHash(job.episode);
+      if ((job.episodeHash && job.episodeHash !== hash) ||
+          (job.manifest?.episodeHash && job.manifest.episodeHash !== hash)) {
+        jobs.set(job.id, {...job, status:'failed', error:'Render source snapshot changed'});
+        continue;
+      }
+      job.episodeHash = hash;
+      job.cutId ??= null;
+    }
     if (job.status === 'running') save(job, { status: job.attempts >= maxAttempts ? 'failed' : 'queued', error: 'Interrupted' });
     else jobs.set(job.id, job);
   }
@@ -342,6 +353,7 @@ export function createRenderer(dataDir) {
       const path = await renderMp4(job.episode, job.station, output(job.id), active.signal, job.options,
         progress => { job.progress = progress; }, result => { manifest = result; });
       const { size, mtimeMs } = lstatSync(path);
+      manifest = {...manifest, episodeHash: job.episodeHash, cutId: job.cutId};
       save(job, { status: 'done', size, mtimeMs, manifest, sha256: manifest.sha256, progress: 1 });
     } catch (err) {
       if (job.status !== 'cancelled') save(job, {
@@ -362,12 +374,13 @@ export function createRenderer(dataDir) {
     manifest(id) {
       return structuredClone(jobs.get(id)?.manifest ?? null);
     },
-    submit(episode, station, options) {
+    submit(episode, station, options, cutId = null) {
       const { preset, fps, start, end, width, height, frames } = plan(episode, station, options);
       for (const line of episode.lines) if (line.audio) wav(line.audio);
       const soundMix = options?.soundMix === undefined ? undefined : normalizeSoundMix(options.soundMix);
       resolveEpisodeSound(episode, { station, soundMix });
       const job = { id: randomUUID(), episodeId: episode.id, stationId: station.id, title: episode.title,
+        episodeHash: episodeHash(episode), cutId,
         options: { preset, fps, start, end, ...(soundMix !== undefined ? { soundMix } : {}) }, preset, fps, start, end, width, height, frames, progress: 0,
         status: 'queued', createdAt: Date.now(), readyAt: Date.now(), attempts: 0,
         episode: structuredClone(episode), station: structuredClone(station) };

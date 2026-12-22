@@ -7,7 +7,7 @@ const fingerprint = episode => createHash('sha256').update(JSON.stringify(episod
 const active = job => ['rendering', 'publishing'].includes(job.status);
 const limit = 3;
 
-export function createFactory(dataDir, getNetwork, renderer, append) {
+export function createFactory(dataDir, getNetwork, renderer, append, publishedId = () => null) {
   const path = join(dataDir, 'factory.json');
   let jobs = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [];
   let timer;
@@ -116,10 +116,12 @@ export function createFactory(dataDir, getNetwork, renderer, append) {
     if (station.playlist.length + pending.length >= 500 || jobs.filter(active).length >= 100) {
       fail(409,'Loop or queue full');
     }
-    const render = renderer.submit(episode, station);
+    const cutId = publishedId(episode.id) ?? null;
+    const render = renderer.submit(episode, station, undefined, cutId);
     let job;
     try {
       job = save({ id: render.id, stationId: station.id, episodeId: episode.id, title: episode.title,
+        cutId, episodeHash: render.episodeHash,
         digest: fingerprint(episode), attempts: 0, createdAt: Date.now() }, { status: 'rendering' });
     } catch (err) {
       renderer.cancel(render.id);
