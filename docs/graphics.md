@@ -1,25 +1,31 @@
-# RizzTV frame direction
+# Broadcast graphics cues
 
-`public/core/tv-frame.mjs` exports `drawFrame(ctx, episode, station, t)` and `shotPlan(episode)`. Use the same episode for the rundown and the picture. Time is in seconds from the start of the episode; an exact cut belongs to the following line. Seeking past the final line holds the end frame. Use a 16:9 canvas: the 1280 × 720 design scales independently to both canvas dimensions.
+In **Graphics cues**, choose an episode and **New cue**, pick a template, set start and duration in seconds, then scrub or play the preview. **Take cue** saves it for every play of that episode. Select a saved cue to update or remove it. Preview station changes branding only.
 
-## Calling shots
+The scoreboard has its own layer. All other cues share one strip above captions, including the original lower third, bumper, explainer, ticker, credits and standby. In each layer the last active list entry wins. At its end time it disappears and any earlier active cue resumes at the current episode time.
 
-| Script beat | Automatic coverage |
+| Template ID | Copy and behavior |
 | --- | --- |
-| Opening | Wide two-shot to establish speaker positions. |
-| Sustained turn | Cut to the speaker, left for cast member 0 and right for 1. Keep both eyelines at the same height. |
-| Quick reply | Stay on the listener for a reaction rather than cutting twice in rapid succession. |
-| Handoff after ten seconds of singles | Return to the two-shot. Longer comedy scripts also favor a shared closing reaction. |
+| `clock` | Elapsed episode minutes and seconds, plus a sweep across each minute. Seeking to 72 seconds shows `01:12` regardless of cue start. |
+| `chart` | Measure and context, with required integer `percent` (0–100) shown as a segmented bar and number. |
+| `coming-up` | Program and airtime with animated arrows. The text is editorial; publishing it does not schedule a program. |
+| `location` | Place and optional area beside a map pin. |
+| `weather` | Place and conditions with required integer `celsius` (−100–100). Enter the temperature manually. |
+| `countdown` | Remaining cue time rounded up to whole seconds, with a shrinking bar. To count down to the episode boundary, set duration to episode length minus start. |
 
-Explicit `wide`, `left` and `right` cues always win, including deliberate reactions. Successive cues for the same camera share one eased push. A game show can change angles after 0.9 seconds; a documentary holds for 2.6 seconds. These are editorial defaults. Camera motion, cast animation, the speaker pulse and the cue-duration rule all derive from episode time. The pulse is illustrative, not an audio meter.
+Each new cue needs `type`, `start`, `duration` and a nonblank `title` (up to 48 characters); `detail` is optional (up to 80). Keep copy short for the compact designs. For example:
 
-## Graphics and copy
+```json
+{"type":"chart","start":2,"duration":5,"title":"Audience poll","detail":"Votes in favour","percent":68}
+```
 
-The station accent connects the genre flag, angled channel mark and current speaker. The overprint switches between black and white by relative luminance. The graphics-safe rectangle runs from (64, 36) to (1216, 684). The speaker plate begins at y=546, just above the dark dialogue strip. Camera transforms apply only to set and cast.
+## Safe areas
 
-Use a short logo and concise episode title. Dialogue wraps by measured width, down to 29 design pixels, with two rows per page. Extra pages share the line's duration equally. Split dense speeches into longer cues if the pages turn too quickly. Unbroken strings split by grapheme where `Intl.Segmenter` is available. Use the same renderer and installed fonts for consistent wrapping across preview and export.
+[EBU Recommendation R 95, Safe areas for 16:9 television production](https://tech.ebu.ch/publications/r095) specifies **5% per edge** for graphics and 3.5% for action ([recommendation PDF](https://tech.ebu.ch/docs/r/r095.pdf)). At 1280 × 720 the graphics inset is 64 pixels horizontally and 36 vertically. The studio further restricts cue pixels to the following rectangles, with right and bottom edges excluded:
 
-## Primary references
+| Layer | x | y |
+| --- | --- | --- |
+| Scoreboard | 688–940 | 36–116 |
+| Caption-clear strip | 64–1216 | 438–540 |
 
-- [Herb A. Lightman interviews Alfred Hitchcock, *American Cinematographer*](https://theasc.com/articles/flashback-hitchcock-talks-about-lights-camera-action), May 1967; republished June 12, 2017. The answers on pre-cutting, image size and the moving camera inform the duration-aware holds, distinct changes of scale and restrained movement during a turn.
-- [EBU R 95, *Safe Areas for 16:9 Television Production*, v1.1](https://tech.ebu.ch/docs/r/r095.pdf), June 2017, note 5. The 5% graphics inset applies at each edge; it is distinct from the 3.5% action inset.
+Run `node --test tests/cues.test.mjs tests/graphics.test.mjs` to check cue behavior. Pixel checks use the optional `@napi-rs/canvas` package.

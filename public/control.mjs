@@ -53,11 +53,14 @@ const selection=()=>({episodeId:el('program').value,stationId:el('channel').valu
 function downloads(){
   const query=new URLSearchParams(selection());
   el('storyboard').href='/api/tv/storyboard.png?'+query;
+  query.set('start',el('rangeFrom').value||'0');
+  if(el('rangeTo').value)query.set('end',el('rangeTo').value);
   el('captions').href='/api/tv/captions.srt?'+query;
+  query.set('preset',el('exportSize').value);
   query.set('t',el('rangeFrom').value||'0');
   el('frame').href='/api/tv/frame.png?'+query;
 }
-el('rangeFrom').oninput=downloads;
+el('rangeFrom').oninput=el('rangeTo').oninput=el('exportSize').onchange=downloads;
 el('program').onchange=el('channel').onchange=downloads;
 el('refresh').onclick=()=>refresh().catch(report);
 el('take').onclick=()=>api('',{revision:network.revision,operations:[{type:'station.take',...selection()}]}).then(refresh).catch(report);

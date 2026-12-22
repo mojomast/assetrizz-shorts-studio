@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creative library · Studio</title>
+  <link rel="stylesheet" href="/library.css">
+  <script type="module" src="/library.mjs"></script>
+</head>
+<body>
+<header>
+  <h1><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Creative library</h1>
+  <nav><a href="/control.html">Control</a><a id="stage" href="/stage.html">Stage</a><a id="motion" href="/motion.html">Motion</a></nav>
+  <label class="row end">Episode <select id="episode"></select></label>
+</header>
+<main>
+  <div class="row">
+    <h2>Collection</h2>
+    <button class="end" id="requests">Requests</button>
+    <button id="import">Import pack</button><input id="file" hidden type="file" accept=".json,application/json">
+    <button id="export" title="Export all matching records and their dependencies">Export pack</button>
+    <button class="primary" id="capture">＋ Capture</button>
+  </div>
+  <div class="row filters">
+    <input id="search" type="search" aria-label="Search library" placeholder="Search names, tags, IDs, sources…">
+    <select id="status" aria-label="Publication state"><option value="">All states</option><option value="published">Published</option><option value="draft">Draft</option><option value="review">Review</option><option value="deprecated">Deprecated</option></select>
+    <button id="stars" aria-pressed="false">★ Favorites</button>
+    <button id="play" aria-label="Animate previews" aria-pressed="true">Previews</button>
+  </div>
+  <div id="types" class="row"></div>
+  <p id="notice" role="status">Loading collection…</p>
+  <section id="cards" aria-label="Library items"></section>
+  <button id="more" hidden>Show more</button>
+</main>
+<dialog aria-labelledby="heading" id="sheet">
+  <div class="row"><h2 id="heading"></h2><button class="end" id="close" aria-label="Close">×</button></div>
+  <div id="panel"></div><p role="alert" id="error"></p>
+</dialog>
+</body>
+</html>

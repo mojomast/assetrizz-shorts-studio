@@ -161,17 +161,24 @@ function render(ms) {
   text($('remaining'), `${Math.ceil((slot.end - ms) / 1000)}s left`);
   let end = 0;
   const line = episode.lines.find(line => (end += line.duration) > elapsed) ?? episode.lines.at(-1);
-  text($('dialogue'), `${episode.cast[line.speaker]}: ${line.text}`);
+  const speaker=episode.cast[line.speaker];
+  text($('dialogue'),line.silent?'':speaker?`${speaker}: ${line.text}`:line.text);
   let animated = false;
-  if (ctx && drawFrame && !previous.failed) {
+  if (ctx && drawFrame && !ctx.isContextLost?.() && performance.now() >= (previous.retryAt ?? 0)) {
     ctx.save();
     try {
       drawFrame(ctx, episode, station, elapsed);
-      animated = true;
-    } catch { previous.failed = true; }
+      animated = !ctx.isContextLost?.();
+      previous.retryDelay = 0;
+    } catch {
+      // A transient failure needn't disable animation until the next show.
+      previous.retryDelay = Math.min(8000, (previous.retryDelay || 500) * 2);
+      previous.retryAt = performance.now() + previous.retryDelay;
+    }
     finally { ctx.restore(); }
   }
   $('dialogue').classList.toggle('sr', animated);
+  if (animated && canvas.hasAttribute('data-soak')) canvas.dispatchEvent(new Event('tvdraw'));
 }
 
 async function refresh() {
@@ -224,14 +231,23 @@ function tick(time) {
   requestAnimationFrame(tick);
   const interval=reduced.matches?250:lowPower?65:40;
   if (time - last < interval) return;
-  if(!reduced.matches && !document.hidden){
+  if(Number.isFinite(last) && !reduced.matches && !document.hidden){
     if(time-last>interval+50){slowFrames++;stableFrames=0;}
     else {stableFrames++;if(stableFrames>30)slowFrames=0;}
-    if(!lowPower && slowFrames>=5){lowPower=true;fitScreen();}
-    else if(lowPower && stableFrames>450){lowPower=false;fitScreen();}
+    if(!lowPower && slowFrames>=5){lowPower=true;stableFrames=0;fitScreen();}
+    else if(lowPower && stableFrames>450){lowPower=false;stableFrames=0;fitScreen();}
   }
   last = time;
   render(Date.now());
 }
+function resume() {
+  if (document.hidden) return;
+  last = -Infinity;
+  slowFrames = stableFrames = 0;
+  if (previous) previous.retryAt = 0;
+  render(Date.now());
+}
+canvas.addEventListener('contextrestored', resume);
+document.addEventListener('visibilitychange', resume);
 refresh();
 requestAnimationFrame(tick);

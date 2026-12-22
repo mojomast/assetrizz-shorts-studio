@@ -1,5 +1,5 @@
-import { normalizeCues } from '../lib/graphics.mjs';
-import { activeCues } from './core/tv-cues.mjs';
+import { cueMetrics, normalizeCues } from '../lib/graphics.mjs';
+import { activeCues, cueReadout } from './core/tv-cues.mjs';
 import { drawFrame } from './core/tv-frame.mjs';
 
 const templates = {
@@ -10,6 +10,12 @@ const templates = {
   ticker: ['Ticker', 'Headlines', 'Coming up next: the evening roundup'],
   credits: ['Credits', 'Produced by', 'Studio team'],
   standby: ['Standby', 'Back shortly', 'Please stay tuned'],
+  clock: ['Episode clock', 'Elapsed time', 'First half'],
+  chart: ['Percentage chart', 'Audience poll', 'Votes in favour', 'Measure', 'Context'],
+  'coming-up': ['Coming up promo', 'Evening edition', 'After the break', 'Program', 'When'],
+  location: ['Location', 'Central Station', 'East entrance', 'Place', 'Area'],
+  weather: ['Weather', 'North Bay', 'Clear skies', 'Place', 'Conditions'],
+  countdown: ['Countdown to cue end', 'Time remaining', 'Lock in your answer'],
 };
 
 async function request(body) {
@@ -54,6 +60,7 @@ function mount(root) {
         <label>Duration (s)<input name="duration" required type="number" min="0.1" max="15000" step="any"></label></div>
       <label><span data-title>Title</span><input name="headline" required></label>
       <label><span data-detail>Detail</span><input name="detail"></label>
+      <label data-metric hidden><span></span><input name="metric" type="number" required disabled></label>
       <div class="pair" data-scores><label>Score A<input name="scoreA" type="number" min="0" max="999" required></label>
         <label>Score B<input name="scoreB" type="number" min="0" max="999" required></label></div>
       <div class="controls"><button type="submit" name="take">Take cue</button>
@@ -64,7 +71,7 @@ function mount(root) {
   const get = selector => root.querySelector(selector);
   const form = get('form'), status = get('output'), reload = get('[data-reload]');
   const { program, station, seek, play, mark, saved, kind, start, duration, headline, detail,
-    scoreA, scoreB, take, remove, resetCue } = form.elements;
+    scoreA, scoreB, metric, take, remove, resetCue } = form.elements;
   const ctx = get('canvas').getContext('2d');
   for (const [type, [name]] of Object.entries(templates)) kind.add(new Option(name, type));
   let network, episode, length, preview, frame;
@@ -83,7 +90,7 @@ function mount(root) {
     get('[data-clock]').textContent = `${t.toFixed(2)} / ${length.toFixed(2)} s`;
     const visible = activeCues(preview.cues, t).map(c => c.type === 'scoreboard'
       ? `${c.title} ${c.scoreA} : ${c.scoreB} ${c.detail}`
-      : `${templates[c.type][0]}: ${c.title} ${c.detail}`);
+      : `${templates[c.type][0]}: ${c.title} ${c.detail} ${cueReadout(c, t)}`.trim());
     get('#cue-caption').textContent = visible.join(' · ') || 'No graphic at this position.';
   }
 
@@ -93,6 +100,8 @@ function mount(root) {
       start: start.valueAsNumber, duration: duration.valueAsNumber };
     if (item.start >= length) throw new Error('Start must be before the episode ends.');
     if (item.type === 'scoreboard') Object.assign(item, { scoreA: scoreA.valueAsNumber, scoreB: scoreB.valueAsNumber });
+    const spec = cueMetrics[item.type];
+    if (spec) item[spec.key] = metric.valueAsNumber;
     cues[index() < 0 ? cues.length : index()] = item;
     return { ...episode, cues: normalizeCues(cues) };
   }
@@ -113,8 +122,17 @@ function mount(root) {
 
   function fill(item) {
     const board = kind.value === 'scoreboard';
-    get('[data-title]').textContent = board ? 'Team A' : 'Title';
-    get('[data-detail]').textContent = board ? 'Team B' : kind.value === 'ticker' ? 'Scrolling text' : 'Detail';
+    const [, , , titleLabel = 'Title', detailLabel = 'Detail'] = templates[kind.value];
+    get('[data-title]').textContent = board ? 'Team A' : titleLabel;
+    get('[data-detail]').textContent = board ? 'Team B' : kind.value === 'ticker' ? 'Scrolling text' : detailLabel;
+    const spec = cueMetrics[kind.value];
+    get('[data-metric]').hidden = metric.disabled = !spec;
+    if (spec) {
+      get('[data-metric] span').textContent = spec.label;
+      metric.min = spec.min;
+      metric.max = spec.max;
+      metric.value = item?.[spec.key] ?? spec.initial;
+    }
     get('[data-scores]').hidden = !board;
     scoreA.disabled = scoreB.disabled = !board;
     headline.maxLength = board ? 12 : 48;
@@ -192,7 +210,7 @@ function mount(root) {
   saved.onchange = choose;
   resetCue.onclick = () => { saved.value = '-1'; choose(); kind.focus(); };
   kind.onchange = () => fill();
-  for (const input of [start, duration, headline, detail, scoreA, scoreB]) input.oninput = edit;
+  for (const input of [start, duration, headline, detail, scoreA, scoreB, metric]) input.oninput = edit;
   station.onchange = paint;
   seek.oninput = () => { pause(); paint(); };
   mark.onclick = () => { start.value = seek.value; edit(); };

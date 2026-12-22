@@ -64,6 +64,21 @@ test('watchdog retries a failed encoder against the live clock', {timeout:18000,
   assert.equal(recovered.source,'fallback');
   assert.ok(recovered.restarts>=1);
   assert.equal(recovered.error,null);
+  assert.equal(recovered.stale,false);
+  const late = performance.now()+3100;
+  const clock = t.mock.method(performance,'now',()=>late);
+  const stalled = await status();
+  assert.ok(stalled.publicationAgeMs>=3100);
+  assert.equal(stalled.stale,true);
+  assert.match(stalled.error,/overdue/);
+  assert.equal((await call(`ch1/${stalled.sequence}.ts`)).code,200);
+  clock.mock.restore();
+  const next = await until(async()=>{
+    const row = await status();
+    return row.sequence>stalled.sequence && row;
+  });
+  assert.equal(next.stale,false);
+  assert.equal(next.error,null);
 });
 
 test('real scheduled MP4 → fallback on verification failure → stop', {timeout:30000,skip:!available}, async t=>{

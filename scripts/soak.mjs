@@ -7,7 +7,8 @@ const seconds = Number(process.argv[3] ?? 120);
 assert(Number.isSafeInteger(seconds) && (seconds === 0 || seconds >= 12));
 
 function walkWeek(network, station) {
-  const at = schedule(network, station);
+  // This independent oracle describes the fallback loop, not weekly overrides.
+  const at = schedule(network, { ...station, programming: undefined });
   const playlist = station.playlist.map(id => {
     const episode = network.episodes.find(item => item.id === id);
     assert(episode, `Unknown episode ${id}`);
@@ -65,15 +66,44 @@ async function playout() {
     await page.evaluate(()=>{
       const tile=document.createElement('canvas');tile.width=160;tile.height=58;
       window.sampleContext=tile.getContext('2d',{willReadFrequently:true});
+      const canvas = document.querySelector('#screen canvas');
+      canvas.dataset.soak = '';
+      const start = performance.now();
+      const stats = { draws: 0, hidden: Number(document.hidden), contextLosses: 0 };
+      let draw = start, raf = start, drawGap = 0, rafGap = 0;
+      canvas.addEventListener('tvdraw', () => {
+        const now = performance.now();
+        drawGap = Math.max(drawGap, now - draw);
+        draw = now;
+        stats.draws++;
+      });
+      canvas.addEventListener('contextlost', () => stats.contextLosses++);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stats.hidden++; });
+      requestAnimationFrame(function pulse() {
+        const now = performance.now();
+        rafGap = Math.max(rafGap, now - raf);
+        raf = now;
+        requestAnimationFrame(pulse);
+      });
+      window.drawStats = () => {
+        const now = performance.now();
+        return { ...stats, maxDrawGapMs: Math.ceil(Math.max(drawGap, now - draw)),
+          maxRafGapMs: Math.ceil(Math.max(rafGap, now - raf)) };
+      };
     });
     const started = performance.now();
     const segments = [];
-    let last, maxGapMs = 0;
-    for (let i = 0; ; i++) {
-      await sleep(Math.max(0, started + i * 500 - performance.now()));
-      const switching = i === Math.floor(seconds * 2 / 3) || i === Math.floor(seconds * 4 / 3);
+    let last, maxGapMs = 0, maxPageGapMs = 0, maxReadbackMs = 0, worstGap;
+    let due = started;
+    for (;;) {
+      await sleep(Math.max(0, due - performance.now()));
+      const wake = performance.now();
+      const switching = segments.length > 0 && segments.length < 3 &&
+        wake - started >= seconds * 1000 * segments.length / 3;
       if (switching) await page.click('#next');
+      const requested = performance.now();
       const sample = await page.evaluate(() => {
+        const pageMs = performance.now();
         const $ = id => document.getElementById(id);
         const canvas = document.querySelector('#screen canvas');
         const ctx = window.sampleContext;
@@ -82,17 +112,28 @@ async function playout() {
         let hash = 2166136261;
         for (const byte of ctx.getImageData(0, 0, 160, 58).data) hash = Math.imul(hash ^ byte, 16777619);
         return {
+          pageMs, readbackMs: Math.ceil(performance.now() - pageMs), stats: window.drawStats(),
           hash, station: $('station').textContent, title: $('title').textContent,
           dialogue: $('dialogue').textContent, progress: $('progress').value,
           live: $('standby').hidden && !$('live').hidden && $('dialogue').classList.contains('sr') &&
             !$('connection').textContent && canvas.checkVisibility()
         };
       });
-      const ms = Math.round(performance.now() - started);
-      assert(sample.live && sample.dialogue, `No live animation at ${ms} ms`);
+      const received = performance.now();
+      const ms = Math.round(received - started);
+      due = Math.max(wake + 500, received);
+      maxReadbackMs = Math.max(maxReadbackMs, sample.readbackMs);
+      if (!sample.live || !sample.dialogue) errors.push(`No live animation at ${ms} ms`);
       if (last) {
-        maxGapMs = Math.max(maxGapMs, ms - last.ms);
-        assert.equal(sample.station !== last.station, switching, `Unexpected tuning result at ${ms} ms`);
+        const pageGapMs = Math.ceil(sample.pageMs - last.pageMs);
+        maxPageGapMs = Math.max(maxPageGapMs, pageGapMs);
+        if (ms - last.ms > maxGapMs) {
+          maxGapMs = ms - last.ms;
+          worstGap = { ms, pageGapMs, draws: sample.stats.draws - last.stats.draws,
+            waitMs: Math.round(wake - started - last.ms), clickMs: Math.round(requested - wake),
+            evaluateMs: Math.round(received - requested), readbackMs: sample.readbackMs };
+        }
+        if ((sample.station !== last.station) !== switching) errors.push(`Unexpected tuning result at ${ms} ms`);
       }
       if (!last || switching) {
         segments.push({ startMs: ms, station: sample.station, initialTitle: sample.title, samples: 0,
@@ -109,10 +150,15 @@ async function playout() {
       last = { ...sample, ms, changedAt };
       if (ms - segments[0].startMs >= seconds * 1000) break;
     }
+    const playback = last.stats;
+    const samplingOK = Math.max(maxGapMs, maxPageGapMs) <= 2000;
+    const drawingOK = playback.draws > 0 && playback.maxDrawGapMs <= 2000 && !playback.contextLosses;
     console.log(JSON.stringify({ chromium: browser.version(), elapsedMs: last.ms - segments[0].startMs,
-      maxGapMs, segments, errors }, null, 2));
+      samplingOK, drawingOK, maxGapMs, maxPageGapMs, maxReadbackMs, worstGap, playback, segments, errors }, null, 2));
     assert.deepEqual(errors, []);
-    assert(maxGapMs <= 2000 && segments.length === 3);
+    assert(drawingOK, 'Canvas draw continuity failed or probe missing');
+    assert(samplingOK, 'Sampling continuity failed');
+    assert.equal(segments.length, 3);
     for (const segment of segments) {
       assert(segment.pixelChanges > 0 && segment.maxStaticMs <= 5000, `Frozen scene on ${segment.station}`);
     }

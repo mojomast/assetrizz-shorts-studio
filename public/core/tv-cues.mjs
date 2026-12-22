@@ -11,12 +11,26 @@ export function activeCues(cues, t) {
   return [score, strap].filter(Boolean);
 }
 
+export function cueReadout(cue, t) {
+  if (cue.type === 'chart') return `${cue.percent ?? 0}%`;
+  if (cue.type === 'weather') return `${cue.celsius ?? 0}°C`;
+  if (cue.type !== 'clock' && cue.type !== 'countdown') return '';
+  const seconds = cue.type === 'clock' ? Math.floor(t) : Math.max(0, Math.ceil(cue.duration - (t - cue.start) - 1e-9));
+  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+}
+
 export function drawCues(ctx, episode, station, t) {
   if (!episode.cues?.length) return;
   const accent = station.accent || mint;
   function box(color, x, y, width, height) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, width, height);
+  }
+  function disc(color, x, y, radius) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
   }
   function label(text, x, y, width, size, color = white, align = 'left', family = 'Arial, sans-serif') {
     ctx.font = `bold ${size}px ${family}`;
@@ -91,6 +105,71 @@ export function drawCues(ctx, episode, station, t) {
         });
         label(title, 640, 476, 702, 30, white, 'center');
         label(detail || station.name, 640, 512, 702, 22, mint, 'center');
+        break;
+      case 'clock':
+        box(ink, 64, 452, 734, 78);
+        box(mint, 64, 452, 208, 78);
+        label(cueReadout(cue, t), 168, 492, 184, 44, ink, 'center', 'monospace');
+        label(title, 296, detail ? 476 : 491, 476, 30);
+        label(detail, 296, 509, 476, 22, mint);
+        box(accent, 272, 526, 526 * (t % 60) / 60, 4);
+        break;
+      case 'chart':
+        box('#122f3d', 64, 444, 1152, 90);
+        label(title, 88, detail ? 472 : 489, 440, 30);
+        label(detail, 88, 508, 440, 22, mint);
+        box('#406373', 552, 472, 500, 34);
+        box(mint, 552, 472, 5 * (cue.percent ?? 0), 34);
+        for (let i = 1; i < 10; i++) box('#122f3d', 552 + 50 * i, 472, 2, 34);
+        label(cueReadout(cue, t), 1134, 490, 130, 41, mint, 'center');
+        break;
+      case 'coming-up':
+        box('#381b55', 320, 442, 896, 92);
+        box(gold, 320, 442, 224, 92);
+        label('COMING UP', 432, 489, 196, 29, ink, 'center');
+        label(title, 568, detail ? 472 : 488, 544, 33);
+        label(detail, 568, 508, 544, 23, gold);
+        for (let i = 0; i < 2; i++) {
+          const x = 1130 + 30 * i + 5 * Math.sin(elapsed * 4);
+          ctx.beginPath();
+          ctx.moveTo(x, 466);
+          ctx.lineTo(x + 23, 488);
+          ctx.lineTo(x, 510);
+          ctx.fillStyle = i ? gold : white;
+          ctx.fill();
+        }
+        break;
+      case 'location':
+        box('#fff6df', 64, 448, 664, 84);
+        box('#a1293e', 64, 448, 86, 84);
+        disc(white, 107, 481, 21);
+        ctx.beginPath();
+        ctx.moveTo(89, 492);
+        ctx.lineTo(107, 519);
+        ctx.lineTo(125, 492);
+        ctx.fill();
+        disc('#a1293e', 107, 481, 9);
+        label(title, 172, detail ? 475 : 490, 534, 32, ink);
+        label(detail, 172, 510, 534, 22, '#a1293e');
+        break;
+      case 'weather':
+        box('#10386b', 408, 442, 808, 92);
+        box('#bae9ff', 408, 442, 226, 92);
+        box(ink, 442, 458, 14, 48);
+        disc(ink, 449, 506, 15);
+        box(gold, 446, 474, 6, 32);
+        disc(gold, 449, 506, 10);
+        label(cueReadout(cue, t), 548, 489, 146, 44, ink, 'center');
+        label(title, 658, detail ? 472 : 488, 532, 32);
+        label(detail, 658, 508, 532, 23, '#bae9ff');
+        break;
+      case 'countdown':
+        box('#43172a', 218, 442, 844, 92);
+        label(title, 244, detail ? 470 : 485, 550, 32);
+        label(detail, 244, 505, 550, 22, gold);
+        box('#ff866d', 818, 442, 244, 92);
+        label(cueReadout(cue, t), 940, 489, 212, 52, ink, 'center', 'monospace');
+        box(gold, 218, 527, 600 * (1 - progress), 7);
         break;
       case 'lower-third':
         box(ink, 64, 445, 860, 88);

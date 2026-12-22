@@ -11,7 +11,7 @@ const run = promisify(execFile);
 const presets = { '720p': [1280, 720], '1080p': [1920, 1080], vertical: [1080, 1920], square: [1080, 1080] };
 const maxAttempts = 3;
 
-function plan(episode, station, options = {}) {
+export function plan(episode, station, options = {}) {
   const lines = episode?.lines;
   if (!station || !Array.isArray(episode?.cast) || !Array.isArray(lines) || !lines.length ||
       !lines.every(l => Number.isFinite(l?.duration) && l.duration > 0)) {
@@ -21,7 +21,7 @@ function plan(episode, station, options = {}) {
   if (seconds > 3600) throw new Error('Episode exceeds one hour');
   const { preset = '720p', fps = 24, start = 0, end = seconds } = options;
   if (typeof preset !== 'string' || !Object.hasOwn(presets, preset)) throw new Error('Unknown export preset');
-  if (![24, 25, 30].includes(fps)) throw new Error('Expected fps of 24, 25 or 30');
+  if (![12, 24, 25, 30].includes(fps)) throw new Error('Expected fps of 12, 24, 25 or 30');
   if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end > seconds + 1e-9 || end - start < 1 / 48000) {
     throw new Error('Invalid export range: expected 0 <= start < end <= episode duration');
   }
@@ -47,7 +47,7 @@ function selected(episode, start, end) {
 
 export function subtitles(episode, { start = 0, end = Infinity } = {}) {
   const timestamp = t => new Date(Math.round(t * 1000)).toISOString().slice(11, 23).replace('.', ',');
-  return selected(episode, start, end).map((cue, i) => {
+  return selected(episode, start, end).filter(cue=>!cue.line.silent).map((cue, i) => {
     const { line } = cue;
     const name = episode.cast?.[line.speaker];
     const text = `${name ? name + ': ' : ''}${line.text}`.replace(/\s+/g, ' ').trim();

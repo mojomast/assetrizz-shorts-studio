@@ -15,13 +15,28 @@ Use an existing writable temporary directory. The browser command shows the veri
 
 ## What passes
 
-1. **Accelerated schedule.** Fetch one `/api/tv` snapshot. For each enabled station, walk seven days from its anchor using playlist order and summed dialogue durations. Check off-air before the anchor and compare the local scheduler's episode, start and end at the first, middle and last millisecond of each slot. Repeat on an in-memory playlist of all episodes to exercise changes between titles. This simulates time in lookups only.
+1. **Accelerated fallback schedule.** Fetch one `/api/tv` snapshot. For each enabled station, walk seven days from its anchor using playlist order and summed dialogue durations. Check off-air before the anchor and compare the local scheduler's episode, start and end at the first, middle and last millisecond of each slot. Repeat on an in-memory playlist of all episodes to exercise changes between titles. This simulates time in lookups only. Weekly blocks and overrides are excluded from this independent loop check; real playout follows the served programming.
 2. **Real playout.** Keep one Chromium page open with normal motion and an unmodified clock. Click Next at roughly one-third and two-thirds of the requested duration. The station must change on each click and remain stable between clicks. At least two live stations are required. Sample every 500 ms, from the first live sample through at least the requested elapsed time. Check for live state, a visible canvas, dialogue, no text-only fallback and no connection warning. Fail on page exceptions, HTTP responses ≥400, sampling gaps over two seconds or no dialogue changes across the run.
 3. **Animation.** Hash a 160×58 copy of the top 65% of the actual player canvas, including the masthead but excluding the subtitle strip and DOM clock. Require changes within every station segment and no interval over five seconds since the last sampled change. Switches themselves count toward neither pixel nor dialogue changes. `progressWraps` counts decreases in the progress bar within a station; a repeated episode can cause a wrap without a new title.
 
 The script prints JSON summaries and exits nonzero on assertion failure. Sampled changes cannot establish frame rate, detect every brief stall, or demonstrate multi-viewer capacity.
 
-## Local measurements
+## Reading a continuity failure
+
+Run the updated viewer and script together. The probe is opt-in (`data-soak` on the player canvas); a missing probe fails the draw check. Missed 500 ms observations are no longer replayed in bursts. The following are independent checks, both required alongside the content assertions:
+
+- `samplingOK`: both the longest interval between Node responses (`maxGapMs`) and between in-page sample starts (`maxPageGapMs`) must be ≤2 s. `worstGap` breaks down the longest Node interval into waiting (including the requested sleep), clicking and evaluation. Readback and hashing are **inside** evaluation; `maxReadbackMs` is the run maximum. A long evaluation may include browser scheduling or transport delays.
+- `drawingOK`: successful viewer draws must be observed with no gap over 2 s, including the leading and trailing intervals, and no observed context loss. `playback.maxDrawGapMs` is measured after successful drawing, independently of pixel sampling. `worstGap.draws` counts draws between the corresponding page observations. When sampling fails but drawing passes, report missed observations; those intervals still lack pixel evidence.
+
+If drawing fails, compare `playback.maxRafGapMs` and `hidden`. Long gaps in animation callbacks suggest checking tab visibility, main-thread contention and host scheduling; timely callbacks with missing draws suggest checking viewer state and canvas errors. Run maxima may occur at different times. A readback can itself block the page. None of these counters establishes compositor presentation, audio continuity or the cause of a historical gap.
+
+### Primary references and recovery behavior
+
+- [High Resolution Time §4](https://www.w3.org/TR/hr-time-3/#sec-performance) and [HTML animation frame processing](https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames): use monotonic `performance.now()` intervals within each process, never subtract raw Node and page timestamps. A callback is a rendering opportunity. The station still derives its position from wall time, including on visibility recovery.
+- [HTML Canvas 2D state](https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-iscontextlost): context loss can follow resource exhaustion. Show timed dialogue while lost, redraw on restoration, and retry thrown draw failures after 1, 2, 4 then 8 seconds (capped). Recovery does not erase measured gaps.
+- [RFC 8216 §6.2.3](https://www.rfc-editor.org/rfc/rfc8216#section-6.2.3): the live playlist update deadline is 1.5 times the target duration. Separately from canvas playback, `/api/hls/status` reports `publicationAgeMs` since the last segment was published and `stale` after 3 s for the 2 s target. Check `error` for an encoder failure. Previously published media remains available during retry; the next publication resets age. This is a late-update diagnostic, not a full HLS compliance check.
+
+## Historical local measurements (before separate draw instrumentation)
 
 The expanded 35-episode station pack passed a seven-day accelerated sweep (85,194 station slots and 8,495 mixed slots). An initial 90 s Chromium run ended in a page crash. After adaptive canvas sizing and sampler reuse, a 120 s request ended after 133.105 s with no observed HTTP or page errors but a 35.607 s sample gap. This also fails continuity. During troubleshooting `/tmp` was 100% allocated, swap nearly full and the runner experienced transport interruptions. Their causal contribution has not been isolated. Re-test on an uncongested host with measured frame timestamps before increasing the duration.
 

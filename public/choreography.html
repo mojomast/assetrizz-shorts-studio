@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Choreography · AssetRizz TV</title>
+  <link rel="stylesheet" href="/choreography.css">
+  <script type="module" src="/choreography.mjs"></script>
+</head>
+<body>
+<header>
+  <h1>Choreography</h1>
+  <nav><a id="producer" href="/produce.html">Producer</a><a id="stage" href="/stage.html">Stage</a><a id="motion" href="/motion.html">Motion editor</a></nav>
+  <button id="save" disabled>Save to episode</button>
+</header>
+<main hidden>
+  <section class="source">
+    <label>Episode<select id="episode"></select></label>
+    <label>Line<select id="line"></select></label>
+  </section>
+  <section class="controls">
+    <label>Movement recipe<select id="recipe"></select></label>
+    <p id="hint"></p>
+    <h2>Performers</h2>
+    <p>Check in performance order.</p>
+    <div id="cast"></div>
+    <label id="target">Prop<select id="prop"></select></label>
+    <label>Beat <output id="timing" for="beat"></output><input id="beat" type="range" min="20" max="80" value="50"></label>
+    <label>Gesture intensity <output id="strength" for="intensity"></output><input id="intensity" type="range" min="0" max="100" value="100"></label>
+  </section>
+  <section class="preview">
+    <canvas width="1280" height="720" aria-label="Line preview"></canvas>
+    <div class="transport"><button id="play">Play</button><input id="time" type="range" min="0" step="0.001" aria-label="Preview time"><output id="clock" for="time"></output></div>
+    <p id="plan"></p>
+    <p>Saving stages this episode and replaces the selected performances and wide-shot framing on this line. Existing explicit cameras still take priority. Edit the resulting paths in Stage and clips in Motion editor.</p>
+  </section>
+</main>
+<div id="status" role="status">Loading episodes…</div>
+</body>
+</html>

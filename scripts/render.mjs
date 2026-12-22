@@ -5,7 +5,7 @@ import { frame, renderMp4, storyboard, subtitles } from '../server/render.mjs';
 
 const args = process.argv.slice(2);
 const usage = `Usage: npm run render -- input.json output.mp4 [captions.srt] [storyboard.png]
-  --preset 720p|1080p|vertical|square --fps 24|25|30 --start seconds --end seconds
+  --preset 720p|1080p|vertical|square --fps 12|24|25|30 --start seconds --end seconds
   --frame seconds (PNG still instead of storyboard) --manifest path.json (one MP4)`;
 if (args.includes('--help')) console.log(usage);
 else {

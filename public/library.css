@@ -1,0 +1,68 @@
+:root { color-scheme:dark; --gold:#ffca54; --dim:#abb6c9; --edge:#323a49; --panel:#181e29; font:14px/1.45 system-ui,sans-serif; background:#0e1117; color:#f4f7ff }
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p { margin:0 }
+[hidden],p:empty { display:none }
+header,nav,.row,h1 { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+header { background:#151922; padding:14px 4%; border-bottom:1px solid var(--edge); gap:24px }
+h1 { font-size:19px; letter-spacing:-.6px }
+h1 svg,a:hover,.gold { color:var(--gold) }
+h2 { font-size:24px; letter-spacing:-.7px; line-height:1.2; overflow-wrap:anywhere; flex:1 }
+main h2 { font-size:30px; margin-right:15px }
+nav { gap:18px }
+a { color:#c1ccdd; text-decoration:none; font-weight:550 }
+.end { margin-left:auto }
+button,input,select,textarea { font:inherit; color:inherit; background:#10141c; border:1px solid var(--edge); border-radius:8px; padding:8px 12px; max-width:100%; accent-color:var(--gold) }
+button,select,summary { cursor:pointer }
+button { background:#242b38; font-weight:600 }
+button:hover:not(:disabled),select:hover { border-color:#8896af }
+button:disabled { opacity:.45; cursor:default }
+.primary { background:var(--gold); border-color:transparent; color:#211706 }
+.primary:hover:not(:disabled) { background:#ffdb88 }
+:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+select { text-overflow:ellipsis }
+#episode { max-width:min(65vw,350px) }
+label:not(.row) { display:grid; gap:5px; flex:1 }
+small,label,p,summary { color:var(--dim); font-size:13px; overflow-wrap:anywhere }
+label input,label select,textarea { font-size:14px; color:white; width:100% }
+main { width:min(92%,1600px); margin:34px auto 80px }
+.filters { margin:22px 0 14px }
+#search { flex:1 1 280px; background:var(--panel) }
+#types { gap:6px; border-bottom:1px solid var(--edge); padding-bottom:16px }
+#types button { border-radius:24px; font-size:13px; color:var(--dim); padding:6px 12px; background:transparent }
+#types button[aria-pressed=true],#stars[aria-pressed=true] { color:var(--gold); border-color:#856834; background:#352c1d }
+#play::before { content:'▶ '; color:var(--dim) }
+#play[aria-pressed=true]::before { content:'Ⅱ '; color:#72e3bd }
+#notice { margin:16px 0 }
+#error,.error { color:#ff998e }
+#cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(253px,100%),1fr)); gap:18px }
+article { position:relative; border-radius:13px; background:var(--panel) }
+.card { display:grid; padding:0; width:100%; text-align:left; border-radius:13px; background:transparent; overflow:hidden; height:100%; align-content:start }
+.card:hover { transform:translateY(-2px); box-shadow:0 8px 18px #0004 }
+.card strong,.card small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.card strong { padding:12px 46px 0 14px; font-size:16px }
+.card small { padding:3px 14px 15px; font-weight:450 }
+.card b { position:absolute; top:10px; left:10px; background:#0f1320db; border-radius:5px; padding:4px 8px; text-transform:uppercase; font-size:10px; letter-spacing:1.1px; color:#f6d891 }
+article>button+button { position:absolute; right:8px; bottom:29px; border:0; padding:2px 6px; font-size:18px; background:none }
+canvas { width:100%; aspect-ratio:16/9; display:block; background:radial-gradient(ellipse at top,#414a69,#202739) }
+#more { margin:24px auto; display:block }
+#more[hidden] { display:none }
+dialog { background:var(--panel); color:inherit; padding:22px; width:min(94vw,610px); border:1px solid #485167; border-radius:16px; max-height:90dvh }
+dialog::backdrop { background:#060911bc; backdrop-filter:blur(4px) }
+#close { font-size:22px; padding:1px 10px }
+#panel,form,details[open] { display:grid; gap:14px }
+#panel,#error { margin-top:16px }
+#panel canvas { border-radius:10px; max-height:32vh; object-fit:contain }
+#panel .row label { flex-basis:145px }
+#panel .row:has(label) { align-items:end }
+textarea { resize:vertical; min-height:65px }
+.code { font:12px/1.6 monospace; min-height:190px }
+hr { width:100%; margin:1px 0; border:0; border-top:1px solid var(--edge) }
+@media(max-width:680px) {
+  header { gap:12px }
+  header label.end { margin:0; width:100% }
+  main h2 { flex-basis:100% }
+  main { margin-top:22px }
+  button,input,select { padding:7px 9px; font-size:13px }
+  .row { gap:7px }
+  dialog { padding:15px }
+}

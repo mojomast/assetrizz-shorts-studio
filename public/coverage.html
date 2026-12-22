@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Coverage · AssetRizz TV</title>
+  <link rel="stylesheet" href="/coverage.css">
+  <script type="module" src="/coverage.mjs"></script>
+</head>
+<body>
+  <header>
+    <h1>Coverage</h1>
+    <nav><a href="/produce.html">Producer</a><a href="/stage.html">Stage</a><a href="/timeline.html">Timeline</a></nav>
+    <button id="save" disabled>Save to episode</button>
+  </header>
+  <p role="status" id="status">Loading episodes…</p>
+  <main hidden>
+    <section id="controls" aria-label="Plan settings">
+      <label>Episode<select id="episode"></select></label>
+      <label>Strategy<select id="strategy"></select></label>
+      <label>Minimum hold · s<input id="minHold" type="number" min="0" max="30" step="any" placeholder="Genre default"></label>
+      <label>Master interval · s<input id="masterInterval" type="number" min="1" max="120" step="any" placeholder="Genre default"></label>
+      <label>Single zoom · ×<input id="zoom" type="number" min="1" max="4" step="any" placeholder="Genre default"></label>
+      <label class="check"><input type="checkbox" id="preserve"> Keep existing shots</label>
+    </section>
+    <p id="hint"></p>
+    <h2>Storyboard <span id="count"></span></h2>
+    <p>Midpoint previews. Change a shot or its zoom to pin it across strategy changes. Reset releases the pin. Explicit camera moves stay until overridden.</p>
+    <section id="board" aria-label="Storyboard"></section>
+  </main>
+  <template id="card">
+    <article>
+      <h3></h3>
+      <canvas width="384" height="216"></canvas>
+      <p></p>
+      <div class="edit">
+        <label>Shot<select></select></label>
+        <label>Zoom · ×<input type="number" min="0.5" max="5" step="any" placeholder="Fit"></label>
+        <button>Reset</button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

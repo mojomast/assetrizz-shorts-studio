@@ -77,15 +77,18 @@ export function createHls(dataDir,getNetwork,renderer) {
 
   async function tick(id,state) {
     const {signal} = state.controller;
-    const station = stationFor(id);
-    if (!station) return stop(id);
     let delay;
     try {
+      const station = stationFor(id);
+      if (!station) return stop(id);
       const now = Date.now();
       const at = Math.abs(now-state.next) < 500 ? state.next : now;
       const slot = current(getNetwork(),station,at);
       const seconds = Math.min(2, Math.max(.125, ((slot?.end ?? at+2000)-at)/1000));
-      const file = await inventory(dataDir, renderer, station, slot?.episode);
+      let file;
+      try { file = await inventory(dataDir, renderer, station, slot?.episode); }
+      catch { state.restarts++; } // Inventory failure must not interrupt the station break.
+      if (signal.aborted) return;
       let bytes;
       if (file) {
         try {
@@ -101,6 +104,7 @@ export function createHls(dataDir,getNetwork,renderer) {
       if (!stationFor(id)) return stop(id);
       state.segments.push({seq:state.seq++, at, seconds, bytes, source, episodeId:file && source==='render' ? slot.episode.id : null});
       if (state.segments.length > 18) state.segments.shift();
+      state.published = performance.now();
       state.error = null;
       state.next = at + seconds*1000;
       delay = Math.max(50,state.next-Date.now());
@@ -115,8 +119,12 @@ export function createHls(dataDir,getNetwork,renderer) {
   function status() {
     return {stations:getNetwork().stations.filter(s=>s.enabled).map(({id,name})=>{
       const state = active.get(id), last = state?.segments.at(-1);
+      const publicationAgeMs = last && Math.floor(performance.now()-state.published);
+      const stale = publicationAgeMs > 3000; // 1.5 × target duration (RFC 8216 §6.2.3)
       return {stationId:id,name,running:!!state,source:last?.source,episodeId:last?.episodeId,
-        restarts:state?.restarts, error:state?.error, sequence:last?.seq, segmentAt:last?.at,
+        publicationAgeMs, stale, restarts:state?.restarts,
+        error:state?.error || (stale ? 'Playlist update overdue. Check encoder load.' : state?.error),
+        sequence:last?.seq, segmentAt:last?.at,
         playlist:last ? `/api/hls/${id}/index.m3u8` : null};
     })};
   }

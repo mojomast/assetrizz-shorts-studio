@@ -13,11 +13,16 @@ import {generateMotion,gestures,stockClips} from '../lib/motions.mjs';
 import {createAudience} from './audience.mjs';
 import {createUniverse} from './universe.mjs';
 import {createVoice} from './voice.mjs';
-import {createRenderer,subtitles} from './render.mjs';
+import {createRenderer,subtitles,plan} from './render.mjs';
+import {randomUUID} from 'node:crypto';
 import {broadcastable} from '../lib/editorial.mjs';
 import {createFactory} from './factory.mjs';
 import {enforceLocks,revise,revisionIndex} from './revisions.mjs';
 import {expandSeason} from '../lib/season.mjs';
+import {toStage} from '../lib/stage.mjs';
+import {choreograph,recipes as interactions} from '../lib/choreography.mjs';
+import {planCoverage,strategies} from '../lib/coverage.mjs';
+import {applyItem} from '../lib/apply-item.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -39,6 +44,11 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   if(!state) persist({network:seed(recipes),history:[],winners:[]});
   if(state.network.version!==1) throw new Error('Unsupported network version');
   const get=()=>state.network;
+  let library;
+  async function openLibrary(){
+    const {createLibrary}=await import('./library.mjs');
+    return library??=createLibrary(dir);
+  }
   function change(request,scopes,actor,winner) {
     if(!scopes.includes('editorial') && Array.isArray(request.operations)) {
       for(const op of request.operations) if(op.type==='episode.save') {
@@ -47,6 +57,14 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       }
     }
     const network=transact(get(),request,scopes);
+    for(const op of request.operations)if(op.type==='episode.save'&&op.episode.resources?.length){
+      const previous=get().episodes.find(e=>e.id===op.episode.id)?.resources??[];
+      for(const pin of op.episode.resources){
+        if(previous.some(p=>p.id===pin.id&&p.version===pin.version))continue;
+        const matches=library?.(new URLSearchParams({id:pin.id,version:pin.version}));
+        if(!matches?.total)throw Error(`Missing published resource ${pin.id}@${pin.version}`);
+      }
+    }
     enforceLocks(state,network);
     if(request.preview===true) return network;
     const record={revision:network.revision,actor,at:Date.now(),operations:request.operations.map(o=>({type:o.type,id:o.station?.id??o.episode?.id??o.stationId}))};
@@ -127,6 +145,31 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
         return send(res,200,xmltv(get(),now,now+3600000),{'Content-Type':'application/xml; charset=utf-8'});
       }
       if(viewer) return denied();
+      if(p==='/api/tv/library'){
+        return reply((await openLibrary())(url.searchParams,post?body:null,scopes));
+      }
+      if(post && ['/api/tv/stage','/api/tv/choreograph','/api/tv/coverage','/api/tv/apply'].includes(p)){
+        if(!scopes.includes('edit'))return denied();
+        const input=body.episode??get().episodes.find(e=>e.id===body.episodeId);
+        if(!input)throw Error('Select an episode');
+        const original=validateEpisode(input);
+        let staged=toStage(original);
+        if(p.endsWith('/choreograph'))staged=choreograph(staged,body.options);
+        if(p.endsWith('/coverage'))staged=planCoverage(staged,body.options);
+        if(p.endsWith('/apply')){
+          const db=await openLibrary();
+          if(!Array.isArray(body.selections)||!body.selections.length||body.selections.length>100)throw Error('Choose 1–100 published items');
+          for(const {id,version,options} of body.selections){
+            if(!id||!version)throw Error('Choose a resource ID and version');
+            const [item]=db(new URLSearchParams({id,version})).items;
+            if(!item)throw Error(`Missing published resource ${id}@${version}`);
+            staged=applyItem(item,staged,options);
+          }
+        }
+        const draft=validateEpisode(staged);
+        if(!original.stage&&body.replace!==true)draft.id='stage-'+randomUUID();
+        return reply({episode:draft,revision:get().revision,report:{from:original.stage?.version??'presenter',to:1,actors:draft.cast.length,scenes:draft.stage.scenes.length,lines:draft.lines.length,warnings:original.stage?[]:['The stage editor replaces desk framing with movable actors. Save a copy to keep both compositions.']}});
+      }
       if(p==='/api/tv/presets'){
         const presets=state.presets||{revision:0,items:[]};
         if(!post) return reply(presets);
@@ -148,18 +191,25 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
         if(!template) return reply({error:'Unknown episode'},404);
         return reply(expandSeason(template,body.plan,get().episodes));
       }
-      if(p==='/api/tv' && post) return reply(change(body,scopes,agent?'agent':'operator'));
+      if(p==='/api/tv' && post){
+        if(Array.isArray(body.operations)&&body.operations.some(op=>op?.episode?.resources?.length))await openLibrary();
+        return reply(change(body,scopes,agent?'agent':'operator'));
+      }
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);
-      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
+      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,library:'/api/tv/library',stage:{preview:'POST /api/tv/stage',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
       if(post&&p==='/api/tv/motion')return scopes.includes('edit')?reply(generateMotion(body)):denied();
       if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();
         const episode=get().episodes.find(e=>e.id===url.searchParams.get('episodeId'));
         const station=get().stations.find(s=>s.id===url.searchParams.get('stationId'));
         if(!episode||!station) return reply({error:'Select episode and station'},400);
-        if(p.endsWith('.srt')) return send(res,200,subtitles(episode),{'Content-Type':'application/x-subrip','Content-Disposition':'attachment; filename="captions.srt"'});
-        const image=p.endsWith('/frame.png')?await renderer.frame(episode,station,Number(url.searchParams.get('t'))):await renderer.storyboard(episode,station);
+        const options={};
+        for(const key of ['start','end'])if(url.searchParams.has(key))options[key]=Number(url.searchParams.get(key));
+        if(url.searchParams.has('preset'))options.preset=url.searchParams.get('preset');
+        plan(episode,station,options);
+        if(p.endsWith('.srt')) return send(res,200,subtitles(episode,options),{'Content-Type':'application/x-subrip','Content-Disposition':'attachment; filename="captions.srt"'});
+        const image=p.endsWith('/frame.png')?await renderer.frame(episode,station,Number(url.searchParams.get('t')),options):await renderer.storyboard(episode,station);
         res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});
         return res.end(image);
       }
