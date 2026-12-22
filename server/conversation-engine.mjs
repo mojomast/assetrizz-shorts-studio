@@ -1421,9 +1421,20 @@ export function createCreativeDirector(deps = {}) {
     return ({ 'brief.interpret': 'planning', concept: 'planning', outline: 'planning', 'revision.plan': 'planning', assistant: 'planning', cast: 'writing', visual: 'asset', 'scene.write': 'writing', 'scene.revise': 'writing', 'scene.direction': 'scene', 'scene.breakdown': 'scene' })[task] || 'writing';
   }
   function maxTokensForTask(task) {
+    // Let the adapter read the current server setting, including on resume.
+    if (task === 'scene.direction') return undefined;
     return task === 'assistant.reply' ? 900 : ['concept', 'revision.plan', 'brief.interpret'].includes(task) ? 1600 : 2400;
   }
   function promptForTask(task, input) {
+    // The adapter appends input as JSON. Don't duplicate (and potentially cut
+    // through) the screenplay in the instructions.
+    if (task === 'scene.direction') return [
+      'Task: scene.direction. Stage only the supplied scene. Return one compact JSON object, not a screenplay.',
+      'Use sceneId, lighting, a short backdropHint, and one placement per on-stage actor (actorId, x, y, scale).',
+      'Keep actors separated, x 160–1120, y 480–620 on a 1280×720 stage.',
+      'Use at most four simple props (kind, x, y, scale) and four short soundEvents (at, kind).',
+      'Do not repeat dialogue, character biographies, artwork, geometry, per-frame animation or the input. Omit unnecessary fields.',
+    ].join(' ');
     return `Task: ${task}. Use the structured input below and return only the JSON object.\n${JSON.stringify(input ?? {}).slice(0, 6000)}`;
   }
   function schemaForTask(task) {
@@ -1476,7 +1487,7 @@ export function createCreativeDirector(deps = {}) {
         task, role: roleForTask(task),
         system: `You are the creative team for a short animated TV episode. Task: ${task}. Return only valid JSON matching the requested shape. Be original, concise and production-ready.`,
         prompt: promptForTask(task, input), input, schema: schemaForTask(task), validate, signal: ctx.signal,
-        maxTokens: maxTokensForTask(task), temperature: task === 'revision.plan' ? 0.3 : 0.7, model: project.provider.model || undefined,
+        maxTokens: maxTokensForTask(task), temperature: ['revision.plan','scene.direction'].includes(task) ? 0.3 : 0.7, model: project.provider.model || undefined,
       });
     } catch (error) {
       if (isAbortError(error) || ctx.cancelRequested || ctx.signal?.aborted) throw cancelled();
