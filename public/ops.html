@@ -25,7 +25,7 @@
 </head>
 <body>
   <h1>Operations inventory</h1>
-  <p>Station inventory coverage, schedule health, render retention and guide validation. Destructive actions are dry-run first and require operator confirmation. See <code>docs/inventory-management.md</code>; the API requires wiring in <code>server/network.mjs</code>.</p>
+  <p>Station inventory coverage, schedule health, render retention and guide validation. Destructive actions are dry-run first and require operator confirmation. See <code>docs/inventory-management.md</code>; the API is wired in <code>server/network.mjs</code> and <code>server.mjs</code> (loopback operator only).</p>
   <div class="bar">
     <button id="refresh">Refresh</button>
     <button id="prunePreview">Prune renders (dry-run)</button>
