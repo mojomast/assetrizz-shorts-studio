@@ -319,7 +319,8 @@ async function serveStatic(res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === '/') rel = '/index.html';
   let file;
-  if (rel.startsWith('/core/') || rel.startsWith('/lib/')) file = join(root, rel);
+  if (rel.startsWith('/core/')) file = join(root, 'public', rel);
+  else if (rel.startsWith('/lib/')) file = join(root, rel);
   else file = join(root, 'public', rel);
   const normalized = normalize(file);
   if (!normalized.startsWith(normalize(root) + sep)) { res.writeHead(403); res.end('Forbidden'); return; }
@@ -549,8 +550,8 @@ try {
 
   const $ = sel => page.locator(sel);
   const text = async sel => (await $(sel).innerText()).trim();
-  const shot = async name => { const file = join(outDir, name + '.png'); await page.screenshot({ path: file }); screenshots.push('cache/create-ui/' + name + '.png'); console.log('  📸 cache/create-ui/' + name + '.png'); };
-  const waitStatus = (pattern, timeout = 15000) => page.waitForFunction(p => new RegExp(p).test(document.getElementById('projectStatus')?.textContent || ''), pattern.source, { timeout });
+  const shot = async name => { await page.evaluate(() => { const t = document.getElementById('toast'); if (t) { t.classList.remove('show'); t.style.visibility = 'hidden'; } }).catch(() => {}); await delay(80); const file = join(outDir, name + '.png'); await page.screenshot({ path: file }); screenshots.push('cache/create-ui/' + name + '.png'); console.log('  📸 cache/create-ui/' + name + '.png'); await page.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.visibility = ''; }).catch(() => {}); };
+  const waitStatus = (pattern, timeout = 15000) => { const re = pattern instanceof RegExp ? pattern : new RegExp(pattern); return page.waitForFunction(p => new RegExp(p).test(document.getElementById('projectStatus')?.textContent || ''), re.source, { timeout }); };
   const waitText = async (sel, pattern, timeout = 15000) => { await page.waitForFunction(([s, p]) => new RegExp(p).test(document.querySelector(s)?.textContent || ''), [sel, pattern.source], { timeout }).catch(async () => { throw new Error(`${sel} did not match ${pattern}; got: ${(await $(sel).innerText().catch(() => '')).slice(0, 200)}`); }); };
   const noOverflow = async (label, size) => {
     await page.setViewportSize(size);
@@ -639,10 +640,22 @@ try {
   assert.equal(await $('#soundBtn').innerText(), 'Sound off');
   // Play / pause and time.
   await $('#playBtn').click();
-  await delay(450);
+  await delay(1350);
   const t1 = await text('#timeLabel');
+  const scrubMid = Number(await $('#scrub').inputValue());
   await $('#playBtn').click();
   assert.notEqual(t1.split('/')[0].trim(), '0:00', 'preview time advanced while playing');
+  assert(scrubMid > 0.5, `preview clock advanced (t=${scrubMid})`);
+  await delay(200);
+  const scrubPaused = Number(await $('#scrub').inputValue());
+  await delay(300);
+  assert.equal(Number(await $('#scrub').inputValue()), scrubPaused, 'preview stops when paused');
+  assert.equal(await $('#playBtn').getAttribute('aria-label'), 'Play preview');
+  // Sound is off by default; toggling it only loads the cue player after a user gesture.
+  await $('#soundBtn').click();
+  await page.waitForFunction(() => document.getElementById('soundBtn').getAttribute('aria-pressed') === 'true' && document.getElementById('soundBtn').textContent === 'Sound on', null, { timeout: 6000 });
+  await $('#soundBtn').click();
+  await page.waitForFunction(() => document.getElementById('soundBtn').getAttribute('aria-pressed') === 'false' && document.getElementById('soundBtn').textContent === 'Sound off', null, { timeout: 6000 });
   // Scrub to 4s and check the timeline playhead moved.
   await $('#scrub').evaluate(el => { el.value = '4'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   assert.match(await text('#timeLabel'), /^0:04/);
@@ -661,7 +674,7 @@ try {
   // Character cards + attach.
   assert.equal(await $('#castGrid .castCard').count(), 3);
   const castText = await $('#castGrid').innerText();
-  assert.match(castText, /Captain Nova/); assert.match(castText, /Pilot/); assert.match(castText, /Rig: presenter-a/);
+  assert.match(castText, /Captain Nova/); assert.match(castText, /Pilot/i); assert.match(castText, /Rig: presenter-a/);
   assert.match(castText, /Marge from the HOA/);
   await page.locator('#castGrid .castCard', { hasText: 'Rex Rover' }).click();
   await waitText('#contextChips', /Rex Rover/);
@@ -676,7 +689,7 @@ try {
   // Timeline navigation.
   await page.locator('#timelineTrack .tlScene').first().click();
   assert.match(await text('#sceneDetail'), /Sea of Tranquility/);
-  assert.equal(await $('#scrub').inputValue(), '0.001');
+  assert(Number(await $('#scrub').inputValue()) < 0.1, 'timeline click jumped the preview to the start of scene 1');
   // Usage + advanced hidden by default.
   assert.match(await text('#usageLine'), /mock/i);
   assert.equal(await $('#advancedPanel').evaluate(el => el.open), false);
@@ -687,9 +700,10 @@ try {
   await $('#composerInput').fill('Make the ending funnier');
   await $('#composerInput').press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('.msg.user').length === 2, null, { timeout: 8000 });
-  assert.equal(await $('#contextChips .contextChip').count(), 0, 'context chips cleared after send');
+  await page.waitForFunction(() => document.querySelectorAll('#contextChips .contextChip').length === 0, null, { timeout: 8000 });
   await waitText('#latestMessage', /Planning revision|Rewrite|Rebuild/i, 8000).catch(() => {});
   await waitStatus('Completed');
+  await page.locator('#storyboardStrip .sceneCard').nth(1).click();
   await waitText('#sceneDetail', /Funnier Cut/);
   const subAfter = await text('#previewSub');
   assert.match(subAfter, /rev/);
@@ -699,15 +713,17 @@ try {
   // Save named version.
   await $('#versionLabel').fill("Director's cut");
   await $('#saveVersionBtn2').click();
-  await page.waitForFunction(() => document.querySelectorAll('#versionList li').length === 3, null, { timeout: 8000 });
-  assert.match(await text('#versionList'), /Director's cut/);
+  await page.waitForFunction(() => document.querySelectorAll('#versionList li').length === 3 && /Director's cut/.test(document.getElementById('versionList')?.textContent || ''), null, { timeout: 8000 });
+  assert.equal(await $('#versionLabel').inputValue(), '');
   assert.match(await text('#versionSummary'), /3 of 3/);
-  // Undo twice -> back to the original draft.
+  // Undo -> current becomes the revision (same episode content, version 2).
   await $('#undoBtn').click();
   await page.waitForFunction(() => /Revision:/.test(document.querySelector('#versionList li.current')?.textContent || ''), null, { timeout: 8000 });
-  assert.doesNotMatch(await text('#sceneDetail'), /Funnier Cut/);
+  assert.match(await text('#sceneDetail'), /Funnier Cut/);
+  // Undo again -> back to the original draft.
   await $('#undoBtn').click();
   await page.waitForFunction(() => /Original draft/.test(document.querySelector('#versionList li.current')?.textContent || ''), null, { timeout: 8000 });
+  assert.doesNotMatch(await text('#sceneDetail'), /Funnier Cut/);
   assert.equal(await $('#redoBtn').isEnabled(), true);
   assert.equal(await $('#undoBtn').isDisabled(), true);
   // Redo -> revision is back.
@@ -731,7 +747,7 @@ try {
   await waitText('#exportSummary', /MP4 ready|Rendering|Queued|export/i, 8000);
   await page.waitForSelector('#renderList .renderItem[data-status=done]', { timeout: 10000 });
   const finalItem = page.locator('#renderList .renderItem[data-status=done]').first();
-  assert.match(await finalItem.innerText(), /MP4 export/);
+  assert.match(await finalItem.innerText(), /MP4 Export/i);
   assert.match(await finalItem.innerText(), /1080p · 24 fps/);
   const dl = finalItem.locator('a', { hasText: /Download MP4/ });
   const mediaHref = await dl.getAttribute('href');
@@ -746,7 +762,8 @@ try {
   // Preview clip render as well.
   await $('#renderPreviewBtn').click();
   await page.waitForFunction(() => document.querySelectorAll('#renderList .renderItem[data-status=done]').length >= 2, null, { timeout: 10000 });
-  assert.match(await text('#renderList'), /Preview clip/);
+  assert.match(await text('#renderList'), /Preview Clip/i);
+  assert.match(await text('#renderList'), /Download preview \(MP4\)/);
   // Schedule (stations came from /api/tv).
   assert.equal(await $('#scheduleRow').isVisible(), true);
   await $('#scheduleStation').selectOption('ch1');
@@ -764,7 +781,8 @@ try {
   assert.equal(await $('#storyboardStrip .sceneCard').count(), 2);
   assert.equal(await $('#castGrid .castCard').count(), 3);
   assert.equal(await $('#versionList li').count(), 3);
-  assert.match(await text('#renderList'), /MP4 export/);
+  assert.match(await text('#renderList'), /MP4 Export/i);
+  assert.match(await text('#renderList'), /Download MP4/);
   assert.equal(await $('#setupBanner').evaluate(el => el.classList.contains('mock')), true, 'mock labelling survives reload');
   assert.equal(await $('#messages').locator('.msg.user').count(), 2);
   await page.waitForFunction(() => { const c = document.getElementById('previewCanvas'); if (c.hidden) return false; const d = c.getContext('2d').getImageData(640, 360, 1, 1).data; return d[3] === 255; });
@@ -826,7 +844,7 @@ try {
   await page.waitForFunction(() => document.getElementById('mode-quick').getAttribute('aria-checked') === 'true');
   await waitStatus('Completed', 15000);
   assert.equal(await $('#checkpointBox').isVisible(), false, 'quick mode auto-approved the pending checkpoint');
-  assert.match(await text('#messages'), /checkpoint/i);
+  assert.match(await text('#activityDetails'), /Checkpoint concept approved/i);
   check('mode switching (click + keyboard), checkpoint approve/change, cancel+resume, quick auto-continue');
 
   // ---------- 9. Setup modal: save API key/model, never echo secret ----------

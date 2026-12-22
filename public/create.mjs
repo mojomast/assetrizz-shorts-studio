@@ -64,6 +64,7 @@ const state = {
 };
 const player = { t: 0, playing: false, raf: 0, last: 0, duration: 0, soundOn: false, canvasFailed: false, lastFallbackAt: 0, lastDialogue: '' };
 let drawFrame = null;
+let rendererStatus = 'loading'; // loading | ready | failed
 let audio = null;
 
 /* ---------------- tiny utilities ---------------- */
@@ -114,12 +115,15 @@ function catalogProviders() {
 }
 function catalogModels() {
   const raw = Array.isArray(state.providers?.models) ? state.providers.models : [];
+  const pmap = catalogProviders();
   return raw.filter(Boolean).map(m => {
     const id = String(m.id || m.modelId || '');
+    const provider = m.provider || id.split(':')[0];
+    const configured = m.configured !== undefined ? (m.configured !== false && m.ready !== false) : Boolean(pmap.get(provider)?.configured);
     return {
-      ...m, id, name: m.name || m.modelId || id, provider: m.provider || id.split(':')[0],
-      providerName: m.providerName || catalogProviders().get(m.provider || id.split(':')[0])?.name || m.provider || id.split(':')[0],
-      price: m.price || '', configured: m.configured !== false && m.ready !== false, features: m.features || null, recommended: Boolean(m.recommended),
+      ...m, id, name: m.name || m.modelId || id, provider,
+      providerName: m.providerName || pmap.get(provider)?.name || provider,
+      price: m.price || '', configured: configured !== false, features: m.features || null, recommended: Boolean(m.recommended),
     };
   }).filter(m => m.id);
 }
@@ -196,6 +200,8 @@ function shouldPoll() { return Boolean(state.project && (isJobActive() || hasAct
 function applyProject(p, { activity = null, replaceActivity = false } = {}) {
   if (!p || typeof p !== 'object') return;
   const prevId = state.project?.id;
+  // Ignore snapshots older than the one already on screen (stale in-flight poll responses).
+  if (prevId === p.id && Number.isFinite(p.updatedAt) && Number.isFinite(state.project.updatedAt) && p.updatedAt < state.project.updatedAt) return;
   const prevActive = isJobActive(state.project);
   if (replaceActivity) { state.activity = []; state.activitySeq = 0; if (Array.isArray(p.activity)) { state.activity = p.activity.slice(); state.activitySeq = maxSeq(state.activity); } }
   else if (Array.isArray(p.activity)) {
@@ -374,16 +380,17 @@ function drawPreview() {
   if (state.videoRenderId && !state.preferCanvas) return;
   const t = clamp(player.t, 0, Math.max(0, player.duration - 0.001));
   const ctx = ctx2d();
-  if (ctx && drawFrame && !player.canvasFailed) {
+  const g = typeof ctx === 'object' && ctx ? ctx : null;
+  if (g && drawFrame && !player.canvasFailed) {
     try {
-      ctx.save();
-      drawFrame(ctx, ep, STATION, t);
-      ctx.restore();
+      g.save();
+      drawFrame(g, ep, STATION, t);
+      g.restore();
     } catch (err) {
-      try { ctx.restore(); } catch { /* ignore */ }
+      try { g.restore(); } catch { /* ignore */ }
       markCanvasFailed(err?.message || err);
     }
-  } else if (!drawFrame || !ctx) {
+  } else if (!g || rendererStatus === 'failed') {
     markCanvasFailed('renderer unavailable');
   }
   // Server frame fallback: refresh at most ~2x/second.
@@ -531,6 +538,7 @@ function renderMode() {
   }
   $('modeHelp').textContent = MODES[state.mode].help;
 }
+function renderProjectList() { renderHeader(); }
 function renderHeader() {
   const p = state.project;
   const list = state.projects.slice();
@@ -717,7 +725,7 @@ function renderStoryboard() {
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
-    img.src = `/api/creative/projects/${enc(p.id)}/frame.png?sceneId=${enc(s.id)}&t=${((s.start + s.duration / 2)).toFixed(2)}&rev=${rev}`;
+    img.src = `/api/creative/projects/${enc(p.id)}/frame.png?t=${((s.start + s.duration / 2)).toFixed(2)}&sceneId=${enc(s.id)}&rev=${rev}`;
     img.addEventListener('error', () => img.remove());
     thumb.append(img, node('span', 'thumbIndex', String(s.index + 1)), node('span', 'thumbDur', `${Math.round(s.duration)}s`));
     const body = node('span', 'sceneBody');
@@ -1123,7 +1131,7 @@ function renderAssets() {
     if (a.kind || a.description) info.append(node('small', '', [a.kind, a.description].filter(Boolean).join(' · ').slice(0, 60)));
     card.append(thumb, info);
     card.addEventListener('click', () => addContext({ kind: 'asset', id: a.id, label: a.name }));
-    grid.append(card);
+    return card;
   }));
 }
 function renderUsage() {
@@ -1154,6 +1162,13 @@ function renderAdvanced() {
 /* ---------------- preview metadata ---------------- */
 function renderPreviewMeta() {
   const p = state.project, ep = state.ep;
+  const ph = $('screenPlaceholder');
+  const phMode = p ? 'working' : 'empty';
+  if (ph.dataset.mode !== phMode) {
+    ph.dataset.mode = phMode;
+    ph.querySelector('strong').textContent = p ? 'Lights, camera, action…' : 'Your preview stage';
+    ph.querySelector('span').textContent = p ? 'The Director is building your episode — the live preview is drawn here as soon as the first scene is staged.' : 'Send a prompt and the episode is drawn here live, frame by frame.';
+  }
   if (!ep || !state.timeline.scenes.length) {
     const title = p?.status && p.status !== 'idle' ? (p.title || 'Untitled project') : 'No episode yet';
     $('previewTitle').textContent = title;
@@ -1648,9 +1663,10 @@ async function init() {
   renderAll();
   import('/core/tv-frame.mjs').then(m => {
     drawFrame = m.drawFrame || null;
+    rendererStatus = drawFrame ? 'ready' : 'failed';
     if (!drawFrame) markCanvasFailed('renderer module has no drawFrame');
     drawPreview();
-  }).catch(err => { drawFrame = null; markCanvasFailed(err?.message || 'renderer import failed'); });
+  }).catch(err => { drawFrame = null; rendererStatus = 'failed'; markCanvasFailed(err?.message || 'renderer import failed'); drawPreview(); });
   await Promise.all([refreshCatalog(), refreshProjects(), loadStations()]);
   const last = readLocal('lastProject', null);
   const pick = state.projects.find(p => p.id === last) || state.projects[0];

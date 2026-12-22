@@ -115,6 +115,7 @@
             <span>Send a prompt and the episode is drawn here live, frame by frame.</span>
           </div>
           <div class="screenBadges" aria-hidden="true"><span class="badge live" id="previewBadge">PREVIEW</span><span class="badge mockBadge" id="mockBadge" hidden>DEMO WRITER · MOCK</span></div>
+          <p class="srOnly" id="dialogueLive" aria-live="off"></p>
         </div>
         <div class="transport" role="group" aria-label="Preview playback">
           <button type="button" id="playBtn" class="primary iconBtn" aria-label="Play preview" title="Play" disabled>▶</button>
@@ -122,7 +123,7 @@
           <button type="button" id="nextSceneBtn" aria-label="Next scene" title="Next scene" disabled>⏭</button>
           <span class="time" id="timeLabel">0:00 / 0:00</span>
           <label class="srOnly" for="scrub">Scrub preview</label>
-          <input type="range" id="scrub" min="0" max="1" step="0.05" value="0" aria-label="Scrub preview" disabled>
+          <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Scrub preview" disabled>
           <button type="button" id="soundBtn" aria-pressed="false" title="Play non-speech sound cues only. Voice synthesis stays off.">Sound off</button>
           <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" title="Fullscreen">⛶</button>
         </div>
