@@ -29,7 +29,7 @@
       "key": "canon-hard-water-tab", "phase": "canon-proposal", "episodeId": "mc-a-hard-water",
       "summary": "At the Prospector's Rest, Fern Tremblay showed Sabine Ouellette the Tab Book; Sabine admitted she has been quietly covering the diner's overdraft from her own savings against the regional board's orders.",
       "witnesses": ["fern", "sabine", "jojo", "odette", "chandler"],
-      "relationship": {"from": "sabine", "to": "fern", "label": "Friends and banker-client; after seeing the Tab Book, Sabine admitted she has been covering the diner's overdraft from her own savings."},
+      "relationship": {"from": "sabine", "to": "fern", "label": "Friends and banker-client; after seeing the Tab Book, Sabine admitted covering the diner's overdraft from her savings."},
       "reaction": {"name": "sabine", "emotion": "relieved and ashamed", "goals": "Bring the Tab Book to the regional board and argue for the diner's line of credit in person."},
       "tags": ["sitcom", "main-street"]
     },

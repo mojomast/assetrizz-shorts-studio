@@ -75,7 +75,7 @@
       "tags": ["moose-crossing", "graphics", "late-night", "satire", "explainer", "ticker"],
       "cues": [
         {"type": "bumper", "start": 0, "duration": 4, "title": "THE MIDNIGHT SIGNAL", "detail": "Fridays 11:30 • CKMC 9 • Fictional satire"},
-        {"type": "explainer", "start": 10, "duration": 6, "title": "NINE KNOCKS. NINE BELLS. NINE HUNDRED BAGS OF SALT.", "detail": "Coincidence? Or paperwork?"},
+        {"type": "explainer", "start": 10, "duration": 6, "title": "NINE KNOCKS. NINE BELLS. NINE HUNDRED.", "detail": "Nine hundred bags of salt. Coincidence? Or paperwork?"},
         {"type": "ticker", "start": 30, "duration": 8, "title": "THE MIDNIGHT SIGNAL", "detail": "Roland Boudreau asks the questions nobody asked • Caller line 1 rings at the diner • Keep watching the sky over the Nine"},
         {"type": "coming-up", "start": 80, "duration": 5, "title": "KEEP WATCHING THE SKY", "detail": "Next week: who moved the headframe? (Nobody did.)"}
       ]

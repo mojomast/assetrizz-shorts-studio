@@ -9,7 +9,7 @@ import {episode as normalizeEpisode} from '../../../lib/network.mjs';
 import {position} from '../../../lib/stage.mjs';
 import {normalizeCues, cueTypes} from '../../../lib/graphics.mjs';
 import {starterItems} from '../../../lib/starter.mjs';
-import {normalizeMotion, stockClips} from '../../../lib/motions.mjs';
+import {normalizeMotion, stockClips, gestures} from '../../../lib/motions.mjs';
 import {locations as stageLocations, propKinds} from '../../../lib/scenery-vocabulary.mjs';
 import {normalizeProgramming, scheduledIds} from '../../../lib/schedule.mjs';
 
@@ -572,7 +572,7 @@ export function compilePack(pack, {now = Date.now()} = {}) {
       reruns.push({id: rerun.id, of: source.id, title});
     }
   }
-  const episodes = [...compiled, ...reruns];
+  const episodes = [...compiled, ...reruns.map(rerun => byId.get(rerun.id))];
   // Whole-minute invariant: every episode must fill an integer number of minutes so weekly slots never cut or loop it.
   for (const ep of episodes) {
     const seconds = round3(ep.lines.reduce((sum, line) => sum + line.duration, 0));
@@ -659,7 +659,8 @@ export function expandSchedule(pack, byId, durationOf) {
 // Universe payloads compatible with server/universe.mjs
 // ---------------------------------------------------------------------------
 export const PROFILE_LIMITS = {name: 128, emotion: 128, bio: 2000, personality: 500, goals: 500, appearance: 500, history: 2000, direction: 500};
-export const ALLOWED_GESTURES = ['wave', 'point', 'bow', 'shrug', 'celebrate', 'step', 'nod'];
+// Same list the universe API accepts (server/universe.mjs checks lib/motions.mjs gestures).
+export const ALLOWED_GESTURES = [...gestures];
 
 export function buildUniversePayloads(pack, byId) {
   const chars = pack.characters.characters;

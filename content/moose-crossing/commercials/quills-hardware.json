@@ -1,0 +1,42 @@
+{
+  "commercial": {
+    "id": "show-commercials",
+    "title": "Decision Week Commercial Pod",
+    "format": "three 60-second fictional commercials",
+    "kind": "comedy",
+    "logline": "Three local 1994 commercials: the Prospector's Rest Diner, Quill's Hardware & Feed and Northern Pines Credit Union."
+  },
+  "episodes": [
+    {
+      "id": "mc-e-ad-quills-hardware",
+      "title": "Quill's Hardware & Feed: If It's Not on the Shelf",
+      "kind": "comedy",
+      "editorial": "fiction",
+      "cast": ["bernice", "wendy", "tyler"],
+      "targetDuration": 60,
+      "beats": [
+        {"op": "cut", "id": "ad-quills", "from": "mc-scene-quills"},
+        {"op": "cue", "type": "bumper", "offset": 0, "duration": 4, "title": "QUILL'S HARDWARE & FEED", "detail": "27 Main Street • Keys, feed and honest advice"},
+        {"op": "cue", "type": "lower-third", "offset": 9, "duration": 5, "title": "THE WALL OF KEYS", "detail": "Every house in town has a numbered duplicate • Fiction"},
+        {"op": "cue", "type": "credits", "offset": 52, "duration": 6, "title": "QUILL'S HARDWARE & FEED", "detail": "If it's not on the shelf, it's not in the back room • Fiction"},
+        {"op": "place", "actor": "bernice", "x": 300, "y": 565},
+        {"op": "place", "actor": "tyler", "x": 640, "y": 565},
+        {"op": "place", "actor": "wendy", "x": 980, "y": 565},
+        {"op": "prop", "id": "ad-quills-counter", "kind": "counter", "x": 640, "y": 625, "label": "QUILL'S"},
+        {"op": "prop", "id": "ad-quills-keys", "kind": "sign", "x": 980, "y": 400, "label": "WALL OF KEYS", "color": "#e3b04b"},
+        {"op": "prop", "id": "ad-quills-salt", "kind": "box", "x": 1120, "y": 600, "label": "ROAD SALT", "color": "#dfe7e6"},
+        {"op": "talk", "speaker": "wendy", "text": "Quill's Hardware and Feed, twenty-seven Main Street. If it's not on the shelf, it's not here."},
+        {"op": "talk", "speaker": "bernice", "text": "Unless it's road salt. We have nine hundred bags of road salt."},
+        {"op": "talk", "speaker": "tyler", "text": "They're stacked in the back. All nine hundred. Wendy ordered them."},
+        {"op": "talk", "speaker": "wendy", "text": "I ordered a sensible amount. The catalogue had a very generous definition of 'case.'"},
+        {"op": "talk", "speaker": "bernice", "text": "We cut keys. Every house in town has a numbered duplicate on that wall. Feed and stamps too."},
+        {"op": "talk", "speaker": "tyler", "text": "And if your furnace quits on a Tuesday, Mrs. Quill knows the aisle before you finish asking."},
+        {"op": "talk", "speaker": "bernice", "text": "Aisle four. Always aisle four. Bring the old part and we'll match it by eye."},
+        {"op": "talk", "speaker": "wendy", "dur": 5.5, "text": "Cool cool cool. Keys, feed, salt, stamps, and advice you didn't ask for."},
+        {"op": "talk", "speaker": "bernice", "text": "The advice is free. The salt is not."},
+        {"op": "act", "note": "Bernice turns an imaginary key; Tyler holds up a tiny numbered tag and smiles.", "duration": 4, "perf": {"bernice": "wave", "tyler": "wave", "wendy": "idle"}, "focus": ["bernice"], "zoom": 1.5},
+        {"op": "padTo", "at": 60, "note": "Quill's storefront sign holds over the counter.", "focus": ["tyler"], "perf": {"bernice": "idle", "wendy": "idle", "tyler": "idle"}}
+      ]
+    }
+  ]
+}

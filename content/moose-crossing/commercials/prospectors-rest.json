@@ -1,0 +1,39 @@
+{
+  "commercial": {
+    "id": "show-commercials",
+    "title": "Decision Week Commercial Pod",
+    "format": "three 60-second fictional commercials",
+    "kind": "comedy",
+    "logline": "Three local 1994 commercials: the Prospector's Rest Diner, Quill's Hardware & Feed and Northern Pines Credit Union."
+  },
+  "episodes": [
+    {
+      "id": "mc-e-ad-prospectors-rest",
+      "title": "Prospector's Rest Diner: The Accord Booth",
+      "kind": "comedy",
+      "editorial": "fiction",
+      "cast": ["fern", "jojo"],
+      "targetDuration": 60,
+      "beats": [
+        {"op": "cut", "id": "ad-diner", "from": "mc-scene-diner-floor"},
+        {"op": "cue", "type": "bumper", "offset": 0, "duration": 4, "title": "PROSPECTOR'S REST DINER", "detail": "18 Main Street • Moose Crossing"},
+        {"op": "cue", "type": "lower-third", "offset": 8, "duration": 5, "title": "THE ACCORD BOOTH", "detail": "Booth 3 • Since 1978 • Fictional advertisement"},
+        {"op": "cue", "type": "credits", "offset": 52, "duration": 6, "title": "PROSPECTOR'S REST DINER", "detail": "Coffee first, questions second • Paid local advertisement (fiction)"},
+        {"op": "place", "actor": "fern", "x": 360, "y": 565},
+        {"op": "place", "actor": "jojo", "x": 900, "y": 565},
+        {"op": "prop", "id": "ad-diner-table", "kind": "table", "x": 640, "y": 615, "label": "BOOTH 3"},
+        {"op": "prop", "id": "ad-diner-cup", "kind": "cup", "x": 620, "y": 590, "label": "COFFEE", "color": "#f4e6c8"},
+        {"op": "prop", "id": "ad-diner-sign", "kind": "sign", "x": 640, "y": 360, "label": "SIT • EAT", "color": "#e8752a"},
+        {"op": "talk", "speaker": "jojo", "text": "Sixteen years ago, two sides sat down in Booth Three and nobody left until they agreed."},
+        {"op": "talk", "speaker": "fern", "text": "They agreed on a napkin. Then I made breakfast for forty picketers with a broken toaster."},
+        {"op": "talk", "speaker": "jojo", "text": "The Accord Booth. Booth Three, at the Prospector's Rest, eighteen Main Street."},
+        {"op": "talk", "speaker": "fern", "text": "Coffee first, questions second. If you're arguing about a casino, argue over the clubhouse."},
+        {"op": "talk", "speaker": "jojo", "text": "Sixteen years of breakfasts, sixteen years of pie, sixteen years of 'sit down and eat.'"},
+        {"op": "talk", "speaker": "fern", "text": "Sit, ducky. You look like a wet Tuesday."},
+        {"op": "talk", "speaker": "jojo", "text": "The Prospector's Rest Diner. Open early. Open late. Open for the whole town."},
+        {"op": "act", "note": "Fern slides a cup across the counter; Jojo catches it without looking and grins.", "duration": 6.5, "perf": {"fern": "wave", "jojo": "speaking"}, "focus": ["fern", "jojo"], "zoom": 1.4},
+        {"op": "padTo", "at": 60, "note": "The diner window holds as the cup steams.", "focus": ["jojo"], "perf": {"fern": "idle", "jojo": "idle"}}
+      ]
+    }
+  ]
+}

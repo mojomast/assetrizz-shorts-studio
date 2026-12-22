@@ -1,0 +1,185 @@
+{
+  "id": "schedule-moose-crossing",
+  "timeZone": "America/Toronto",
+  "weekOf": "1994-02-28",
+  "weekLabel": "Decision Week: Monday 28 February – Sunday 6 March 1994 (recurring weekly, America/Toronto)",
+  "note": "Compact declarative dayparts expanded by the compiler into explicit weekly slots. Gaps outside scheduled slots play the station playlist default loop (see playlist). Friday 21:05 is intentionally left open in the weekly template: after the interactive Casino Night decision closes, the installer adds a one-off override at the next Friday 21:05 America/Toronto for the winning follow-up variant.",
+  "playlist": [
+    "mc-c-news-at-six",
+    "mc-a-hard-water",
+    "mc-b-under-the-headframe",
+    "mc-d-crossing-line",
+    "mc-f-midnight-signal",
+    "mc-e-ad-prospectors-rest",
+    "mc-e-ad-quills-hardware",
+    "mc-e-ad-northern-pines",
+    "mc-ident-ckmc9"
+  ],
+  "overrides": [],
+  "parts": {
+    "overnight": [
+      {"episodeId": "mc-signoff-ckmc9", "kind": "fallback", "label": "Sign-off: Good Night, Moose Crossing"},
+      {"episodeId": "mc-standby-technical", "kind": "fallback", "label": "Overnight standby card"}
+    ],
+    "signon": [
+      {"episodeId": "mc-ident-signon", "kind": "ident", "label": "Sign-on: Good Morning, Moose Crossing"}
+    ],
+    "morning": [
+      {"episodeId": "mc-f-midnight-signal-encore", "kind": "encore", "label": "Morning encore: The Midnight Signal"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-promo-news-six", "kind": "promo", "label": "Coming up: CKMC News at Six"}
+    ],
+    "midday": [
+      {"episodeId": "mc-c-news-at-six-encore", "kind": "encore", "label": "Midday encore: CKMC News at Six"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-d-crossing-line-encore", "kind": "encore", "label": "Midday encore: The Crossing Line"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"}
+    ],
+    "afternoon": [
+      {"episodeId": "mc-b-under-the-headframe-encore", "kind": "encore", "label": "Afternoon encore: Under the Headframe"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-hard-water", "kind": "promo", "label": "Coming up: Hard Water"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"}
+    ],
+    "prime-mon": [
+      {"episodeId": "mc-c-news-at-six", "kind": "premiere", "label": "CKMC News at Six"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-hard-water", "kind": "promo", "label": "Coming up: Hard Water"},
+      {"episodeId": "mc-a-hard-water", "kind": "premiere", "label": "Hard Water — series premiere"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-promo-debate", "kind": "promo", "label": "Coming up: The Crossing Line"},
+      {"episodeId": "mc-b-under-the-headframe-encore", "kind": "encore", "label": "Encore: Under the Headframe"}
+    ],
+    "prime-tue": [
+      {"episodeId": "mc-b-under-the-headframe", "kind": "premiere", "label": "Under the Headframe — premiere"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-promo-debate", "kind": "promo", "label": "Coming up: The Crossing Line"},
+      {"episodeId": "mc-c-news-at-six-encore", "kind": "encore", "label": "Encore: CKMC News at Six"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-d-crossing-line-encore", "kind": "encore", "label": "Encore: The Crossing Line"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-morning-after", "kind": "promo", "label": "Coming up: The Morning After"}
+    ],
+    "prime-wed": [
+      {"episodeId": "mc-d-crossing-line", "kind": "premiere", "label": "The Crossing Line — premiere"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-hard-water", "kind": "promo", "label": "Coming up: Hard Water"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-a-hard-water-encore", "kind": "encore", "label": "Encore: Hard Water"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-promo-casino-night", "kind": "promo", "label": "Coming up: Casino Night at the Legion"},
+      {"episodeId": "mc-f-midnight-signal-encore", "kind": "encore", "label": "Encore: The Midnight Signal"}
+    ],
+    "prime-thu": [
+      {"episodeId": "mc-c-news-at-six", "kind": "program", "label": "CKMC News at Six"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-casino-night", "kind": "promo", "label": "Coming up: Casino Night at the Legion"},
+      {"episodeId": "mc-d-crossing-line-encore", "kind": "encore", "label": "Encore: The Crossing Line"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-b-under-the-headframe-encore", "kind": "encore", "label": "Encore: Under the Headframe"}
+    ],
+    "prime-fri-early": [
+      {"episodeId": "mc-c-news-at-six", "kind": "program", "label": "CKMC News at Six"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-promo-casino-night", "kind": "promo", "label": "Coming up: Casino Night at the Legion"},
+      {"episodeId": "mc-a-hard-water-encore", "kind": "encore", "label": "Encore: Hard Water"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-promo-morning-after", "kind": "promo", "label": "Coming up: The Morning After"}
+    ],
+    "friday-casino": [
+      {"episodeId": "mc-g-casino-night", "kind": "premiere", "locked": true, "label": "Casino Night at the Legion — interactive premiere (decision 0:50-1:02)"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-promo-morning-after", "kind": "promo", "label": "Coming up: The Morning After"}
+    ],
+    "friday-late": [
+      {"episodeId": "mc-f-midnight-signal", "kind": "premiere", "label": "The Midnight Signal — premiere"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-promo-casino-night", "kind": "promo", "label": "Coming up: Casino Night at the Legion"},
+      {"episodeId": "mc-b-under-the-headframe-encore", "kind": "encore", "label": "Encore: Under the Headframe"}
+    ],
+    "saturday-prime": [
+      {"episodeId": "mc-a-hard-water-encore", "kind": "encore", "label": "Encore: Hard Water"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-casino-night", "kind": "promo", "label": "Coming up: Casino Night at the Legion"},
+      {"episodeId": "mc-b-under-the-headframe", "kind": "program", "label": "Under the Headframe"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-promo-debate", "kind": "promo", "label": "Coming up: The Crossing Line"},
+      {"episodeId": "mc-d-crossing-line-encore", "kind": "encore", "label": "Encore: The Crossing Line"}
+    ],
+    "saturday-late": [
+      {"episodeId": "mc-f-midnight-signal-encore", "kind": "encore", "label": "Encore: The Midnight Signal"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-promo-hard-water", "kind": "promo", "label": "Coming up: Hard Water"},
+      {"episodeId": "mc-g-casino-night", "kind": "program", "label": "Casino Night at the Legion — weekly interactive airing"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-promo-news-six", "kind": "promo", "label": "Coming up: CKMC News at Six"}
+    ],
+    "sunday-arena": [
+      {"episodeId": "mc-b-under-the-headframe-encore", "kind": "encore", "label": "Encore: Under the Headframe"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-morning-after", "kind": "promo", "label": "Coming up: The Morning After"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-a-hard-water-encore", "kind": "encore", "label": "Encore: Hard Water"}
+    ],
+    "sunday-prime": [
+      {"episodeId": "mc-c-news-at-six", "kind": "program", "label": "CKMC News at Six"},
+      {"episodeId": "mc-e-ad-prospectors-rest", "kind": "ad", "label": "Commercial pod: Prospector's Rest"},
+      {"episodeId": "mc-e-ad-quills-hardware", "kind": "ad", "label": "Commercial pod: Quill's Hardware"},
+      {"episodeId": "mc-promo-debate", "kind": "promo", "label": "Coming up: The Crossing Line"},
+      {"episodeId": "mc-d-crossing-line-encore", "kind": "encore", "label": "Encore: The Crossing Line"},
+      {"episodeId": "mc-ident-ckmc9", "kind": "ident", "label": "Station ident"},
+      {"episodeId": "mc-e-ad-northern-pines", "kind": "ad", "label": "Commercial pod: Northern Pines"},
+      {"episodeId": "mc-promo-casino-night", "kind": "promo", "label": "Coming up: Casino Night at the Legion"},
+      {"episodeId": "mc-f-midnight-signal-encore", "kind": "encore", "label": "Encore: The Midnight Signal"}
+    ]
+  },
+  "days": [
+    {"day": 0, "name": "Monday", "blocks": [
+      {"part": "overnight", "start": "00:05"}, {"part": "signon", "start": "06:00"}, {"part": "morning", "start": "06:01"},
+      {"part": "midday", "start": "12:00"}, {"part": "afternoon", "start": "16:00"}, {"part": "prime-mon", "start": "18:00"}
+    ]},
+    {"day": 1, "name": "Tuesday", "blocks": [
+      {"part": "overnight", "start": "00:05"}, {"part": "signon", "start": "06:00"}, {"part": "morning", "start": "06:01"},
+      {"part": "midday", "start": "12:00"}, {"part": "afternoon", "start": "16:00"}, {"part": "prime-tue", "start": "18:00"}
+    ]},
+    {"day": 2, "name": "Wednesday", "blocks": [
+      {"part": "overnight", "start": "00:05"}, {"part": "signon", "start": "06:00"}, {"part": "morning", "start": "06:01"},
+      {"part": "midday", "start": "12:00"}, {"part": "afternoon", "start": "16:00"}, {"part": "prime-wed", "start": "18:00"}
+    ]},
+    {"day": 3, "name": "Thursday", "blocks": [
+      {"part": "overnight", "start": "00:05"}, {"part": "signon", "start": "06:00"}, {"part": "morning", "start": "06:01"},
+      {"part": "midday", "start": "12:00"}, {"part": "afternoon", "start": "16:00"}, {"part": "prime-thu", "start": "18:00"}
+    ]},
+    {"day": 4, "name": "Friday", "blocks": [
+      {"part": "overnight", "start": "00:05"}, {"part": "signon", "start": "06:00"}, {"part": "morning", "start": "06:01"},
+      {"part": "midday", "start": "12:00"}, {"part": "afternoon", "start": "16:00"}, {"part": "prime-fri-early", "start": "18:00"},
+      {"part": "friday-casino", "start": "20:00"}, {"part": "friday-late", "start": "22:00"}
+    ]},
+    {"day": 5, "name": "Saturday", "blocks": [
+      {"part": "overnight", "start": "00:05"}, {"part": "signon", "start": "06:00"}, {"part": "morning", "start": "06:01"},
+      {"part": "midday", "start": "12:00"}, {"part": "saturday-prime", "start": "18:00"}, {"part": "saturday-late", "start": "21:00"}
+    ]},
+    {"day": 6, "name": "Sunday", "blocks": [
+      {"part": "overnight", "start": "00:05"}, {"part": "signon", "start": "06:00"}, {"part": "morning", "start": "06:01"},
+      {"part": "midday", "start": "12:00"}, {"part": "sunday-arena", "start": "14:00"}, {"part": "sunday-prime", "start": "18:00"}
+    ]}
+  ]
+}

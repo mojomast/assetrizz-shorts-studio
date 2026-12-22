@@ -1,0 +1,552 @@
+{
+  "show": {
+    "id": "show-ckmc-news",
+    "title": "CKMC News at Six",
+    "format": "local news bulletin",
+    "kind": "news",
+    "logline": "Roxie Delacroix anchors Decision Week's Monday bulletin: the solicitor's review of the Level Seven Report, the credit union's lending review, a possible sale on Main Street, the leaking arena roof and Doreen Kivikoski's station editorial."
+  },
+  "reruns": [
+    {
+      "id": "mc-c-news-at-six-encore",
+      "of": "mc-c-news-at-six"
+    }
+  ],
+  "episodes": [
+    {
+      "id": "mc-c-news-at-six",
+      "title": "CKMC News at Six: The Level Seven Report",
+      "kind": "news",
+      "editorial": "fiction",
+      "cast": [
+        "roxie",
+        "percy",
+        "simran",
+        "tbone",
+        "tyler",
+        "doreen"
+      ],
+      "targetDuration": 360,
+      "beats": [
+        {
+          "op": "cut",
+          "id": "news-anchor",
+          "from": "mc-scene-ckmc-studio"
+        },
+        {
+          "op": "cue",
+          "type": "ticker",
+          "offset": 0,
+          "duration": 8,
+          "title": "CKMC NEWS AT SIX",
+          "detail": "Decision Week: council casino vote Monday • Level Seven report review • Arena roof fund • Flurries tonight, minus 24 • Fictional newscast"
+        },
+        {
+          "op": "cue",
+          "type": "lower-third",
+          "offset": 8,
+          "duration": 5,
+          "title": "ROXIE DELACROIX",
+          "detail": "Anchor, CKMC News at Six • Live from the Old Creamery"
+        },
+        {
+          "op": "cue",
+          "type": "chart",
+          "offset": 66,
+          "duration": 5,
+          "title": "CASINO JOBS PROMISED",
+          "detail": "North Star's Antler Lodge proposal",
+          "percent": 72
+        },
+        {
+          "op": "cue",
+          "type": "explainer",
+          "offset": 122,
+          "duration": 6,
+          "title": "THE VOTE SO FAR",
+          "detail": "Council split 2-2; Mayor holds a casting vote Monday"
+        },
+        {
+          "op": "cue",
+          "type": "chart",
+          "offset": 186,
+          "duration": 5,
+          "title": "MINE JOBS ARE TOP ISSUE",
+          "detail": "62% of diner-counter respondents to our unscientific poll",
+          "percent": 62
+        },
+        {
+          "op": "cue",
+          "type": "weather",
+          "offset": 250,
+          "duration": 6,
+          "title": "THE BUG REPORT",
+          "detail": "Minus twenty-four. Blackflies: none yet. Enjoy it.",
+          "celsius": -24
+        },
+        {
+          "op": "cue",
+          "type": "coming-up",
+          "offset": 312,
+          "duration": 5,
+          "title": "THE CROSSING LINE",
+          "detail": "Wednesday 7:30 • The casino question • Live debate"
+        },
+        {
+          "op": "cue",
+          "type": "credits",
+          "offset": 344,
+          "duration": 6,
+          "title": "CKMC NEWS AT SIX",
+          "detail": "Roxie Delacroix • Simran Grewal • Percy Valance • Doreen Kivikoski • Fiction"
+        },
+        {
+          "op": "place",
+          "actor": "roxie",
+          "x": 340,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "percy",
+          "x": 940,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "news-desk",
+          "kind": "counter",
+          "x": 640,
+          "y": 635,
+          "label": "NEWS AT SIX"
+        },
+        {
+          "op": "prop",
+          "id": "news-mic",
+          "kind": "mic",
+          "x": 400,
+          "y": 520
+        },
+        {
+          "op": "prop",
+          "id": "news-sign",
+          "kind": "sign",
+          "x": 640,
+          "y": 360,
+          "label": "ON AIR • CKMC 9",
+          "color": "#9a3b2a"
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Good evening. I'm Roxie Delacroix. Here is CKMC News at Six for Monday, February twenty-eighth."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Council has asked the township solicitor to review the sealed 1966 Level Seven Report."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "That report, first revealed by this station, says a bulkhead at Shaft Nine was chained open."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Northward Ore calls publication 'premature' and won't comment on a document it hasn't seen."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Meanwhile, the company's strategic review of Shaft Nine is due at the end of March."
+        },
+        {
+          "op": "talk",
+          "speaker": "percy",
+          "text": "The forecast: minus twenty-four, wind chill minus thirty-eight, flurries after midnight."
+        },
+        {
+          "op": "talk",
+          "speaker": "percy",
+          "text": "The Bug Report: blackflies, none. They are still frozen. Enjoy it while it lasts."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "On Main Street, Northern Hardware Barn has expressed interest in Quill's Hardware and Feed."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "The credit union has announced a 'prudent lending review' of its Moose Crossing branch."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Simran Grewal has been asking what that means for the businesses that run on Main Street credit."
+        },
+        {
+          "op": "cut",
+          "id": "news-package",
+          "from": "mc-scene-ckmc-studio"
+        },
+        {
+          "op": "place",
+          "actor": "roxie",
+          "x": 300,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "simran",
+          "x": 900,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "news-pkg-desk",
+          "kind": "counter",
+          "x": 640,
+          "y": 635,
+          "label": "MAIN STREET"
+        },
+        {
+          "op": "prop",
+          "id": "news-pkg-phone",
+          "kind": "phone",
+          "x": 1080,
+          "y": 600,
+          "color": "#e8752a"
+        },
+        {
+          "op": "act",
+          "note": "Simran opens a notebook of Main Street notes; Roxie turns her chair to face her.",
+          "duration": 4,
+          "perf": {
+            "simran": "speaking",
+            "roxie": "idle"
+          },
+          "focus": [
+            "simran",
+            "roxie"
+          ],
+          "zoom": 1.4
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "Every storefront on Main Street is running on borrowed time. I went to find out how short."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "At Quill's Hardware, Bernice and Wendy Quill had no comment on the Northern Hardware Barn offer."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "The offer's deadline is March thirty-first. The store has been in the family since 1946."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "At the Credit Union, Sabine Ouellette would only say that 'we review every line carefully.'"
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "You also spent time at the Legion, where the charity casino night is set for Friday."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "I did. Branch 92's gaming licence is on the line, and steward Marcel Gagnon is counting chairs."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "He says the hall holds two hundred and ten people. He has already had three hundred calls."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "What did the town tell you about the mine review?"
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "We asked people at the diner what matters most this week. Sixty-two percent said mine jobs."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "Not the casino. Not even the roof. Mine jobs, and whether the pumps keep running after March."
+        },
+        {
+          "op": "cut",
+          "id": "news-arena",
+          "from": "mc-scene-ckmc-studio"
+        },
+        {
+          "op": "place",
+          "actor": "roxie",
+          "x": 220,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "tbone",
+          "x": 640,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "tyler",
+          "x": 1060,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "news-arena-desk",
+          "kind": "counter",
+          "x": 640,
+          "y": 635,
+          "label": "WHAT'S ON AT THE ARENA"
+        },
+        {
+          "op": "prop",
+          "id": "news-arena-bucket",
+          "kind": "box",
+          "x": 640,
+          "y": 560,
+          "label": "ROOF BUCKET",
+          "color": "#2f8f83"
+        },
+        {
+          "op": "act",
+          "note": "T-Bone mimes emptying a bucket; Tyler taps an imaginary hockey stick twice on the floor.",
+          "duration": 4,
+          "perf": {
+            "tbone": "wave",
+            "tyler": "idle",
+            "roxie": "idle"
+          },
+          "focus": [
+            "tbone"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Sunday at Memorial Arena, the alumni game marks twenty years since the 1974 Little Sturgeon Cup."
+        },
+        {
+          "op": "talk",
+          "speaker": "tbone",
+          "text": "Twenty years, Roxie! I was the equipment manager, and I've been sweeping that roof ever since."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "The insurer says the roof must be replaced before next winter. Where does the money come from?"
+        },
+        {
+          "op": "talk",
+          "speaker": "tbone",
+          "text": "Fill the Rafters, the coffee cans, the alumni fifty-fifty. Maybe Friday's casino helps."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Tyler, you're the Miners captain. What does the arena mean to your team?"
+        },
+        {
+          "op": "talk",
+          "speaker": "tyler",
+          "text": "It's the Tin Cathedral. My grandfather's number hangs there. I wear nineteen; nine is retired."
+        },
+        {
+          "op": "talk",
+          "speaker": "tyler",
+          "text": "The roof leaks over the visitors' bench. Coach calls it our only honest advantage."
+        },
+        {
+          "op": "talk",
+          "speaker": "tbone",
+          "text": "The bucket's holding! Come out Sunday, seven o'clock, bring a canned good and a loud voice!"
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Thanks, T-Bone. Thanks, Tyler. The alumni game is Sunday at seven at the Memorial Arena."
+        },
+        {
+          "op": "cut",
+          "id": "news-editorial",
+          "from": "mc-scene-ckmc-studio"
+        },
+        {
+          "op": "place",
+          "actor": "roxie",
+          "x": 200,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "doreen",
+          "x": 520,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "simran",
+          "x": 820,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "percy",
+          "x": 1110,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "news-editorial-desk",
+          "kind": "counter",
+          "x": 640,
+          "y": 635,
+          "label": "CKMC 9"
+        },
+        {
+          "op": "prop",
+          "id": "news-editorial-mic",
+          "kind": "mic",
+          "x": 520,
+          "y": 520
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "The arena roof leaks over the visitors' bench. Sunday's alumni game marks twenty years."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Will it hold for Sunday? The arena association says yes; the insurer says replace it."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "And now a station editorial from CKMC general manager Doreen Kivikoski."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "Good evening. CKMC has been asked to comment on its future. When we know, you'll know."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "This station is sixty-one thousand dollars behind on its transmitter lease. That's not a rumour."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "We've been offered a ninety-thousand-dollar sponsorship by a company facing council."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "We will report on that offer the way we report on everything else: facts first, with dates."
+        },
+        {
+          "op": "talk",
+          "speaker": "doreen",
+          "text": "To our staff, our hundred and forty shareholders, and everyone with a good aerial: thank you."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Thank you, Doreen. Percy, how is the weather looking for the arena on Sunday?"
+        },
+        {
+          "op": "talk",
+          "speaker": "percy",
+          "text": "Sunday: minus nineteen, Kettle Lake wind, and a high chance that the bucket needs emptying."
+        },
+        {
+          "op": "talk",
+          "speaker": "percy",
+          "text": "The plows are out by four tomorrow. Ice fog on the Nine Bridge until noon. Flurries tonight."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "One more note: Marcel Gagnon wants everyone to know the Legion meat draw is Sunday at two."
+        },
+        {
+          "op": "talk",
+          "speaker": "simran",
+          "text": "And the charity casino night is Friday at eight. Bring a canned good for the roof fund."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "In council news, the casino vote is Monday, March seventh, at seven o'clock at Centennial Hall."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Council remains split two-two. Mayor Odette Brennan-Larocque hasn't said how she'd break it."
+        },
+        {
+          "op": "talk",
+          "speaker": "percy",
+          "text": "The arena roof fund coffee can at Quill's Hardware is at forty-two dollars and a button."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Thank you for watching CKMC News at Six. We'll see you back here tomorrow at six o'clock."
+        },
+        {
+          "op": "talk",
+          "speaker": "roxie",
+          "text": "Good night, Moose Crossing. Keep your stick on the ice."
+        },
+        {
+          "op": "act",
+          "note": "The news desk settles as the credits card rolls over Percy's weather map.",
+          "duration": 5,
+          "perf": {
+            "roxie": "idle",
+            "doreen": "idle",
+            "simran": "idle",
+            "percy": "idle"
+          },
+          "focus": [
+            "roxie",
+            "doreen"
+          ],
+          "zoom": 1.35
+        },
+        {
+          "op": "padTo",
+          "at": 360,
+          "note": "The CKMC News at Six credit card holds over the studio.",
+          "focus": [
+            "roxie"
+          ],
+          "perf": {
+            "roxie": "idle",
+            "doreen": "idle",
+            "simran": "idle",
+            "percy": "idle"
+          }
+        }
+      ]
+    }
+  ]
+}

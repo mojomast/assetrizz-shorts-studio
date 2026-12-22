@@ -1,0 +1,2202 @@
+{
+  "show": {
+    "id": "show-casino-night",
+    "title": "Casino Night at the Legion: The Odds Have It",
+    "format": "viewer-controlled interactive casino special with follow-up",
+    "kind": "game",
+    "logline": "Friday's charity casino preview at Legion Branch 92 ends on one hand that the audience decides: cash out the town's $25,000 stake, let it ride for $50,000, or fold the table. The winning branch airs live and The Morning After reports the outcome from the diner counter."
+  },
+  "blocks": {
+    "casino-prefix": [
+      {
+        "op": "cut",
+        "id": "casino-floor",
+        "from": "mc-scene-legion-night"
+      },
+      {
+        "op": "cue",
+        "type": "bumper",
+        "offset": 0,
+        "duration": 4,
+        "title": "CASINO NIGHT AT THE LEGION",
+        "detail": "The Odds Have It • A CKMC 9 interactive special"
+      },
+      {
+        "op": "cue",
+        "type": "explainer",
+        "offset": 4,
+        "duration": 4,
+        "title": "HOW YOUR VOTE WORKS",
+        "detail": "Vote during the 12-second window. Only the winner airs."
+      },
+      {
+        "op": "cue",
+        "type": "chart",
+        "offset": 70,
+        "duration": 5,
+        "title": "CHARITY POT SO FAR",
+        "detail": "Proceeds to the arena roof fund",
+        "percent": 68
+      },
+      {
+        "op": "cue",
+        "type": "credits",
+        "offset": 280,
+        "duration": 6,
+        "title": "CASINO NIGHT AT THE LEGION",
+        "detail": "Fern • Jojo • Marcel • Chandler • Odette • Gord • Fictional"
+      },
+      {
+        "op": "place",
+        "actor": "marcel",
+        "x": 150,
+        "y": 565
+      },
+      {
+        "op": "place",
+        "actor": "fern",
+        "x": 360,
+        "y": 565
+      },
+      {
+        "op": "place",
+        "actor": "jojo",
+        "x": 560,
+        "y": 565
+      },
+      {
+        "op": "place",
+        "actor": "chandler",
+        "x": 790,
+        "y": 565
+      },
+      {
+        "op": "place",
+        "actor": "odette",
+        "x": 1000,
+        "y": 565
+      },
+      {
+        "op": "place",
+        "actor": "gord",
+        "x": 1160,
+        "y": 565
+      },
+      {
+        "op": "prop",
+        "id": "casino-podium",
+        "kind": "podium",
+        "x": 150,
+        "y": 590,
+        "label": "BRANCH 92"
+      },
+      {
+        "op": "prop",
+        "id": "casino-table",
+        "kind": "table",
+        "x": 720,
+        "y": 625,
+        "label": "CHARITY TABLE"
+      },
+      {
+        "op": "prop",
+        "id": "casino-sign",
+        "kind": "sign",
+        "x": 640,
+        "y": 340,
+        "label": "CASINO NIGHT • THE ODDS HAVE IT",
+        "color": "#e3b04b"
+      },
+      {
+        "op": "prop",
+        "id": "casino-tray",
+        "kind": "tray",
+        "x": 760,
+        "y": 585,
+        "label": "CHIPS",
+        "color": "#e3b04b"
+      },
+      {
+        "op": "talk",
+        "speaker": "marcel",
+        "dur": 7.5,
+        "text": "Order, please. Welcome to Casino Night at Branch 92. One night, one charity, one treasurer."
+      },
+      {
+        "op": "talk",
+        "speaker": "marcel",
+        "dur": 6.5,
+        "text": "The Branch holds a one-year gaming licence. Tonight's proceeds go to the arena roof fund."
+      },
+      {
+        "op": "talk",
+        "speaker": "chandler",
+        "dur": 7,
+        "text": "North Star is proud to put a twenty-five-thousand-dollar stake on the table for Moose Crossing."
+      },
+      {
+        "op": "talk",
+        "speaker": "odette",
+        "dur": 6.5,
+        "text": "A loan, Mr. Voss. Not a gift. The town keeps what it wins and signs nothing until Monday."
+      },
+      {
+        "op": "talk",
+        "speaker": "chandler",
+        "dur": 7,
+        "text": "Of course, Madam Mayor. At the final hand, the town chooses: cash out, let it ride, or fold."
+      },
+      {
+        "op": "talk",
+        "speaker": "fern",
+        "dur": 5,
+        "text": "You've got nerve, Mr. Voss, putting a poker table next to my tourtière."
+      },
+      {
+        "op": "talk",
+        "speaker": "jojo",
+        "dur": 5.5,
+        "text": "And our viewers choose! This is better than my cassette radio show."
+      },
+      {
+        "op": "talk",
+        "speaker": "odette",
+        "dur": 5,
+        "text": "One hand, Mr. Voss. Then we count the money and go home."
+      }
+    ]
+  },
+  "episodes": [
+    {
+      "id": "mc-g-casino-night",
+      "title": "Casino Night at the Legion: The Odds Have It",
+      "kind": "game",
+      "editorial": "fiction",
+      "cast": [
+        "marcel",
+        "fern",
+        "jojo",
+        "chandler",
+        "odette",
+        "gord"
+      ],
+      "targetDuration": 300,
+      "beats": [
+        {
+          "op": "block",
+          "name": "casino-prefix"
+        },
+        {
+          "op": "decision",
+          "id": "house-edge",
+          "title": "The House Edge",
+          "detail": "Cash out the town's $25,000 stake, let it ride, or fold the table?",
+          "openSeconds": 12,
+          "default": "cash",
+          "marker": "Your call • The House Edge",
+          "cue": {
+            "title": "YOUR CALL: THE HOUSE EDGE",
+            "detail": "Cash out • Let it ride • Fold the table"
+          },
+          "note": "Marcel holds up a hand while the hall votes. The countdown clock runs on every screen in the Legion.",
+          "focus": [
+            "marcel"
+          ],
+          "zoom": 1.45,
+          "perf": {
+            "marcel": "speaking",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "options": [
+            {
+              "id": "cash",
+              "label": "Cash out the $25,000",
+              "episodeId": "mc-g-casino-branch-cash"
+            },
+            {
+              "id": "ride",
+              "label": "Let it ride",
+              "episodeId": "mc-g-casino-branch-ride"
+            },
+            {
+              "id": "fold",
+              "label": "Fold the table",
+              "episodeId": "mc-g-casino-branch-fold"
+            }
+          ]
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "While the votes are counted, a reminder: the town's stake is twenty-five thousand dollars."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And the tourtière closes when I say so, Marcel. Sit down, everybody. Eat something."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Aunt Fern, what if the town cashes out? What if it lets it ride? What if it folds?"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Then we'll have a story for the Morning After, Jojo. Eat your tourtière."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Whatever the town decides, North Star is listening. That's what a partner does. Listens."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "A partner who brings a letter of intent to a card table, Mr. Voss."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Madam Mayor, one little signature and we can fix every roof in town."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Councillor Belanger, the town has fixed its own roofs since nineteen-oh-seven. We'll manage."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Fifty-fifty tickets are on sale. The bucket over the visitors' bench is not in the raffle."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "It's holding, Marcel. T-Bone says it's holding."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "I've got the good napkin ready, Aunt Fern. In case the Mayor needs to sign something."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Put the napkin down, Jojo. A napkin is a napkin, not a contract."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Actually, Miss Tremblay, a napkin can be a very fine piece of stationery."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "That's what worries me, Mr. Voss."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "I once sold a car on a napkin. Best napkin deal in Moose Crossing history."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "You sold a car on a napkin, Councillor? Was the car on the napkin too?"
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "The paint job was. The engine was verbal."
+        },
+        {
+          "op": "act",
+          "note": "Marcel consults a tally sheet. Jojo refills coffee cups along the table; Odette folds her hands.",
+          "duration": 6,
+          "perf": {
+            "marcel": "speaking",
+            "jojo": "walk",
+            "fern": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "marcel",
+            "odette"
+          ],
+          "zoom": 1.35
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "I'll say this for Moose Crossing: you argue all night and still pour coffee at six."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "That's because the coffee is the only thing in town that never leaks."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "If you're just joining us, the town's twenty-five thousand is on the table here at the Legion."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "You can still vote at home. Cash out, let it ride, or fold. Three choices. One town."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Whatever the count says, council still votes Monday at seven at Centennial Hall."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And the roof still leaks until somebody pays for it. That doesn't change with a card."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "The roof is what North Star wants to fix. A new roof, a new rink, a hotel with a view."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "A view! I told you, Hank. A view. Worth every chip on that table."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The count is in. The house is ready to call the final hand. Hold on, Moose Crossing."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "I've got a good feeling about that hand. The chips are warm. Warm chips never lie."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Gord, chips are always warm. They've been in somebody's pocket since noon."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Marcel, when the count is ready, read it slowly. I want to hear every dollar."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Yes, Madam Mayor. Slow and clear, like a meat draw."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Whatever happens, breakfast is at six. Bring your appetite and your opinions."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Good night, Moose Crossing. And read the report. Whatever it says."
+        },
+        {
+          "op": "act",
+          "note": "The Legion hall waits. Marcel lifts the tally sheet; Gord leans over the table; Fern watches the door.",
+          "duration": 8,
+          "perf": {
+            "marcel": "speaking",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "marcel"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "padTo",
+          "at": 300,
+          "note": "The Casino Night credit card holds over the Legion hall.",
+          "focus": [
+            "fern"
+          ],
+          "perf": {
+            "marcel": "idle",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mc-g-casino-branch-cash",
+      "title": "Casino Night at the Legion: Cash Out",
+      "kind": "game",
+      "editorial": "fiction",
+      "cast": [
+        "marcel",
+        "fern",
+        "jojo",
+        "chandler",
+        "odette",
+        "gord"
+      ],
+      "targetDuration": 300,
+      "beats": [
+        {
+          "op": "block",
+          "name": "casino-prefix"
+        },
+        {
+          "op": "cue",
+          "type": "countdown",
+          "offset": 0,
+          "duration": 12,
+          "title": "YOUR CALL: THE HOUSE EDGE",
+          "detail": "Votes are in. The house calls the final hand."
+        },
+        {
+          "op": "act",
+          "note": "The countdown ends. Marcel reads the tally, squares it on the podium, and looks up.",
+          "duration": 12,
+          "perf": {
+            "marcel": "speaking",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "marcel"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "cut",
+          "id": "cash-floor",
+          "from": "mc-scene-legion-night"
+        },
+        {
+          "op": "place",
+          "actor": "marcel",
+          "x": 160,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "fern",
+          "x": 380,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "jojo",
+          "x": 590,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "chandler",
+          "x": 800,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "odette",
+          "x": 1010,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "gord",
+          "x": 1170,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "cash-podium",
+          "kind": "podium",
+          "x": 160,
+          "y": 590,
+          "label": "BRANCH 92"
+        },
+        {
+          "op": "prop",
+          "id": "cash-table",
+          "kind": "table",
+          "x": 720,
+          "y": 625,
+          "label": "CHARITY TABLE"
+        },
+        {
+          "op": "prop",
+          "id": "cash-letter",
+          "kind": "clipboard",
+          "x": 800,
+          "y": 580,
+          "label": "LETTER OF INTENT"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The count is in. Moose Crossing cashes out its twenty-five-thousand-dollar stake."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "We cashed out! Aunt Fern, we're rich! Well, the roof fund is rich."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Twenty-five thousand dollars, Marcel. That's a patch, not a new roof. But it's a dry bench."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "A prudent choice. The letter of intent is still on the table, Madam Mayor. Unsigned, but ready."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Mr. Voss, I am returning your letter of intent, unsigned, with a receipt for the proceeds."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "You're returning it? Madam Mayor, North Star has been very patient."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "And North Star has been very generous with its patience. The town will consider it Monday."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Tonight, Moose Crossing chose a roof patch and a clear head. I intend to honour both."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Odette, we left fifty thousand on the table! Do you know what fifty thousand buys in this town?"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "A lot of gravy, Gord. And one very leaky roof."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "I had a feeling about that last hand. A finder's feeling."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Councillor Belanger, you will have a feeling in the minutes if you're not careful."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The Branch thanks the town for a clean evening. The tables are closed. Coffee is at the diner."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Come on over! The Morning After opens early with the full story: cash out, letter unsigned."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And pancakes. You can't argue about a casino on an empty stomach."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "For what it's worth, Fern, the tourtière was the best thing I've had in three months up north."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "The tourtière's not for sale, Mr. Voss. Neither is the diner. But I'll wrap you a slice."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "I'll take the slice. The town can keep the letter for now. No hard feelings."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "No hard feelings, Mr. Voss. And no signature. Monday is still Monday."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Order. The pot goes into the roof fund at Northern Pines tomorrow. Sabine opens at ten."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "First thing tomorrow! That's The Morning After's lead story, folks."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Jojo, you are not a newsman."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "I'm a line cook with a microphone. It's basically the same job."
+        },
+        {
+          "op": "act",
+          "note": "Marcel folds the tally sheet. Odette hands the sealed letter back across the table; Chandler tucks it away.",
+          "duration": 6,
+          "perf": {
+            "marcel": "idle",
+            "odette": "wave",
+            "chandler": "idle",
+            "fern": "idle",
+            "jojo": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "odette",
+            "chandler"
+          ],
+          "zoom": 1.4
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Good night, Moose Crossing. Spend the patch well. And read the report."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Good night. I'll be at the diner at six. Apparently I have a slice waiting."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Six o'clock, Mr. Voss. Don't be late and don't order the gravy."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Good night from Branch 92. The house is closed, the roof is patched, the town keeps its cards."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "I still say we could have doubled it. I've got a nose for cards."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Gord, your nose is how we ended up with a three-year marriage and a used car."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Best three years of my life, Fern."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Mine too, Gord. Now go home and shovel your own steps."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "That is going in the minutes as well. Good night, everyone."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "And remember: the meat draw is Sunday at two. Bring your dabbers."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Cash out! Twenty-five thousand! Let's see what The Morning After says about that!"
+        },
+        {
+          "op": "act",
+          "note": "Coffee cups are collected; the Legion lights come up; the roof fund tin gets a final shake.",
+          "duration": 6,
+          "perf": {
+            "marcel": "wave",
+            "fern": "idle",
+            "jojo": "wave",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "jojo",
+            "fern"
+          ],
+          "zoom": 1.35
+        },
+        {
+          "op": "padTo",
+          "at": 300,
+          "note": "The Cash Out credit card holds over the Legion hall.",
+          "focus": [
+            "odette"
+          ],
+          "perf": {
+            "marcel": "idle",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mc-g-casino-branch-ride",
+      "title": "Casino Night at the Legion: Let It Ride",
+      "kind": "game",
+      "editorial": "fiction",
+      "cast": [
+        "marcel",
+        "fern",
+        "jojo",
+        "chandler",
+        "odette",
+        "gord"
+      ],
+      "targetDuration": 300,
+      "beats": [
+        {
+          "op": "block",
+          "name": "casino-prefix"
+        },
+        {
+          "op": "cue",
+          "type": "countdown",
+          "offset": 0,
+          "duration": 12,
+          "title": "YOUR CALL: THE HOUSE EDGE",
+          "detail": "Votes are in. The house calls the final hand."
+        },
+        {
+          "op": "act",
+          "note": "The countdown ends. Marcel reads the tally twice, then turns the card over for the room.",
+          "duration": 12,
+          "perf": {
+            "marcel": "speaking",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "marcel"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "cut",
+          "id": "ride-floor",
+          "from": "mc-scene-legion-night"
+        },
+        {
+          "op": "place",
+          "actor": "marcel",
+          "x": 160,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "fern",
+          "x": 380,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "jojo",
+          "x": 590,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "chandler",
+          "x": 800,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "odette",
+          "x": 1010,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "gord",
+          "x": 1170,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "ride-podium",
+          "kind": "podium",
+          "x": 160,
+          "y": 590,
+          "label": "BRANCH 92"
+        },
+        {
+          "op": "prop",
+          "id": "ride-table",
+          "kind": "table",
+          "x": 720,
+          "y": 625,
+          "label": "CHARITY TABLE"
+        },
+        {
+          "op": "prop",
+          "id": "ride-letter",
+          "kind": "clipboard",
+          "x": 800,
+          "y": 580,
+          "label": "LETTER OF INTENT"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The count is in. Moose Crossing lets it ride. The house says the town wins the last hand."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Fifty thousand dollars. The house pays fifty thousand dollars to the arena roof fund."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Fifty thousand! Aunt Fern, you're not going to believe this, I'm holding a napkin!"
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Madam Mayor, I have the letter of intent right here. Fifty thousand on the table. Historic."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "A historic night. Give me a pen. Wait. I have no pen."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "I've got a pencil from the diner! And a napkin from the counter. The good Accord kind."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "The back of a napkin. Appropriate, Mr. Voss. The Diner Accord was signed on one of these."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "On a napkin! I'll frame it. The Mayor of Moose Crossing, a diner napkin, and a letter of intent."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Odette. Before you sign that napkin, could I have a word?"
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Fern, I know. But fifty thousand dollars does not happen twice in a town like ours."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Ten years ago the cheapest thing in town was a promise. It's still cheaper than a roof."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "And the letter is only a letter, Madam Mayor. A statement of intent before Monday's vote."
+        },
+        {
+          "op": "act",
+          "note": "Odette takes Jojo's pencil and signs the back of a Prospector's Rest napkin. The hall erupts.",
+          "duration": 6,
+          "perf": {
+            "odette": "wave",
+            "jojo": "wave",
+            "chandler": "wave",
+            "fern": "idle",
+            "gord": "wave",
+            "marcel": "idle"
+          },
+          "focus": [
+            "odette",
+            "jojo"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "A statement of intent. Signed, Odette Brennan-Larocque, on the back of a diner napkin."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "That's my Mayor! That's initiative! That's a parking lot with a future!"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Order! The letter is signed. The house will need a copy for the Branch's records. It's a napkin."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "It's a napkin, Marcel. Keep the original at the Credit Union. We've done that before."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "So the town won fifty thousand and the Mayor signed the deal on Aunt Fern's napkin?"
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "A letter of intent, Jojo. Intent. And I intend to make it conditional on four conditions."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Of course. The four conditions. We can discuss them over coffee. On Tuesday. Or Monday. Or now."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Let's discuss them in the morning, Mr. Voss. Over toast. The Morning After is going to be busy."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "The Morning After! Friday night, letter signed, fifty thousand, Mayor's napkin. What a story!"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "What a story. I hope it's a happy one, Odette."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "It's a start, Fern. A very fast start. And I am already second-guessing the starter's pistol."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "And the hotel will be a jewel. A hundred and sixty rooms, and a view from every floor."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "A view of the Nine Bridge. And when the thaw comes, a view of the payment book."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "The letter is conditional. I'll say it once more: conditional on the four conditions."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The Branch thanks the Mayor, the town and the napkin. Tables are closed. Coffee's at the diner."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Fifty thousand! I'm going to be rich at breakfast!"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "You're going to be at the grill at six, Jojo. Rich is later."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Good night, Moose Crossing. Read the letter. Read the report. Then read the fine print."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Good night! And thank you! North Star Gaming has never been prouder to sign anything."
+        },
+        {
+          "op": "talk",
+          "speaker": "gord",
+          "text": "Let it ride! Didn't I tell you? Let it ride!"
+        },
+        {
+          "op": "act",
+          "note": "Chandler holds the napkin aloft like a trophy; Odette studies it with narrowing eyes; Fern wipes the table.",
+          "duration": 6,
+          "perf": {
+            "marcel": "idle",
+            "fern": "idle",
+            "jojo": "wave",
+            "chandler": "wave",
+            "odette": "idle",
+            "gord": "wave"
+          },
+          "focus": [
+            "chandler",
+            "odette"
+          ],
+          "zoom": 1.4
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Good night, Moose Crossing. Bring your appetite. And your lawyer."
+        },
+        {
+          "op": "padTo",
+          "at": 300,
+          "note": "The Let It Ride credit card holds over the Legion hall.",
+          "focus": [
+            "odette"
+          ],
+          "perf": {
+            "marcel": "idle",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mc-g-casino-branch-fold",
+      "title": "Casino Night at the Legion: Fold the Table",
+      "kind": "game",
+      "editorial": "fiction",
+      "cast": [
+        "marcel",
+        "fern",
+        "jojo",
+        "chandler",
+        "odette",
+        "gord"
+      ],
+      "targetDuration": 300,
+      "beats": [
+        {
+          "op": "block",
+          "name": "casino-prefix"
+        },
+        {
+          "op": "cue",
+          "type": "countdown",
+          "offset": 0,
+          "duration": 12,
+          "title": "YOUR CALL: THE HOUSE EDGE",
+          "detail": "Votes are in. The house calls the final hand."
+        },
+        {
+          "op": "act",
+          "note": "The countdown ends. Marcel folds the tally sheet in half and sets it down.",
+          "duration": 12,
+          "perf": {
+            "marcel": "speaking",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "marcel"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "cut",
+          "id": "fold-floor",
+          "from": "mc-scene-legion-night"
+        },
+        {
+          "op": "place",
+          "actor": "marcel",
+          "x": 160,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "fern",
+          "x": 380,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "jojo",
+          "x": 590,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "chandler",
+          "x": 800,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "odette",
+          "x": 1010,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "gord",
+          "x": 1170,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "fold-podium",
+          "kind": "podium",
+          "x": 160,
+          "y": 590,
+          "label": "BRANCH 92"
+        },
+        {
+          "op": "prop",
+          "id": "fold-table",
+          "kind": "table",
+          "x": 720,
+          "y": 625,
+          "label": "CHARITY TABLE"
+        },
+        {
+          "op": "prop",
+          "id": "fold-tray",
+          "kind": "tray",
+          "x": 800,
+          "y": 600,
+          "label": "STACKED TRAY",
+          "color": "#e3b04b"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The count is in. Moose Crossing folds the table. The house keeps the town's stake."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Wait. We folded? We folded twenty-five thousand dollars?"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "We folded, Jojo. We keep our shirts and we still have a hole in the roof."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Well. The town has spoken. North Star respects a cautious table. The letter stays open."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Huh. Mr. Voss, your briefcase is leaking."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "It's leaking chips! There's a tray falling out of the bottom. A stacked chip tray. Look at it!"
+        },
+        {
+          "op": "act",
+          "note": "A chip tray slides out of North Star's case and tips onto the Legion floor. Every eye in the hall turns.",
+          "duration": 6,
+          "perf": {
+            "jojo": "wave",
+            "chandler": "idle",
+            "marcel": "idle",
+            "fern": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "fold-tray"
+          ],
+          "zoom": 1.5
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Order! Nobody move. Steward's authority: I am impounding this tray for the Branch's records."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Now, Marcel, that tray is North Star property. It's a demonstration tray. For showing the odds."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The odds of a tray falling out of a case? We'll let the licensing office figure those out."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "A stacked tray. Charity night. Legion hall. Mr. Voss, you brought a loaded case to a meat draw."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Fern, I can explain. The tray was for the final hand. It was never meant to leave the case."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "Mr. Voss. Is that a stack of chips in a tray that was never meant to leave the case?"
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "I'd like to phone my head office."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The phone is at the diner. The Branch's phone goes through the diner too. Line one is busy."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Line one is The Midnight Signal. They're taking calls about a valve wheel!"
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "This is not what it looks like. It's a very complicated promotional arrangement."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "It looks like a tray of chips with the town's name on the evening. I'll take it from here."
+        },
+        {
+          "op": "act",
+          "note": "Marcel seals the tray with a Branch tag while Chandler closes his case very carefully.",
+          "duration": 5,
+          "perf": {
+            "marcel": "typing",
+            "chandler": "idle",
+            "jojo": "idle",
+            "fern": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          },
+          "focus": [
+            "marcel",
+            "chandler"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The tray is sealed and tagged. I'll report it to the licensing office before the June renewal."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "Wait. The June renewal? Marcel, this is a misunderstanding between friends."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Friends don't stack the tray, Mr. Voss. Friends don't call a case on the table charity."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "The town came here tonight with a stake and a clean table. You brought a case and a stack."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "I came here to make a deal with a town I like. I still like the town. I'll be leaving now."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Don't forget your case! It's dripping!"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Leave the case, Mr. Voss. You can collect it in Granton with a receipt."
+        },
+        {
+          "op": "talk",
+          "speaker": "chandler",
+          "text": "You'll regret this, Marcel. North Star has lawyers."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "And Branch 92 has a bell. Ring me again when you're ready to explain the tray."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "The casino vote is Monday at seven at Centennial Hall. Bring a clean case, Mr. Voss."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And bring a slice of humble pie. We don't serve it, but you can bring your own."
+        },
+        {
+          "op": "talk",
+          "speaker": "odette",
+          "text": "The town forfeited a pot tonight, and it may have saved itself something more expensive."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The Branch is still standing. The licence is ours until the province says otherwise. Good night."
+        },
+        {
+          "op": "act",
+          "note": "Chandler walks out without his case. Jojo points at the sealed tray; Odette and Marcel exchange a look.",
+          "duration": 5,
+          "perf": {
+            "jojo": "wave",
+            "marcel": "idle",
+            "odette": "idle",
+            "fern": "idle",
+            "chandler": "walk",
+            "gord": "idle"
+          },
+          "focus": [
+            "jojo",
+            "marcel"
+          ],
+          "zoom": 1.4
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Wait until The Morning After hears about this! I'm going to tell everyone about that tray!"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Jojo, you'll tell them. And then you'll do the dishes."
+        },
+        {
+          "op": "act",
+          "note": "Fern starts stacking cups. The sealed tray sits on the charity table under the Legion lights.",
+          "duration": 5,
+          "perf": {
+            "fern": "typing",
+            "jojo": "idle",
+            "marcel": "idle",
+            "odette": "idle",
+            "gord": "idle",
+            "chandler": "idle"
+          },
+          "focus": [
+            "fern"
+          ],
+          "zoom": 1.45
+        },
+        {
+          "op": "padTo",
+          "at": 300,
+          "note": "The Fold the Table credit card holds over the Legion hall.",
+          "focus": [
+            "marcel"
+          ],
+          "perf": {
+            "marcel": "idle",
+            "fern": "idle",
+            "jojo": "idle",
+            "chandler": "idle",
+            "odette": "idle",
+            "gord": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mc-g-morning-cash",
+      "title": "The Morning After: Cash Out",
+      "kind": "talk",
+      "editorial": "fiction",
+      "cast": [
+        "fern",
+        "jojo",
+        "sabine"
+      ],
+      "targetDuration": 180,
+      "beats": [
+        {
+          "op": "cut",
+          "id": "morning-cash-diner",
+          "from": "mc-scene-diner-floor"
+        },
+        {
+          "op": "cue",
+          "type": "lower-third",
+          "offset": 0,
+          "duration": 5,
+          "title": "THE MORNING AFTER",
+          "detail": "Fern and Jojo • Live from the Prospector's Rest Diner"
+        },
+        {
+          "op": "cue",
+          "type": "credits",
+          "offset": 170,
+          "duration": 6,
+          "title": "THE MORNING AFTER",
+          "detail": "Fern Tremblay • Jojo Tremblay • Sabine Ouellette • Fictional follow-up"
+        },
+        {
+          "op": "place",
+          "actor": "fern",
+          "x": 320,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "jojo",
+          "x": 640,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "sabine",
+          "x": 960,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "mcash-table",
+          "kind": "table",
+          "x": 640,
+          "y": 625,
+          "label": "BOOTH 3"
+        },
+        {
+          "op": "prop",
+          "id": "mcash-cup",
+          "kind": "cup",
+          "x": 640,
+          "y": 590,
+          "label": "COFFEE",
+          "color": "#f4e6c8"
+        },
+        {
+          "op": "prop",
+          "id": "mcash-sign",
+          "kind": "sign",
+          "x": 640,
+          "y": 350,
+          "label": "THE MORNING AFTER • LIVE",
+          "color": "#e8752a"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Morning, Moose Crossing. This is The Morning After. Coffee first, questions second."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "What a night! The town cashed out at twenty-five thousand dollars and left the letter unsigned!"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Plain, Jojo: twenty-five thousand for a roof patch, not a new roof. The letter stayed unsigned."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Sabine Ouellette from Northern Pines is at the counter. Sabine, what happens to the money?"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "As of ten, Northern Pines holds the twenty-five thousand in trust for the arena roof fund."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "Every dollar goes to the patch over the visitors' bench. No fees, no service charges."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "But what about the casino? Does cashing out mean the town's out of the casino business?"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "No. Council still votes Monday at seven. The patch buys the town time to argue about the rest."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And Mr. Voss came in at six, ordered toast, and left a slice of his letter on the counter."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "He did! He printed 'unsigned' on it in pen. Twice."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "That sounds like Chandler. Not a villain. A salesman who lost a hand and kept his manners."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Manners don't fix a roof. Twenty-five thousand helps."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Aunt Fern, what are you going to do with the diner's share?"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "The diner doesn't have a share. It owes the butcher. And the Tab Book stays open until March."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "About the Tab Book: after the anniversary, I brought it to the regional board."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "You didn't tell me you'd already gone."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "I went Tuesday. They read page one, then page twelve, then asked for a third coffee."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Did they laugh at you?"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "One of them did. Then the chair read the meat bill, and nobody laughed after that."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "So what did the board decide?"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "They renewed the diner's credit line. They want to know how many families the Tab Book carries."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Thirty-two, as of this morning. Sabine, you're in the book too. Page one. Coffee's on the house."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "I'll pay my tab, Fern. But I'll take the coffee."
+        },
+        {
+          "op": "act",
+          "note": "Fern pours three cups; Jojo raises his like a trophy; Sabine laughs and opens her ledger.",
+          "duration": 5,
+          "perf": {
+            "fern": "wave",
+            "jojo": "wave",
+            "sabine": "idle"
+          },
+          "focus": [
+            "sabine",
+            "fern"
+          ],
+          "zoom": 1.4
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "That's The Morning After! Cash out, letter unsigned, roof patched, Credit Union holds the money."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Monday night, Moose Crossing. Council votes at seven. Sleep first. Eat something. Then vote."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "We'll be back next week with whatever happens next. Same diner, same coffee, same town."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Good morning, Moose Crossing. Keep your stick on the ice."
+        },
+        {
+          "op": "padTo",
+          "at": 180,
+          "note": "The Morning After credit card holds over the diner.",
+          "focus": [
+            "fern"
+          ],
+          "perf": {
+            "fern": "idle",
+            "jojo": "idle",
+            "sabine": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mc-g-morning-ride",
+      "title": "The Morning After: Let It Ride",
+      "kind": "talk",
+      "editorial": "fiction",
+      "cast": [
+        "fern",
+        "jojo",
+        "sabine"
+      ],
+      "targetDuration": 180,
+      "beats": [
+        {
+          "op": "cut",
+          "id": "morning-ride-diner",
+          "from": "mc-scene-diner-floor"
+        },
+        {
+          "op": "cue",
+          "type": "lower-third",
+          "offset": 0,
+          "duration": 5,
+          "title": "THE MORNING AFTER",
+          "detail": "Fern and Jojo • Live from the Prospector's Rest Diner"
+        },
+        {
+          "op": "cue",
+          "type": "credits",
+          "offset": 170,
+          "duration": 6,
+          "title": "THE MORNING AFTER",
+          "detail": "Fern Tremblay • Jojo Tremblay • Sabine Ouellette • Fictional follow-up"
+        },
+        {
+          "op": "place",
+          "actor": "fern",
+          "x": 320,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "jojo",
+          "x": 640,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "sabine",
+          "x": 960,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "mride-table",
+          "kind": "table",
+          "x": 640,
+          "y": 625,
+          "label": "BOOTH 3"
+        },
+        {
+          "op": "prop",
+          "id": "mride-cup",
+          "kind": "cup",
+          "x": 640,
+          "y": 590,
+          "label": "COFFEE",
+          "color": "#f4e6c8"
+        },
+        {
+          "op": "prop",
+          "id": "mride-napkin",
+          "kind": "clipboard",
+          "x": 640,
+          "y": 575,
+          "label": "THE NAPKIN"
+        },
+        {
+          "op": "prop",
+          "id": "mride-sign",
+          "kind": "sign",
+          "x": 640,
+          "y": 350,
+          "label": "THE MORNING AFTER • LIVE",
+          "color": "#e8752a"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Morning, Moose Crossing. This is The Morning After. Coffee first, questions second. Big morning."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Fifty thousand dollars! The town let it ride, won the last hand, and the Mayor signed the deal!"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "On the back of one of my napkins, Jojo. The good ones. From the counter."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "And the Credit Union has not seen a single number from that deal. Good morning, Fern."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Sabine Ouellette from Northern Pines is here. Sabine, tell them what you told me at six."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "North Star's letter says fifty thousand and a partnership. It doesn't say what the town loses."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "Before the Credit Union touches the Antler Lodge financing, I need North Star's full financials."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And the Mayor is already second-guessing the napkin. She told me at seven this morning."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Second-guessing? She signed it right on the counter! I saw her! She used my pencil!"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "She signed on a diner napkin. Monday's vote is now about a deal that's already half-done."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "So the town wins fifty thousand dollars and buys itself a fight."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "A fight with a hotel! A hundred and sixty rooms! Do we get a pool? I've always wanted a pool."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "It promises a hotel and a casino. The four conditions aren't in it. The roof fund isn't either."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Wendy Quill is going to have a lot to say about that at council."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "She'll have plenty to say. Escrow, roof fund, local hiring, referendum. None are in the napkin."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "But the town won fifty thousand dollars! That's got to be good for the roof, right?"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "It's good for the roof fund if the money arrives. A letter of intent is not a cheque, Jojo."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "It isn't a contract. It's a promise with a signature. Sometimes that's enough. Sometimes not."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "On Monday night council votes. Last night the town cheered. This morning I read the fine print."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "It's a lot of money, Jojo. That's exactly why it needs a lot of numbers attached to it."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Sabine's right. Nobody eats a promise. But a new roof over a table is real if the numbers are."
+        },
+        {
+          "op": "act",
+          "note": "Sabine squares the napkin on the table like a legal exhibit; Jojo studies it; Fern refills the cups.",
+          "duration": 5,
+          "perf": {
+            "fern": "typing",
+            "jojo": "idle",
+            "sabine": "idle"
+          },
+          "focus": [
+            "sabine",
+            "jojo"
+          ],
+          "zoom": 1.4
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "So what happens now?"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "Now I ask North Star for their books, and the town asks their council how they'd break a tie."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And the Mayor owes us a careful read. Good morning, Moose Crossing. Keep your stick on the ice."
+        },
+        {
+          "op": "padTo",
+          "at": 180,
+          "note": "The Morning After credit card holds over the diner.",
+          "focus": [
+            "fern"
+          ],
+          "perf": {
+            "fern": "idle",
+            "jojo": "idle",
+            "sabine": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mc-g-morning-fold",
+      "title": "The Morning After: Fold the Table",
+      "kind": "talk",
+      "editorial": "fiction",
+      "cast": [
+        "fern",
+        "jojo",
+        "sabine",
+        "marcel"
+      ],
+      "targetDuration": 180,
+      "beats": [
+        {
+          "op": "cut",
+          "id": "morning-fold-diner",
+          "from": "mc-scene-diner-floor"
+        },
+        {
+          "op": "cue",
+          "type": "lower-third",
+          "offset": 0,
+          "duration": 5,
+          "title": "THE MORNING AFTER",
+          "detail": "Fern and Jojo • Live from the Prospector's Rest Diner"
+        },
+        {
+          "op": "cue",
+          "type": "credits",
+          "offset": 170,
+          "duration": 6,
+          "title": "THE MORNING AFTER",
+          "detail": "Fern Tremblay • Jojo Tremblay • Sabine Ouellette • Marcel Gagnon • Fiction"
+        },
+        {
+          "op": "place",
+          "actor": "fern",
+          "x": 200,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "jojo",
+          "x": 480,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "sabine",
+          "x": 760,
+          "y": 565
+        },
+        {
+          "op": "place",
+          "actor": "marcel",
+          "x": 1060,
+          "y": 565
+        },
+        {
+          "op": "prop",
+          "id": "mfold-table",
+          "kind": "table",
+          "x": 640,
+          "y": 625,
+          "label": "BOOTH 3"
+        },
+        {
+          "op": "prop",
+          "id": "mfold-cup",
+          "kind": "cup",
+          "x": 620,
+          "y": 590,
+          "label": "COFFEE",
+          "color": "#f4e6c8"
+        },
+        {
+          "op": "prop",
+          "id": "mfold-tray",
+          "kind": "tray",
+          "x": 1060,
+          "y": 590,
+          "label": "SEALED TRAY",
+          "color": "#e3b04b"
+        },
+        {
+          "op": "prop",
+          "id": "mfold-sign",
+          "kind": "sign",
+          "x": 640,
+          "y": 350,
+          "label": "THE MORNING AFTER • LIVE",
+          "color": "#e8752a"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Morning, Moose Crossing. The Morning After. Coffee first, questions second. Some sympathy, eh."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "We folded! The town folded twenty-five thousand dollars, then Mr. Voss's case leaked chips!"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Jojo. Slow down and tell it in order."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Order is my job. Marcel Gagnon, Branch 92. The impounded chip tray is right behind this counter."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Show them the tray! Look at it! There are chips stacked in it like a little leaning tower!"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "And I'm Sabine Ouellette from Northern Pines. Marcel, was the tray sealed when it left the hall?"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Sealed and tagged at eleven-oh-four last night. The Branch's copy of the tag is in the safe."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "So the town forfeited the pot, the roof still has a hole, and North Star's tray is in my diner."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "It's a great tray, Aunt Fern. It's kind of shiny."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "It's evidence, Jojo. Marcel, what happens to it now?"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "I report it to the licensing office before the Branch's June renewal. That's the rule."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "And if the province pulls the Branch's licence?"
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Then no casino night next year, no meat draw without a licence. I've called the district."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "Chandler Voss came to the Credit Union at nine. He asked about financing for the Antler Lodge."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "Did you give him a loan?"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "I asked for the full financials and a clean case. He left without leaving either."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "So nobody's getting rich this morning."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "The town folded, and kept its shirt. North Star's local credibility is what folded."
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "And Mayor Odette told Mr. Voss to bring a clean case to council on Monday!"
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "Monday at seven. The casino vote still happens. The tray makes the town a lot more careful."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "The roof still leaks, though. A folded hand doesn't patch a roof."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "No. But the alumni game is Sunday, and the fifty-fifty is Saturday's meat draw. We'll manage."
+        },
+        {
+          "op": "act",
+          "note": "Marcel lifts the sealed tray so the counter can see the Branch tag; Sabine notes the tag number in her book.",
+          "duration": 5,
+          "perf": {
+            "marcel": "wave",
+            "sabine": "typing",
+            "jojo": "idle",
+            "fern": "idle"
+          },
+          "focus": [
+            "marcel",
+            "sabine"
+          ],
+          "zoom": 1.4
+        },
+        {
+          "op": "talk",
+          "speaker": "jojo",
+          "text": "And I get to tell everyone at school exactly what was in that tray!"
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "You get to do the dishes, Jojo. Then you can tell the school."
+        },
+        {
+          "op": "talk",
+          "speaker": "sabine",
+          "text": "I'll take the tray to the Credit Union vault this afternoon and log it with the Branch's tag."
+        },
+        {
+          "op": "talk",
+          "speaker": "marcel",
+          "text": "Good. And the Branch thanks the town for keeping its temper and its sense of humour."
+        },
+        {
+          "op": "talk",
+          "speaker": "fern",
+          "text": "Good morning, Moose Crossing. Eat something. Monday's still coming, and the coffee's still on."
+        },
+        {
+          "op": "padTo",
+          "at": 180,
+          "note": "The Morning After credit card holds over the diner.",
+          "focus": [
+            "fern"
+          ],
+          "perf": {
+            "fern": "idle",
+            "jojo": "idle",
+            "sabine": "idle",
+            "marcel": "idle"
+          }
+        }
+      ]
+    }
+  ]
+}

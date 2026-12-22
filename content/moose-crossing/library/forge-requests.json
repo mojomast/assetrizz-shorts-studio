@@ -1,0 +1,66 @@
+{
+  "id": "forge-moose-crossing",
+  "note": "Declarative Asset Forge requests owned by the Moose Crossing pack. Each is submitted to POST /api/tv/forge with reviewPolicy 'review' (autoRun false), generated with POST /api/tv/forge/run into a review draft, and published only by an explicit operator POST /api/tv/forge/approve.",
+  "requests": [
+    {
+      "id": "mc-forge-001",
+      "type": "prop",
+      "priority": 1,
+      "reviewPolicy": "review",
+      "description": "Casino chip tray for Legion Branch 92's charity casino night (gold tray labelled CHIPS).",
+      "spec": {"type": "prop", "kind": "tray", "color": "#e3b04b", "label": "CHIPS", "name": "Casino chip tray", "tags": ["moose-crossing", "casino-night"]}
+    },
+    {
+      "id": "mc-forge-002",
+      "type": "prop",
+      "priority": 2,
+      "reviewPolicy": "review",
+      "description": "Your Call vote sign for the interactive House Edge decision card (orange sign labelled YOUR CALL).",
+      "spec": {"type": "prop", "kind": "sign", "color": "#e8752a", "label": "YOUR CALL", "name": "Your Call vote sign", "tags": ["moose-crossing", "interactive"]}
+    },
+    {
+      "id": "mc-forge-003",
+      "type": "motion",
+      "priority": 3,
+      "reviewPolicy": "review",
+      "description": "Fern's pie dome tap: two quick right-hand taps on the counter before she opens the Tab Book.",
+      "spec": {"type": "motion", "name": "Pie dome tap", "duration": 1.5, "loop": false, "keyframes": [
+        {"at": 0, "head_angle": 0, "right_wrist": [0, 0]},
+        {"at": 0.35, "head_angle": 3, "right_wrist": [-10, -130]},
+        {"at": 0.7, "head_angle": -2, "right_wrist": [-4, -40]},
+        {"at": 1, "head_angle": 0, "right_wrist": [0, 0]}
+      ], "tags": ["moose-crossing", "diner"]}
+    },
+    {
+      "id": "mc-forge-004",
+      "type": "camera",
+      "priority": 4,
+      "reviewPolicy": "review",
+      "description": "Diner booth two-shot for Fern and Sabine's Tab Book conversation at the Prospector's Rest.",
+      "spec": {"type": "camera", "shot": "auto", "zoom": 1.42, "focus": ["fern", "sabine"], "name": "Diner booth two-shot", "tags": ["moose-crossing", "diner"]}
+    },
+    {
+      "id": "mc-forge-005",
+      "type": "graphics",
+      "priority": 5,
+      "reviewPolicy": "review",
+      "description": "Casino Night House Edge vote card: countdown window plus Marcel Gagnon lower third.",
+      "spec": {"type": "graphics", "name": "Casino Night vote card", "tags": ["moose-crossing", "casino-night"], "cues": [
+        {"type": "countdown", "start": 0, "duration": 12, "title": "YOUR CALL: THE HOUSE EDGE", "detail": "Cash out • Let it ride • Fold the table"},
+        {"type": "lower-third", "start": 12, "duration": 5, "title": "MARCEL GAGNON", "detail": "Steward, Legion Branch 92"}
+      ]}
+    },
+    {
+      "id": "mc-forge-006",
+      "type": "scene",
+      "priority": 6,
+      "reviewPolicy": "review",
+      "description": "Legion Branch 92 casino floor scene: two charity tables and a gold CHARITY CASINO sign under night lighting.",
+      "spec": {"type": "scene", "location": "banquet", "lighting": "night", "name": "Legion casino floor", "tags": ["moose-crossing", "legion", "casino-night"], "props": [
+        {"kind": "table", "x": 420, "y": 580},
+        {"kind": "table", "x": 860, "y": 580},
+        {"kind": "sign", "x": 640, "y": 420, "label": "CHARITY CASINO", "color": "#e3b04b"}
+      ]}
+    }
+  ]
+}
