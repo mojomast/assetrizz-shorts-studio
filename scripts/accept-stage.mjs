@@ -7,8 +7,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { dizzy } from '../lib/dizzy.mjs';
+import { loadPlaywright } from './playwright-module.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const { chromium } = await loadPlaywright();
 const root = resolve(process.env.ASSETRIZZ_ROOT || 'data/real-rigs');
 const ids = JSON.parse(await readFile(join(root,'selection.json'),'utf8'));
 const episodes = dizzy(ids);
