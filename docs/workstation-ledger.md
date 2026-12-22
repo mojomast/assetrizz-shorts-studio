@@ -32,6 +32,8 @@ Latest full serial test run on `49ebc65`: **451/451** with no timeouts, skipped 
 
 The full rerun (`cache/workstation-final/verification-w3.json`) finished in 580.8 s with 197 passes, 1 failure, 0 partials and 3 informational results. All journeys A–G, including the trophy request and pinned broadcast readback, passed. The remaining `REF/create:load` check found no visible h1 at 1366×768: the compact toolbar hid the brand heading. The preview title now carries the page heading.
 
+After `1c6492e`, the focused Chromium reference run (`cache/workstation-heading/verification-w3.json`) passed **90/90** in 70.2 s. `REF/create:load` found the visible heading “No episode yet”, no broken images and no browser or network errors. Together with the full run above, all 198 distinct checks have passed across the two runs.
+
 ## Remaining release gates
 
 Real-model brief and revision acceptance, comprehensive transfer/undo and manual-edit protection journeys, complete visual/keyboard pass, immutable external dependency packaging, and sustained broadcast verification remain open. Review the results after any changes to cut resolution, source hashes, or timing.
