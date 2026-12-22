@@ -113,3 +113,7 @@ inspected; do not disturb ports 18960/18961.
 ### Integration update (09:56 local)
 
 - **Flagship Wave 2 re-render integrated** (`2b9fe5b..54210c7`): opt-in `flagships(ids,{profile:'wave2'})`, 9/9 episodes verified (12 fps, 1280x720, exact frames, no audio stream), static holds **19.1% ? 0.0%** (84 runs =1.5 s ? 0), contact sheets/metrics in `docs/evidence/flagships-wave2/`, report `docs/flagships-wave2.md`; 8 new tests. Remaining gaps documented: walk-stop pop, camera reaction-bias adoption, dense wides, render cost/concurrency 2.
+
+### Integration update (10:00 local)
+
+- **Guided Director UX integrated** (`60d3725`, `14f8fc1`): six modes, six deterministic intents, reversible apply/undo, capability matrix, `/api/director/*`, `/director.html`, 12-guide coach overlay, 16 tests, `scripts/accept-director.mjs` passed; docs/director.md. Full suite **320 passed, 0 failed**.
