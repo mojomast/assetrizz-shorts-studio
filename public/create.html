@@ -59,8 +59,20 @@
   <div class="layoutPopover" id="layoutPopover" role="dialog" aria-label="Workspace layout" hidden>
     <div class="row">
       <strong>Workspace layout</strong>
-      <button type="button" id="resetLayoutBtn" class="ghost">Reset layout</button>
+      <button type="button" id="resetLayoutBtn" class="ghost" title="Restore the default Director layout">Reset layout</button>
     </div>
+    <label class="layoutRange">Layout preset
+      <select id="layoutPreset">
+        <option value="director">Director</option>
+        <option value="screenwriting">Screenwriting</option>
+        <option value="animation">Animation</option>
+        <option value="cinematography">Cinematography</option>
+        <option value="timeline">Timeline</option>
+        <option value="sound">Sound</option>
+        <option value="review">Review</option>
+        <option value="custom" disabled>Custom</option>
+      </select>
+    </label>
     <label class="layoutRange">Director chat width <input id="chatWidth" type="range" min="260" max="480" step="4" value="316"></label>
     <label class="layoutRange">Side panel width <input id="sideWidth" type="range" min="260" max="460" step="4" value="288"></label>
     <label class="layoutRange">Board height <input id="dockHeight" type="range" min="100" max="420" step="4" value="180"></label>
@@ -135,7 +147,7 @@
     <div class="splitter" id="chatSplit" role="separator" tabindex="0" aria-label="Director chat width" aria-orientation="vertical" aria-controls="chatPanel"></div>
     <!-- Stage: preview, storyboard, timeline, scene + cast -->
     <section class="panel stage" id="stagePanel" aria-label="Production preview, storyboard and timeline">
-      <div class="screenWrap">
+      <div class="screenWrap" id="previewPlayer">
         <div class="screen" id="screen">
           <canvas id="previewCanvas" width="1280" height="720" role="img" aria-label="Live animated preview of the current episode"></canvas>
           <img id="frameFallback" alt="Rendered frame of the current episode" hidden>
@@ -155,9 +167,10 @@
           <label class="srOnly" for="scrub">Scrub preview</label>
           <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Scrub preview" disabled>
           <button type="button" id="soundBtn" aria-pressed="false" title="Play non-speech sound cues only. Voice synthesis stays off.">Sound off</button>
-          <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" title="Fullscreen">⛶</button>
+          <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" aria-pressed="false" title="Fullscreen preview">⛶</button>
         </div>
         <div class="previewMeta">
+          <span class="statusPill" id="projectStatus" role="status">No project</span>
           <h2 id="previewTitle">No episode yet</h2>
           <p class="muted small" id="previewSub">Your live preview, storyboard and timeline appear here as the Director works.</p>
         </div>
@@ -198,9 +211,8 @@
     <!-- Side: progress, export, versions, assets, advanced -->
     <aside class="side" id="sidePanel" aria-label="Progress, export, versions and assets">
       <section class="sideCard" aria-labelledby="progressHeading">
-        <div class="blockHead"><h3 id="progressHeading">Production progress</h3><span class="statusPill" id="projectStatus">No project</span></div>
+        <div class="blockHead"><h3 id="progressHeading">Production progress</h3></div>
         <p class="latest" id="latestMessage" aria-live="polite">Nothing in production yet.</p>
-        <div class="stageList" id="stageList" role="list" aria-label="Production stages"></div>
         <div class="errorBox" id="errorBox" role="alert" hidden>
           <p id="errorText"></p>
           <div class="row">
@@ -208,8 +220,12 @@
             <button type="button" id="resumeBtn">Resume production</button>
           </div>
         </div>
+        <details class="activityDetails" id="stageDetails" open>
+          <summary>Production stages</summary>
+          <div class="stageList" id="stageList" role="list" aria-label="Production stages"></div>
+        </details>
         <p class="pollNote small muted" id="pollNote" hidden></p>
-        <details class="activityDetails" id="activityDetails">
+        <details class="activityDetails" id="activityDetails" open>
           <summary>Activity feed <span class="muted small" id="activityCount"></span></summary>
           <ol class="activityFeed" id="activityFeed" aria-label="Recent activity"></ol>
         </details>
@@ -307,10 +323,25 @@
         <label>Model <select id="setupModel"></select></label>
       </div>
       <p class="small muted" id="setupModelInfo">Select a model to see configuration status, price and capabilities.</p>
+      <p class="small muted">Optional provider changes apply globally. Leave blank to keep current settings.</p>
+      <div class="fieldGrid">
+        <label>API key<input id="setupKey" type="password" autocomplete="off" spellcheck="false"></label>
+        <label>Base URL override<input id="setupBaseUrl" type="url" autocomplete="off" spellcheck="false"></label>
+      </div>
       <div class="row">
         <button type="button" id="setupTestBtn">Test readiness</button>
-        <button type="button" id="setupSaveBtn" class="primary">Use this model</button>
+        <button type="button" id="setupSaveBtn" class="primary">Save &amp; use this model</button>
       </div>
+    </section>
+    <section class="modalSection">
+      <h3>Add a global OpenAI-compatible endpoint</h3>
+      <div class="fieldGrid">
+        <label>Name<input id="customName" type="text" maxlength="80"></label>
+        <label>Base URL<input id="customBaseUrl" type="url"></label>
+        <label>Model IDs (comma separated)<input id="customModels" type="text"></label>
+        <label>API key (optional)<input id="customKey" type="password" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <button type="button" id="customSaveBtn">Add endpoint</button>
     </section>
     <p class="small setupMsg" id="setupMessage" role="status" aria-live="polite"></p>
   </div>

@@ -163,6 +163,8 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
 #dockSplit::before { width: 44px; height: 4px; }
 .splitter:is(:hover, :active, :focus-visible)::before { background: var(--accent); }
 #storyDock { display: grid; gap: var(--rz-s3); flex: 0 0 min(var(--rz-dock-size, 180px), 34%); overflow: auto; scrollbar-width: thin; padding: 3px; }
+#storyDock.timeline-first [aria-labelledby="timelineHeading"] { order: -1; }
+#previewPlayer > #stopBtn { align-self: flex-end; }
 .panel {
   min-width: 0; min-height: 0; background: var(--bg2); border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: 0 12px 34px rgba(0, 0, 0, .28);
@@ -245,7 +247,9 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
   overflow: hidden; border: 1px solid var(--line2); box-shadow: 0 14px 40px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .03);
 }
 .screen canvas, .screen img, .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #04060b; }
-.screen:fullscreen { border-radius: 0; border: 0; aspect-ratio: auto; width: 100vw; height: 100vh; }
+#previewPlayer:fullscreen { background: var(--bg); padding: var(--rz-s2); }
+#previewPlayer:fullscreen .screen { flex: 1 1 0; aspect-ratio: auto; }
+#previewPlayer:fullscreen .previewMeta { display: none; }
 .screenPlaceholder {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   text-align: center; padding: 20px; color: var(--muted);
@@ -381,6 +385,7 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
 .scheduleRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line2); }
 .versionSave { display: flex; gap: 6px; margin-bottom: 8px; }
 .versionSave input { flex: 1 1 auto; }
+.versionSave button, .composerRow button { flex-shrink: 0; }
 .versionList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: 190px; overflow-y: auto; }
 .versionList li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; background: var(--bg3); border: 1px solid var(--line); font-size: 12.5px; }
 .versionList li.current { border-color: rgba(247, 185, 62, .6); background: rgba(247, 185, 62, .08); }
@@ -445,7 +450,9 @@ dialog#setupDialog::backdrop { background: rgba(3, 5, 10, .72); backdrop-filter:
 .layoutRange input { width: 100%; accent-color: var(--accent); }
 .previewMeta { flex-wrap: nowrap; }
 .previewMeta > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.previewMeta h2 { flex-shrink: 0; max-width: 70%; font-size: var(--rz-fs-14); }
+.previewMeta h2 { flex: 0 1 auto; min-width: 0; max-width: 70%; font-size: var(--rz-fs-14); }
+.previewMeta p { flex: 1 2 auto; }
+#projectStatus { text-transform: none; }
 
 /* ---------- Responsive ---------- */
 @media (min-width: 1101px) {
@@ -470,10 +477,10 @@ dialog#setupDialog::backdrop { background: rgba(3, 5, 10, .72); backdrop-filter:
 }
 @media (max-width: 900px) {
   .workspace { display: flex; flex-direction: column; gap: 10px; }
-  .stage { order: -1; flex: none; }
+  .stage { flex: none; }
   #chatSplit { display: none; }
   .chat { position: static; width: 100%; }
-  .messages { max-height: 46vh; }
+  .messages { max-height: 24dvh; }
   .twoCol { grid-template-columns: minmax(0, 1fr); }
   .projectBar { margin-left: 0; flex: 1; flex-wrap: nowrap; }
   .projectBar select { flex: 1; max-width: none; min-width: 0; }
@@ -485,6 +492,7 @@ dialog#setupDialog::backdrop { background: rgba(3, 5, 10, .72); backdrop-filter:
   .layoutPopover { top: calc(var(--rz-shell-h) + 6px); max-height: calc(100dvh - var(--rz-shell-h) - 12px); }
 }
 @media (max-width: 520px) {
+  .previewMeta p { display: none; }
   .transport input[type=range] { order: 5; flex-basis: 100%; }
   .transport button { padding-inline: 6px; }
   .castGrid { grid-template-columns: minmax(0, 1fr); }

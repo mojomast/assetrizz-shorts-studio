@@ -11,12 +11,23 @@ const panes = [
   { name: 'side', size: 'sideWidth', toggle: 'toggleSidePane', direction: -1 },
   { name: 'dock', size: 'dockHeight', toggle: 'toggleDockPane', direction: -1 },
 ];
+// Presets change only the workspace, never project, writer or playback state.
+const presets = {
+  director: {},
+  screenwriting: { chatWidth: 456, sideCollapsed: true, dockCollapsed: true },
+  animation: { chatCollapsed: true, sideWidth: 328, dockHeight: 264 },
+  cinematography: { chatCollapsed: true, sideCollapsed: true, dockHeight: 136 },
+  timeline: { chatCollapsed: true, sideCollapsed: true, dockHeight: 356, timelineFirst: true },
+  sound: { chatWidth: 280, sideCollapsed: true, dockHeight: 244, timelineFirst: true },
+  review: { chatCollapsed: true, sideCollapsed: true, dockCollapsed: true },
+};
 const layoutPrefs = {};
 let focused = false;
 function layoutStorage() {
   try { return window.localStorage; } catch { return null; }
 }
 function loadLayout(saved = readLayoutPreference(layoutStorage(), {})) {
+  layoutPrefs.timelineFirst = saved.timelineFirst === true;
   for (const { name, size } of panes) {
     const range = $(size);
     range.value = Number.isFinite(saved[size]) ? saved[size] : range.defaultValue;
@@ -26,6 +37,14 @@ function loadLayout(saved = readLayoutPreference(layoutStorage(), {})) {
 }
 function applyLayout(save = false) {
   const ws = document.querySelector('.workspace');
+  const preset = Object.keys(presets).find(id => {
+    const config = presets[id];
+    return Boolean(config.timelineFirst) === layoutPrefs.timelineFirst && panes.every(({ name, size }) =>
+      (config[size] ?? Number($(size).defaultValue)) === layoutPrefs[size] &&
+      Boolean(config[name + 'Collapsed']) === layoutPrefs[name + 'Collapsed']);
+  });
+  $('layoutPreset').value = preset || 'custom';
+  $('storyDock').classList.toggle('timeline-first', layoutPrefs.timelineFirst);
   document.querySelector('.app').classList.toggle('focus-mode', focused);
   $('focusBtn').setAttribute('aria-pressed', String(focused));
   $('focusBtn').textContent = focused ? 'Exit focus' : 'Focus';
@@ -36,6 +55,17 @@ function applyLayout(save = false) {
     $(toggle).setAttribute('aria-expanded', String(!collapsed));
     $(name + 'Split').setAttribute('aria-valuenow', layoutPrefs[size]);
     $(name + 'Split').setAttribute('aria-valuetext', layoutPrefs[size] + ' pixels');
+  }
+  // Keep recovery and stop actions reachable even in a canvas-only layout.
+  const inspectorHidden = ws.classList.contains('side-collapsed');
+  const chatHidden = ws.classList.contains('chat-collapsed');
+  if (inspectorHidden !== ($('errorBox').parentElement === $('stagePanel'))) {
+    if (inspectorHidden) $('stagePanel').prepend($('errorBox'));
+    else $('stageDetails').before($('errorBox'));
+  }
+  if (chatHidden !== ($('stopBtn').parentElement === $('previewPlayer'))) {
+    if (chatHidden) $('previewPlayer').append($('stopBtn'));
+    else $('sendBtn').before($('stopBtn'));
   }
   if (save) {
     const storage = layoutStorage();
@@ -54,13 +84,19 @@ function bindLayout() {
   function menu(open) {
     pop.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
-    if (open) $('resetLayoutBtn').focus();
+    if (open) $('layoutPreset').focus();
   }
   btn.onclick = () => menu(pop.hidden);
-  $('resetLayoutBtn').onclick = () => {
+  function choosePreset(id) {
     focused = false;
-    loadLayout({}); applyLayout(true);
-    menu(false); btn.focus(); toast('Workspace layout reset.');
+    loadLayout(presets[id]);
+    applyLayout(true);
+    $('storyDock').scrollTop = 0;
+  }
+  $('layoutPreset').onchange = e => choosePreset(e.target.value);
+  $('resetLayoutBtn').onclick = () => {
+    choosePreset('director');
+    menu(false); btn.focus(); toast('Director layout restored.');
   };
   $('focusBtn').onclick = () => {
     focused = !focused;
@@ -742,7 +778,7 @@ function renderBanner() {
     mockBtn.hidden = true; setupBtn.textContent = 'Configure model';
   } else if (!eff.ready) {
     banner.hidden = false; banner.classList.remove('mock');
-    text.textContent = 'No model configured. Choose a writer to start.';
+    text.textContent = 'No AI model is configured yet. Choose a writer to start.';
     mockBtn.hidden = false; setupBtn.textContent = 'Configure model';
   } else { banner.hidden = true; banner.classList.remove('mock'); }
 }
@@ -1059,6 +1095,12 @@ function renderProgress() {
   const stages = Array.isArray(p?.stages) ? p.stages : [];
   const st = p?.status || 'idle';
   const pill = $('projectStatus');
+  // Only fold completed stage history on transition. Polls must not undo a
+  // user's expansion, and the status and recovery controls stay outside.
+  if (pill.dataset.status !== st || pill.dataset.project !== (p?.id || '')) {
+    $('stageDetails').open = st !== 'completed';
+    pill.dataset.project = p?.id || '';
+  }
   pill.textContent = STATUS_LABEL[st] || st; pill.dataset.status = st;
   const latest = latestActivityMessage(p) || statusFallbackText(p);
   $('latestMessage').textContent = latest;
@@ -1499,6 +1541,7 @@ async function saveVersion(labelOverride) {
   try {
     const res = await api(projectPath('/versions'), { method: 'POST', body: { label } });
     if (res?.project) applyProject(res.project);
+    else if (res?.id === state.project?.id && Array.isArray(res?.versions)) applyProject(res);
     else if (res?.version && state.project) { state.project.versions = [...(state.project.versions || []), res.version]; state.project.versionIndex = state.project.versions.length - 1; renderAll(); }
     input.value = '';
     toast(`Saved version “${label}”.`);
@@ -1588,6 +1631,8 @@ function updateSetupInfo() {
   const modelId = $('setupModel').value;
   const m = catalogModels().find(x => x.id === modelId);
   const pmap = catalogProviders();
+  $('setupBaseUrl').disabled = !m || m.provider.startsWith('custom-');
+  $('setupKey').disabled = $('setupBaseUrl').disabled;
   if (!m) {
     $('setupModelInfo').textContent = pmap.has($('setupProvider').value) ? `${pmap.get($('setupProvider').value).name} has no listed models here. Manage endpoints in Settings, or pick another provider.` : 'No models are listed. Refresh status or manage endpoints in Settings.';
     return;
@@ -1617,7 +1662,7 @@ function populateSetup({ preferModel = null } = {}) {
     provSel.dataset.sig = sig;
     const prev = provSel.value;
     provSel.replaceChildren(...providerIds.map(id => new Option(`${pmap.get(id)?.name || id}${pmap.get(id)?.configured ? ' · configured' : ''}`, id)));
-    if (prev && providerIds.includes(prev)) providerId = prev;
+    if (!preferModel && prev && providerIds.includes(prev)) providerId = prev;
   } else if (provSel.value && providerIds.includes(provSel.value) && !preferModel) providerId = provSel.value;
   provSel.value = providerId;
   fillModelOptions(providerId, model?.id || null);
@@ -1631,6 +1676,10 @@ function openSetup(message = '') {
   setTimeout(() => { try { $('setupProvider').focus(); } catch { /* ignore */ } }, 30);
 }
 function closeSetup() { const dlg = $('setupDialog'); if (dlg.open) dlg.close(); }
+function clearSetupCredentials() {
+  $('setupKey').value = '';
+  $('setupBaseUrl').value = '';
+}
 async function applyMock() {
   state.providerChoice = { kind: 'mock' }; saveLocal('providerChoice', state.providerChoice);
   try {
@@ -1641,7 +1690,23 @@ async function applyMock() {
   renderAll();
 }
 async function saveSetupModel() {
-  const model = catalogModels().find(m => m.id === $('setupModel').value);
+  const id = $('setupModel').value;
+  let model = catalogModels().find(m => m.id === id);
+  if (!model) { $('setupMessage').textContent = 'Select a model first.'; return; }
+  const base = $('setupBaseUrl').value.trim(), key = $('setupKey').value.trim();
+  if ((key || base) && !model.provider.startsWith('custom-')) {
+    if (base && !/^https?:\/\//i.test(base)) { $('setupMessage').textContent = 'Base URL must start with http:// or https://.'; return; }
+    const body = {};
+    if (key) body.providerKeys = { [model.provider]: key };
+    if (base) body.providerBaseUrls = { [model.provider]: base };
+    try {
+      await api('/api/settings', { method: 'PUT', body });
+      clearSetupCredentials();
+      await refreshCatalog();
+      populateSetup({ preferModel: id });
+      model = catalogModels().find(m => m.id === id);
+    } catch (err) { $('setupMessage').textContent = `Could not save provider: ${err.message}`; return; }
+  }
   if (!modelReady(model)) {
     $('setupMessage').textContent = 'Configure this model in Settings, then refresh readiness.';
     return;
@@ -1661,8 +1726,32 @@ async function testReadiness() {
   const preferModel = $('setupModel').value;
   await refreshCatalog();
   populateSetup({ preferModel });
-  $('setupMessage').textContent = 'Model list refreshed.';
+  $('setupMessage').textContent = modelReady(catalogModels().find(m => m.id === preferModel))
+    ? 'Model is configured and ready.' : 'Model is not configured. Enter a key or check global provider settings.';
   renderAll();
+}
+async function saveCustomEndpoint() {
+  const name = $('customName').value.trim(), baseUrl = $('customBaseUrl').value.trim().replace(/\/+$/, '');
+  const models = $('customModels').value.split(',').map(s => s.trim()).filter(Boolean);
+  const message = $('setupMessage');
+  if (!name) { message.textContent = 'Enter a name.'; return; }
+  if (!/^https?:\/\//i.test(baseUrl)) { message.textContent = 'Base URL must start with http:// or https://.'; return; }
+  if (!models.length) { message.textContent = 'Enter at least one model ID.'; return; }
+  $('customSaveBtn').disabled = true;
+  try {
+    // The settings API replaces the entire list. Read the current entries first
+    // and preserve masked keys, just as the global Settings form does.
+    const settings = await api('/api/settings');
+    const id = 'ep_' + Math.random().toString(36).slice(2, 10);
+    const entry = { id, name, baseUrl, models, apiKey: $('customKey').value.trim() };
+    await api('/api/settings', { method: 'PUT', body: { customEndpoints: [...(settings.customEndpoints || []), entry] } });
+    for (const field of ['customKey', 'customName', 'customBaseUrl', 'customModels']) $(field).value = '';
+    clearSetupCredentials();
+    await refreshCatalog();
+    populateSetup({ preferModel: `custom-${id}:${models[0]}` });
+    message.textContent = 'Endpoint added to global models. Select a model to use it.';
+  } catch (err) { message.textContent = `Could not add endpoint: ${err.message}`; }
+  finally { $('customSaveBtn').disabled = false; }
 }
 
 /* ---------------- event wiring ---------------- */
@@ -1726,11 +1815,17 @@ function bindEvents() {
     btn.textContent = player.soundOn ? 'Sound on' : 'Sound off';
     syncSound();
   });
+  const previewPlayer = $('previewPlayer');
+  document.addEventListener('fullscreenchange', () => {
+    const active = document.fullscreenElement === previewPlayer;
+    $('fullscreenBtn').setAttribute('aria-pressed', String(active));
+    $('fullscreenBtn').title = active ? 'Exit fullscreen preview' : 'Fullscreen preview';
+  });
   $('fullscreenBtn').addEventListener('click', async () => {
-    const el = $('screen');
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else if (el.requestFullscreen) await el.requestFullscreen();
+      else if (previewPlayer.requestFullscreen && document.fullscreenEnabled) await previewPlayer.requestFullscreen();
+      else if (!focused) $('focusBtn').click();
       else toast('Fullscreen is not supported by this browser.', true);
     } catch { toast('Fullscreen is not available here.', true); }
   });
@@ -1765,7 +1860,9 @@ function bindEvents() {
   $('useMockBtn').addEventListener('click', applyMock);
   $('setupSaveBtn').addEventListener('click', saveSetupModel);
   $('setupTestBtn').addEventListener('click', testReadiness);
-  $('setupProvider').addEventListener('change', e => { fillModelOptions(e.target.value, null); $('setupMessage').textContent = ''; });
+  $('customSaveBtn').addEventListener('click', saveCustomEndpoint);
+  $('setupDialog').addEventListener('close', () => { clearSetupCredentials(); $('customKey').value = ''; });
+  $('setupProvider').addEventListener('change', e => { clearSetupCredentials(); fillModelOptions(e.target.value, null); $('setupMessage').textContent = ''; });
   $('setupModel').addEventListener('change', updateSetupInfo);
   $('setupDialog').addEventListener('click', e => { if (e.target === $('setupDialog')) closeSetup(); });
   document.addEventListener('keydown', e => {
