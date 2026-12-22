@@ -58,3 +58,47 @@ integration branch.
 5. After Wave 2 integration: build Moose Crossing episodes through the showrunner/APIs, render and
    verify them, run independent QA re-review, restart/extend the soak as needed, update DoD/ledger,
    commit and push `studio/completion-program` (PR #2) without merging unreviewed work.
+
+---
+
+## Wave 2 integration status — 2026-12-22 (coordinator)
+
+Integration branch `studio/completion-program` now contains the verified Wave 2 workstreams below. Full suite
+at `28ec1de`/`49ede05`: **294 passed, 0 failed, 0 skipped** (with `TMPDIR=data/tmp`,
+`ASSETRIZZ_ROOT=data/real-rigs`, `TV_VERIFY_EXPORT=1`). Re-run after every further merge.
+
+| Workstream | Integrated commit(s) | State / evidence |
+| --- | --- | --- |
+| Universe rich bible, revisions/undo, context/analysis, world tags | `77f842b`, `71760ae` | 12 universe tests; UI relationship graph/analysis; world filter |
+| Creative library expansion | `e10d8c1`, `0143402` | 197 seeded records (98 new), 4 tests, `docs/inventory.md`, contact sheets |
+| Camera director + art direction | `5830f56` | 14 formats, 19 templates, 12 looks, WCAG audit, 7 tests, docs |
+| Animation IK/gaze/layers | `2f556fd` | 6 unit tests; real-rig acceptance 40/42 (2 walk-stop failures documented), evidence under `docs/evidence/animation` |
+| Ops reliability/inventory/XMLTV/HLS | `feec83d`, `1786ea5` | 10 ops tests, routes wired, docs; retention/XMLTV parser bugs fixed |
+| AI showrunner | `4dde74b`, `61c694f` | 17-stage mock pipeline, durable checkpoints, budgets/retries/approval gates, HTTP API, 6 tests, docs; real provider guarded/not exercised |
+| Forge vector/SVG | `7a29879` | 8 vector prop recipes, snowy backdrop, safe SVG import/export, contrast repair, 6 vector tests + 15 Forge tests, docs |
+| Procedural sound | `d07973a` | 118 recipes, 8 cue packs, deterministic mixer WAV/ducking/loudness/ceiling, 4 tests, docs; MP4/API/UI integration delegated |
+| Timeline/schema convergence | `28ec1de` | soundCues/transitions/parallel lines, copy/paste/selective restore, TV extension; 4 tests + existing timeline tests; bridge UI/renderer support pending |
+| Moose Crossing preproduction | `680ae5d`, `a70824c` | 20 characters, 8 locations, 13 businesses, 9 storylines, 1994 CKMC station, 7 flagship specs, compiler; production pack inputs missing (see `docs/moose-crossing.md`) |
+| QA review | `49ede05` | `docs/qa-wave2-review.md` with browser audit/flows, 729 frames, static-hold analysis; P0/P1/P2 defects |
+| One-hour soak | `49ede05` | 3,600,337 ms, 72,012 draws, 0 errors, max draw gap 75 ms, max static 521 ms (`docs/soak-long.md`) |
+| Viewer allowlist fix | `a541e80` | Added `performance`, `rig-animation`, `vector-art` to viewer allowlist after 24h soak startup exposed module 404s; 12 s soak verified viewer works |
+
+### Active Wave 2 continuation workstreams (subagents, isolated worktrees from `49ede05`)
+
+| Owner | Branch · worktree | Goal |
+| --- | --- | --- |
+| Moose production | `studio/moose-production` · `worktrees/moose-prod` | Author missing shows/commercials/schedule/interactive/library recipes, compile/install/render/verify Moose Crossing |
+| Guided Director UX | `studio/guided-experience-2` · `worktrees/experience2` | Six Director modes, reversible intents, parity API, guide UI, tests |
+| QA/UX fixes | `studio/ux-fixes` · `worktrees/ux-fixes` | Studio demo 404s, timeline overflow, Producer render/sound/acting, Control tabs, Watch guide/search, a11y |
+| Sound integration | `studio/sound-integration` · `worktrees/sound-int` | MP4 AAC mux, HTTP sound API, browser playback, Producer sound UI, demo/evidence |
+| Flagship re-render | `studio/flagships-wave2` · `worktrees/flagships-wave2` | Re-render 9 flagships with Wave 2 animation/camera/art direction; before/after static-hold metrics |
+| Ops experiments | `studio/ops-experiments` · `worktrees/ops-exp` | Run recovery experiments + short enhanced soak/resume, fix bugs, evidence |
+
+### 24-hour soak (in progress, detached)
+
+Started 09:01 local from candidate `49ede05`/`a541e80` on isolated `DATA_DIR=data/soak-24h-2`, operator port
+18960, viewer port 18961. Server PID 77972, soak client PID 78392, duration 86,400 s, log
+`cache/soak-24h-2.log` (gitignored), errors `cache/soak-24h-2.err`. A 12 s preflight soak passed with 0
+errors after the viewer allowlist fix. Earlier `data/soak-24h-1` attempt failed at startup due to missing
+viewer modules and is not evidence. Do not claim 24h completion until the client finishes and the log is
+inspected; do not disturb ports 18960/18961.
