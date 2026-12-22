@@ -858,6 +858,10 @@ async function handle(req, res, viewer = false) {
       const file = path.join(docs, p.slice("/docs/".length));
       if (file.startsWith(docs) && serveFile(res, file)) return;
     }
+    if (p.startsWith("/public/")) {
+      const file = path.join(PUBLIC, path.normalize(p.slice(8)).replace(/^(\.\.[/\\])+/, ""));
+      if (file.startsWith(PUBLIC) && serveFile(res, file)) return;
+    }
     if (p.startsWith("/lib/")) {
       const file = path.join(LIB, path.normalize(p.slice(5)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(LIB) && serveFile(res, file)) return;

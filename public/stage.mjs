@@ -269,7 +269,7 @@ $('play').onclick = () => {
 };
 document.addEventListener('visibilitychange',()=>{ if (document.hidden && animation) seek(time); });
 main.addEventListener('pointerdown',e=>{
-  if (animation && e.target!==$('play')) pause();
+  if (animation && e.target!==$('play') && !e.target.closest?.('#soundToggle')) pause();
 },true);
 
 function point(e) {

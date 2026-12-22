@@ -57,6 +57,7 @@ input { accent-color:var(--gold) }
 #soundCues .row { border-top:1px solid var(--border); padding:6px 0; flex-wrap:wrap }
 #soundCues .cueText { flex:1 1 200px; overflow-wrap:anywhere }
 #soundCues .cueMeta { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums }
+#soundStatus.error { color:#ff9898 }
 .soundBar { flex-wrap:wrap; margin:12px 0 6px }
 .soundLinks a { color:var(--gold) }
 .fields { display:grid; grid-template-columns:1.25fr 1fr; gap:10px; margin:14px 0 18px }

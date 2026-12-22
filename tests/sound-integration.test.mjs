@@ -362,6 +362,15 @@ test('sound HTTP API: catalog, preview WAV, mix WAV, recipes, apply/derive and e
   const previewAgain = await direct(handler, 'GET', '/api/sound/preview?id=footstep_tile&params=' + encodeURIComponent('{"weight":0.9}') + '&seed=11');
   assert.equal(createHash('sha256').update(preview.buffer).digest('hex'), createHash('sha256').update(previewAgain.buffer).digest('hex'));
   assert.equal((await direct(handler, 'GET', '/api/sound/preview/nope.wav')).status, 404);
+  // Cue packs can be previewed as a mixed WAV (duration 8–300, at, intensity).
+  const packPreview = await direct(handler, 'GET', '/api/sound/preview/commercial_break.wav?duration=8');
+  assert.equal(packPreview.status, 200);
+  assert.equal(packPreview.headers['Content-Type'], 'audio/wav');
+  assert.equal(packPreview.headers['X-Sound-Kind'], 'cue-pack');
+  assert.equal(packPreview.buffer.subarray(0, 4).toString(), 'RIFF');
+  assert.equal(packPreview.buffer.length, 44 + 8 * 48000 * 4);
+  assert.equal((await direct(handler, 'GET', '/api/sound/preview/commercial_break.wav?duration=2')).status, 400);
+  assert.equal((await direct(handler, 'GET', '/api/sound/preview/commercial_break.wav?bogus=1')).status, 400);
   assert.equal((await direct(handler, 'GET', '/api/sound/preview/footstep_tile.wav?weight=99')).status, 400);
   assert.equal((await direct(handler, 'GET', '/api/sound/preview/footstep_tile.wav?bogus=1')).status, 400);
   assert.equal((await direct(handler, 'GET', '/api/sound/preview/footstep_tile.wav?params=not-json')).status, 400);

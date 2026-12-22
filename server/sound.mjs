@@ -6,7 +6,7 @@ import {
 } from '../lib/sound-library.mjs';
 import { cueRecipeList, cueRecipeCues, soundSchema, soundBuses, soundLimits } from '../lib/sound-cues.mjs';
 import {
-  mixEpisodeSoundtrack, normalizeMixerCues, normalizeSoundMix, normalizeSoundSettings,
+  mixEpisode, mixEpisodeSoundtrack, normalizeMixerCues, normalizeSoundMix, normalizeSoundSettings,
   appendEpisodeCues, isTimelineCueList, deriveSoundCues,
 } from '../lib/sound-mix.mjs';
 
@@ -110,12 +110,40 @@ export function createSound({ get, change } = {}) {
     };
   }
 
+  function previewCuePack(res, url, id) {
+    const pack = cueRecipeList().find(r => r.id === id);
+    if (!pack) throw fail(404, `Unknown sound recipe or cue pack "${id}"`);
+    for (const key of url.searchParams.keys()) if (!['id', 'duration', 'at', 'intensity'].includes(key)) throw fail(400, `Unknown preview option "${key}"`);
+    const num = (name, fallback, min, max) => {
+      const raw = url.searchParams.get(name);
+      if (raw === null) return fallback;
+      const n = Number(raw);
+      if (raw.trim() === '' || !Number.isFinite(n) || n < min || n > max) throw fail(400, `${name} must be ${min}–${max}`);
+      return n;
+    };
+    const duration = num('duration', pack.defaultDuration, 8, soundLimits.durationMax);
+    const at = num('at', 0, 0, soundLimits.atMax);
+    const intensity = num('intensity', 1, 0.5, 1.5);
+    let cues;
+    try { cues = cueRecipeCues(id, { duration, at, intensity }); } catch (error) { throw fail(400, error.message); }
+    let mix;
+    try { mix = mixEpisode({ lines: [{ duration }], soundCues: cues }, { maxSeconds: at + duration }); }
+    catch (error) { throw fail(400, error.message); }
+    sendWav(res, mix.wav, {
+      'Cache-Control': 'public, max-age=3600',
+      'Content-Disposition': `inline; filename="${id}.wav"`,
+      'X-Sound-Recipe': id, 'X-Sound-Kind': 'cue-pack', 'X-Sound-Duration': String(mix.duration),
+      'X-Sound-Cues': String(mix.cues), 'X-Sound-Lufs': String(mix.lufs ?? ''), 'X-Sound-Voice': 'disabled',
+    });
+  }
+
   function previewRoute(res, url) {
     const pathMatch = url.pathname.match(/^\/api\/sound\/preview\/([A-Za-z0-9_]+)\.wav$/);
     let id = pathMatch?.[1] ?? url.searchParams.get('id') ?? undefined;
     if (typeof id !== 'string' || !id) throw fail(400, 'Provide a recipe id');
-    let recipe;
-    try { recipe = getRecipe(id); } catch { throw fail(404, `Unknown sound recipe "${id}"`); }
+    let recipe = null;
+    try { recipe = getRecipe(id); } catch { /* maybe a named cue pack */ }
+    if (!recipe) return previewCuePack(res, url, id);
     const allowed = new Set(['id', 'params', 'seed', ...Object.keys(recipe.parameters ?? {})]);
     for (const key of url.searchParams.keys()) if (!allowed.has(key)) throw fail(400, `Unknown preview option "${key}"`);
     let params = {};
@@ -145,7 +173,7 @@ export function createSound({ get, change } = {}) {
     sendWav(res, rendered.wav, {
       'Cache-Control': 'public, max-age=3600',
       'Content-Disposition': `inline; filename="${id}.wav"`,
-      'X-Sound-Recipe': id, 'X-Sound-Duration': String(rendered.duration), 'X-Sound-Seed': String(rendered.seed),
+      'X-Sound-Recipe': id, 'X-Sound-Kind': 'recipe', 'X-Sound-Duration': String(rendered.duration), 'X-Sound-Seed': String(rendered.seed),
       'X-Sound-Voice': 'disabled',
     });
   }

@@ -7,8 +7,12 @@ follow-up work.
 ## New episode fields (validated by `lib/network.mjs`)
 
 - `soundCues`: independent audio lanes `{id, kind: music|sfx|ambience|voice, label, start, duration, gain,
-  audio?}` (up to 100, bounded times/gain, existing audio validation). They may overlap dialogue and each
-  other. The TV renderer/playout does not mix them yet; `lib/sound-mix.mjs` provides a separate WAV mixer.
+  audio?, recipe?, params?, seed?, loop?, bus?, pan?, fadeIn?, fadeOut?, priority?, region?}` (up to 100,
+  bounded times/gain, existing audio validation). They may overlap dialogue and each other. Lanes without
+  `recipe` map to a representative procedural recipe per kind; library cue sheets `{recipe, at|line, ...}`
+  are also accepted on episode save and canonicalized to timeline lanes. The renderer mixes cues into
+  MP4/AAC and browser preview schedules them; see `docs/sound-integration.md`. Voice and embedded cue
+  `audio` clips are not synthesized/mixed.
 - `transitions`: per-scene `{sceneId, type, duration}` with types cut/fade/fade_from_black/fade_from_white/
   iris/wipe/wipe_left/crossfade/whip/whip_pan; scene IDs must exist and be unique.
 - `lines[].parallel`: optional `{after, at}` overlap anchored to an earlier non-parallel line; parallel
@@ -36,5 +40,7 @@ extensions.
 edits, selection copy/paste/batch/selective restore and Studio TV-extension preservation (4 tests).
 Existing `tests/tv-timeline.test.mjs` (6 tests) remains green after preserving legacy cue/decision output.
 Limits: `lib/bridge.mjs` and the public timeline UI were not updated in this branch; the renderer does not
-yet draw transitions or mix `soundCues`; parallel dialogue is validated/edited but playback/render timing
-for overlapping lines is not implemented yet. These are documented gaps, not claimed complete.
+yet draw transitions; parallel dialogue is validated/edited but playback/render timing for overlapping
+lines is not implemented yet. `soundCues` rendering, API and browser playback were added later in
+`docs/sound-integration.md` (voice and embedded cue audio remain disabled/not mixed). These are documented
+gaps, not claimed complete.

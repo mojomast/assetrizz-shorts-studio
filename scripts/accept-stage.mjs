@@ -124,7 +124,8 @@ try {
     await $('#panel').getByText('Apply to episode').waitFor();
     await click('#close');
   }
-  await $('#search').fill('pier harbor');
+  // "harbor light" disambiguates the captured prop from the starter "Pier festival at dusk" pack.
+  await $('#search').fill('pier harbor light');
   assert.equal(await $('.card').count(),1);
   await click('article [aria-label^="Favorite"]');
   await $('article .gold').waitFor();

@@ -32,8 +32,9 @@ const mix = mixEpisode(scored, { targetLufs: -16, ceilingDb: -1 });
 ## Tests and honest limits
 
 `tests/sound-design.test.mjs` covers catalog/search, cue packs, deterministic WAV output/header/ceiling,
-ducking on/off, distinct recipe audio, invalid cue rejection and cue derivation (4 tests). Current limits:
-the mixer produces WAV and is not yet wired into `server/render.mjs` MP4 muxing, the HTTP sound API or
-browser playback; `episode.soundCues` schema integration into `lib/network.mjs` is pending the editor
-convergence branch. Cue packs are declarative scene templates, not a full DAW; loudness is an RMS-based
-approximation, not certified BS.1770 measurement.
+ducking on/off, distinct recipe audio, invalid cue rejection and cue derivation (4 tests). Integration into
+`server/render.mjs` MP4/AAC muxing, the `/api/sound` HTTP API, browser playback and episode/station schema
+validation is documented in `docs/sound-integration.md`, with tests in `tests/sound-integration.test.mjs`.
+Cue packs are declarative scene templates, not a full DAW; the mixer's `lufs` field is an RMS-based
+approximation, not certified BS.1770 measurement (renders also record FFmpeg `ebur128` measurements).
+Voice synthesis remains disabled; embedded cue `audio` clips are not mixed.
