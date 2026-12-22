@@ -1280,13 +1280,55 @@ export function createCreativeDirector(deps = {}) {
     return fallback;
   }
 
+  function adaptWriterValue(task, value, project) {
+    // lib/conv-writing.mjs returns rich creative objects; adapt them to the
+    // engine's bounded stage schemas without losing the story content.
+    if (!isObject(value) && !Array.isArray(value)) return value;
+    if (Array.isArray(value)) return value;
+    const v = clone(value);
+    if (task === 'concept') {
+      const c = isObject(v.concept) ? v.concept : v;
+      if (isObject(c.setting)) c.setting = `${c.setting.name || c.setting.location || 'Studio'}${c.setting.set ? ` — ${c.setting.set}` : ''}`.slice(0, 120);
+      if (!str(c.setting, 120)) c.setting = 'studio';
+      return c;
+    }
+    if (task === 'visual') {
+      const vis = isObject(v.visual) ? v.visual : v;
+      if (isObject(vis.palette)) {
+        const list = Array.isArray(vis.colors) ? vis.colors : Object.values(vis.palette);
+        vis.palette = list.filter(x => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x)).slice(0, 6);
+      }
+      if (!Array.isArray(vis.palette)) vis.palette = [];
+      const lightText = `${typeof vis.lighting === 'string' ? vis.lighting : ''} ${typeof vis.mood === 'string' ? vis.mood : ''} ${project?.brief?.raw || ''}`;
+      vis.lighting = /night|dark|noir|midnight/i.test(lightText) ? 'night' : /dusk|sunset|evening|twilight/i.test(lightText) ? 'dusk' : 'day';
+      vis.style = typeof vis.style === 'string' && vis.style.trim() ? vis.style : (vis.look || vis.artDirection || 'illustrated');
+      vis.era = typeof vis.era === 'string' ? vis.era : String(vis.era || 'present');
+      vis.mood = typeof vis.mood === 'string' ? vis.mood : (vis.mood?.name || vis.genre || 'warm');
+      vis.notes = Array.isArray(vis.notes) ? vis.notes.join(' ').slice(0, 300) : (typeof vis.notes === 'string' ? vis.notes.slice(0, 300) : '');
+      return vis;
+    }
+    if (task === 'scene.write' && !isObject(v.scene) && Array.isArray(v.lines)) {
+      const scene = { ...v };
+      return { scene };
+    }
+    if (task === 'assistant.reply') {
+      if (typeof v === 'string') return { text: v };
+      if (!v.text && v.reply) v.text = String(v.reply);
+      return v;
+    }
+    return v;
+  }
+
   async function mockComplete({ task, role, input, schema, project, repair, attempt }) {
-    if (typeof deps.mockComplete === 'function') return deps.mockComplete({ task, role, input, schema, project, repair, attempt });
+    if (typeof deps.mockComplete === 'function') {
+      const value = await deps.mockComplete({ task, role, input, schema, project, repair, attempt });
+      return adaptWriterValue(task, value, project);
+    }
     const writing = await WRITING();
     if (typeof writing?.mockCreativeTask === 'function') {
       try {
         const value = await writing.mockCreativeTask(task, input ?? {}, { project, repair, attempt, mock: true, deterministic: true });
-        if (value !== undefined && value !== null) return value;
+        if (value !== undefined && value !== null) return adaptWriterValue(task, value, project);
       } catch (error) {
         if (!/unknown|unsupported|not implemented/i.test(String(error?.message))) console.warn(`[creative] mock task ${task} failed, using built-in fallback: ${error.message}`);
       }
@@ -1365,7 +1407,25 @@ export function createCreativeDirector(deps = {}) {
       case 'outline': return { type: 'object', required: ['scenes'], properties: { scenes: { type: 'array', items: { type: 'object', required: ['id', 'title', 'location', 'summary'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string', enum: STAGE_LOCATIONS }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, summary: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } } } } } } };
       case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['speaker', 'text', 'duration'], properties: { speaker: { type: 'string' }, text: { type: 'string', maxLength: 240 }, duration: { type: 'number', minimum: 1, maximum: 30 } } } } } } } };
       case 'scene.direction': return { type: 'object', properties: { sceneId: { type: 'string' }, lighting: { type: 'string' }, backdropHint: { type: 'string' }, placements: { type: 'array', items: { type: 'object' } }, props: { type: 'array', items: { type: 'object' } }, soundEvents: { type: 'array', items: { type: 'object' } } } };
-      case 'revision.plan': return { type: 'object', required: ['summary', 'operations'], properties: { intent: { type: 'string' }, summary: { type: 'string' }, operations: { type: 'array', items: { type: 'object', required: ['type'], properties: { type: { type: 'string' }, sceneId: { type: 'string' }, characterId: { type: 'string' }, prompt: { type: 'string' }, summary: { type: 'string' } } } } } };
+      case 'revision.plan': return {
+        type: 'object', required: ['summary', 'operations'], properties: {
+          intent: { type: 'string' }, summary: { type: 'string' }, reply: { type: 'string' },
+          action: { type: 'string', enum: ['undo'] },
+          preserve: { type: 'object', properties: { ending: { type: 'boolean' }, scenes: { type: 'array', items: { type: 'string' } }, characters: { type: 'array', items: { type: 'string' } } } },
+          operations: { type: 'array', items: { type: 'object', required: ['op'], properties: {
+            op: { type: 'string', enum: ['scene.replace', 'scene.rewrite', 'scene.remove', 'scene.add', 'scene.move', 'ending.rewrite', 'character.rename', 'character.remove', 'character.add', 'character.update', 'character.replace', 'tone', 'genre', 'audience', 'visual', 'sound', 'timing', 'animation', 'preserve', 'running_joke', 'improve', 'undo'] },
+            sceneId: { type: 'string' }, sceneIndex: { type: 'integer' }, characterId: { type: 'string' },
+            title: { type: 'string' }, description: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' },
+            instruction: { type: 'string' }, lines: { type: 'array', items: { type: 'object' } },
+            name: { type: 'string' }, role: { type: 'string' }, appearance: { type: 'string' }, personality: { type: 'string' },
+            character: { type: 'object' }, tone: { type: 'string' }, genre: { type: 'string' }, audience: { type: 'string' },
+            background: { type: 'string' }, artDirection: { type: 'string' }, era: { type: 'string' }, palette: { type: 'string' },
+            target: { type: 'string' }, action: { type: 'string' }, recipe: { type: 'string' }, gain: { type: 'number' },
+            factor: { type: 'number' }, lineRange: { type: 'object' }, mode: { type: 'string' }, text: { type: 'string' },
+            ending: { type: 'boolean' }, scenes: { type: 'array', items: { type: 'string' } }, characters: { type: 'array', items: { type: 'string' } },
+          } } },
+        },
+      };
       case 'assistant.reply': return { type: 'object', required: ['text'], properties: { text: { type: 'string' } } };
       default: return { type: 'object' };
     }
@@ -1669,9 +1729,9 @@ export function createCreativeDirector(deps = {}) {
         try {
           const restored = validateNetworkEpisode({ ...restoreEpisodeTrack(candidate, latest, track), id: episodeId });
           if (deepEqual(episodeTrackValue(latest, track), episodeTrackValue(restored, track))) candidate = restored;
-          else { candidate = clone(latest); skippedTracks.push('all'); break; }
+          else { candidate = clone(latest); skippedTracks.push(track, 'all'); break; }
           skippedTracks.push(track);
-        } catch { candidate = clone(latest); skippedTracks.push('all'); break; }
+        } catch { candidate = clone(latest); skippedTracks.push(track, 'all'); break; }
       }
       const same = !!latest && deepEqual(latest, candidate);
       const warnings = skippedTracks.length ? [`Locked track(s) preserved: ${skippedTracks.join(', ')}`] : [];
@@ -1774,10 +1834,55 @@ export function createCreativeDirector(deps = {}) {
     }
   }
 
+  async function enrichSceneArt(working) {
+    // Procedural backdrops and scene-appropriate props from lib/conv-art.mjs.
+    // Injected here so every builder (module or fallback) receives the same art.
+    const artMod = await ART();
+    if (!artMod || (typeof artMod.backdropForScene !== 'function' && typeof artMod.suggestSceneProps !== 'function')) return;
+    working.creative = isObject(working.creative) ? working.creative : {};
+    working.creative.sceneDirections = isObject(working.creative.sceneDirections) ? working.creative.sceneDirections : {};
+    const visual = isObject(working.creative.visual) ? working.creative.visual : {};
+    for (const sc of arr(working.creative.screenplay?.scenes)) {
+      if (!sc?.id) continue;
+      const dir = isObject(working.creative.sceneDirections[sc.id]) ? clone(working.creative.sceneDirections[sc.id]) : {};
+      const existingBackdrop = dir.backdrop;
+      const hasVectorBackdrop = isObject(existingBackdrop) && Array.isArray(existingBackdrop.items);
+      if (isObject(existingBackdrop) && !hasVectorBackdrop && !dir.backdropSpec) dir.backdropSpec = clone(existingBackdrop);
+      const artDescription = (isObject(existingBackdrop) && typeof existingBackdrop.description === 'string' && existingBackdrop.description)
+        || (isObject(dir.backdropSpec) && typeof dir.backdropSpec.description === 'string' && dir.backdropSpec.description)
+        || dir.backdropHint || sc.description || sc.summary || sc.title || sc.id;
+      const sceneForArt = {
+        ...sc,
+        title: sc.title || sc.id,
+        location: sc.location || 'studio',
+        lighting: sc.lighting || 'day',
+        description: artDescription,
+      };
+      if (!hasVectorBackdrop && typeof artMod.backdropForScene === 'function') {
+        try {
+          const backdrop = await artMod.backdropForScene(sceneForArt, {
+            visual, seed: hashSeed(`${working.brief?.raw || ''}|${sc.id}`),
+          });
+          if (isObject(backdrop) && Array.isArray(backdrop.items)) dir.backdrop = backdrop;
+          else if (dir.backdrop !== undefined) delete dir.backdrop;
+        } catch { if (dir.backdrop !== undefined && !hasVectorBackdrop) delete dir.backdrop; /* base location renders */ }
+      }
+      const existingProps = Array.isArray(dir.props) ? dir.props : (Array.isArray(sc.props) ? sc.props : []);
+      if (!existingProps.length && typeof artMod.suggestSceneProps === 'function') {
+        try {
+          const props = await artMod.suggestSceneProps(sceneForArt, visual);
+          if (Array.isArray(props) && props.length) dir.props = props;
+        } catch { /* scene builder adds location props */ }
+      }
+      working.creative.sceneDirections[sc.id] = dir;
+    }
+  }
+
   async function buildEpisodeFor(project, ctx) {
     assertActive(ctx);
     const sceneMod = await SCENE();
     let result = null;
+    try { await enrichSceneArt(project); } catch { /* art enrichment is optional */ }
     if (typeof sceneMod?.buildEpisode === 'function') {
       try {
         const built = await sceneMod.buildEpisode(project, {});
@@ -2491,6 +2596,15 @@ export function createCreativeDirector(deps = {}) {
     }
   }
 
+  function completeRevisionNoop(project, job, text, meta = {}) {
+    job.status = 'completed'; job.error = null; job.stage = 'present'; job.updatedAt = now();
+    project.status = 'completed'; project.lastError = null;
+    addMessage(project, { role: 'assistant', text, meta: { kind: 'chat', ...meta } });
+    appendActivity(project, { type: 'message', status: 'assistant', message: text.slice(0, 300), data: meta });
+    project.job = job;
+    persist(project);
+  }
+
   async function runRevisionJob(ctx) {
     const { project, job } = ctx;
     const request = ctx.request || job.request || {};
@@ -2514,42 +2628,85 @@ export function createCreativeDirector(deps = {}) {
     }
 
     const reviseMod = await REVISE();
-    const planInput = { text, request: text, project: { title: project.title, brief: project.brief.structured, protected: project.protected, episodeId: project.episodeId }, summary: latestPlanList(project), ...latestPlanList(project) };
-    let rawPlan;
-    try {
-      const resp = await callCreative(project, ctx, 'revision.plan', 'revision.plan', planInput, { validate: v => { const p = unwrap(v, ['plan']); if (!isObject(p) || (!Array.isArray(p.operations) && !p.intent)) throw new Error('Expected a revision plan with operations'); return true; } });
-      rawPlan = unwrap(resp.value, ['plan']);
-    } catch (error) {
-      if (isAbortError(error) || ctx.cancelRequested) throw error;
-      if (error?.code === 'provider_not_configured' || error?.code === 'provider_unavailable') throw error;
-      // Offline/mock path or a failed model plan: deterministic fallback plan.
-      const fallback = buildBuiltinPlan(text, project);
-      if (isObject(fallback) && arr(fallback.operations).length) {
-        rawPlan = fallback;
-        appendActivity(project, { type: 'progress', stage: 'revision.plan', status: 'fallback', message: `Using deterministic revision planning (${String(error?.message || error).slice(0, 120)})` });
-      } else throw error;
+    const selection = isObject(request.selection) ? request.selection : (isObject(ctx.options?.selection) ? ctx.options.selection : {});
+    const planInput = {
+      text, request: text, selection,
+      project: { title: project.title, brief: project.brief.structured, protected: project.protected, episodeId: project.episodeId },
+      summary: latestPlanList(project), ...latestPlanList(project),
+      instructions: 'Plan targeted edits to the existing episode. Use operations with an "op" field from the revision contract. Keep unaffected scenes, characters and the ending unless the request changes them. Add preserve.ending=true when asked to preserve the original ending.',
+    };
+    let rawPlan = null;
+    let plan = null;
+    let deterministic = null;
+    const deterministicPlan = async (reason) => {
+      if (typeof reviseMod?.planRevisionDeterministic !== 'function') return null;
+      try {
+        deterministic = reviseMod.planRevisionDeterministic(text, clone(project), { selection });
+        if (deterministic?.revision && isObject(deterministic.plan)) {
+          appendActivity(project, { type: 'progress', stage: 'revision.plan', status: 'fallback', message: `Using deterministic revision planning${reason ? ` (${String(reason).slice(0, 120)})` : ''}` });
+          return reviseMod.normalizeRevisionPlan(deterministic.plan, clone(project));
+        }
+        return { noRevision: true, reply: deterministic?.reply || 'I can help revise the episode — tell me what you would like changed.' };
+      } catch { return null; }
+    };
+    const noRevision = async (reply) => {
+      job.stage = 'present'; completeRevisionNoop(project, ctx.job, reply || 'I can help revise the episode — tell me what you would like changed.', { kind: 'chat', revision: false });
+      return;
+    };
+    if (project.provider.kind === 'mock' && typeof reviseMod?.planRevisionDeterministic === 'function') {
+      const det = await deterministicPlan('');
+      if (det?.noRevision) { await noRevision(det.reply); return; }
+      if (det) plan = det;
+    }
+    if (!plan) {
+      try {
+        const resp = await callCreative(project, ctx, 'revision.plan', 'revision.plan', planInput, { validate: v => { const p = unwrap(v, ['plan']); if (!isObject(p) || !Array.isArray(p.operations) || !p.operations.length) throw new Error('Expected a revision plan with non-empty operations'); return true; } });
+        rawPlan = unwrap(resp.value, ['plan']);
+      } catch (error) {
+        if (isAbortError(error) || ctx.cancelRequested) throw error;
+        if (error?.code === 'provider_not_configured' || error?.code === 'provider_unavailable' || error?.code === 'budget_exhausted') throw error;
+        const det = await deterministicPlan(error?.message || String(error));
+        if (det?.noRevision) { await noRevision(det.reply); return; }
+        if (det) plan = det;
+        else rawPlan = buildBuiltinPlan(text, project);
+      }
     }
     job.stage = 'revision.apply'; job.updatedAt = now();
-    let plan;
-    if (typeof reviseMod?.normalizeRevisionPlan === 'function') {
-      try { plan = reviseMod.normalizeRevisionPlan(rawPlan, clone(project)); }
-      catch (error) {
-        // One bounded repair attempt for model plans; deterministic fallback otherwise.
-        let repaired = null;
-        if (project.provider.kind === 'model') {
-          try {
-            const resp = await callCreative(project, ctx, 'revision.plan', 'revision.plan', { ...planInput, repair: String(error.message || error), previous: rawPlan }, { validate: v => { if (!isObject(unwrap(v, ['plan']))) throw new Error('Expected a revision plan object'); return true; } });
-            repaired = unwrap(resp.value, ['plan']);
-          } catch (repairError) { if (isAbortError(repairError)) throw repairError; repaired = null; }
+    if (!plan) {
+      if (typeof reviseMod?.normalizeRevisionPlan === 'function') {
+        try { plan = reviseMod.normalizeRevisionPlan(rawPlan, clone(project)); }
+        catch (error) {
+          // One bounded repair attempt for model plans; deterministic fallback otherwise.
+          let repaired = null;
+          if (project.provider.kind === 'model') {
+            try {
+              const resp = await callCreative(project, ctx, 'revision.plan', 'revision.plan', { ...planInput, repair: String(error.message || error), previous: rawPlan }, { validate: v => { if (!isObject(unwrap(v, ['plan']))) throw new Error('Expected a revision plan object'); return true; } });
+              repaired = unwrap(resp.value, ['plan']);
+            } catch (repairError) { if (isAbortError(repairError)) throw repairError; repaired = null; }
+          }
+          if (repaired) plan = reviseMod.normalizeRevisionPlan(repaired, clone(project));
+          else {
+            const det = await deterministicPlan(error?.message || String(error));
+            if (det?.noRevision) { await noRevision(det.reply); return; }
+            if (det) plan = det;
+            else {
+              const fallback = buildBuiltinPlan(text, project);
+              try { plan = reviseMod.normalizeRevisionPlan(fallback, clone(project)); } catch { throw errorWith(422, 'invalid_revision_plan', `Could not understand that revision: ${String(error.message || error).slice(0, 200)}`); }
+            }
+          }
         }
-        if (repaired) plan = reviseMod.normalizeRevisionPlan(repaired, clone(project));
-        else {
-          const fallback = buildBuiltinPlan(text, project);
-          try { plan = reviseMod.normalizeRevisionPlan(fallback, clone(project)); } catch { throw errorWith(422, 'invalid_revision_plan', `Could not understand that revision: ${String(error.message || error).slice(0, 200)}`); }
-        }
+      } else {
+        plan = normalizeBuiltinPlan(rawPlan, project);
       }
-    } else {
-      plan = normalizeBuiltinPlan(rawPlan, project);
+    }
+    const planOps = arr(plan.operations);
+    if (plan.action === 'undo' || (planOps.length && planOps.every(o => (o?.op || o?.type) === 'undo'))) {
+      if (project.versionIndex <= 0) { await noRevision('There is no earlier version to restore yet.'); return; }
+      const restored = await restoreVersion(project, project.versionIndex - 1);
+      job.status = 'completed'; job.error = null; job.stage = 'present'; job.updatedAt = now();
+      project.status = 'completed'; project.lastError = null; project.job = job;
+      persist(project);
+      return;
     }
 
     const projectForApply = clone(project);
@@ -2563,15 +2720,76 @@ export function createCreativeDirector(deps = {}) {
     }
     if (!isObject(applied) || !isObject(applied.creative)) throw errorWith(500, 'revision_failed', 'The revision planner did not return creative state.');
     const changed = arr(applied.changed); const preserved = arr(applied.preserved);
-    const affectedScenes = new Set(arr(applied.affectedScenes).map(String));
+    let affectedScenes = new Set(arr(applied.affectedScenes).map(String));
     const warnings = [...arr(applied.warnings)];
-    const requiresRebuild = applied.requiresRebuild !== false;
+    let requiresRebuild = applied.requiresRebuild !== false;
     const summary = str(applied.summary, 400) || str(plan.summary, 400) || 'Targeted revision';
 
     const working = clone(project);
     working.creative = normalizeCreative(applied.creative);
     working.episode = clone(latestEpisode);
     const manualEdits = latestEpisode && project.episode && !deepEqual(latestEpisode, project.episode);
+
+    // Write any scenes the planner marked as needing fresh dialogue (replacements,
+    // ending rewrites, tone/improve passes). Unaffected scenes are never rewritten.
+    const sceneList = arr(working.creative.screenplay?.scenes);
+    const originalScenes = new Map(arr(project.creative.screenplay?.scenes).map((s, i) => [s.id, { scene: clone(s), index: i }]));
+    const rewriteIds = new Set(arr(applied.needsWriting).map(String));
+    if (applied.requiresModelRewrite) {
+      const flagged = arr(applied.affectedScenes).map(String).filter(id => sceneList.some(s => s.id === id));
+      for (const id of (flagged.length ? flagged : sceneList.map(s => s.id))) rewriteIds.add(id);
+    }
+    for (const sid of [...rewriteIds]) {
+      const idx = sceneList.findIndex(s => s.id === sid);
+      if (idx < 0) continue;
+      assertActive(ctx);
+      const sc = sceneList[idx];
+      const prev = originalScenes.get(sid);
+      const outlineSc = {
+        id: sc.id, title: sc.title || `Scene ${idx + 1}`,
+        location: STAGE_LOCATIONS.includes(sc.location) ? sc.location : 'studio',
+        lighting: ['day', 'dusk', 'night'].includes(sc.lighting) ? sc.lighting : 'day',
+        cast: arr(sc.cast).length ? arr(sc.cast) : (arr(prev?.scene?.cast).length ? arr(prev.scene.cast) : arr(working.creative.characters).map(c => c.id)),
+        summary: sc.summary || sc.description || '',
+      };
+      const prevDuration = round1(arr(prev?.scene?.lines).reduce((a, l) => a + (Number(l.duration) || 0), 0));
+      const target = clamp(prevDuration || sceneTargets(project.brief.structured.durationSeconds, Math.max(1, sceneList.length))[idx] || 12, 3, 60);
+      const instruction = str(sc.instruction || sc.description || sc.backdropPrompt || plan.summary || text, 600);
+      const promptText = `${instruction}\nOriginal request: ${text}`.slice(0, 1000);
+      const toneOp = planOps.find(o => (o.op || o.type) === 'tone');
+      const input = {
+        brief: project.brief.raw, structured: project.brief.structured, concept: working.creative.concept,
+        characters: working.creative.characters, outline: working.creative.outline,
+        scene: { ...outlineSc, description: sc.description || instruction, instruction, previousLines: arr(prev?.scene?.lines).map(l => ({ speaker: l.speaker, text: l.text, duration: l.duration })), mode: 'revision', preserveEnding: plan.preserve?.ending === true },
+        sceneIndex: idx, sceneCount: sceneList.length, targetSeconds: target, prompt: promptText,
+        tone: toneOp?.tone || working.creative.concept?.tone || project.brief.structured.tone,
+        request: text, revision: { request: text, instruction: promptText, plan },
+      };
+      appendActivity(project, { type: 'progress', stage: 'revision.apply', status: 'running', message: `Rewriting scene ${idx + 1} of ${sceneList.length}: ${sc.title || sc.id}` });
+      persistCtx(project, ctx);
+      let resp = null;
+      try {
+        resp = await callCreative(project, ctx, 'revision.apply', 'scene.write', input, { validate: v => { const r = unwrap(v, ['scene']); const lines = Array.isArray(r?.lines) ? r.lines : (Array.isArray(v?.lines) ? v.lines : null); if (!lines || !lines.length) throw new Error('Rewritten scene needs a non-empty lines array'); return true; } });
+      } catch (error) {
+        if (isAbortError(error) || ctx.cancelRequested) throw error;
+        if (['provider_not_configured', 'provider_unavailable', 'budget_exhausted'].includes(error?.code)) throw error;
+        warnings.push(`Scene ${idx + 1} rewrite used the deterministic fallback: ${String(error?.message || error).slice(0, 140)}`);
+        resp = { value: builtinMockTask('scene.write', input, working) };
+      }
+      const written = normalizeWrittenScene(resp.value, outlineSc, working, target, { sceneIndex: idx, sceneCount: sceneList.length, prompt: promptText, tone: toneOp?.tone || undefined });
+      sc.title = sc.title || written.title;
+      sc.location = STAGE_LOCATIONS.includes(sc.location) ? sc.location : written.location;
+      sc.lighting = sc.lighting || written.lighting;
+      sc.cast = [...new Set([...arr(sc.cast), ...arr(written.cast)])].filter(id => arr(working.creative.characters).some(c => c.id === id));
+      if (!sc.cast.length) sc.cast = written.cast;
+      sc.lines = written.lines;
+      delete sc.needsWriting; delete sc.instruction;
+      affectedScenes.add(sc.id);
+      requiresRebuild = true;
+      persistCtx(project, ctx);
+    }
+    if (sceneList.length) working.creative.screenplay = { ...(working.creative.screenplay || {}), scenes: sceneList };
+    if (rewriteIds.size) requiresRebuild = true;
 
     let episode = null;
     let rebuilt = false;
@@ -2586,7 +2804,7 @@ export function createCreativeDirector(deps = {}) {
         episode = null;
       }
     }
-    if (!episode && !requiresRebuild && !reviseMod?.applyToEpisode && arr(plan.operations).some(o => o?.type === 'animation')) {
+    if (!episode && !requiresRebuild && !reviseMod?.applyToEpisode && arr(plan.operations).some(o => (o?.op || o?.type) === 'animation')) {
       // Built-in animation-only revision: change camera shots without touching dialogue.
       try {
         const shots = ['wide', 'left', 'right', 'auto'];
@@ -2613,7 +2831,7 @@ export function createCreativeDirector(deps = {}) {
     }
     episode = validateNetworkEpisode({ ...episode, id: project.episodeId || episode.id || latestEpisode.id });
     // A deliberate timing change (pacing / shorten / add / remove scene) moves the target duration with the new cut.
-    if (arr(plan.operations).some(o => ['pacing', 'scene.shorten', 'scene.remove', 'scene.add'].includes(o?.type))) {
+    if (arr(plan.operations).some(o => ['pacing', 'timing', 'scene.shorten', 'scene.remove', 'scene.add'].includes(o?.op || o?.type))) {
       const newTotal = round1(episode.lines.reduce((s, l) => s + (Number(l.duration) || 0), 0));
       if (newTotal > 0) working.brief = clone(working.brief || project.brief);
       if (newTotal > 0) {
@@ -2826,13 +3044,17 @@ export function createCreativeDirector(deps = {}) {
     if (typeof resMod?.saveReusable === 'function') {
       try {
         const result = await resMod.saveReusable({
-          kind, library: deps.library, scopes: ['edit'], project: clone(project),
+          kind, library: deps.library, scopes: ['edit'], project: clone(project), publish: false,
           character: kind === 'character' ? (characters.find(c => c.id === id || c.name.toLowerCase() === id.toLowerCase()) || characters[0]) : undefined,
           characters: kind === 'character' ? characters : undefined,
           scene: kind === 'scene' ? (scenes.find(s => s.id === id) || scenes[0]) : (id ? scenes.find(s => s.id === id) : undefined),
           asset: kind === 'asset' ? (id || 'prop') : undefined,
         });
-        if (isObject(result)) saved = result;
+        if (isObject(result) && result.ok && isObject(result.item)) {
+          saved = { ...result.item, ...(result.reused ? { reused: true } : {}), revision: result.revision ?? result.item.revision ?? null };
+        } else if (isObject(result) && result.error) {
+          appendActivity(project, { type: 'progress', status: 'warning', message: `Library save helper fallback: ${String(result.error).slice(0, 140)}` });
+        }
       } catch (error) {
         if (isAbortError(error)) throw error;
         appendActivity(project, { type: 'progress', status: 'warning', message: `Library save helper fallback: ${String(error.message || error).slice(0, 140)}` });
