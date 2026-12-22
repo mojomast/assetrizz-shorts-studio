@@ -791,7 +791,8 @@ try {
 
   // ---------- 8. Mode switch + checkpoint controls + cancel/resume ----------
   console.log('8. Mode switch, checkpoints, stop/resume');
-  await page.locator('#mode-collaborative').click();
+  if (await $('#compactMode').isVisible()) await $('#compactMode').selectOption('collaborative');
+  else await page.locator('#mode-collaborative').click();
   await page.waitForFunction(() => document.getElementById('mode-collaborative').getAttribute('aria-checked') === 'true');
   assert.match(await text('#modeHelp'), /checkpoint/i);
   await page.waitForFunction(() => /Mode switched to Collaborative/.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
@@ -828,7 +829,8 @@ try {
   await waitText('#previewTitle', /Surprise Me/);
   assert.equal(await $('#checkpointBox').isVisible(), false);
   // Full Control -> new project pauses again; switching to Quick Create auto-continues.
-  await page.locator('#mode-full_control').click();
+  if (await $('#compactMode').isVisible()) await $('#compactMode').selectOption('full_control');
+  else await page.locator('#mode-full_control').click();
   await page.waitForFunction(() => document.getElementById('mode-full_control').getAttribute('aria-checked') === 'true');
   await page.waitForFunction(() => /Mode switched to Full Control/.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
   await $('#newProjectBtn').click();
@@ -838,6 +840,7 @@ try {
   await $('#checkpointBox').waitFor({ state: 'visible', timeout: 10000 });
   await waitStatus('Checkpoint');
   // Keyboard mode switch (roving tabindex radiogroup) to Quick Create.
+  if (await $('#compactMode').isVisible()) await page.setViewportSize({width:1024,height:768});
   await $('#mode-full_control').focus();
   await page.keyboard.press('ArrowLeft'); // -> collaborative
   await page.waitForFunction(() => document.getElementById('mode-collaborative').getAttribute('aria-checked') === 'true');
@@ -845,6 +848,7 @@ try {
   await page.waitForFunction(() => document.getElementById('mode-quick').getAttribute('aria-checked') === 'true');
   await waitStatus('Completed', 15000);
   assert.equal(await $('#checkpointBox').isVisible(), false, 'quick mode auto-approved the pending checkpoint');
+  if (!await $('#activityFeed').isVisible()) await $('#activityDetails summary').click();
   assert.match(await text('#activityDetails'), /Checkpoint concept approved/i);
   check('mode switching (click + keyboard), checkpoint approve/change, cancel+resume, quick auto-continue');
 

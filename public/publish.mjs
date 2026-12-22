@@ -1393,7 +1393,17 @@ async function publish() {
     try { freshProject = await fetchJson(`/api/creative/projects/${enc(state.project.id)}`); } catch { freshProject = state.project; }
   }
   try {
-    const verified = verifyReadback(before, submitted, fresh, plan, posted);
+    // The transaction mints its cut id on the server. Include that exact id in
+    // the expected schedule, without changing other rows or the submitted plan.
+    let expected = plan;
+    if (plan.pinCut && plan.addedRow && index.publishedCutId) {
+      const programming = clone(plan.schedule.programming);
+      const list = plan.addedRow.day === undefined ? 'overrides' : 'slots';
+      const target = programming[list].find(row => row.day === plan.addedRow.day && row.start === plan.addedRow.start && row.episodeId === plan.episodeId);
+      if (target) target.cutId = index.publishedCutId;
+      expected = { ...plan, schedule: { ...plan.schedule, programming } };
+    }
+    const verified = verifyReadback(before, submitted, fresh, expected, posted);
     const schedule = playout.stations.find(s => s.id === plan.station?.id)?.programming;
     const slotVerified = !plan.pinCut || !plan.addedRow || (schedule?.[plan.addedRow.day === undefined ? 'overrides' : 'slots']?.some(row =>
       row.day === plan.addedRow.day && row.start === plan.addedRow.start && row.episodeId === plan.episodeId && row.cutId === index.publishedCutId) &&

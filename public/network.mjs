@@ -658,7 +658,7 @@ function renderOverviewStats() {
   const activeFactory = (state.factory || []).filter(job => job && ACTIVE_FACTORY.has(job.status)).length;
   const activeCreative = activeCreativeProjects().length;
   wrap.innerHTML = [
-    statCard('Enabled', `${enabled} / ${inv.stations.length}`, state.playout ? `${airing} airing a program now` : 'Playout unavailable'),
+    statCard('Enabled stations', `${enabled} / ${inv.stations.length}`, state.playout ? `${airing} airing a program now` : 'Playout unavailable'),
     statCard('Episodes', inv.episodes.length, `${inv.broadcastableCount} broadcastable · ${inv.hasEditorial ? `${inv.editorialCount} with editorial policy` : 'no editorial policies set'}`),
     statCard('In playlists', inv.inPlaylist, inv.playlistMissing ? `${inv.playlistMissing} missing references` : `${inv.playlistRefs} playlist entr${inv.playlistRefs === 1 ? 'y' : 'ies'} · all resolve`),
     statCard('Scheduled', inv.inSchedule, `Weekly slots: ${inv.weeklySlots} · Overrides: ${inv.overrides}`),
