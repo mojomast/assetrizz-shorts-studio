@@ -1250,9 +1250,21 @@ export function createCreativeDirector(deps = {}) {
     const requested = str(project?.provider?.model, 160) || str(settings?.model, 160);
     const model = resolveModel(catalog, requested, settings?.model) || null;
     const configured = !!(model && providerReady(catalog, model) && model.configured !== false);
+    let features = model ? modelFallbackFeatures(model) : {};
+    if (model) {
+      try {
+        const llm = await LLM();
+        if (typeof llm?.modelFeatures === 'function') {
+          const provider = arr(catalog?.providers).find(p => p.id === model.provider) || null;
+          const map = isObject(settings?.modelFeatures) ? settings.modelFeatures : null;
+          const overrides = map ? (map[model.id] || map[model.provider] || null) : null;
+          features = llm.modelFeatures(model, provider, overrides) || features;
+        }
+      } catch { /* keep fallback features */ }
+    }
     return {
       settings, catalog, model, configured, selected: model?.id || requested || null,
-      features: model ? modelFallbackFeatures(model) : {},
+      features,
       message: configured ? '' : `No AI model is configured${requested ? ` for "${requested}"` : ''}. Open Settings to choose a model and add its key, or explicitly choose the built-in demo writer (provider.kind "mock").`,
     };
   }
@@ -1368,15 +1380,27 @@ export function createCreativeDirector(deps = {}) {
   function recordUsage(project, stageId, resp) {
     const usage = isObject(resp?.usage) ? resp.usage : {};
     const row = { inputTokens: Number(usage.inputTokens) || 0, outputTokens: Number(usage.outputTokens) || 0, costUsd: Number(usage.costUsd) || 0 };
+    const requests = Number.isFinite(Number(usage.calls)) && Number(usage.calls) > 0 ? Number(usage.calls) : 1;
+    const unknownCost = usage.costKnown === false;
+    const estimated = usage.estimated === true || unknownCost;
+    const reported = usage.reported === true && !usage.estimated;
     project.usage = normalizeUsage(project.usage);
-    project.usage.calls += 1;
+    project.usage.calls += requests;
     project.usage.inputTokens += row.inputTokens;
     project.usage.outputTokens += row.outputTokens;
     project.usage.costUsd = Math.round((project.usage.costUsd + row.costUsd) * 1e6) / 1e6;
+    if (unknownCost) project.usage.unknownCostCalls += requests;
+    else if (estimated) project.usage.estimatedCalls += requests;
+    else if (reported) project.usage.reportedCalls += requests;
+    project.usage.costKnown = project.usage.unknownCostCalls === 0;
+    if (resp?.repaired) project.usage.repairs += 1;
     project.usage.model = resp?.model || project.usage.model || project.provider.model || null;
-    const bucket = isObject(project.usage.byStage[stageId]) ? project.usage.byStage[stageId] : { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
-    bucket.calls += 1; bucket.inputTokens += row.inputTokens; bucket.outputTokens += row.outputTokens;
+    const bucket = isObject(project.usage.byStage[stageId]) ? project.usage.byStage[stageId] : { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, repairs: 0, unknownCostCalls: 0 };
+    bucket.calls += requests; bucket.inputTokens += row.inputTokens; bucket.outputTokens += row.outputTokens;
     bucket.costUsd = Math.round((bucket.costUsd + row.costUsd) * 1e6) / 1e6;
+    if (unknownCost) bucket.unknownCostCalls = (bucket.unknownCostCalls || 0) + requests;
+    if (resp?.repaired) bucket.repairs = (bucket.repairs || 0) + 1;
+    if (usage.attempts !== undefined) bucket.attempts = (bucket.attempts || 0) + Number(usage.attempts || 0);
     project.usage.byStage[stageId] = bucket;
   }
 
@@ -1452,6 +1476,9 @@ export function createCreativeDirector(deps = {}) {
       });
     } catch (error) {
       if (isAbortError(error) || ctx.cancelRequested || ctx.signal?.aborted) throw cancelled();
+      if (isObject(error?.usage)) {
+        try { recordUsage(project, stageId, { usage: error.usage, model: error.model || error.usage.model || project.provider.model || null, repaired: error.repaired === true }); } catch { /* accounting best effort */ }
+      }
       if (error?.code === 'provider_not_configured') throw errorWith(error.status || 400, 'provider_not_configured', String(error.message || error), { retryable: false });
       if (error?.code === 'provider_unavailable') throw errorWith(error.status || 503, 'provider_unavailable', String(error.message || error), { retryable: false });
       if (error?.code === 'budget_exhausted') throw errorWith(429, 'budget_exhausted', String(error.message || error), { retryable: false });
@@ -2983,7 +3010,7 @@ export function createCreativeDirector(deps = {}) {
         const resp = await provider.complete({
           task: 'assistant.reply', role: 'assistant',
           system: 'You are a warm, concise animation director. Answer questions about the current episode. Never claim that edits were made or that something was saved.',
-          prompt: `Question: ${text}\n\nEpisode summary: ${JSON.stringify(latestPlanList(project))}`, input: { question: text, questionText: text, text },
+          prompt: `Task: assistant.reply.\nQuestion: ${text}\n\nEpisode summary: ${JSON.stringify(latestPlanList(project))}`, input: { question: text, questionText: text, text },
           schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
           validate: v => { const s = typeof v === 'string' ? v : (isObject(v) ? (v.text ?? v.message ?? v.reply) : null); if (typeof s !== 'string' || !s.trim()) throw new Error('Expected reply text'); return true; },
           signal: ctx.signal, maxTokens: 700,
