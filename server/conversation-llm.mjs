@@ -1193,6 +1193,19 @@ export function createConversationProvider(project, deps = {}) {
         projectId: proj.id,
       });
 
+      // Only fixed categories, numeric measurements and sanitized model names
+      // enter a project. Never retain request headers, URLs, model text or errors.
+      const trace = {
+        at: Date.now(), task, attempt, maxAttempts: maxCalls,
+        model: redactSecrets(resolved.id, secrets).slice(0, 140), wire: features.wire,
+        mode: request.body.tools ? 'tools' : request.body.text?.format ? 'schema' : request.body.response_format ? 'JSON' : 'prompt',
+        maxTokens: tokenCap, temperature: request.body.temperature ?? null,
+        inputChars: systemText.length + userText.length, status: 'waiting',
+      };
+      const finishTrace = (status, retry = null) => {
+        Object.assign(trace, {status, elapsedMs: Date.now()-trace.at, retry: attempt < maxCalls ? retry : null});
+      };
+      args.onAttempt?.(trace);
       let res;
       try {
         res = await fetcher(request.url, {
@@ -1202,7 +1215,8 @@ export function createConversationProvider(project, deps = {}) {
           signal,
         });
       } catch (error) {
-        if (isAbort(error, signal)) throw abortError();
+        if (isAbort(error, signal)) { finishTrace('cancelled'); throw abortError(); }
+        finishTrace('network error','retry');
         const networkError = throwWithUsage(
           conversationProviderError(
             "provider_error",
@@ -1217,8 +1231,8 @@ export function createConversationProvider(project, deps = {}) {
         throw networkError;
       }
 
-      if (signal?.aborted) throw abortError();
-
+      if (signal?.aborted) { finishTrace('cancelled'); throw abortError(); }
+      trace.http = Number(res?.status) || null;
       if (!res || !res.ok) {
         const status = Number(res?.status) || 0;
         const detail = redactSecrets((await readErrorDetail(res)).replace(/\s+/g, " ").trim(), secrets).slice(0, 300);
@@ -1234,6 +1248,7 @@ export function createConversationProvider(project, deps = {}) {
           (status === 400 || status === 404 || status === 422) &&
           /(tool|function[_-]?call|tool_choice|tools|response_format|json_schema|unknown field|unsupported)/i.test(detail || message);
 
+        finishTrace(error.toolUnsupported ? 'tools rejected' : 'HTTP error', error.toolUnsupported ? 'use JSON instead' : error.retryable ? 'retry' : null);
         if (error.toolUnsupported && attempt < maxCalls) {
           // The gateway rejected native tools: fall back to prompt JSON on the bounded retry.
           toolMode = false;
@@ -1251,7 +1266,8 @@ export function createConversationProvider(project, deps = {}) {
       try {
         json = await res.json();
       } catch (error) {
-        if (isAbort(error, signal)) throw abortError();
+        if (isAbort(error, signal)) { finishTrace('cancelled'); throw abortError(); }
+        finishTrace('invalid HTTP response','retry');
         const parseFailure = conversationProviderError(
           "provider_error",
           `${providerName} returned a non-JSON response body (HTTP ${res.status || 200}).`,
@@ -1268,6 +1284,7 @@ export function createConversationProvider(project, deps = {}) {
       try {
         parsed = parseProviderResponse(features.wire, json, { providerName, secrets });
       } catch (error) {
+        finishTrace('provider response error',error.retryable ? 'retry' : null);
         if (error?.code === "provider_error" && error.retryable && attempt < maxCalls) {
           hint = "The previous reply failed inside the provider (" + String(error.message).slice(0, 200) + "). Try again.";
           continue;
@@ -1330,6 +1347,17 @@ export function createConversationProvider(project, deps = {}) {
         }
       }
 
+      const stop = json.incomplete_details?.reason ?? parsed.finish;
+      const knownStops = ['length','max_tokens','max_output_tokens','stop','stop_sequence','function_call','tool_calls','tool_use','end_turn','content_filter','completed','incomplete','refusal','pause_turn'];
+      const parseIssue = parsed.parseError || problems.find(p => /not valid JSON/i.test(p));
+      const position = parseIssue?.match(/position\s+(\d+)/i)?.[1];
+      Object.assign(trace, {
+        finish: knownStops.includes(stop) ? stop : stop ? 'other' : 'not reported',
+        inputTokens, outputTokens, estimated: tokenEstimated, outputChars:lastRaw.length,
+        actualFormat: parsed.native ? 'tool arguments' : 'text',
+        ...(parseIssue ? {parseError:/unterminated string/i.test(parseIssue) ? 'Unterminated string' : /unexpected end/i.test(parseIssue) ? 'Unexpected end' : 'Malformed JSON',position:position ? Number(position) : null} : {}),
+      });
+      finishTrace(problems.length ? (parseIssue ? 'invalid JSON' : 'validation failed') : 'accepted', problems.length ? 'repair' : null);
       if (!problems.length) {
         return {
           value,

@@ -1091,8 +1091,10 @@ function errorText(p) {
   if (!msg && p?.status === 'cancelled') return 'Production was stopped. Completed work is kept — resume to continue from the last completed step.';
   return msg || 'The Director stopped before finishing. Retry the failed stage or resume from the last completed step.';
 }
+import { renderDebug, bindDebug } from './model-debug.mjs';
 function renderProgress() {
   const p = state.project;
+  if ($('debugDialog').open) renderDebug(p);
   const stages = Array.isArray(p?.stages) ? p.stages : [];
   const st = p?.status || 'idle';
   const pill = $('projectStatus');
@@ -1847,6 +1849,7 @@ function bindEvents() {
   // Export
   $('renderPreviewBtn').addEventListener('click', () => requestRender('preview'));
   $('renderFinalBtn').addEventListener('click', () => requestRender('export'));
+  bindDebug(() => state.project);
   $('scheduleAddBtn').addEventListener('click', addToSchedule);
   for (const id of ['captionsLink', 'packageLink', 'publishLink', 'advancedEditorLink']) $(id).addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
   window.addEventListener('rz:urlchange', e => {
