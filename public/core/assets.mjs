@@ -31,5 +31,10 @@ export async function loadJson(url) {
 }
 
 export async function loadCatalog() {
-  return loadJson("data/catalog.json");
+  const src = "/api/assets/catalog";
+  if (jsonCache.has(src)) return jsonCache.get(src);
+  const p = fetch(src).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((cat) => cat || loadJson("data/catalog.json"));
+  jsonCache.set(src, p);
+  return p;
 }

@@ -277,6 +277,15 @@ export function bindAuthoring(studio) {
     studio.refresh();
   }
 
+  function avatarFallback(c) {
+    const label = shortLabel(c) || c.id;
+    const letter = (label.replace(/[^a-z0-9]/gi, "")[0] || "?").toUpperCase();
+    const hue = [...String(c.id || "")].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 360, 17);
+    const safe = label.slice(0, 16).replace(/[<>&"']/g, "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 36% 30%)"/><stop offset="1" stop-color="hsl(${(hue + 42) % 360} 34% 15%)"/></linearGradient></defs><rect width="160" height="120" fill="url(#g)"/><circle cx="80" cy="47" r="24" fill="rgba(255,255,255,.14)"/><text x="80" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#f3f7ff">${letter}</text><text x="80" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="rgba(243,247,255,.78)">${safe}</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
   function renderCastBrowser() {
     const grid = $("castGrid");
     if (!grid) return;
@@ -299,10 +308,13 @@ export function bindAuthoring(studio) {
       card.draggable = true;
       card.dataset.charId = c.id;
       const img = document.createElement("img");
-      img.src = "/assets/rizz/assets/characters/" + encodeURIComponent(c.id) + "/thumb.webp";
+      // Local snapshots usually ship rig parts without per-character thumbnails:
+      // draw a deterministic placeholder instead of requesting missing files.
+      const thumb = c.thumb === null ? null : c.thumb ? "/assets/rizz/" + c.thumb : "/assets/rizz/assets/characters/" + encodeURIComponent(c.id) + "/thumb.webp";
+      if (thumb) { img.src = thumb; img.loading = "lazy"; }
+      else img.src = avatarFallback(c);
       img.alt = c.name || c.id;
-      img.loading = "lazy";
-      img.onerror = () => { img.removeAttribute("src"); img.alt = ""; };
+      img.onerror = () => { img.onerror = null; img.loading = "eager"; img.src = avatarFallback(c); };
       const cap = document.createElement("div");
       cap.className = "cap";
       cap.textContent = shortLabel(c);

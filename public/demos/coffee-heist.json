@@ -2,28 +2,28 @@
   "schema": "assetrizz-short/1",
   "id": "demo_coffee",
   "title": "The Last Pastry",
-  "stage": { "aspect": "16:9", "width": 1920, "height": 1080, "fps": 30, "background": "#1a2418", "letterbox": false },
+  "stage": { "aspect": "16:9", "width": 1920, "height": 1080, "fps": 30, "background": "linear:#1d3a33,#0a1411", "letterbox": false },
   "cast": {
     "mara": {
       "kind": "rig",
       "source": "assetrizz-rigs",
       "base": "rigchar_001_average_workwear",
       "label": "Mara",
-      "accessories": { "head_top": "brown_bowler_hat_head_top", "right_hand_prop": "camping_lantern_right_hand_prop" }
+      "accessories": { "head_top": "backwards_cap_head_top", "right_hand_prop": "takeaway_coffee_right_hand_prop" }
     },
     "dex": {
       "kind": "rig",
       "source": "assetrizz-rigs",
       "base": "rigchar_002_athletic_tailored",
       "label": "Dex",
-      "accessories": { "left_hand_prop": "acoustic_guitar_left_hand_prop" }
+      "accessories": { "eyes": "amber_hud_visor_eyes", "left_hand_prop": "retro_brick_phone_left_hand_prop" }
     },
     "jun": {
       "kind": "rig",
       "source": "assetrizz-rigs",
-      "base": "rigchar_004_petite_streetwear",
+      "base": "rigchar_003_plussize_academic",
       "label": "Jun",
-      "accessories": { "head_top": "party_cone_hat_head_top" }
+      "accessories": { "neck_acc": "beaded_wooden_necklace_neck_acc", "back": "canvas_backpack_back" }
     }
   },
   "scenes": [
@@ -31,20 +31,13 @@
       "id": "s_clearing",
       "name": "Forest clearing",
       "background": {
-        "layers": [
-          { "id": "bg_sky", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_sky_sky" }, "parallax": 0.08 },
-          { "id": "bg_far", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_far_far" }, "parallax": 0.3 },
-          { "id": "bg_mid", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_mid_mid" }, "parallax": 0.6 },
-          { "id": "bg_near", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_near_near" }, "parallax": 1.0 }
-        ]
+        "layers": []
       },
       "actors": [
         { "id": "a_mara", "cast": "mara", "x": 420, "y": 1000, "scale": 0.40, "z": 12 },
         { "id": "a_dex", "cast": "dex", "x": 1280, "y": 1000, "scale": 0.42, "z": 11, "flip": true }
       ],
-      "props": [
-        { "id": "p_barrel", "slug": "cozy_cartoon/props/object/barrel_plain", "x": 960, "y": 980, "scale": 0.55, "z": 8 }
-      ],
+      "props": [],
       "transitionIn": { "type": "fade_from_black", "duration": 0.8 },
       "beats": [
         {
@@ -82,10 +75,7 @@
       "id": "s_reveal",
       "name": "The culprit",
       "background": {
-        "layers": [
-          { "id": "bg2_sky", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/parallax/forest_sky_sky" }, "parallax": 0.08 },
-          { "id": "bg2_far", "ref": { "source": "assetrizz-static", "slug": "cozy_cartoon/backgrounds/scene/forest_clearing_wide" }, "parallax": 0.5 }
-        ]
+        "layers": []
       },
       "actors": [
         { "id": "a_mara2", "cast": "mara", "x": 520, "y": 1000, "scale": 0.40, "z": 12 },

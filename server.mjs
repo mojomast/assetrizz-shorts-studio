@@ -604,6 +604,9 @@ async function handle(req, res, viewer = false) {
   }
 
   // assets
+  if (p === "/api/assets/catalog" && method === "GET") {
+    return send(res, 200, await assets.catalogWithAvailability());
+  }
   if (p === "/api/assets/characters" && method === "GET") {
     const q = u.searchParams.get("q") || "";
     const filters = Object.fromEntries(u.searchParams.entries());
@@ -844,7 +847,12 @@ async function handle(req, res, viewer = false) {
 
   // static: lib, plugins, public
   if (method === "GET") {
-    if(p==='/public/core/tv-camera.mjs') return serveFile(res,path.join(PUBLIC,'core/tv-camera.mjs'));
+    // Browser-served /lib modules (bridge/network) import public core helpers
+    // through ../public/core/..., which resolves here from /lib/*.mjs.
+    if (p.startsWith("/public/core/")) {
+      const name = p.slice("/public/core/".length);
+      if (/^[A-Za-z0-9_-]+\.mjs$/.test(name)) return serveFile(res, path.join(PUBLIC, "core", name));
+    }
     if (p.startsWith("/lib/")) {
       const file = path.join(LIB, path.normalize(p.slice(5)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(LIB) && serveFile(res, file)) return;
