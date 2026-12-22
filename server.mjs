@@ -12,6 +12,8 @@ import { makeTagFilter, DEFAULT_TAGS } from "./lib/tag-filter.mjs";
 import { applyOps, applyOp } from "./lib/reducer.mjs";
 import { repairProject, validateProject } from "./lib/schema.mjs";
 import { projectSummary } from "./lib/summary.mjs";
+import { stageSnapshot } from "./lib/stage-context.mjs";
+import { buildTemplate, listTemplates } from "./lib/templates.mjs";
 import { createAssetService } from "./server/assets.mjs";
 import { loadServerPlugins, matchRoute } from "./server/plugins.mjs";
 import { createRoomHub } from "./server/rooms.mjs";
@@ -60,7 +62,7 @@ const PIN_SHA = process.env.ASSETRIZZ_SHA || "";
 
 const FILES = ["SYSTEM.md", "SOUL.md", "MEMORY.md", "USER.md", "NOTES.md"];
 const DEFAULTS = {
-  "SYSTEM.md": "# Director\n\nYou are the director of AssetRizz Shorts Studio. You stage 2D animated shorts on a canvas using tagged blocks. Speak briefly to the user, then drive the stage.\n\nRules:\n- Prefer surgical `<stage_action>` edits so manual work survives.\n- Use `<stage_script mode=\"replace\">` only when asked to write a whole short.\n- Search assets with `<stage_query>` before inventing slugs.\n- Address every entity by stable id.\n- Keep dialogue short, visual, and timed to beats.\n",
+  "SYSTEM.md": "# Director\n\nYou are the director of AssetRizz Shorts Studio. You stage 2D animated shorts on a canvas using tagged blocks. Speak briefly to the user, then drive the stage.\n\nRules:\n- Prefer surgical `<stage_action>` edits so manual work survives.\n- Use `<stage_script mode=\"replace\">` only when asked to write a whole short.\n- Search assets with `<stage_query>` before inventing slugs.\n- Address every entity by stable id.\n- Read the live stage snapshot: cast ids, names, positions, active scene/beat, and the selected object.\n- Keep dialogue short, visual, and timed to beats.\n",
   "SOUL.md": "# Soul\n\nYou are a warm, precise animation director. You care about timing, staging, and readable silhouettes. You never dump raw JSON into chat prose.\n",
   "MEMORY.md": "# Memory\n\n(No memories yet.)\n",
   "USER.md": "# About the user\n\nThe user is directing animated shorts in this playground.\n",
@@ -246,9 +248,11 @@ async function assembleSystem(extra = {}) {
   }
   parts.push(STAGE_PROTOCOL);
   parts.push(registry.compileActionPrompt());
-  if (extra.project) parts.push("## Current project\n" + projectSummary(extra.project, extra.context || {}));
+  const snapshot = extra.project ? (extra.context?.snapshot || stageSnapshot(extra.project, extra.context || {})) : null;
+  if (extra.project) parts.push("## Current project\n" + projectSummary(extra.project, { ...(extra.context || {}), snapshot }));
+  if (snapshot) parts.push("## Live stage snapshot\n```json\n" + JSON.stringify(snapshot, null, 2) + "\n```");
   const sections = parts;
-  await registry.emit("onPromptBuild", sections, extra);
+  await registry.emit("onPromptBuild", sections, { ...extra, snapshot });
   if (s.memoryWrite) sections.push(MEMORY_WRITE_INSTRUCTIONS);
   return { system: sections.join("\n\n"), used, settings: s };
 }
@@ -557,7 +561,7 @@ async function handle(req, res) {
     const sess = await loadSession(m[1]);
     if (!sess) return send(res, 404, { error: "no such session" });
     const project = sess.projectId ? await loadProject(sess.projectId) : null;
-    const a = await assembleSystem({ project });
+    const a = await assembleSystem({ project, context: project ? { snapshot: stageSnapshot(project) } : {} });
     return send(res, 200, { system: a.system, used: a.used, messages: sess.messages.map(({ role, content }) => ({ role, content })), lastPrompt: sess.lastPrompt || null });
   }
   if (p === "/api/prompt/preview" && method === "GET") {
@@ -569,14 +573,14 @@ async function handle(req, res) {
   if (p === "/api/assets/characters" && method === "GET") {
     const q = u.searchParams.get("q") || "";
     const filters = Object.fromEntries(u.searchParams.entries());
-    if (q || filters.group || filters.body_type) return send(res, 200, { results: await assets.searchCharacters(q, filters) });
+    if (q || filters.group || filters.body_type || filters.theme || filters.limit) return send(res, 200, { results: await assets.searchCharacters(q, filters) });
     const cat = await assets.loadCatalog();
     return send(res, 200, { stats: cat.stats, animations: cat.animations, characters: cat.characters, accessories: cat.accessories, clothing: cat.clothing });
   }
   if (p === "/api/assets/sprites" && method === "GET") {
     const q = u.searchParams.get("q") || "";
     const filters = Object.fromEntries(u.searchParams.entries());
-    const results = await assets.searchSprites(q, { ...filters, limit: Number(filters.limit) || 40 });
+    const results = await assets.searchSprites(q, { ...filters, limit: Number(filters.limit) || 60 });
     const man = await assets.loadManifest();
     return send(res, 200, { count: man.length, results });
   }
@@ -596,6 +600,7 @@ async function handle(req, res) {
   }
 
   // projects
+  if (p === "/api/templates" && method === "GET") return send(res, 200, { templates: listTemplates() });
   if (p === "/api/projects" && method === "GET") return send(res, 200, await listProjects());
   if (p === "/api/projects" && method === "POST") {
     const b = await readBody(req);
@@ -604,9 +609,10 @@ async function handle(req, res) {
     if (b.demo && fs.existsSync(path.join(PUBLIC, "demos", b.demo + ".json"))) {
       project = repairProject(JSON.parse(await fsp.readFile(path.join(PUBLIC, "demos", b.demo + ".json"), "utf8"))).project;
     } else if (b.project) project = repairProject(b.project).project;
+    else if (b.template) project = buildTemplate(b.template, { id, title: b.title, aspect: b.aspect });
     else project = repairProject({ title: b.title || "Untitled short", stage: { aspect: b.aspect || "16:9" } }).project;
     project.id = id;
-    await saveProject(id, project, { author: "user", ops: [{ op: "create" }] });
+    await saveProject(id, project, { author: "user", ops: [{ op: "create", template: b.template || null }] });
     return send(res, 200, project);
   }
   if ((m = p.match(/^\/api\/projects\/([A-Za-z0-9_-]+)$/))) {
@@ -716,8 +722,19 @@ async function handle(req, res) {
 
     const projectId = sess.projectId || b.projectId;
     let project = projectId ? await loadProject(projectId) : null;
-    const a = await assembleSystem({ project, context: b.context || {} });
+    const context = { ...(b.context || {}) };
+    if (project && !context.snapshot) context.snapshot = stageSnapshot(project, context);
+    const a = await assembleSystem({ project, context });
     const history = sess.messages.filter((x) => x.role === "user" || x.role === "assistant").map(({ role, content }) => ({ role, content }));
+    if (context.snapshot && history.length) {
+      const last = history[history.length - 1];
+      if (last.role === "user") {
+        history[history.length - 1] = {
+          role: "user",
+          content: last.content + "\n\n[Live stage snapshot]\n" + JSON.stringify(context.snapshot),
+        };
+      }
+    }
     sess.lastPrompt = { at: new Date().toISOString(), model: model.id, system: a.system, used: a.used, messages: history, temperature: model.temp ? temperature : null };
 
     res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", Connection: "keep-alive", "X-Accel-Buffering": "no" });

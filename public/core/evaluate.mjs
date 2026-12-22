@@ -54,6 +54,33 @@ function actorStateAt(project, scene, actor, timeInfo) {
   return { ...actor, x, y: y - hop, scale, flip, clip, hop };
 }
 
+function propStateAt(scene, prop, timeInfo) {
+  let x = prop.x, y = prop.y, scale = prop.scale;
+  let rotation = prop.rotation || 0;
+  let opacity = prop.opacity ?? 1;
+  const { beat, localT, beatIndex } = timeInfo;
+  for (let bi = 0; bi <= beatIndex; bi++) {
+    const b = scene.beats[bi];
+    const t = bi < beatIndex ? b.duration : localT;
+    for (const a of b.actions || []) {
+      if (a.type !== "motion" || a.target !== prop.id) continue;
+      const start = a.start || 0;
+      const dur = a.duration || Math.max(0.001, b.duration - start);
+      if (t < start) continue;
+      const u = ease(a.ease || "easeInOutCubic", clamp((t - start) / dur, 0, 1));
+      const done = bi < beatIndex || t >= start + dur;
+      if (a.to) {
+        x = lerp(x, a.to[0], done ? 1 : u);
+        y = lerp(y, a.to[1], done ? 1 : u);
+      }
+      if (a.scale != null) scale = lerp(scale, a.scale, done ? 1 : u);
+      if (a.rotation != null) rotation = lerp(rotation, a.rotation, done ? 1 : u);
+      if (a.opacity != null) opacity = lerp(opacity, a.opacity, done ? 1 : u);
+    }
+  }
+  return { ...prop, x, y, scale, rotation, opacity };
+}
+
 function cameraAt(project, scene, timeInfo, actors) {
   const stage = project.stage;
   let cam = { x: stage.width / 2, y: stage.height / 2, zoom: 1, rotation: 0 };
@@ -161,7 +188,7 @@ function visemeFor(dialogue, actorId, time) {
 export function evaluate(project, time) {
   const info = locateTime(project, time);
   const actors = (info.scene.actors || []).map((a) => actorStateAt(project, info.scene, a, info));
-  const props = (info.scene.props || []).map((p) => ({ ...p }));
+  const props = (info.scene.props || []).map((p) => propStateAt(info.scene, p, info));
   const camera = cameraAt(project, info.scene, info, actors);
   const dialogues = dialoguesAt(info.scene, info);
   const speaking = new Map(dialogues.map((d) => [d.speaker, d]));
