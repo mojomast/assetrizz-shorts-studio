@@ -730,7 +730,7 @@ function parseProviderResponse(api, json, { providerName, secrets }) {
 
   // Responses wire
   out.usageRaw = json.usage || null;
-  out.finish = json.status ?? null;
+  out.finish = json.incomplete_details?.reason ?? json.status ?? null;
   let text = typeof json.output_text === "string" ? json.output_text : "";
   const items = Array.isArray(json.output) ? json.output : [];
   for (const item of items) {
@@ -1297,7 +1297,11 @@ export function createConversationProvider(project, deps = {}) {
       let value = null;
       let problems = [];
 
-      if (parsed.native) {
+      const staging = task === 'scene.direction';
+      const limited = ['length', 'max_tokens', 'max_output_tokens'].includes(parsed.finish);
+      if (staging && limited) {
+        problems = [`The provider stopped scene staging at its output limit (${parsed.finish}). Retry Stage scenes to resume from the saved scene.`];
+      } else if (parsed.native) {
         if (parsed.parseError) {
           problems = [`Tool arguments were not valid JSON (${parsed.parseError}).`];
         } else {
@@ -1349,7 +1353,11 @@ export function createConversationProvider(project, deps = {}) {
 
       lastProblems = problems;
       if (attempt < maxCalls) {
-        hint = repairHint(problems, lastRaw, toolMode);
+        // Regenerate rather than asking the model to continue/copy a broken
+        // scene. Providers sometimes omit a length finish reason entirely.
+        hint = staging && (limited || parsed.parseError || problems.some(p => p.includes('not valid JSON')))
+          ? 'The previous response was incomplete or invalid. Start over. Return only sceneId, lighting, a short backdropHint and compact placements (actorId, x, y, scale). Omit props, soundEvents, notes and dialogue. Finish the JSON object.'
+          : repairHint(problems, lastRaw, toolMode);
         continue;
       }
     }

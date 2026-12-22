@@ -618,6 +618,26 @@ test("custom endpoint without tools: fenced/prose JSON accepted, invalid output 
   assert.match(validateRepair.body.messages[1].content, /"bad"/);
 });
 
+test('scene direction retries unterminated tool JSON from scratch and rejects length-limited partials', async t => {
+  const scene = {sceneId:'s2', lighting:'night', placements:[{actorId:'a', x:340, y:560}]};
+  const replies = [ccTool('emit_scene_direction', '{"backdropHint":"unfinished-description' + 'x'.repeat(5410)),
+    ccTool('emit_scene_direction',scene), ccTool('emit_scene_direction',{}), ccTool('emit_scene_direction',{})];
+  replies[2].choices[0].finish_reason = replies[3].choices[0].finish_reason = 'length';
+  const server = await startFakeServer((req,res) => sendJson(res,200,replies.shift()));
+  t.after(() => server.close());
+  const provider = makeProvider({project:{id:'cp-stage',provider:{kind:'model',model:'fakecc:fake-model'}},catalog:fakeCatalog(server.url),settings:{}});
+  const request = {task:'scene.direction',role:'scene',input:{scene:{id:'s2'}},schema:{type:'object',properties:{sceneId:{type:'string'}}}};
+  const result = await provider.complete(request);
+  assert.deepEqual(result.value,scene);
+  assert.equal(result.usage.calls,2);
+  const retry = server.requests[1].body.messages[1].content;
+  assert.match(retry,/Start over/);
+  assert.match(retry,/s2/);
+  assert.doesNotMatch(retry,/unfinished-description/);
+  await assert.rejects(provider.complete(request), error => error.code === 'invalid_output' && error.attempts === 2 && /output limit/.test(error.message));
+  assert.equal(server.requests.length,4);
+});
+
 test("malformed model output fails with typed invalid_output after bounded attempts", async (t) => {
   const server = await startFakeServer((req, res) => {
     if (req.body.tools) {
