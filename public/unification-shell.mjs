@@ -737,9 +737,16 @@ function initShell() {
     requestAnimationFrame(() => {
       drawer.classList.add('open');
       try { const w = Math.min(560, Math.max(360, Number(layout.directorWidth) || 420)); drawer.style.width = `min(${w}px, 100vw)`; } catch { /* default CSS width */ }
-      shellContextEls.directorInput?.focus();
     });
     await resolveDirectorProject();
+    // Focus after resolution: when no project exists the composer is disabled and
+    // focus moves to the primary empty-state action (or the close button).
+    requestAnimationFrame(() => {
+      const input = shellContextEls.directorInput;
+      if (input && !input.disabled) { try { input.focus(); } catch { /* optional */ } return; }
+      const fallback = drawer.querySelector('.rz-empty-state .rz-btn-primary, .rz-error-state .rz-btn-primary, #rz-director-close');
+      if (fallback && typeof fallback.focus === 'function') { try { fallback.focus(); } catch { /* optional */ } }
+    });
   }
 
   function closeDirector() {

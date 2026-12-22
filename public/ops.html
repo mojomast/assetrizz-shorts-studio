@@ -20,7 +20,8 @@
   th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; font-size:13px; }
   th { color:var(--muted); font-weight:600; }
   .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .muted { color:var(--muted); }
-  #status { min-height:20px; } #output { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; white-space:pre-wrap; overflow:auto; max-height:300px; }
+  #status { min-height:20px; } #output { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; white-space:pre-wrap; overflow:auto; max-height:300px; max-width:100%; }
+  #content { max-width:100%; overflow-x:auto; } #content table { max-width:100%; } body { overflow-x: hidden; } .bar > * { max-width:100%; }
 </style>
 <link rel="stylesheet" href="/unification.css">
 </head>
