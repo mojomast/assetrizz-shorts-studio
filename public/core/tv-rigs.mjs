@@ -198,7 +198,7 @@ function rawGaze(env,at){
   }
   if(GAZE_KEYWORDS.has(dir.gaze)){
     // 'auto'
-    if(em.signature==='deadpan'&&!speakerActive)return aud;
+    if(em.signature==='deadpan'&&!talking)return aud;
     if(talking){
       if(!others.length)return deskPeer??aud;
       if(progress<.13||progress>.9||/\?\s*$/.test(text??'')===false&&progress<.13)return aud;

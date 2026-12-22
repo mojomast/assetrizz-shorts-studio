@@ -235,7 +235,7 @@ scenario({
         { id: 'ada', name: 'Ada', rig: { base: bases[1] } },
         { id: 'bo', name: 'Bo', rig: { base: bases[5] } },
       ], scenes: [{ id: 'main', name: 'Studio', location: 'studio', placements: [
-        { actorId: 'ada', x: 360, y: 612, scale: 0.92 }, { actorId: 'bo', x: 920, y: 612, scale: 0.92 },
+        { actorId: 'ada', x: 400, y: 612, scale: 0.92 }, { actorId: 'bo', x: 880, y: 612, scale: 0.92 },
       ], props: [] }] },
       lines: [{ duration: 4, text: 'Good to meet you!', actorId: 'ada', speaker: 0, shot: 'wide' }],
     });

@@ -405,7 +405,7 @@ export function alignedStep(distance, total, legLength, { liftRatio = 0.042 } = 
   if (kind === 'start') { swingOffset = A * smooth(q); stanceOffset = -A * q; }
   else if (kind === 'middle') { swingOffset = -A + 2 * A * smooth(q); stanceOffset = A - 2 * A * q; }
   else { swingOffset = -A + A * smooth(q); stanceOffset = A - A * q; }
-  const lift = q <= 0 || q >= 1 ? 0 : liftH * Math.sin(Math.PI * q);
+  const lift = q <= 0 || q >= 1 ? 0 : liftH * Math.pow(Math.sin(Math.PI * q), 0.35);
   if (swingLeft) { out.leftOffset = swingOffset; out.rightOffset = stanceOffset; out.leftLift = lift; if (lift > 0) out.swing = 'left'; }
   else { out.rightOffset = swingOffset; out.leftOffset = stanceOffset; out.rightLift = lift; if (lift > 0) out.swing = 'right'; }
   out.closing = kind === 'closing';
