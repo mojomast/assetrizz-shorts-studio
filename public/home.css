@@ -1,0 +1,593 @@
+/* RizzTV Studio — Home workspace page layout.
+   Shared tokens, components, shell, focus, responsive and reduced-motion rules
+   come from /unification.css. This file only adds Home-specific layout. */
+
+.rz-home-body {
+  margin: 0;
+  background: var(--rz-bg);
+  color: var(--rz-text);
+  font-family: var(--rz-font-sans);
+  font-size: var(--rz-fs-14);
+  line-height: var(--rz-lh-base);
+}
+
+.rz-home.rz-page {
+  padding-top: var(--rz-s6);
+}
+
+.rz-home-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rz-s6);
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ header */
+
+.rz-home-head-text {
+  flex: 1 1 360px;
+}
+
+.rz-home-head-actions {
+  gap: var(--rz-s2) var(--rz-s3);
+}
+
+.rz-home-updated {
+  font-size: var(--rz-fs-12);
+  line-height: var(--rz-lh-tight);
+  white-space: nowrap;
+}
+
+.rz-home-updated[data-errors="true"] {
+  color: var(--rz-warning);
+}
+
+/* ------------------------------------------------------------------ layout */
+
+.rz-home-section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rz-s1);
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.rz-home-section-body {
+  min-width: 0;
+}
+
+.rz-home-section-body > .rz-home-more {
+  margin-top: var(--rz-s3);
+}
+
+.rz-home-loading {
+  padding: var(--rz-s2) 0;
+}
+
+.rz-home-more {
+  margin: 0;
+  color: var(--rz-text-muted);
+  font-size: var(--rz-fs-12);
+  line-height: var(--rz-lh-base);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rz-s4);
+  min-width: 0;
+}
+
+/* Two-column lower band: exports + network activity. Collapses at <=900px. */
+.rz-home-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rz-s4);
+  align-items: start;
+  min-width: 0;
+}
+
+.rz-home-split > .rz-section {
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------- quick start */
+
+.rz-home-quick-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rz-home-quick-grid > a.rz-home-quick-card {
+  justify-content: flex-start;
+  min-width: 0;
+  height: auto;
+}
+
+.rz-home-quick-grid > a.rz-home-quick-card:hover {
+  border-color: var(--rz-accent-border);
+  background: var(--rz-surface);
+}
+
+.rz-home-quick-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.rz-home-quick-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--rz-r2);
+  background: var(--rz-surface-2);
+  color: var(--rz-accent);
+}
+
+.rz-home-quick-icon svg {
+  display: block;
+}
+
+.rz-home-quick-title {
+  min-width: 0;
+  color: var(--rz-text);
+  font-size: var(--rz-fs-16);
+  font-weight: var(--rz-fw-semibold);
+  line-height: var(--rz-lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-quick-desc {
+  display: block;
+  color: var(--rz-text-secondary);
+  font-size: var(--rz-fs-13);
+  font-weight: var(--rz-fw-medium);
+  line-height: var(--rz-lh-base);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-quick-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: var(--rz-s2);
+  color: var(--rz-accent);
+  font-size: var(--rz-fs-13);
+  font-weight: var(--rz-fw-semibold);
+}
+
+.rz-home-quick-grid > a.rz-home-quick-card:hover .rz-home-quick-go {
+  color: var(--rz-accent-hover);
+}
+
+/* -------------------------------------------------------------- titles/meta */
+
+.rz-home a.rz-home-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rz-home a.rz-home-title-link:hover {
+  color: var(--rz-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rz-home-card-head {
+  align-items: flex-start;
+}
+
+.rz-home-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.rz-home-card-heading .rz-eyebrow {
+  color: var(--rz-accent);
+  line-height: var(--rz-lh-tight);
+}
+
+.rz-home-card-title {
+  overflow-wrap: anywhere;
+}
+
+.rz-home-card-head > .rz-chip,
+.rz-home-card-head > .rz-status-pill {
+  flex: none;
+}
+
+.rz-home-card-body {
+  min-width: 0;
+}
+
+.rz-home-hint {
+  color: var(--rz-text-secondary);
+  font-size: var(--rz-fs-13);
+  line-height: var(--rz-lh-base);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-hint-sub {
+  color: var(--rz-text-muted);
+  font-size: var(--rz-fs-12);
+}
+
+.rz-home-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: auto;
+  min-width: 0;
+  font-size: var(--rz-fs-13);
+}
+
+.rz-home-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  font-size: var(--rz-fs-12);
+}
+
+.rz-home-card-actions {
+  flex-wrap: wrap;
+  gap: var(--rz-s2);
+}
+
+/* --------------------------------------------------------------- progress */
+
+.rz-home-progress-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.rz-home-progress-wrap > .rz-home-progress {
+  flex: 1 1 120px;
+  width: auto;
+  min-width: 60px;
+}
+
+.rz-home-progress-label {
+  flex: none;
+  font-size: var(--rz-fs-12);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------- continue cards */
+
+.rz-home-continue-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: stretch;
+}
+
+.rz-home-continue-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.rz-home-continue-card {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------ recent / exports rows */
+
+.rz-home-list-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rz-home-row {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rz-s2) var(--rz-s3);
+  padding: var(--rz-s3) var(--rz-s4);
+}
+
+.rz-home-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.rz-home-row-titleline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.rz-home-row-title {
+  margin: 0;
+  min-width: 0;
+  color: var(--rz-text);
+  font-size: var(--rz-fs-14);
+  font-weight: var(--rz-fw-semibold);
+  line-height: var(--rz-lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-row-actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* ---------------------------------------------------------------- templates */
+
+.rz-home-template-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: stretch;
+}
+
+.rz-home-template-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.rz-home-template-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.rz-home-template-kind {
+  flex: none;
+}
+
+.rz-home-template-premise {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  color: var(--rz-text-secondary);
+  font-size: var(--rz-fs-13);
+  line-height: var(--rz-lh-base);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-beats {
+  color: var(--rz-text-muted);
+  font-size: var(--rz-fs-12);
+  line-height: var(--rz-lh-base);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-template-actions {
+  margin-top: auto;
+  padding-top: var(--rz-s1);
+}
+
+/* ----------------------------------------------------------------- activity */
+
+.rz-home-activity-card {
+  min-width: 0;
+}
+
+.rz-home-card-head-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rz-home-card-meta {
+  font-size: var(--rz-fs-12);
+  white-space: nowrap;
+}
+
+.rz-home-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--rz-s2);
+  min-width: 0;
+}
+
+.rz-home-subhead h4 {
+  margin: 0;
+  color: var(--rz-text);
+  font-size: var(--rz-fs-13);
+  font-weight: var(--rz-fw-semibold);
+  line-height: var(--rz-lh-tight);
+}
+
+.rz-home-jobs-list {
+  margin: 0;
+}
+
+.rz-home-job-row {
+  padding: 10px 0;
+}
+
+.rz-home-job-title {
+  font-size: var(--rz-fs-14);
+}
+
+/* Activity history list: shared .rz-activity-list handles rows, borders and
+   typography; Home only adds the kind dot and keeps metadata on one wrapping line. */
+.rz-activity-list.rz-home-history > li.rz-home-history-item > span.rz-home-activity-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: var(--rz-r1);
+  background: var(--rz-text-muted);
+}
+
+.rz-activity-list.rz-home-history > li.rz-home-history-item > span.rz-home-activity-dot[data-kind="episode"] {
+  background: var(--rz-accent);
+}
+
+.rz-activity-list.rz-home-history > li.rz-home-history-item > span.rz-home-activity-dot[data-kind="station"] {
+  background: var(--rz-info);
+}
+
+.rz-activity-list.rz-home-history > li.rz-home-history-item > span.rz-home-activity-dot[data-kind="branch"] {
+  background: var(--rz-success);
+}
+
+.rz-home-history .rz-home-activity-text {
+  color: var(--rz-text);
+  font-weight: var(--rz-fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.rz-home-history .rz-home-activity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 4px;
+  margin-top: 2px;
+  color: var(--rz-text-muted);
+  font-size: var(--rz-fs-12);
+  line-height: var(--rz-lh-base);
+}
+
+.rz-home-history .rz-home-activity-meta time {
+  display: inline;
+  margin-top: 0;
+  color: inherit;
+}
+
+/* ---------------------------------------------------- states and recovery */
+
+.rz-home-warn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rz-s2) var(--rz-s3);
+  margin: 0 0 var(--rz-s3);
+  padding: var(--rz-s2) var(--rz-s3);
+  border: 1px solid var(--rz-warning-border);
+  border-left: 3px solid var(--rz-warning);
+  border-radius: var(--rz-r3);
+  background: var(--rz-warning-soft);
+  color: var(--rz-text-secondary);
+  font-size: var(--rz-fs-13);
+  line-height: var(--rz-lh-base);
+}
+
+.rz-home-warn > p,
+.rz-home-warn > span {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rz-home-warn .rz-btn {
+  flex: none;
+}
+
+.rz-home-error {
+  min-width: 0;
+}
+
+.rz-home-error-actions {
+  flex-wrap: wrap;
+  gap: var(--rz-s2);
+}
+
+.rz-home-empty-actions {
+  flex-wrap: wrap;
+  gap: var(--rz-s2);
+}
+
+.rz-home-empty-sm {
+  min-height: 0;
+  padding: var(--rz-s4) var(--rz-s3);
+}
+
+/* -------------------------------------------------------------- responsive */
+
+@media (max-width: 1100px) {
+  .rz-home-head {
+    align-items: flex-end;
+  }
+}
+
+@media (max-width: 900px) {
+  .rz-home.rz-page {
+    padding-top: var(--rz-s5);
+  }
+  .rz-home-container {
+    gap: var(--rz-s5);
+  }
+  .rz-home-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rz-home-quick-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  }
+}
+
+/* Shared .rz-grid-3 collapses to one column at <=900px; Home keeps two
+   template columns on tablets until 620px. */
+@media (max-width: 900px) and (min-width: 621px) {
+  .rz-home-template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .rz-home.rz-page {
+    padding-top: var(--rz-s4);
+  }
+  .rz-home-container {
+    gap: var(--rz-s4);
+  }
+  .rz-home-head-actions {
+    justify-content: space-between;
+    width: 100%;
+    margin-left: 0;
+  }
+  .rz-home-quick-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  }
+  .rz-home-row {
+    padding: var(--rz-s3);
+  }
+  .rz-home-row-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+  .rz-home-job-row {
+    padding: 10px 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .rz-home-quick-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rz-home-head-actions .rz-btn {
+    flex: 0 0 auto;
+  }
+}
+
+/* Reduced motion is handled globally for .rz-page descendants in
+   unification.css; Home adds no animation of its own. */
