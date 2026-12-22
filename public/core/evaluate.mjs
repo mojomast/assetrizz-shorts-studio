@@ -1,6 +1,7 @@
-import { ease, lerp, clamp } from "/lib/easing.mjs";
-import { buildVisemeTrack, visemeAt, idleBlinkAt, dialogueDuration } from "/lib/visemes.mjs";
-import { projectDuration } from "/lib/schema.mjs";
+import { ease, lerp, clamp } from "../../lib/easing.mjs";
+import { buildVisemeTrack, visemeAt, idleBlinkAt, dialogueDuration } from "../../lib/visemes.mjs";
+import { projectDuration } from "../../lib/schema.mjs";
+import { sampleMotion } from "../../lib/motions.mjs";
 
 const visemeCache = new Map();
 
@@ -27,6 +28,7 @@ export function locateTime(project, time) {
 function actorStateAt(project, scene, actor, timeInfo) {
   let x = actor.x, y = actor.y, scale = actor.scale, flip = !!actor.flip;
   let clip = "idle";
+  let clipTime, poseDelta;
   let hop = 0;
   const { beat, localT, beatIndex } = timeInfo;
   // Apply completed motions from earlier beats in this scene, then the current beat.
@@ -39,7 +41,19 @@ function actorStateAt(project, scene, actor, timeInfo) {
       const dur = a.duration || Math.max(0.001, b.duration - start);
       if (t < start) continue;
       const u = ease(a.ease || "easeInOutCubic", clamp((t - start) / dur, 0, 1));
-      if (a.clip) clip = a.clip;
+      if (a.clip) {
+        const motion = scene.motions?.find(m => m.id === a.clip);
+        if (motion || a.localClip) {
+          if (bi === beatIndex && t <= start + dur) {
+            clipTime = t - start;
+            clip = motion ? "apose" : a.clip;
+            poseDelta = motion ? sampleMotion(motion, clipTime) : undefined;
+          }
+        } else {
+          clip = a.clip;
+          clipTime = poseDelta = undefined;
+        }
+      }
       if (a.to) {
         const fromX = x, fromY = y;
         x = lerp(fromX, a.to[0], bi < beatIndex || t >= start + dur ? 1 : u);
@@ -51,7 +65,7 @@ function actorStateAt(project, scene, actor, timeInfo) {
       if (a.clip === "walk" && a.to && a.to[0] > actor.x) flip = false;
     }
   }
-  return { ...actor, x, y: y - hop, scale, flip, clip, hop };
+  return { ...actor, x, y: y - hop, scale, flip, clip, clipTime, poseDelta, hop };
 }
 
 function propStateAt(scene, prop, timeInfo) {
@@ -196,7 +210,7 @@ export function evaluate(project, time) {
     const line = speaking.get(actor.id);
     actor.viseme = visemeFor(line, actor.id, time);
     actor.talking = !!line;
-    if (line && actor.clip === "idle") actor.clip = "speaking";
+    if (line && actor.clip === "idle" && actor.clipTime == null) actor.clip = "speaking";
     const expr = (info.beat.actions || []).find((a) => a.type === "expression" && a.target === actor.id && info.localT >= (a.start || 0) && info.localT <= (a.start || 0) + (a.duration || 1));
     if (expr) actor.viseme = expr.viseme;
   }

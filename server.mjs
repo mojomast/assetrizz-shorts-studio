@@ -416,6 +416,7 @@ async function handle(req, res, viewer = false) {
   if (!sameOrigin(req)) return send(res,403,{error:'Cross-origin access denied'});
   if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls)(\/|$)/.test(p)) return tv(req,res,u,viewer);
   if (viewer) {
+    if(method==='GET' && p.startsWith('/assets/rizz/'))return tv(req,res,u,true);
     if (method === 'GET' && viewerFiles.has(p) && serveFile(res,viewerFiles.get(p))) return;
     return send(res,404,{error:'Viewer only'});
   }
@@ -846,10 +847,12 @@ async function handle(req, res, viewer = false) {
 }
 
 await ensureData();
-const tv=createNetwork(DATA,{send,readBody});
+const tv=createNetwork(DATA,{send,readBody,assets,serveFile});
 const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
 viewerFiles.set('/',path.join(PUBLIC,'watch.html'));
 viewerFiles.set('/lib/schedule.mjs',path.join(LIB,'schedule.mjs'));
+for(const module of ['motions','visemes'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
+for(const module of ['rig','assets','tv-rigs'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['core/tv-audio.mjs','core/tv-cues.mjs','core/tv-camera.mjs','guide.mjs','guide.css']) viewerFiles.set('/'+module,path.join(PUBLIC,module));

@@ -160,7 +160,8 @@ export async function renderFrame(ctx, project, time, catalog, opts = {}) {
         await inst.load();
         const info = inst.draw(ctx, {
           x: d.item.x, y: d.item.y, scale: d.item.scale, flip: d.item.flip || cast.flip,
-          clip: d.item.clip, time: time, viseme: d.item.viseme, talking: d.item.talking,
+          clip: d.item.clip, time: d.item.clipTime ?? time, poseDelta: d.item.poseDelta,
+          viseme: d.item.viseme, talking: d.item.talking,
         });
         if (info) anchors[d.item.id] = info;
       }

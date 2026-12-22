@@ -1,0 +1,51 @@
+dialog.casting {
+  width:min(1020px,96vw); max-width:none; max-height:94dvh;
+  padding:20px; overscroll-behavior:contain; box-shadow:0 24px 80px #0009;
+}
+.casting .row { gap:9px; flex-wrap:nowrap }
+.casting .title,.casting .count,.casting small,.casting output { color:var(--muted); font-size:12px }
+.casting :is(.title,.seats button,.base,.results span,small) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.casting .title { margin-left:auto }
+.casting .seats { display:flex; gap:8px }
+.casting .seats button { flex:1; color:var(--side); padding:10px }
+.casting button[aria-pressed=true] {
+  border-color:var(--side,var(--gold));
+  background:color-mix(in srgb,var(--side,var(--gold)) 14%,#10141b);
+}
+.casting .workspace { display:grid; grid-template-columns:1.1fr 1fr; gap:20px }
+.casting :is(.studio,.library) { display:flex; flex-direction:column; gap:10px }
+.casting canvas { margin:0; aspect-ratio:16/9 }
+.casting :is(.count,.grow,.base,.manual,[type=range]) { flex:1 }
+.casting label.row { display:flex; gap:6px; white-space:nowrap }
+.casting input[type=range] { margin:0; padding:0; cursor:pointer }
+.casting input[type=checkbox] { margin:0; flex:none }
+.casting :is(output,.grow span) { font-variant-numeric:tabular-nums; min-width:4ch; text-align:right }
+.casting .notice { color:var(--gold); font-size:12px; overflow-wrap:anywhere; max-height:5em; overflow:auto }
+.casting .notice:empty { display:none }
+.casting .extras { display:flex; flex-wrap:wrap; gap:6px; max-height:104px; overflow:auto }
+.casting .extras button { padding:5px 8px; font:12px/1.4 system-ui; white-space:normal; overflow-wrap:anywhere; text-align:left }
+.casting .extras button:hover { color:#ffaaaa }
+.casting .library { background:#11151c; border:1px solid var(--border); border-radius:10px; padding:12px }
+.casting .results { display:grid; grid-template-columns:repeat(2,1fr); align-content:start; gap:7px; min-height:240px }
+.casting .results button { display:flex; gap:8px; align-items:center; height:55px; padding:5px 8px; text-align:left; font-size:13px }
+.casting .results img { width:38px; height:42px; object-fit:contain; flex:none }
+.casting small { display:block; font-weight:400 }
+.casting form { border-top:1px solid var(--border); padding-top:10px }
+.casting .actions { position:sticky; bottom:-20px; padding:14px 0 20px; margin-bottom:-20px; background:var(--panel); border-top:1px solid var(--border) }
+.casting .actions span { margin-right:auto; color:#ffaaaa; overflow-wrap:anywhere }
+@media(max-width:840px) {
+  dialog.casting { width:min(550px,96vw); padding:12px }
+  .casting .workspace { grid-template-columns:100%; gap:12px }
+  .casting .actions { bottom:-12px; margin-bottom:-12px; padding:10px 0 12px }
+  .casting .seats { position:sticky; top:-12px; padding:10px 0; background:var(--panel); margin-top:6px }
+  .casting .workspace { margin-top:0 }
+}
+@media(max-width:470px) {
+  .casting .library { padding:8px }
+  .casting .library > .row:first-child { flex-wrap:wrap }
+  .casting .library select { flex-basis:40% }
+  .casting .results button { padding:4px; gap:4px }
+  .casting .results img { width:30px }
+  .casting .actions { flex-wrap:wrap; justify-content:flex-end }
+  .casting .actions span:not(:empty) { width:100% }
+}

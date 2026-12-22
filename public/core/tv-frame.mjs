@@ -1,4 +1,5 @@
 import { drawSet, drawCast } from "./tv-art.mjs";
+import { drawRigSeat,ensureCast } from './tv-rigs.mjs';
 import { drawBackdrop } from './tv-sets.mjs';
 import { applyCamera } from './tv-camera.mjs';
 import { drawCues } from './tv-cues.mjs';
@@ -24,6 +25,7 @@ export function shotPlan(episode) {
   let previous = "wide", held = 0, away = 0;
   return lines.map((line, i) => {
     let shot = line.shot;
+    if((!shot||shot==='auto')&&episode.rigs?.some(r=>r?.fullBody))shot='wide';
     if (!shot || shot === "auto") {
       const side = line.speaker ? "right" : "left";
       // Keep a listener's reaction through a short interjection. Re-establish
@@ -187,6 +189,7 @@ function lowerThird(ctx, name, cue, accent, onAccent) {
 }
 
 export function drawFrame(ctx, episode, station, t) {
+  ensureCast(ctx,episode,()=>drawFrame(ctx,episode,station,t));
   const current = cue(episode, Math.max(0, t));
   const speaker = current.line?.speaker ?? 0;
   const accent = /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(station.accent) ? station.accent : "#56efdb";
@@ -201,7 +204,8 @@ export function drawFrame(ctx, episode, station, t) {
   else camera(ctx, episode.kind, current.shot, current.elapsed);
   if(episode.set) drawBackdrop(ctx,episode.set,current.t);
   else drawSet(ctx, episode.kind, current.t);
-  drawCast(ctx, episode.kind, speaker, current.t, episode.cast, current.line, current.progress);
+  drawCast(ctx, episode.kind, speaker, current.t, episode.cast, current.line, current.progress,
+    seat=>drawRigSeat(ctx,episode,seat,current.line,current.progress,current.t));
   ctx.restore();
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";

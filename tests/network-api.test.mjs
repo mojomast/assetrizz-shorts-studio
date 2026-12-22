@@ -38,10 +38,16 @@ test('private agent handoff → viewer branch → winning canon survives a proce
   await request(viewer,'/api/tv',{},403);
   await request(viewer,'/api/audience/control',null,403);
   const n=await bot('tv');
+  const move={id:'salute',name:'Salute',gesture:'celebrate',side:'left',duration:1};
+  await request(viewer,'/api/tv/motion',move,403);
+  const motion=await bot('tv/motion',move);
+  assert.ok(motion.keys.some(k=>k.left_wrist[1]<-300));
   assert.equal(n.episodes.length,35);
   assert.ok(n.stations.filter(s=>current(n,s,Date.now())).length>=3);
   const stationId=n.stations[0].id;
   const episode={...n.episodes[0],id:'agent-pilot',title:'New program',lines:[{text:'Encore!',speaker:1,duration:1,shot:'right',acting:{action:'wave'}}]};
+  episode.motions=[motion];
+  episode.lines[0].clips=['auto',motion.id];
   const batch={revision:n.revision,operations:[{type:'episode.save',episode}]};
   await bot('tv',{...batch,preview:true});
   assert.equal((await admin('tv')).revision,n.revision);
@@ -51,6 +57,8 @@ test('private agent handoff → viewer branch → winning canon survives a proce
   await bot('tv',{...batch,revision:saved.revision},409);
   const revised=(await bot('tv')).episodes.find(e=>e.id===episode.id);
   assert.equal(revised.title,'Local edit');
+  assert.deepEqual(revised.motions,[motion]);
+  assert.deepEqual(revised.lines[0].clips,['auto','salute']);
   revised.lines[0].shot='wide';
   await bot('tv',{revision:local.revision,operations:[{type:'episode.save',episode:revised}]});
   const query=`stationId=${stationId}&episodeId=${episode.id}`;

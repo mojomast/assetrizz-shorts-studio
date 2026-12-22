@@ -16,11 +16,13 @@
 <main hidden>
   <div class="row toolbar">
     <select id="episode" aria-label="Select episode"></select>
+    <button id="castingBtn">AssetRizz cast</button><a id="motionLink" href="/motion.html">Motion editor</a>
     <button id="duplicate">Duplicate</button><button id="new">+ New episode</button>
   </div>
   <section id="monitor">
     <div class="row stationBar"><label for="station" class="tag">Preview</label><select id="station" aria-label="Preview station"></select><button id="manage">Stations &amp; playlists</button></div>
     <canvas width="1280" height="720" aria-label="Episode preview"></canvas>
+    <output id="castStatus" aria-live="polite" hidden></output>
     <div class="row transport">
       <button id="play" class="primary" aria-label="Play preview">▶</button>
       <output id="elapsed">00:00</output><input type="range" id="seek" min="0" step="0.1" value="0" aria-label="Seek preview"><span id="total"></span>

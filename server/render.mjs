@@ -55,15 +55,17 @@ export function subtitles(episode, { start = 0, end = Infinity } = {}) {
   }).join('\n');
 }
 
-async function drawing() {
+import {prepareRenderCast} from './rig-assets.mjs';
+async function drawing(episode) {
   const { createCanvas, Path2D } = await import('@napi-rs/canvas');
   globalThis.Path2D ??= Path2D;
+  await prepareRenderCast(episode);
   const { drawFrame } = await import('../public/core/tv-frame.mjs');
   return { createCanvas, drawFrame };
 }
 
 async function surface(episode, station, { width, height, start, end }) {
-  const { createCanvas, drawFrame } = await drawing();
+  const { createCanvas, drawFrame } = await drawing(episode);
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   if (width > height) return { canvas, draw: t => drawFrame(ctx, episode, station, t) };
@@ -112,7 +114,7 @@ export async function frame(episode, station, t, options) {
 
 export async function storyboard(episode, station, options) {
   const { start, end } = plan(episode, station, options);
-  const { createCanvas, drawFrame } = await drawing();
+  const { createCanvas, drawFrame } = await drawing(episode);
   const shots = selected(episode, start, end);
   const columns = Math.ceil(Math.sqrt(shots.length));
   const sheet = createCanvas(columns * 320, Math.ceil(shots.length / columns) * 180);

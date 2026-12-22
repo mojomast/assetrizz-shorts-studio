@@ -39,61 +39,78 @@ function solveIK(a, restElbow, restEnd, target, branch, projection = 1.0) {
   return [joint, end];
 }
 
-const rigCache = new Map();
-const headCache = new Map();
-const sleeveCache = new Map();
-let sharedKeyboard = null;
-let sharedTypingHand = null;
-let animClips = null;
+const browserIO = {
+  loadJson, loadImage,
+  createCanvas(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  },
+};
+const caches = new WeakMap();
 
-export async function loadRig(charId) {
-  if (!charId) return null;
-  if (rigCache.has(charId)) return rigCache.get(charId);
-  const p = loadJson("assets/characters/" + encodeURIComponent(charId) + "/rig.json");
-  rigCache.set(charId, p);
-  return p;
+// Share pending loads as well as completed assets within one IO environment.
+function cached(map, key, load) {
+  if (!map.has(key)) map.set(key, load());
+  return map.get(key);
 }
 
-async function partImage(charId, rel) {
-  if (!charId || !rel) return null;
-  return loadImage("assets/characters/" + encodeURIComponent(charId) + "/" + rel);
-}
-
-async function headCanvas(charId, rig, variant) {
-  const v = variant || "neutral";
-  const key = charId + "::" + v;
-  if (headCache.has(key)) return headCache.get(key);
-  const baseImg = await partImage(charId, rig.parts.head.path);
-  if (!baseImg) return null;
-  if (v === "neutral" || !rig.head_deltas?.[v]) {
-    headCache.set(key, baseImg);
-    return baseImg;
+function assetsFor(io) {
+  if (!caches.has(io)) {
+    const json = new Map(), images = new Map();
+    // Match the browser loaders' null-on-missing contract for filesystem IO.
+    const reader = (map, method) => (rel) => cached(map, rel, async () => {
+      try { return await io[method](rel) ?? null; } catch { return null; }
+    });
+    caches.set(io, {
+      json: reader(json, "loadJson"), image: reader(images, "loadImage"),
+      createCanvas: (w, h) => io.createCanvas(w, h),
+      heads: new Map(), sleeves: new Map(),
+    });
   }
-  const delta = rig.head_deltas[v];
-  const patch = await partImage(charId, delta.path);
-  if (!patch) { headCache.set(key, baseImg); return baseImg; }
-  const off = document.createElement("canvas");
-  off.width = baseImg.naturalWidth || baseImg.width;
-  off.height = baseImg.naturalHeight || baseImg.height;
+  return caches.get(io);
+}
+
+export async function loadRig(charId, io = browserIO) {
+  if (!charId) return null;
+  return assetsFor(io).json("assets/characters/" + encodeURIComponent(charId) + "/rig.json");
+}
+
+async function partImage(assets, charId, rel) {
+  if (!charId || !rel) return null;
+  return assets.image("assets/characters/" + encodeURIComponent(charId) + "/" + rel);
+}
+
+async function loadHeads(assets, charId, rig) {
+  const base = await partImage(assets, charId, rig.parts.head.path);
+  const heads = new Map([["neutral", base]]);
+  if (!base) return heads;
+  const variants = Object.entries(rig.head_deltas || {}).filter(([name]) => name !== "neutral");
+  const patches = await Promise.all(variants.map(([, delta]) => partImage(assets, charId, delta?.path)));
+  variants.forEach(([name, delta], i) => {
+    if (patches[i] && delta.box) heads.set(name, headCanvas(assets, base, patches[i], delta));
+  });
+  return heads;
+}
+
+function headCanvas(assets, baseImg, patch, delta) {
+  const off = assets.createCanvas(baseImg.naturalWidth || baseImg.width, baseImg.naturalHeight || baseImg.height);
   const octx = off.getContext("2d");
   octx.drawImage(baseImg, 0, 0);
   octx.globalCompositeOperation = "source-atop";
   octx.drawImage(patch, delta.box[0], delta.box[1]);
   octx.globalCompositeOperation = "source-over";
-  headCache.set(key, off);
   return off;
 }
 
-async function trimmedSleeve(charId, rig, side) {
-  const key = charId + "::" + side;
-  if (sleeveCache.has(key)) return sleeveCache.get(key);
+async function trimmedSleeve(assets, charId, rig, side) {
   const rel = rig.arm_deformation?.[side + "_texture"] || ("sleeve-" + side + ".webp");
-  const img = await partImage(charId, rel);
+  const img = await partImage(assets, charId, rel);
   if (!img) return null;
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
-  const tmp = document.createElement("canvas");
-  tmp.width = w; tmp.height = h;
+  const tmp = assets.createCanvas(w, h);
   const tctx = tmp.getContext("2d");
   tctx.drawImage(img, 0, 0);
   const data = tctx.getImageData(0, 0, w, h).data;
@@ -105,12 +122,10 @@ async function trimmedSleeve(charId, rig, side) {
       }
     }
   }
-  const out = document.createElement("canvas");
-  out.width = 110; out.height = 520;
+  const out = assets.createCanvas(110, 520);
   const octx = out.getContext("2d");
   if (x1 >= x0 && y1 >= y0) octx.drawImage(img, x0, y0, x1 - x0 + 1, y1 - y0 + 1, 0, 0, 110, 520);
   else octx.drawImage(img, 0, 0, 110, 520);
-  sleeveCache.set(key, out);
   return out;
 }
 
@@ -222,13 +237,15 @@ function resolveParts(cast) {
 
 function computeAlignedRig(rigs, parts) {
   const torsoRig = rigs.get(parts.body);
-  if (!torsoRig) return null;
-  const headRig = rigs.get(parts.head) || torsoRig;
+  const headRig = rigs.get(parts.head);
+  const body = torsoRig?.parts?.body, head = headRig?.parts?.head;
+  if (!body?.pivot || !body.bounds || !head?.pivot || !head.bounds) return null;
   const tSock = torsoRig.sockets || {};
   const hSock = headRig.sockets || {};
   const J = {};
   const S = { ...tSock };
-  const tNeck = tSock.neck_socket || torsoRig.parts.head.pivot;
+  const tNeck = tSock.neck_socket || torsoRig.parts.head?.pivot;
+  if (!tNeck) return null;
   const hNeck = hSock.neck_socket || headRig.parts.head.pivot;
   const hdx = tNeck[0] - hNeck[0];
   const hdy = tNeck[1] - hNeck[1];
@@ -238,10 +255,12 @@ function computeAlignedRig(rigs, parts) {
   for (const side of ["left", "right"]) {
     const armRig = rigs.get(parts[side + "_sleeve"]) || rigs.get(parts[side + "_upper_arm"]) || torsoRig;
     const aSock = armRig.sockets || {};
-    const tSh = tSock[side + "_shoulder_socket"] || torsoRig.joints[side + "_shoulder"];
-    const aSh = aSock[side + "_shoulder_socket"] || armRig.joints[side + "_shoulder"];
+    const tSh = tSock[side + "_shoulder_socket"] || torsoRig.joints?.[side + "_shoulder"];
+    const aSh = aSock[side + "_shoulder_socket"] || armRig.joints?.[side + "_shoulder"];
+    if (!tSh || !aSh) return null;
     const adx = tSh[0] - aSh[0], ady = tSh[1] - aSh[1];
     for (const jn of [side + "_shoulder", side + "_elbow", side + "_wrist"]) {
+      if (!armRig.joints?.[jn]) return null;
       J[jn] = [armRig.joints[jn][0] + adx, armRig.joints[jn][1] + ady];
     }
     S[side + "_hand_prop"] = [...J[side + "_wrist"]];
@@ -249,15 +268,20 @@ function computeAlignedRig(rigs, parts) {
   for (const side of ["left", "right"]) {
     const legRig = rigs.get(parts[side + "_thigh"]) || torsoRig;
     const lSock = legRig.sockets || {};
-    const tHip = tSock[side + "_hip_socket"] || torsoRig.joints[side + "_hip"];
-    const lHip = lSock[side + "_hip_socket"] || legRig.joints[side + "_hip"];
+    const tHip = tSock[side + "_hip_socket"] || torsoRig.joints?.[side + "_hip"];
+    const lHip = lSock[side + "_hip_socket"] || legRig.joints?.[side + "_hip"];
+    if (!tHip || !lHip) return null;
     const ldx = tHip[0] - lHip[0], ldy = tHip[1] - lHip[1];
     for (const jn of [side + "_hip", side + "_knee", side + "_ankle"]) {
+      if (!legRig.joints?.[jn]) return null;
       J[jn] = [legRig.joints[jn][0] + ldx, legRig.joints[jn][1] + ldy];
     }
   }
-  return { torsoRig, headRig, J, S, headPivot };
+  return { torsoRig, headRig, J, S, headPivot, rigW: torsoRig.canvas?.[0] || 887, rigH: torsoRig.canvas?.[1] || 1774 };
 }
+
+const rest = { left_wrist: [234, 895], right_wrist: [652, 895], left_ankle: [354, 1590], right_ankle: [535, 1590] };
+const endpoints = Object.keys(rest);
 
 function sampleClip(clip, timeSec) {
   if (!clip?.samples?.length) return null;
@@ -271,19 +295,20 @@ function sampleClip(clip, timeSec) {
   const i0 = Math.max(0, Math.min(clip.samples.length - 1, Math.floor(f)));
   const i1 = Math.max(0, Math.min(clip.samples.length - 1, i0 + 1));
   const u = f - i0;
-  const a = clip.samples[i0].state;
-  const b = clip.samples[i1].state;
-  const mix2 = (p, q) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u];
-  return {
-    left_wrist: mix2(a.left_wrist, b.left_wrist),
-    right_wrist: mix2(a.right_wrist, b.right_wrist),
-    left_ankle: mix2(a.left_ankle, b.left_ankle),
-    right_ankle: mix2(a.right_ankle, b.right_ankle),
-    head_angle: a.head_angle + (b.head_angle - a.head_angle) * u,
+  const a = clip.samples[i0]?.state;
+  const b = clip.samples[i1]?.state;
+  if (!a || !b) return null;
+  const sample = {
+    head_angle: mix(a.head_angle ?? 0, b.head_angle ?? 0, u),
     head_variant: u < 0.5 ? a.head_variant : b.head_variant,
     left_projection: a.left_projection ?? 1,
     right_projection: a.right_projection ?? 1,
   };
+  for (const key of endpoints) {
+    const p = a[key] ?? rest[key], q = b[key] ?? rest[key];
+    sample[key] = [mix(p[0], q[0], u), mix(p[1], q[1], u)];
+  }
+  return sample;
 }
 
 function computePose(J, animName, t, clipSample) {
@@ -296,13 +321,12 @@ function computePose(J, animName, t, clipSample) {
     head_angle: 1.2 * s, head_variant: "neutral",
     left_projection: 1, right_projection: 1, right_elbow_override: null,
   };
-  if (clipSample && animName !== "apose" && animName !== "wave") {
+  if (clipSample) {
     // Baked clips are authored on a canonical skeleton; retarget as offsets from rest wrists/ankles.
-    const rest = { left_wrist: [234, 895], right_wrist: [652, 895], left_ankle: [354, 1590], right_ankle: [535, 1590] };
-    v.left_wrist = [lw0[0] + (clipSample.left_wrist[0] - rest.left_wrist[0]), lw0[1] + (clipSample.left_wrist[1] - rest.left_wrist[1])];
-    v.right_wrist = [rw0[0] + (clipSample.right_wrist[0] - rest.right_wrist[0]), rw0[1] + (clipSample.right_wrist[1] - rest.right_wrist[1])];
-    v.left_ankle = [la0[0] + (clipSample.left_ankle[0] - rest.left_ankle[0]), la0[1] + (clipSample.left_ankle[1] - rest.left_ankle[1])];
-    v.right_ankle = [ra0[0] + (clipSample.right_ankle[0] - rest.right_ankle[0]), ra0[1] + (clipSample.right_ankle[1] - rest.right_ankle[1])];
+    for (const key of endpoints) {
+      v[key][0] += clipSample[key][0] - rest[key][0];
+      v[key][1] += clipSample[key][1] - rest[key][1];
+    }
     v.head_angle = clipSample.head_angle;
     v.head_variant = clipSample.head_variant || "neutral";
     v.left_projection = clipSample.left_projection ?? 1;
@@ -342,7 +366,8 @@ function computePose(J, animName, t, clipSample) {
 }
 
 export class RigInstance {
-  constructor(cast, catalog) {
+  constructor(cast, catalog, io = browserIO) {
+    this.io = io;
     this.cast = cast;
     this.catalog = catalog;
     this.parts = resolveParts(cast);
@@ -357,29 +382,33 @@ export class RigInstance {
   }
 
   async _load() {
-    if (!animClips) {
-      animClips = {};
-      await Promise.all(["idle", "speaking", "typing", "walk", "wave"].map(async (n) => {
-        animClips[n] = await loadJson("assets/shared/animations/" + n + ".json");
-      }));
-    }
-    if (!sharedKeyboard) sharedKeyboard = await loadImage("assets/shared/props/keyboard.webp");
-    if (!sharedTypingHand) sharedTypingHand = await loadImage("assets/shared/parts/typing-hand-master.webp");
+    const assets = assetsFor(this.io);
     const ids = new Set(Object.values(this.parts).filter(Boolean));
     const rigs = new Map();
-    await Promise.all([...ids].map(async (id) => rigs.set(id, await loadRig(id))));
+    await Promise.all([...ids].map(async (id) => rigs.set(id, await loadRig(id, this.io))));
+    const aligned = computeAlignedRig(rigs, this.parts);
+    if (!aligned) return null;
+    const clipNames = ["idle", "speaking", "typing", "walk", "wave"];
+    const headId = this.parts.head;
     const slotImgs = {};
-    await Promise.all(SLOTS.map(async (key) => {
+    const loadSlot = async (key) => {
       const cid = this.parts[key];
       const rig = rigs.get(cid);
-      if (!rig) return;
-      if (key === "left_sleeve") slotImgs[key] = await trimmedSleeve(cid, rig, "left");
-      else if (key === "right_sleeve") slotImgs[key] = await trimmedSleeve(cid, rig, "right");
-      else if (key === "head") {
-        slotImgs[key] = await headCanvas(cid, rig, "neutral");
-        ["blink", "talk_a", "talk_e", "talk_ee", "talk_l", "talk_o", "talk_u", "talk_f", "talk_s", "talk_ch", "talk_m", "talk_blink"].forEach((v) => headCanvas(cid, rig, v));
-      } else if (rig.parts[key]) slotImgs[key] = await partImage(cid, rig.parts[key].path);
-    }));
+      if (!rig || key === "head") return;
+      if (key.endsWith("_sleeve")) {
+        const side = key.split("_")[0];
+        slotImgs[key] = await cached(assets.sleeves, cid + "::" + side, () => trimmedSleeve(assets, cid, rig, side));
+      } else if (rig.parts?.[key]) slotImgs[key] = await partImage(assets, cid, rig.parts[key].path);
+    };
+    const [heads, clips, sharedKeyboard, sharedTypingHand] = await Promise.all([
+      cached(assets.heads, headId, () => loadHeads(assets, headId, aligned.headRig)),
+      Promise.all(clipNames.map(async name => [name, await assets.json(`assets/shared/animations/${name}.json`)])),
+      assets.image("assets/shared/props/keyboard.webp"),
+      assets.image("assets/shared/parts/typing-hand-master.webp"),
+      ...SLOTS.map(loadSlot),
+    ]);
+    slotImgs.head = heads.get("neutral");
+    if (!slotImgs.head || !slotImgs.body) return null;
     const accImgs = {};
     const accMeta = new Map((this.catalog?.accessories || []).map((a) => [a.id, a]));
     const accessories = {};
@@ -388,7 +417,7 @@ export class RigInstance {
       if (!id) continue;
       const meta = accMeta.get(id);
       accessories[slot] = { id, x: val.x || 0, y: val.y || 0, scale: val.scale || (slot.includes("hand") ? 0.75 : slot === "eyes" ? 0.72 : 0.95) };
-      if (meta) accImgs[slot] = await loadImage(meta.path);
+      if (meta) accImgs[slot] = await assets.image(meta.path);
     }
     const clImgs = {};
     const clMeta = new Map((this.catalog?.clothing || []).map((c) => [c.id, c]));
@@ -398,9 +427,10 @@ export class RigInstance {
       if (!id) continue;
       clothing[slot] = { id, x: val.x || 0, y: val.y || 0, scale: val.scale || 1 };
       const meta = clMeta.get(id);
-      if (meta) clImgs[slot] = await loadImage(meta.path);
+      if (meta) clImgs[slot] = await assets.image(meta.path);
     }
-    this.resources = { rigs, slotImgs, accImgs, clImgs, accessories, clothing, accMeta, clMeta };
+    this.resources = { rigs, slotImgs, accImgs, clImgs, accessories, clothing, accMeta, clMeta,
+      aligned, heads, animClips: new Map(clips), sharedKeyboard, sharedTypingHand };
     return this.resources;
   }
 
@@ -408,23 +438,43 @@ export class RigInstance {
     return poseInfo;
   }
 
+  // Rest bounds in unflipped, unit-scale coordinates relative to the draw origin.
+  headFrame() {
+    if (!this.resources) return null;
+    const { headRig, headPivot, rigW, rigH } = this.resources.aligned;
+    const { bounds: [x0, y0, x1, y1], pivot } = headRig.parts.head;
+    return {
+      x: (x0 + x1) / 2 + headPivot[0] - pivot[0] - rigW / 2,
+      y: (y0 + y1) / 2 + headPivot[1] - pivot[1] - rigH,
+      height: y1 - y0,
+    };
+  }
+
   draw(ctx, opts) {
     if (!this.resources) return null;
     const { rigs, slotImgs, accImgs, clImgs, accessories, clothing, clMeta } = this.resources;
-    const aligned = computeAlignedRig(rigs, this.parts);
-    if (!aligned) return null;
-    const { torsoRig, headRig, J, S, headPivot } = aligned;
+    const { aligned, heads, animClips, sharedKeyboard, sharedTypingHand } = this.resources;
+    const { torsoRig, headRig, J, S, headPivot, rigH, rigW } = aligned;
     const scale = opts.scale ?? 0.42;
     const flip = !!opts.flip;
     const clip = opts.clip || "idle";
     const time = opts.time || 0;
-    const clipSample = sampleClip(animClips?.[clip], time);
+    const clipSample = sampleClip(opts.clipData ?? animClips.get(clip), time);
     const pose = computePose(J, clip, clip === "apose" ? 0 : (time % 1), clipSample);
     if (opts.viseme && opts.viseme !== "neutral") pose.head_variant = opts.viseme;
     else if (opts.viseme === "neutral" && opts.talking) pose.head_variant = "neutral";
 
-    const rigH = torsoRig.canvas?.[1] || 1774;
-    const rigW = torsoRig.canvas?.[0] || 887;
+    const delta = opts.poseDelta;
+    if (delta) {
+      for (const key of endpoints) {
+        if (!delta[key]) continue;
+        pose[key][0] += delta[key][0];
+        pose[key][1] += delta[key][1];
+      }
+      if (delta.right_wrist?.some(n => n !== 0)) pose.right_elbow_override = null;
+      pose.head_angle += delta.head_angle ?? 0;
+      pose.head_variant = delta.head_variant ?? pose.head_variant;
+    }
     ctx.save();
     ctx.translate(opts.x, opts.y);
     if (flip) ctx.scale(-1, 1);
@@ -468,9 +518,7 @@ export class RigInstance {
 
     if (accessories.neck_acc && accImgs.neck_acc) drawAccessory(ctx, accImgs.neck_acc, accessories.neck_acc, S.neck_acc || headPivot, 0, scale, offsetX);
 
-    const headCid = this.parts.head;
-    const cachedHead = headCache.get(headCid + "::" + pose.head_variant) || slotImgs.head;
-    if (!headCache.has(headCid + "::" + pose.head_variant)) headCanvas(headCid, headRig, pose.head_variant);
+    const cachedHead = heads.get(pose.head_variant) || slotImgs.head;
     drawRigPart(ctx, cachedHead, headRig.parts.head, headPivot, pose.head_angle, scale, offsetX);
 
     for (const sock of ["eyes", "head_top"]) {

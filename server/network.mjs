@@ -8,6 +8,8 @@ import {xmltv,scheduledIds} from '../lib/schedule.mjs';
 import {normalizePresets} from '../lib/presets.mjs';
 import {createAutopilot} from './autopilot.mjs';
 import {createHls} from './hls.mjs';
+import {rigPath} from './rig-assets.mjs';
+import {generateMotion,gestures,stockClips} from '../lib/motions.mjs';
 import {createAudience} from './audience.mjs';
 import {createUniverse} from './universe.mjs';
 import {createVoice} from './voice.mjs';
@@ -26,7 +28,7 @@ try {
   recipes=[...pilots,...staged];
 } catch (error) { console.warn('Optional show pack unavailable:',error.message); }
 // A single Node process owns the network. Never yield between CAS and rename.
-export function createNetwork(dir,{send,readBody}) {
+export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   const file=path.join(dir,'network.json');
   let state=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null;
   function persist(next) {
@@ -87,6 +89,26 @@ export function createNetwork(dir,{send,readBody}) {
       if(!post && req.method!=='GET') return reply({error:'Method not allowed'},405);
       if(post && !req.headers['content-type']?.startsWith('application/json')) return reply({error:'JSON required'},415);
       const body=post?await readBody(req):{};
+      if(!post && (p==='/api/tv/catalog'||(viewer&&p.startsWith('/assets/rizz/')))){
+        if(!viewer)return reply(await assets.loadCatalog());
+        const ids=new Set(get().stations.filter(s=>s.enabled).flatMap(s=>[...s.playlist,...scheduledIds(s)]));
+        const rigs=get().episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).flatMap(e=>e.rigs||[]).filter(Boolean);
+        if(!rigs.length)return denied();
+        const rel=decodeURIComponent(p.slice('/assets/rizz/'.length));
+        let allowed=rigs.some(r=>[r.base,...Object.values(r.parts||{})].some(id=>rel.startsWith(`assets/characters/${id}/`)))||rel.startsWith('assets/shared/');
+        if(!allowed){
+          const catalog=await assets.loadCatalog(),selected={};
+          for(const field of ['clothing','accessories']){
+            const used=new Set(rigs.flatMap(r=>Object.values(r[field]||{}).map(v=>v.id||v)));
+            selected[field]=(catalog[field]||[]).filter(item=>used.has(item.id));
+            if(selected[field].some(item=>item.path===rel))allowed=true;
+          }
+          if(p==='/api/tv/catalog')return reply(selected);
+        }
+        if(!allowed||!rigPath(rel))return denied();
+        try{const hit=await assets.fetchCached(rel);if(serveFile(res,hit.file,'private, max-age=3600'))return;}catch{}
+        return reply({error:'Rig resource unavailable'},404);
+      }
       if(p.startsWith('/api/hls/')) return await hls(req,res,url,body,operator||(!viewer&&scopes.includes('broadcast')));
       if(p.startsWith('/api/audience/')) {
         if(await audience(req,res,url,body,operator||(!viewer&&scopes.includes('moderate'))) || res.writableEnded) return;
@@ -129,7 +151,8 @@ export function createNetwork(dir,{send,readBody}) {
       if(p==='/api/tv' && post) return reply(change(body,scopes,agent?'agent':'operator'));
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);
-      if(p==='/api/tv/commands') return reply({version:1,commands,scopes});
+      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
+      if(post&&p==='/api/tv/motion')return scopes.includes('edit')?reply(generateMotion(body)):denied();
       if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();
         const episode=get().episodes.find(e=>e.id===url.searchParams.get('episodeId'));

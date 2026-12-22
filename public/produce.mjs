@@ -2,6 +2,8 @@ import { drawFrame, shotPlan } from '/core/tv-frame.mjs';
 import { syncAudio } from '/core/tv-audio.mjs';
 import { actingPresets,normalizeActing } from '/lib/acting.mjs';
 import { sets } from '/lib/sets.mjs';
+import { castDialog } from '/casting.mjs';
+import { stockClips } from '/lib/motions.mjs';
 
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
@@ -220,6 +222,20 @@ function lineCard(line, i) {
   Object.assign(intensity,{type:'range',min:0,max:1,step:.05,value:params.intensity});
   intensity.oninput=()=>{params.intensity=+intensity.value;previewAction()};
   choices.append('Intensity ',intensity);acting.append(choices);
+  if(episode.rigs?.some(Boolean)){
+    const clips=node('div');clips.className='row';
+    episode.rigs.forEach((rig,seat)=>{
+      if(!rig)return;
+      const picker=node('select',null,`${seat?'Right':'Left'} clip for ${label}`);
+      options(picker,[...stockClips.map(id=>[id,id]),...(episode.motions||[]).map(m=>[m.id,m.name])],line.clips?.[seat]||'auto');
+      picker.onchange=()=>{
+        line.clips??=['auto','auto'];line.clips[seat]=picker.value;
+        change(episode);seek(starts[i]);
+      };
+      const field=node('label',episode.cast[seat]+' · clip ');field.append(picker);clips.append(field);
+    });
+    acting.append(clips);
+  }
   card.append(row, dialogue,acting);
   return card;
 }
@@ -251,6 +267,9 @@ function selectors() {
 
 function openEpisode(ep, t = 0) {
   episode = ep;
+  $('motionLink').href='/motion.html?episodeId='+encodeURIComponent(ep.id);
+  $('castStatus').hidden=!ep.rigs?.some(Boolean);
+  $('castStatus').textContent=(ep.rigs||[]).map((r,i)=>`${ep.cast[i]}: ${r?.base||'Studio'}`).join(' · ');
   selectors();
   $('title').value = ep.title;
   $('kind').value = ep.kind;
@@ -262,6 +281,17 @@ function openEpisode(ep, t = 0) {
 }
 
 $('episode').onchange = () => openEpisode(lookup(network.episodes, $('episode').value));
+ctx.canvas.addEventListener('rigerror',event=>{
+  $('castStatus').hidden=false;
+  $('castStatus').textContent='Using fallback artwork — '+event.detail.join('; ');
+});
+$('castingBtn').onclick=()=>{
+  pause();
+  castDialog(episode,station,rigs=>{episode.rigs=rigs;change(episode);openEpisode(episode,time)},network.episodes).catch(e=>status(e.message,true));
+};
+$('motionLink').onclick=event=>{
+  if(dirty.size){event.preventDefault();status('Save your changes before opening the motion editor.',true);}
+};
 $('backdrop').onchange=()=>{
   if($('backdrop').value) episode.set=$('backdrop').value;else delete episode.set;
   change(episode);paint();
@@ -278,8 +308,8 @@ for (const key of ['title','kind','left','right']) {
   };
 }
 
-function createEpisode({ title, kind, cast, lines, cues, editorial, set, markers }) {
-  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set, markers });
+function createEpisode({ title, kind, cast, lines, cues, editorial, set, markers, rigs, motions }) {
+  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set, markers, rigs, motions });
   network.episodes.push(ep);
   change(ep);
   openEpisode(ep);
@@ -368,7 +398,8 @@ $('enqueue').onclick = () => {
 try {
   [network, recipes] = await Promise.all([request('/api/tv'), request('/api/recipes')]);
   station = network.stations[0];
-  openEpisode(lookup(network.episodes, station.playlist[0]) || network.episodes[0]);
+  const requested=new URLSearchParams(location.search).get('episodeId');
+  openEpisode(lookup(network.episodes,requested)||lookup(network.episodes, station.playlist[0]) || network.episodes[0]);
   options($('recipe'), recipes.map((r, i) => [i, `${r.kind} · ${r.title}`]), 0);
   $('recipe').onchange();
   main.hidden = false;

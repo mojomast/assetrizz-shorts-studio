@@ -4,12 +4,59 @@ import {studioToEpisode,episodeToStudio} from '../lib/bridge.mjs';
 import {validateProject,projectDuration} from '../lib/schema.mjs';
 import {transact} from '../lib/network.mjs';
 import {shotPlan} from '../public/core/tv-frame.mjs';
+import {evaluate} from '../public/core/evaluate.mjs';
+import {generateMotion,sampleMotion} from '../lib/motions.mjs';
 
 const source = {id:'demo',title:'Guest',kind:'talk',cast:['Jo','Lee'],lines:[
   {speaker:1,text:'Welcome!',duration:2.5,shot:'right',acting:{reaction:'wave',action:'think'}},
   {speaker:0,text:'Hello',duration:4,shot:'auto',camera:{framing:'speaker',motion:'pulse'}}
 ]};
 const options = {sceneId:'scene_tv',actorIds:['actor_left','actor_right'],id:'copy'};
+
+test('mixed seats retain rig wardrobe, flip, scale and motion IDs through repair and seat reversal',()=>{
+  const rig = {base:'rig_a',parts:{head:'rig_b'},flip:true,scale:1.25,
+    accessories:{eyes:{id:'specs',x:3,y:-4,scale:.9}},clothing:{top:'shirt'}};
+  const motion = generateMotion({id:'bow1',name:'Bow',gesture:'bow'});
+  const {project} = episodeToStudio({...source,rigs:[null,rig],motions:[motion],lines:[
+    {...source.lines[0],clips:['typing','bow1']},source.lines[1]
+  ]});
+  assert.equal(project.cast.right.base,rig.base);
+  assert.equal(project.scenes[0].actors[1].flip,true);
+  assert.deepEqual(project.cast.right.accessories,rig.accessories);
+  const {episode} = studioToEpisode(JSON.parse(JSON.stringify(project)),{...options,actorIds:[...options.actorIds].reverse()});
+  assert.deepEqual(episode.rigs,[rig,null]);
+  assert.deepEqual(episode.motions,[motion]);
+  assert.deepEqual(episode.lines[0].clips,['bow1','typing']);
+  assert.equal(episode.lines[0].acting,undefined);
+  assert.equal(episode.lines[1].clips,undefined);
+});
+
+test('Studio samples custom poses and explicit idle on line-local clocks, then restores automatic clips',()=>{
+  const motion = generateMotion({id:'point1',name:'Point',gesture:'point',duration:2,loop:true});
+  const {project} = episodeToStudio({...source,motions:[motion],lines:[
+    source.lines[0],{...source.lines[1],clips:['idle','point1']},source.lines[1]
+  ]});
+  const [speaker,listener] = evaluate(project,5.5).actors;
+  assert.equal(speaker.clip,'idle');
+  assert.equal(listener.clip,'apose');
+  assert.deepEqual(listener.poseDelta,sampleMotion(motion,1));
+  const next = evaluate(project,7).actors;
+  assert.deepEqual(next.map(a=>a.clip),['speaking','idle']);
+  assert.equal(next[1].poseDelta,undefined);
+});
+
+test('Studio rig flip and stock clips map independently of the speaker; invalid assets fall back',()=>{
+  const {project} = episodeToStudio(source);
+  project.cast.left = {base:'rig_a',flip:true,clothing:{top:{id:'jacket',x:-4}},parts:{head:'rig_c'}};
+  project.cast.right = {base:'../invalid'};
+  project.scenes[0].beats[1].actions.push({type:'motion',target:'actor_right',clip:'walk',start:1,duration:2},
+    {type:'motion',target:'actor_left',clip:'unknown',start:1});
+  const {episode,diagnostics} = studioToEpisode(project,options);
+  assert.deepEqual(episode.rigs,[project.cast.left,null]);
+  assert.deepEqual(episode.lines[1].clips,['auto','walk']);
+  assert.ok(diagnostics.some(d=>d.includes('unknown clip')));
+  assert.ok(diagnostics.some(d=>d.includes('invalid asset ID')));
+});
 
 test('TV makes an editable, independent short with timed camera and listener gestures',()=>{
   const {project,diagnostics} = episodeToStudio(source,{shotPlan});

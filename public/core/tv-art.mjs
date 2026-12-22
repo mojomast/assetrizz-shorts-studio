@@ -327,10 +327,11 @@ function performer(c, seat, active, t, kind, name, pose) {
   c.restore(); c.restore()
 }
 
-export function drawCast(c, kind, speaker, t, cast, line, progress=.5) {
+export function drawCast(c, kind, speaker, t, cast, line, progress=.5, drawSeat) {
   c.save()
   const {path,oval,box,grad} = paint(c)
   for(let seat=0; seat<2; seat++) {
+    if(drawSeat?.(seat)) continue;
     const active = speaker===seat
     performer(c,seat,active,t,kind,cast?.[seat],cue(line?.acting,active,progress,t))
   }

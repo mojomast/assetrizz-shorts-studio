@@ -15,7 +15,7 @@ const PAGE_PREFIXES = [
   "gallery/",
 ];
 
-export function createAssetService({ cacheDir, pinSha }) {
+export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZZ_ROOT }) {
   let catalog = null;
   let manifest = null;
   let indexReady = null;
@@ -45,13 +45,20 @@ export function createAssetService({ cacheDir, pinSha }) {
   async function fetchCached(rel) {
     const safe = safeRel(rel);
     if (!safe) throw new Error("bad asset path");
+    if(root){
+      const base=await fsp.realpath(root);
+      const file=await fsp.realpath(path.resolve(base,safe));
+      const relative=path.relative(base,file);
+      if(relative.startsWith('..')||path.isAbsolute(relative)||!(await fsp.stat(file)).isFile())throw new Error('Invalid library path');
+      return {file,rel:safe,cached:true};
+    }
     const dest = cachePath(safe);
     await fsp.mkdir(path.dirname(dest), { recursive: true });
     if (fs.existsSync(dest) && fs.statSync(dest).size > 0) {
       return { file: dest, rel: safe, cached: true };
     }
     const url = upstreamUrl(safe);
-    const res = await fetch(url, { headers: { "User-Agent": "assetrizz-shorts/1.0" } });
+    const res = await fetch(url, { signal:AbortSignal.timeout(20000),headers: { "User-Agent": "assetrizz-shorts/1.0" } });
     if (!res.ok) throw new Error("upstream " + res.status + " for " + safe);
     const buf = Buffer.from(await res.arrayBuffer());
     const tmp = dest + ".tmp-" + crypto.randomBytes(3).toString("hex");
@@ -98,7 +105,7 @@ export function createAssetService({ cacheDir, pinSha }) {
   }
 
   async function searchCharacters(query, filters = {}) {
-    await ensureIndex();
+    await loadCatalog();
     const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     const out = [];
     for (const c of catalog.characters) {

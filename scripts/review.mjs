@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { seed } from '../lib/network.mjs';
 import { drawFrame, shotPlan } from '../public/core/tv-frame.mjs';
+import { prepareRenderCast } from '../server/rig-assets.mjs';
 
 async function inventory(input, id) {
   const source = input ? JSON.parse(readFileSync(input === '-' ? 0 : input, 'utf8'))
@@ -95,7 +96,11 @@ async function main() {
   const { createCanvas, Path2D } = await import('@napi-rs/canvas');
   globalThis.Path2D ??= Path2D;
   mkdirSync(values.out, { recursive: true });
-  const episodes = entries.map(entry => review(entry, values.out, createCanvas));
+  const episodes=[];
+  for(const entry of entries){
+    await prepareRenderCast(entry.show);
+    episodes.push(review(entry,values.out,createCanvas));
+  }
   const findings = episodes.flatMap(e => e.findings);
   const errors = findings.filter(f => f.severity === 'error').length;
   const warnings = findings.length - errors;

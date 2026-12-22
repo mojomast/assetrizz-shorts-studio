@@ -12,10 +12,10 @@ function object(network,kind,id){
 }
 function trackValue(item,key){
   switch(key){
-    case 'cast':return item.cast;
+    case 'cast':return [item.cast,item.rigs];
     case 'dialogue':return item.lines.map(l=>[l.text,l.speaker]);
     case 'camera':return item.lines.map(l=>[l.shot,l.camera]);
-    case 'acting':return item.lines.map(l=>l.acting);
+    case 'acting':return [item.motions,item.lines.map(l=>[l.acting,l.clips])];
     case 'sound':return item.lines.map(l=>l.audio);
     case 'graphics':return item.cues;
     case 'timing':return item.lines.map(l=>l.duration);
