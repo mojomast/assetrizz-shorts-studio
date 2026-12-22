@@ -514,7 +514,6 @@ test('normalizeRevisionPlan: rejects malformed, unbounded or unknown plans', () 
     { operations: [{ op: 'sound', target: 'voice', action: 'add' }] },
     { operations: [{ op: 'sound', target: 'music', action: 'remove', gain: 2 }] },
     { operations: [{ op: 'sound', target: 'music', action: 'add', recipe: 'nope' }] },
-    { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 'Captain Vega', text: 'a'.repeat(241) }] }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 'Nobody', text: 'hi' }] }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: Array.from({ length: REVISION_LIMITS.lines + 1 }, () => ({ speaker: 'Captain Vega', text: 'hi' })) }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 5, text: 'hi' }] }] },
@@ -527,7 +526,6 @@ test('normalizeRevisionPlan: rejects malformed, unbounded or unknown plans', () 
     { operations: [{ op: 'undo' }], action: 'redo' },
     { operations: [{ op: 'scene.rewrite', sceneId: 'scene-1' }] },
     { operations: [{ op: 'ending.rewrite' }] },
-    { operations: [{ op: 'character.rename', characterId: 'char-vex', name: 'x'.repeat(60) }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x' }], preserve: 'ending' },
     { operations: [{ op: 'sound', target: 'bass', action: 'remove' }] },
     { operations: [{ op: 'scene.move', sceneId: 'scene-1', toIndex: 9 }] },
@@ -537,6 +535,14 @@ test('normalizeRevisionPlan: rejects malformed, unbounded or unknown plans', () 
   }
   // Sanity: an empty-but-valid plan works.
   assert.equal(normalizeRevisionPlan({ operations: [{ op: 'undo' }] }, project).operations[0].op, 'undo');
+  const clampedLine = normalizeRevisionPlan({
+    operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 'Captain Vega', text: 'a'.repeat(241) }] }],
+  }, project);
+  assert.equal(clampedLine.operations[0].lines[0].text.length <= REVISION_LIMITS.lineText, true);
+  const clampedName = normalizeRevisionPlan({
+    operations: [{ op: 'character.rename', characterId: 'char-vex', name: 'x'.repeat(60) }],
+  }, project);
+  assert.equal(clampedName.operations[0].name.length <= 48, true);
 });
 
 test('normalizeSelection validates ids and ranges', () => {

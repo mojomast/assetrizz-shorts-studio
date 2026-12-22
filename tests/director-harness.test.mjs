@@ -133,6 +133,73 @@ test('normalizeRevisionPlan accepts a character.replace operation that includes 
   assert.match(plan.operations[0].character.description, /wizard/i);
 });
 
+test('normalizeRevisionPlan clamps character.role longer than 60 characters', () => {
+  const project = {
+    creative: {
+      characters: [
+        { id: 'char-a', name: 'Mara', role: 'barista', description: 'trainee barista' },
+        { id: 'char-b', name: 'Dex', role: 'barista', description: 'deadpan barista' },
+      ],
+      screenplay: { scenes: [{ id: 'scene-1', lines: [{ speaker: 'Mara', text: 'Hi.', duration: 2 }] }] },
+    },
+  };
+  const role = 'wizard barista with a very long ceremonial title that keeps going past the sixty character role limit';
+  assert.ok(role.length > 60);
+  const plan = normalizeRevisionPlan({
+    summary: 'Swap the second character for a wizard and keep the rest of the cafe story intact '.repeat(4),
+    operations: [{
+      op: 'character.replace',
+      characterId: 'char-b',
+      character: { name: 'Wizard McLongname Who Also Exceeds Forty Eight Characters Easily', role, description: 'a dramatic wizard' },
+    }],
+  }, project);
+  assert.ok(plan.summary.length <= 240);
+  assert.ok(plan.operations[0].character.role.length <= 60);
+  assert.ok(plan.operations[0].character.name.length <= 48);
+  assert.match(plan.operations[0].character.role, /^wizard barista/);
+});
+
+test('deterministic fallback handles a compound wizard swap, last-line punch-up, and ending zoom-in', () => {
+  const project = {
+    creative: {
+      characters: [
+        { id: 'char-a', name: 'Mara', role: 'barista', description: 'trainee barista, workwear', rig: { base: 'workwear_barista' } },
+        { id: 'char-b', name: 'Dex', role: 'barista', description: 'deadpan barista, workwear', rig: { base: 'workwear_barista' } },
+      ],
+      screenplay: { scenes: [{ id: 'scene-1', title: 'Cafe', location: 'cafe', lighting: 'day', cast: ['Mara', 'Dex'], lines: [
+        { speaker: 'Mara', text: 'The machine is hissing again.', duration: 3 },
+        { speaker: 'Dex', text: 'Then stop feeding it beans.', duration: 3 },
+        { speaker: 'Mara', text: 'That is the whole business model.', duration: 3 },
+      ] }] },
+    },
+  };
+  const prompt = 'Swap the second character for a wizard, punch up the last line, and make the ending more dramatic with a zoom-in.';
+  const intent = detectRevisionIntent(prompt);
+  assert.ok(intent.intents.some(i => i.type === 'replace_character'), JSON.stringify(intent.intents));
+  assert.ok(intent.intents.some(i => i.type === 'camera_zoom'), JSON.stringify(intent.intents));
+  assert.ok(intent.intents.some(i => i.type === 'rewrite_ending' || i.type === 'improve'), JSON.stringify(intent.intents));
+  const planned = planRevisionDeterministic(prompt, project);
+  assert.equal(planned.revision, true, planned.reply);
+  const swap = planned.plan.operations.find(op => op.op === 'character.replace' && op.characterId === 'char-b');
+  assert.ok(swap, JSON.stringify(planned.plan.operations));
+  assert.match(String(swap.character.role || swap.character.description || ''), /wizard/i);
+  assert.ok(planned.plan.operations.some(op => op.op === 'animation' && /zoom/i.test(op.instruction || '')), JSON.stringify(planned.plan.operations));
+  assert.ok(planned.plan.operations.some(op => op.op === 'ending.rewrite' || op.op === 'improve' || op.op === 'tone'), JSON.stringify(planned.plan.operations));
+  const applied = applyRevisionPlan(project, planned.plan);
+  const dex = applied.creative.characters.find(c => c.id === 'char-b');
+  assert.match(String(dex.role || ''), /wizard/i);
+  assert.match(String(dex.description || dex.appearance || ''), /wizard/i);
+  const catalog = {
+    characters: [
+      { id: 'workwear_barista', name: 'Workwear Barista', group: 'human', tags: ['human', 'workwear', 'barista'] },
+      { id: 'witch_lich_robe', name: 'Witch Lich', group: 'human', tags: ['witch', 'lich', 'sorcerer', 'robe', 'fantasy'] },
+    ],
+    clothing: [], accessories: [],
+  };
+  const [resolved] = resolveCast([{ ...dex, rig: null }], { catalog, seed: 'compound-wizard' });
+  assert.equal(resolved.rig.base, 'witch_lich_robe');
+});
+
 test('character.replace swaps a barista to a wizard and selects a fantasy rig', () => {
   const project = {
     creative: {

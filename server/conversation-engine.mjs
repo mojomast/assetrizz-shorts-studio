@@ -43,7 +43,7 @@ export function promptForDirectorTask(task) {
     outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene.',
     'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Keep spoken lines short and playable. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary.',
     'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620.',
-    'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
+    'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
     'assistant.reply': 'Task: assistant.reply. Answer the user from the current episode context. Do not claim edits that were not applied.',
   };
   return `${byTask[task] || `Task: ${task}.`} ${shared}`;
@@ -1519,7 +1519,7 @@ export function createCreativeDirector(deps = {}) {
       };
       case 'revision.plan': return {
         type: 'object', required: ['summary', 'operations'], properties: {
-          intent: { type: 'string', maxLength: 120 }, summary: { type: 'string' }, reply: { type: 'string' },
+          intent: { type: 'string', maxLength: 120 }, summary: { type: 'string', maxLength: 240 }, reply: { type: 'string', maxLength: 400 },
           action: { type: 'string', enum: ['undo'] },
           preserve: { type: 'object', properties: { ending: { type: 'boolean' }, scenes: { type: 'array', items: { type: 'string' } }, characters: { type: 'array', items: { type: 'string' } } } },
           operations: { type: 'array', items: { type: 'object', required: ['op'], properties: {
@@ -1527,8 +1527,8 @@ export function createCreativeDirector(deps = {}) {
             sceneId: { type: 'string' }, sceneIndex: { type: 'integer' }, characterId: { type: 'string' },
             title: { type: 'string' }, description: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' },
             instruction: { type: 'string' }, lines: { type: 'array', items: { type: 'object' } },
-            name: { type: 'string' }, role: { type: 'string' }, appearance: { type: 'string' }, personality: { type: 'string' },
-            character: { type: 'object' }, tone: { type: 'string' }, genre: { type: 'string' }, audience: { type: 'string' },
+            name: { type: 'string', maxLength: 48 }, role: { type: 'string', maxLength: 60 }, appearance: { type: 'string', maxLength: 300 }, personality: { type: 'string', maxLength: 300 },
+            character: { type: 'object', properties: { name: { type: 'string', maxLength: 48 }, role: { type: 'string', maxLength: 60 }, description: { type: 'string', maxLength: 300 }, appearance: { type: 'string', maxLength: 300 }, personality: { type: 'string', maxLength: 300 } } }, tone: { type: 'string' }, genre: { type: 'string' }, audience: { type: 'string' },
             background: { type: 'string' }, artDirection: { type: 'string' }, era: { type: 'string' }, palette: { type: 'string' },
             target: { type: 'string' }, action: { type: 'string' }, recipe: { type: 'string' }, gain: { type: 'number' },
             factor: { type: 'number' }, lineRange: { type: 'object' }, mode: { type: 'string' }, text: { type: 'string' },
