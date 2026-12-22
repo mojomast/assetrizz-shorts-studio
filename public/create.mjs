@@ -746,6 +746,7 @@ function renderMode() {
     b.tabIndex = on ? 0 : -1;
   }
   $('modeHelp').textContent = MODES[state.mode].help;
+  $('compactMode').value = state.mode;
   for (const mode of MODE_ORDER) $('mode-' + mode).title = MODES[mode].help;
 }
 function renderProjectList() { renderHeader(); }
@@ -1760,6 +1761,8 @@ function bindEvents() {
   bindLayout();
   // Mode selector (radio group with roving tabindex)
   const modeSwitch = $('modeSwitch');
+  for (const mode of MODE_ORDER) $('compactMode').add(new Option(MODES[mode].label, mode));
+  $('compactMode').addEventListener('change', e => setMode(e.target.value));
   modeSwitch.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
   modeSwitch.addEventListener('keydown', e => {
     const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };

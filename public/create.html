@@ -13,6 +13,7 @@
 <body>
 <a class="skipLink" href="#composerInput">Skip to composer</a>
 <div class="app">
+  <div class="workspaceBars">
   <header class="topbar">
     <div class="brand">
       <span class="brandMark" aria-hidden="true">RZ</span>
@@ -26,6 +27,7 @@
       <button type="button" role="radio" aria-checked="false" data-mode="collaborative" id="mode-collaborative" tabindex="-1">Collaborative</button>
       <button type="button" role="radio" aria-checked="false" data-mode="full_control" id="mode-full_control" tabindex="-1">Full Control</button>
     </div>
+    <select id="compactMode" aria-label="Creation mode" aria-describedby="modeHelp"></select>
     <div class="projectBar">
       <label class="srOnly" for="projectPick">Project</label>
       <select id="projectPick" aria-label="Choose project" title="Choose project"></select>
@@ -56,6 +58,7 @@
       <button type="button" id="layoutBtn" class="ghost" aria-expanded="false" aria-controls="layoutPopover">Layout</button>
     </span>
   </nav>
+  </div>
   <div class="layoutPopover" id="layoutPopover" role="dialog" aria-label="Workspace layout" hidden>
     <div class="row">
       <strong>Workspace layout</strong>
@@ -148,6 +151,7 @@
     <!-- Stage: preview, storyboard, timeline, scene + cast -->
     <section class="panel stage" id="stagePanel" aria-label="Production preview, storyboard and timeline">
       <div class="screenWrap" id="previewPlayer">
+        <div class="screenBadges" aria-hidden="true"><span class="badge live" id="previewBadge">PREVIEW</span><span class="badge mockBadge" id="mockBadge" hidden>DEMO WRITER · MOCK</span></div>
         <div class="screen" id="screen">
           <canvas id="previewCanvas" width="1280" height="720" role="img" aria-label="Live animated preview of the current episode"></canvas>
           <img id="frameFallback" alt="Rendered frame of the current episode" hidden>
@@ -156,18 +160,17 @@
             <strong>Your preview stage</strong>
             <span>Send a prompt and the episode is drawn here live, frame by frame.</span>
           </div>
-          <div class="screenBadges" aria-hidden="true"><span class="badge live" id="previewBadge">PREVIEW</span><span class="badge mockBadge" id="mockBadge" hidden>DEMO WRITER · MOCK</span></div>
           <p class="srOnly" id="dialogueLive" aria-live="off"></p>
         </div>
         <div class="transport" role="group" aria-label="Preview playback">
           <button type="button" id="playBtn" class="primary iconBtn" aria-label="Play preview" title="Play" disabled>▶</button>
-          <button type="button" id="prevSceneBtn" aria-label="Previous scene" title="Previous scene" disabled>⏮</button>
-          <button type="button" id="nextSceneBtn" aria-label="Next scene" title="Next scene" disabled>⏭</button>
+          <button type="button" id="prevSceneBtn" aria-label="Previous scene" title="Previous scene" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 2h2v12H2zM14 2 5 8l9 6z"/></svg></button>
+          <button type="button" id="nextSceneBtn" aria-label="Next scene" title="Next scene" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M12 2h2v12h-2zM2 2l9 6-9 6z"/></svg></button>
           <span class="time" id="timeLabel">0:00 / 0:00</span>
           <label class="srOnly" for="scrub">Scrub preview</label>
           <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Scrub preview" disabled>
           <button type="button" id="soundBtn" aria-pressed="false" title="Play non-speech sound cues only. Voice synthesis stays off.">Sound off</button>
-          <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" aria-pressed="false" title="Fullscreen preview">⛶</button>
+          <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" aria-pressed="false" title="Fullscreen preview"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
         </div>
         <div class="previewMeta">
           <span class="statusPill" id="projectStatus" role="status">No project</span>

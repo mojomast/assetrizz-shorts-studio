@@ -111,6 +111,7 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
 .brandText { display: flex; flex-direction: column; min-width: 0; }
 .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); font-weight: 700; }
 .brand h1 { font-size: 21px; letter-spacing: -.4px; font-weight: 800; white-space: nowrap; }
+#compactMode { display: none; }
 .modeSwitch {
   display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px;
   background: var(--bg3); border: 1px solid var(--line2);
@@ -246,7 +247,9 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
 
 /* ---------- Stage column ---------- */
 .stage { padding: var(--rz-s2); display: flex; flex-direction: column; overflow: auto; scrollbar-width: thin; }
-.screenWrap { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--rz-s2); min-width: 0; min-height: 232px; }
+.screenWrap { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--rz-s2); min-width: 0; min-height: 232px; }
+.screenWrap:has(#projectStatus[data-status=completed]) .screenBadges { position: static; }
+.transport svg { display: block; width: 16px; height: 16px; fill: currentColor; }
 .screenWrap .screen:not(:fullscreen) { flex: 1 1 0; min-height: 120px; }
 .screen {
   position: relative; aspect-ratio: 16 / 9; width: 100%; background: #04060b; border-radius: 13px;
@@ -462,6 +465,19 @@ dialog#setupDialog::backdrop { background: rgba(3, 5, 10, .72); backdrop-filter:
 
 /* ---------- Responsive ---------- */
 @media (min-width: 1101px) {
+  /* Keep the same project controls and tab order alongside the workspace tools. */
+  .app:has(#projectStatus[data-status=completed]) .workspaceBars {
+    display: flex;
+    .topbar { flex: none; flex-wrap: nowrap; gap: 8px; padding: 4px 8px; }
+    .topbar .brand, .modeSwitch { display: none; }
+    #compactMode { display: block; color: var(--accent2); }
+    .projectBar { gap: 4px; flex-wrap: nowrap; }
+    .projectBar select { width: clamp(130px, 11vw, 220px); min-width: 0; }
+    .topbar :is(button, select) { font-size: 12px; padding: 5px 6px; }
+    .create-workspace-rail { flex: 1; min-width: 0; padding-inline: 4px 8px; }
+    .create-workspace-link, .railTools button { padding-inline: 4px; }
+    .railTools { flex: none; }
+  }
   body.rz-has-shell .app:has(.workspace) { height: calc(100dvh - var(--rz-shell-h)) !important; min-height: 0 !important; }
   .workspace { grid-template-rows: minmax(0, 1fr); }
 }
@@ -483,6 +499,7 @@ dialog#setupDialog::backdrop { background: rgba(3, 5, 10, .72); backdrop-filter:
 }
 @media (max-width: 900px) {
   .workspace { display: flex; flex-direction: column; gap: 10px; }
+  .stage:has(#projectStatus[data-status=completed]) { order: -1; }
   .stage { flex: none; }
   #chatSplit { display: none; }
   .chat { position: static; width: 100%; }
