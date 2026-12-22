@@ -915,9 +915,15 @@ try {
   await delay(120);
   await shot('04-workspace-1024');
   await noOverflow('mobile workspace', { width: 390, height: 844 });
-  const stacked = await page.evaluate(() => { const c = document.getElementById('chatPanel').getBoundingClientRect(), s = document.getElementById('stagePanel').getBoundingClientRect(), d = document.getElementById('sidePanel').getBoundingClientRect(); return c.bottom <= s.top + 2 && s.bottom <= d.top + 2 && c.width > 300; });
-  assert.equal(stacked, true, 'mobile layout stacks chat -> stage -> side');
   await page.evaluate(() => window.scrollTo(0, 0));
+  const stacked = await page.evaluate(() => {
+    const [stage, chat, side] = ['stagePanel', 'chatPanel', 'sidePanel'].map(id => document.getElementById(id).getBoundingClientRect());
+    const canvas = document.querySelector('#stagePanel canvas').getBoundingClientRect();
+    return [stage, chat, side].every(rect => rect.width > 300 && rect.height > 0) &&
+      stage.bottom <= chat.top + 2 && chat.bottom <= side.top + 2 &&
+      canvas.top >= 0 && canvas.bottom <= innerHeight && canvas.width > 300;
+  });
+  assert.equal(stacked, true, 'completed mobile project shows the canvas in the first viewport, followed by chat and inspector');
   await delay(120);
   await shot('05-mobile-390');
   await noOverflow('desktop again', { width: 1366, height: 768 });
