@@ -6,7 +6,8 @@ Five independent, editable, silent productions set in Lantern Bay around the new
 | --- | --- |
 | `lib/flagships.mjs` | Director DSL (`Show`), cast/wardrobe mapping, productions A–D, station 82 and `flagships(ids)`. Re-exports `interactive` and `resolveInteractive`. |
 | `lib/flagship-branches.mjs` | Production E: decision table, `interactive` manifest, `resolveInteractive(manifest, winners)` and the entry/branch/ending/stinger builders. |
-| `scripts/produce-flagships.mjs` | Offline producer: `--out`, `--render`, `--install`, `--fps`. Writes `operations.json`, `flagships.json`, `interactive-manifest.json`, `library-drafts.json`, SRTs, storyboards, frame PNGs and (with `--render`) MP4s + render manifests. |
+| `lib/flagships-wave2.mjs` | Opt-in Wave 2 profile (`flagships(ids, {profile:'wave2'})`): art-direction looks, camera-director coverage with authored overrides, performance direction cues and Forge vector cake props. Legacy defaults are unchanged. See `docs/flagships-wave2.md`. |
+| `scripts/produce-flagships.mjs` | Offline producer: `--out`, `--render`, `--install`, `--fps`, `--profile legacy|wave2`. Writes `operations.json`, `flagships.json`, `interactive-manifest.json`, `library-drafts.json`, SRTs, storyboards, frame PNGs and (with `--render`) MP4s + render manifests. |
 | `tests/flagships.test.mjs` | Validation, reading speed, duplicate lines, per-production requirements, truthful pin audit, real SQLite pin resolution, interactive alignment/separation and a real-rig render preflight. |
 | `docs/flagships.md` | This document. |
 
@@ -248,6 +249,12 @@ node --test tests/flagships.test.mjs
 npm test
 node scripts/produce-flagships.mjs --out data/flagships            # SRT, storyboards, frame PNGs, manifests
 node scripts/produce-flagships.mjs --out data/flagships --render --fps 24   # + MP4s and render manifests
+
+# Wave 2 profile (opt-in; legacy defaults and tests above are unchanged)
+node scripts/produce-flagships.mjs --out data/flagships-wave2 --profile wave2
+node scripts/render-flagships-parallel.mjs --fps 12 --concurrency 2 --out data/flagships-wave2
+node scripts/verify-flagships.mjs data/flagships-wave2 cache/flagships-wave2/media-verify.json
+node scripts/measure-static-holds.mjs data/flagships-wave2 --out cache/flagships-wave2/static-holds-after.json
 ```
 
 Artifacts written under `--out` (git-ignored): `operations.json`, `flagships.json`, `interactive-manifest.json`, `library-drafts.json`, `AssetRizz-LICENSE.txt`, and per episode `<id>.srt`, `<id>.png` contact sheet, `<id>-frame.png`, plus `<id>.mp4` / `<id>.manifest.json` with `--render`. `--render` is intentionally not run here for the full six-minute sitcom; the coordinator can run it (or `TV_VERIFY_EXPORT=1 npm test` for the existing rig/media tests).

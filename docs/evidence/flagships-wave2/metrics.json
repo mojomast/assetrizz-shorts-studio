@@ -1,0 +1,1549 @@
+{
+  "generatedAt": "2026-12-22T14:53:40.869Z",
+  "profile": "wave2",
+  "branch": "studio/flagships-wave2",
+  "baseCommit": "49ede05",
+  "verification": [
+    {
+      "episodeId": "flagships-dishwasher-incident",
+      "title": "The Dishwasher Incident",
+      "kind": "comedy",
+      "artDirection": "illustrated-sitcom",
+      "durationSeconds": 386,
+      "containerDurationSeconds": 386,
+      "plannedFrames": 4632,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 62454014,
+      "sha256": "006f30f0459da6851e7668b3e40be269aa4f10798aa54fa9af40871de95c7389",
+      "decodedFrameAtSeconds": 162.12,
+      "decodedLumaMean": 98.6,
+      "decodedLumaStd": 62.5,
+      "decodedLumaStdMin": 62.5,
+      "subtitleBytes": 7812,
+      "srtCues": 87,
+      "storyboardBytes": 7388419,
+      "spokenLines": 87,
+      "totalLines": 108
+    },
+    {
+      "episodeId": "flagships-behind-kitchen-door",
+      "title": "Behind the Kitchen Door",
+      "kind": "documentary",
+      "artDirection": "documentary",
+      "durationSeconds": 187,
+      "containerDurationSeconds": 187,
+      "plannedFrames": 2244,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 17876241,
+      "sha256": "597e0f62afdc71cf5229dcab03ae80bc77296a23d6c3107a999962804bc192dd",
+      "decodedFrameAtSeconds": 78.54,
+      "decodedLumaMean": 117.6,
+      "decodedLumaStd": 66,
+      "decodedLumaStdMin": 66,
+      "subtitleBytes": 3100,
+      "srtCues": 32,
+      "storyboardBytes": 2493315,
+      "spokenLines": 32,
+      "totalLines": 46
+    },
+    {
+      "episodeId": "flagships-after-hours",
+      "title": "After Hours at the Gilded Spoon",
+      "kind": "talk",
+      "artDirection": "stylized-sitcom",
+      "durationSeconds": 183.9,
+      "containerDurationSeconds": 183.917,
+      "plannedFrames": 2207,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 31926509,
+      "sha256": "1ae1c0621c16b701b4dfff230a4e1f24c95b73425dd8caa5147861373dc3c966",
+      "decodedFrameAtSeconds": 77.238,
+      "decodedLumaMean": 82.9,
+      "decodedLumaStd": 61.6,
+      "decodedLumaStdMin": 61.6,
+      "subtitleBytes": 3597,
+      "srtCues": 38,
+      "storyboardBytes": 3729987,
+      "spokenLines": 38,
+      "totalLines": 47
+    },
+    {
+      "episodeId": "flagships-signal-news",
+      "title": "Signal News at Seven",
+      "kind": "news",
+      "artDirection": "minimal-vector",
+      "durationSeconds": 141.1,
+      "containerDurationSeconds": 141.166,
+      "plannedFrames": 1694,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 12481942,
+      "sha256": "9b7a271f7fc0ed79d78e8ff5d83235c21fd598bf0069c7198e25cc0fef4f72dc",
+      "decodedFrameAtSeconds": 59.262,
+      "decodedLumaMean": 136.3,
+      "decodedLumaStd": 79.8,
+      "decodedLumaStdMin": 79.8,
+      "subtitleBytes": 2801,
+      "srtCues": 28,
+      "storyboardBytes": 1681758,
+      "spokenLines": 28,
+      "totalLines": 32
+    },
+    {
+      "episodeId": "flagships-interactive",
+      "title": "The Missing Topper",
+      "kind": "comedy",
+      "artDirection": "illustrated-sitcom",
+      "durationSeconds": 180,
+      "containerDurationSeconds": 180,
+      "plannedFrames": 2160,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 26950586,
+      "sha256": "5ec050eae823132d418568029ba728172f1514167afb6b86dd5f1d506da9ff57",
+      "decodedFrameAtSeconds": 75.6,
+      "decodedLumaMean": 91.9,
+      "decodedLumaStd": 54,
+      "decodedLumaStdMin": 54,
+      "subtitleBytes": 3294,
+      "srtCues": 36,
+      "storyboardBytes": 3506726,
+      "spokenLines": 36,
+      "totalLines": 47
+    },
+    {
+      "episodeId": "flagships-interactive-open",
+      "title": "The Missing Topper: Open the Kitchen",
+      "kind": "comedy",
+      "artDirection": "illustrated-sitcom",
+      "durationSeconds": 180,
+      "containerDurationSeconds": 180,
+      "plannedFrames": 2160,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 26722557,
+      "sha256": "93012e35bb2afac63ea9ada0b0d6f67897f26f8f2ca570dc86c311b90c271b18",
+      "decodedFrameAtSeconds": 75.6,
+      "decodedLumaMean": 75.2,
+      "decodedLumaStd": 52,
+      "decodedLumaStdMin": 52,
+      "subtitleBytes": 3285,
+      "srtCues": 35,
+      "storyboardBytes": 3480395,
+      "spokenLines": 35,
+      "totalLines": 46
+    },
+    {
+      "episodeId": "flagships-interactive-nana",
+      "title": "The Missing Topper: Ask Nana",
+      "kind": "comedy",
+      "artDirection": "illustrated-sitcom",
+      "durationSeconds": 180,
+      "containerDurationSeconds": 180,
+      "plannedFrames": 2160,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 26900323,
+      "sha256": "4b7ad22e44d4d1a27f8ad7d89d4f2f035ddf498101a10c282150d653b793b35f",
+      "decodedFrameAtSeconds": 75.6,
+      "decodedLumaMean": 97.1,
+      "decodedLumaStd": 58.9,
+      "decodedLumaStdMin": 58.4,
+      "subtitleBytes": 3337,
+      "srtCues": 36,
+      "storyboardBytes": 3459886,
+      "spokenLines": 36,
+      "totalLines": 47
+    },
+    {
+      "episodeId": "flagships-interactive-ending-gideon",
+      "title": "The Missing Topper: Gideon’s Toast",
+      "kind": "comedy",
+      "artDirection": "illustrated-sitcom",
+      "durationSeconds": 60,
+      "containerDurationSeconds": 60,
+      "plannedFrames": 720,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 9678877,
+      "sha256": "8b633c8e10181ac86d8f361b894622ebfcbcfbaacbe34492e400f468f7a5b011",
+      "decodedFrameAtSeconds": 25.2,
+      "decodedLumaMean": 93.7,
+      "decodedLumaStd": 60.1,
+      "decodedLumaStdMin": 58.6,
+      "subtitleBytes": 934,
+      "srtCues": 11,
+      "storyboardBytes": 1123092,
+      "spokenLines": 11,
+      "totalLines": 15
+    },
+    {
+      "episodeId": "flagships-interactive-stinger-nana",
+      "title": "The Missing Topper: Nana’s Slice",
+      "kind": "comedy",
+      "artDirection": "illustrated-sitcom",
+      "durationSeconds": 20,
+      "containerDurationSeconds": 20,
+      "plannedFrames": 240,
+      "fps": 12,
+      "width": 1280,
+      "height": 720,
+      "streams": [
+        "video:h264 1280x720"
+      ],
+      "sizeBytes": 2415314,
+      "sha256": "23ac74104e9ea0dda4d241576bf26f24b751500d6167f27220e47169fd695c96",
+      "decodedFrameAtSeconds": 8.4,
+      "decodedLumaMean": 102.6,
+      "decodedLumaStd": 61.3,
+      "decodedLumaStdMin": 61,
+      "subtitleBytes": 170,
+      "srtCues": 2,
+      "storyboardBytes": 291928,
+      "spokenLines": 2,
+      "totalLines": 4
+    }
+  ],
+  "staticHolds": {
+    "method": "4 fps, 320x180 JPEG q:v 2 decode; region rows 46..118, cols 10..310; mean abs luminance diff < 0.6 counts as static",
+    "baseline": "cache/qa-wave2/static-holds.json (QA baseline MP4s; reproduced exactly by scripts/measure-static-holds.mjs)",
+    "after": "data/flagships-wave2/*.mp4 via scripts/measure-static-holds.mjs",
+    "totals": {
+      "samples": 6073,
+      "staticShareBefore": 0.191,
+      "staticShareAfter": 0,
+      "runsGte1_5sBefore": 84,
+      "runsGte1_5sAfter": 0
+    },
+    "episodes": {
+      "flagships-after-hours": {
+        "before": {
+          "samples": 736,
+          "durationApprox": 184,
+          "staticFraction": 0.084,
+          "medianDiff": 1.76,
+          "meanDiff": 5.13,
+          "longestStaticRuns": [
+            [
+              3.75,
+              108,
+              111.75
+            ],
+            [
+              2.25,
+              102,
+              104.25
+            ],
+            [
+              2.25,
+              125,
+              127.25
+            ],
+            [
+              1.75,
+              119.5,
+              121.25
+            ],
+            [
+              1.5,
+              78.75,
+              80.25
+            ],
+            [
+              1.25,
+              116,
+              117.25
+            ]
+          ],
+          "countStaticGte1_5s": 5,
+          "staticShareOfTimeInRunsGte1_5s": 0.062
+        },
+        "after": {
+          "samples": 736,
+          "durationApprox": 184,
+          "staticFraction": 0,
+          "medianDiff": 5.19,
+          "meanDiff": 8.57,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.084,
+          "countStaticGte1_5s": -5,
+          "longestRunSeconds": [
+            3.75,
+            0
+          ],
+          "meanDiff": 3.44,
+          "medianDiff": 3.43
+        }
+      },
+      "flagships-behind-kitchen-door": {
+        "before": {
+          "samples": 748,
+          "durationApprox": 187,
+          "staticFraction": 0.41,
+          "medianDiff": 0.81,
+          "meanDiff": 4.22,
+          "longestStaticRuns": [
+            [
+              4,
+              125,
+              129
+            ],
+            [
+              4,
+              179.25,
+              183.25
+            ],
+            [
+              3.75,
+              155,
+              158.75
+            ],
+            [
+              3.25,
+              6.5,
+              9.75
+            ],
+            [
+              3.25,
+              15.5,
+              18.75
+            ],
+            [
+              3.25,
+              166.5,
+              169.75
+            ]
+          ],
+          "countStaticGte1_5s": 22,
+          "staticShareOfTimeInRunsGte1_5s": 0.309
+        },
+        "after": {
+          "samples": 748,
+          "durationApprox": 187,
+          "staticFraction": 0,
+          "medianDiff": 3.71,
+          "meanDiff": 6.99,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.41,
+          "countStaticGte1_5s": -22,
+          "longestRunSeconds": [
+            4,
+            0
+          ],
+          "meanDiff": 2.77,
+          "medianDiff": 2.9
+        }
+      },
+      "flagships-dishwasher-incident": {
+        "before": {
+          "samples": 1544,
+          "durationApprox": 386,
+          "staticFraction": 0.212,
+          "medianDiff": 1.72,
+          "meanDiff": 7.12,
+          "longestStaticRuns": [
+            [
+              3.75,
+              169.75,
+              173.5
+            ],
+            [
+              3.5,
+              49,
+              52.5
+            ],
+            [
+              3.25,
+              308.5,
+              311.75
+            ],
+            [
+              3,
+              190,
+              193
+            ],
+            [
+              3,
+              241.25,
+              244.25
+            ],
+            [
+              2.75,
+              59.25,
+              62
+            ]
+          ],
+          "countStaticGte1_5s": 22,
+          "staticShareOfTimeInRunsGte1_5s": 0.132
+        },
+        "after": {
+          "samples": 1544,
+          "durationApprox": 386,
+          "staticFraction": 0,
+          "medianDiff": 6.18,
+          "meanDiff": 10.84,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.212,
+          "countStaticGte1_5s": -22,
+          "longestRunSeconds": [
+            3.75,
+            0
+          ],
+          "meanDiff": 3.72,
+          "medianDiff": 4.46
+        }
+      },
+      "flagships-interactive": {
+        "before": {
+          "samples": 720,
+          "durationApprox": 180,
+          "staticFraction": 0.089,
+          "medianDiff": 1.39,
+          "meanDiff": 5.05,
+          "longestStaticRuns": [
+            [
+              2.75,
+              40.75,
+              43.5
+            ],
+            [
+              2.75,
+              80.75,
+              83.5
+            ],
+            [
+              2.25,
+              97.25,
+              99.5
+            ],
+            [
+              1.75,
+              150.25,
+              152
+            ],
+            [
+              1.5,
+              94.5,
+              96
+            ],
+            [
+              1.25,
+              22.75,
+              24
+            ]
+          ],
+          "countStaticGte1_5s": 5,
+          "staticShareOfTimeInRunsGte1_5s": 0.061
+        },
+        "after": {
+          "samples": 720,
+          "durationApprox": 180,
+          "staticFraction": 0,
+          "medianDiff": 4.53,
+          "meanDiff": 7.67,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.089,
+          "countStaticGte1_5s": -5,
+          "longestRunSeconds": [
+            2.75,
+            0
+          ],
+          "meanDiff": 2.62,
+          "medianDiff": 3.14
+        }
+      },
+      "flagships-interactive-ending-gideon": {
+        "before": {
+          "samples": 240,
+          "durationApprox": 60,
+          "staticFraction": 0.042,
+          "medianDiff": 1.79,
+          "meanDiff": 5.03,
+          "longestStaticRuns": [
+            [
+              1.75,
+              30.25,
+              32
+            ],
+            [
+              0.25,
+              32.25,
+              32.5
+            ],
+            [
+              0.25,
+              34.25,
+              34.5
+            ],
+            [
+              0.25,
+              34.75,
+              35
+            ]
+          ],
+          "countStaticGte1_5s": 1,
+          "staticShareOfTimeInRunsGte1_5s": 0.029
+        },
+        "after": {
+          "samples": 240,
+          "durationApprox": 60,
+          "staticFraction": 0,
+          "medianDiff": 5.16,
+          "meanDiff": 7.87,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.042,
+          "countStaticGte1_5s": -1,
+          "longestRunSeconds": [
+            1.75,
+            0
+          ],
+          "meanDiff": 2.84,
+          "medianDiff": 3.37
+        }
+      },
+      "flagships-interactive-nana": {
+        "before": {
+          "samples": 720,
+          "durationApprox": 180,
+          "staticFraction": 0.108,
+          "medianDiff": 1.34,
+          "meanDiff": 5.05,
+          "longestStaticRuns": [
+            [
+              4.25,
+              78.25,
+              82.5
+            ],
+            [
+              2.75,
+              40.75,
+              43.5
+            ],
+            [
+              2.25,
+              71.25,
+              73.5
+            ],
+            [
+              2.25,
+              86.25,
+              88.5
+            ],
+            [
+              1.75,
+              150.25,
+              152
+            ],
+            [
+              1.25,
+              22.75,
+              24
+            ]
+          ],
+          "countStaticGte1_5s": 5,
+          "staticShareOfTimeInRunsGte1_5s": 0.074
+        },
+        "after": {
+          "samples": 720,
+          "durationApprox": 180,
+          "staticFraction": 0,
+          "medianDiff": 4.51,
+          "meanDiff": 7.59,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.108,
+          "countStaticGte1_5s": -5,
+          "longestRunSeconds": [
+            4.25,
+            0
+          ],
+          "meanDiff": 2.54,
+          "medianDiff": 3.17
+        }
+      },
+      "flagships-interactive-open": {
+        "before": {
+          "samples": 720,
+          "durationApprox": 180,
+          "staticFraction": 0.156,
+          "medianDiff": 1.31,
+          "meanDiff": 4.62,
+          "longestStaticRuns": [
+            [
+              2.75,
+              40.75,
+              43.5
+            ],
+            [
+              2.25,
+              62.75,
+              65
+            ],
+            [
+              2.25,
+              85.25,
+              87.5
+            ],
+            [
+              2.25,
+              110.25,
+              112.5
+            ],
+            [
+              2,
+              70,
+              72
+            ],
+            [
+              1.75,
+              150.25,
+              152
+            ]
+          ],
+          "countStaticGte1_5s": 7,
+          "staticShareOfTimeInRunsGte1_5s": 0.082
+        },
+        "after": {
+          "samples": 720,
+          "durationApprox": 180,
+          "staticFraction": 0,
+          "medianDiff": 4.49,
+          "meanDiff": 7.3,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.156,
+          "countStaticGte1_5s": -7,
+          "longestRunSeconds": [
+            2.75,
+            0
+          ],
+          "meanDiff": 2.68,
+          "medianDiff": 3.18
+        }
+      },
+      "flagships-interactive-stinger-nana": {
+        "before": {
+          "samples": 80,
+          "durationApprox": 20,
+          "staticFraction": 0,
+          "medianDiff": 2.42,
+          "meanDiff": 4.25,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "after": {
+          "samples": 80,
+          "durationApprox": 20,
+          "staticFraction": 0,
+          "medianDiff": 4.93,
+          "meanDiff": 6.15,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": 0,
+          "countStaticGte1_5s": 0,
+          "longestRunSeconds": [
+            0,
+            0
+          ],
+          "meanDiff": 1.9,
+          "medianDiff": 2.51
+        }
+      },
+      "flagships-signal-news": {
+        "before": {
+          "samples": 565,
+          "durationApprox": 141.2,
+          "staticFraction": 0.355,
+          "medianDiff": 0.99,
+          "meanDiff": 4,
+          "longestStaticRuns": [
+            [
+              3.75,
+              38.25,
+              42
+            ],
+            [
+              3,
+              88.25,
+              91.25
+            ],
+            [
+              3,
+              109.75,
+              112.75
+            ],
+            [
+              2.5,
+              55.75,
+              58.25
+            ],
+            [
+              2.25,
+              21.75,
+              24
+            ],
+            [
+              2.25,
+              93.25,
+              95.5
+            ]
+          ],
+          "countStaticGte1_5s": 17,
+          "staticShareOfTimeInRunsGte1_5s": 0.262
+        },
+        "after": {
+          "samples": 565,
+          "durationApprox": 141.2,
+          "staticFraction": 0,
+          "medianDiff": 3.15,
+          "meanDiff": 6.1,
+          "longestStaticRuns": [],
+          "countStaticGte1_5s": 0,
+          "staticShareOfTimeInRunsGte1_5s": 0
+        },
+        "delta": {
+          "staticFraction": -0.355,
+          "countStaticGte1_5s": -17,
+          "longestRunSeconds": [
+            3.75,
+            0
+          ],
+          "meanDiff": 2.1,
+          "medianDiff": 2.16
+        }
+      }
+    },
+    "legacyProfileControl": {
+      "note": "Ablation: legacy profile re-rendered with the current code (animation layer on, no Wave 2 look/camera/direction), same 12 fps 720p renderer and same measurement, for the two productions that still had static holds after the animation layer alone.",
+      "command": "node scripts/produce-flagships.mjs --out data/flagships-control --profile legacy && node scripts/render-flagships-parallel.mjs --fps 12 --concurrency 2 --out data/flagships-control --only flagships-behind-kitchen-door,flagships-signal-news",
+      "episodes": {
+        "flagships-behind-kitchen-door": {
+          "samples": 748,
+          "durationApprox": 187,
+          "staticFraction": 0.13,
+          "medianDiff": 1.52,
+          "meanDiff": 4.89,
+          "longestStaticRuns": [
+            [
+              3.25,
+              6.25,
+              9.5
+            ],
+            [
+              3.25,
+              15.5,
+              18.75
+            ],
+            [
+              2.75,
+              12,
+              14.75
+            ],
+            [
+              2.75,
+              51.5,
+              54.25
+            ],
+            [
+              2.75,
+              180.25,
+              183
+            ],
+            [
+              2,
+              159.25,
+              161.25
+            ]
+          ],
+          "countStaticGte1_5s": 8,
+          "staticShareOfTimeInRunsGte1_5s": 0.108
+        },
+        "flagships-signal-news": {
+          "samples": 565,
+          "durationApprox": 141.2,
+          "staticFraction": 0.078,
+          "medianDiff": 1.43,
+          "meanDiff": 4.53,
+          "longestStaticRuns": [
+            [
+              1.5,
+              8.75,
+              10.25
+            ],
+            [
+              1.5,
+              121.25,
+              122.75
+            ],
+            [
+              1.25,
+              13.25,
+              14.5
+            ],
+            [
+              1.25,
+              18.25,
+              19.5
+            ],
+            [
+              1.25,
+              131,
+              132.25
+            ],
+            [
+              1,
+              22.75,
+              23.75
+            ]
+          ],
+          "countStaticGte1_5s": 2,
+          "staticShareOfTimeInRunsGte1_5s": 0.021
+        }
+      }
+    }
+  },
+  "plans": {
+    "flagships-dishwasher-incident": {
+      "artDirection": "illustrated-sitcom",
+      "cameraFormat": "sitcom",
+      "lines": 108,
+      "legacy": {
+        "lines": 108,
+        "cuts": 99,
+        "wideLines": 28,
+        "propFocus": 9,
+        "singleFocus": 70,
+        "pairFocus": 10,
+        "groupFocus": 0,
+        "distinctZooms": 13,
+        "distinctTargets": 14
+      },
+      "wave2": {
+        "cuts": 100,
+        "plannedLines": 29,
+        "overriddenLines": 79,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 3,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 1,
+          "overTheShoulder": 0,
+          "medium": 13,
+          "closeUps": 12,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 0,
+          "inlineCutaways": 0,
+          "masterShots": 3,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0.002,
+          "maxTargetOcclusion": 0.055,
+          "safeAreaPass": 27,
+          "safeAreaPassRate": 0.931,
+          "denseOverlapLines": 22,
+          "facesInCaption": 8,
+          "facesUnderMasthead": 7,
+          "facesInCueStrip": 10
+        },
+        "repetition": {
+          "adjacentSameTemplate": 5,
+          "maxTemplateRun": 2,
+          "uniqueTemplates": 4,
+          "heldLines": 1,
+          "jumpCuts": 0,
+          "repeatRate": 0.179,
+          "diversity": 0.138
+        },
+        "templates": {
+          "establishing-static": 3,
+          "manual-override": 79,
+          "medium-speaker": 13,
+          "close-speaker": 12,
+          "two-shot-dialogue": 1
+        },
+        "overrideReasons": {
+          "director shot omits speaker": 40,
+          "authored single over master": 13,
+          "silent wide needs master": 18,
+          "authored framing over group": 4,
+          "authored prop framing": 3,
+          "director diagnostic: target clipped": 1
+        },
+        "linesWithCamera": 106,
+        "keyframeCameras": 106,
+        "pushCameras": 106
+      }
+    },
+    "flagships-behind-kitchen-door": {
+      "artDirection": "documentary",
+      "cameraFormat": "documentary",
+      "lines": 46,
+      "legacy": {
+        "lines": 46,
+        "cuts": 42,
+        "wideLines": 19,
+        "propFocus": 4,
+        "singleFocus": 19,
+        "pairFocus": 5,
+        "groupFocus": 0,
+        "distinctZooms": 13,
+        "distinctTargets": 12
+      },
+      "wave2": {
+        "cuts": 43,
+        "plannedLines": 36,
+        "overriddenLines": 10,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 8,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 1,
+          "medium": 12,
+          "closeUps": 8,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 7,
+          "inlineCutaways": 0,
+          "masterShots": 8,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 35,
+          "safeAreaPassRate": 0.972,
+          "denseOverlapLines": 7,
+          "facesInCaption": 0,
+          "facesUnderMasthead": 7,
+          "facesInCueStrip": 0
+        },
+        "repetition": {
+          "adjacentSameTemplate": 2,
+          "maxTemplateRun": 2,
+          "uniqueTemplates": 6,
+          "heldLines": 1,
+          "jumpCuts": 0,
+          "repeatRate": 0.057,
+          "diversity": 0.167
+        },
+        "templates": {
+          "establishing-static": 5,
+          "medium-speaker": 12,
+          "insert-prop": 7,
+          "manual-override": 10,
+          "establishing-push": 3,
+          "close-speaker": 8,
+          "ots-speaker": 1
+        },
+        "overrideReasons": {
+          "authored prop framing": 3,
+          "director shot omits speaker": 2,
+          "authored silent beat": 1,
+          "director diagnostic: target clipped, target in caption zone": 1,
+          "silent wide needs master": 3
+        },
+        "linesWithCamera": 46,
+        "keyframeCameras": 46,
+        "pushCameras": 46
+      }
+    },
+    "flagships-after-hours": {
+      "artDirection": "stylized-sitcom",
+      "cameraFormat": "late-night",
+      "lines": 47,
+      "legacy": {
+        "lines": 47,
+        "cuts": 40,
+        "wideLines": 13,
+        "propFocus": 1,
+        "singleFocus": 28,
+        "pairFocus": 5,
+        "groupFocus": 0,
+        "distinctZooms": 8,
+        "distinctTargets": 11
+      },
+      "wave2": {
+        "cuts": 44,
+        "plannedLines": 10,
+        "overriddenLines": 37,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 3,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 0,
+          "medium": 6,
+          "closeUps": 1,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 0,
+          "inlineCutaways": 0,
+          "masterShots": 3,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 8,
+          "safeAreaPassRate": 0.8,
+          "denseOverlapLines": 7,
+          "facesInCaption": 7,
+          "facesUnderMasthead": 2,
+          "facesInCueStrip": 7
+        },
+        "repetition": {
+          "adjacentSameTemplate": 3,
+          "maxTemplateRun": 3,
+          "uniqueTemplates": 3,
+          "heldLines": 2,
+          "jumpCuts": 0,
+          "repeatRate": 0.333,
+          "diversity": 0.3
+        },
+        "templates": {
+          "establishing-static": 3,
+          "medium-speaker": 6,
+          "manual-override": 37,
+          "close-speaker": 1
+        },
+        "overrideReasons": {
+          "director shot omits speaker": 22,
+          "silent wide needs master": 5,
+          "authored single over master": 5,
+          "authored prop framing": 1,
+          "authored silent beat": 2,
+          "authored framing over group": 2
+        },
+        "linesWithCamera": 47,
+        "keyframeCameras": 47,
+        "pushCameras": 47
+      }
+    },
+    "flagships-signal-news": {
+      "artDirection": "minimal-vector",
+      "cameraFormat": "news",
+      "lines": 32,
+      "legacy": {
+        "lines": 32,
+        "cuts": 26,
+        "wideLines": 8,
+        "propFocus": 0,
+        "singleFocus": 20,
+        "pairFocus": 3,
+        "groupFocus": 1,
+        "distinctZooms": 6,
+        "distinctTargets": 8
+      },
+      "wave2": {
+        "cuts": 31,
+        "plannedLines": 30,
+        "overriddenLines": 2,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 1,
+          "wide": 1,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 0,
+          "medium": 11,
+          "closeUps": 15,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 2,
+          "inlineCutaways": 0,
+          "masterShots": 2,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 30,
+          "safeAreaPassRate": 1,
+          "denseOverlapLines": 1,
+          "facesInCaption": 0,
+          "facesUnderMasthead": 2,
+          "facesInCueStrip": 0
+        },
+        "repetition": {
+          "adjacentSameTemplate": 2,
+          "maxTemplateRun": 2,
+          "uniqueTemplates": 5,
+          "heldLines": 0,
+          "jumpCuts": 0,
+          "repeatRate": 0.069,
+          "diversity": 0.167
+        },
+        "templates": {
+          "establishing-static": 1,
+          "close-speaker": 15,
+          "medium-speaker": 11,
+          "insert-prop-static": 2,
+          "master-wide": 1,
+          "manual-override": 2
+        },
+        "overrideReasons": {
+          "silent wide needs master": 2
+        },
+        "linesWithCamera": 32,
+        "keyframeCameras": 32,
+        "pushCameras": 32
+      }
+    },
+    "flagships-interactive": {
+      "artDirection": "illustrated-sitcom",
+      "cameraFormat": "sitcom",
+      "lines": 47,
+      "legacy": {
+        "lines": 47,
+        "cuts": 39,
+        "wideLines": 13,
+        "propFocus": 3,
+        "singleFocus": 30,
+        "pairFocus": 3,
+        "groupFocus": 0,
+        "distinctZooms": 8,
+        "distinctTargets": 10
+      },
+      "wave2": {
+        "cuts": 41,
+        "plannedLines": 10,
+        "overriddenLines": 37,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 1,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 0,
+          "medium": 4,
+          "closeUps": 5,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 0,
+          "inlineCutaways": 0,
+          "masterShots": 1,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 9,
+          "safeAreaPassRate": 0.9,
+          "denseOverlapLines": 0,
+          "facesInCaption": 5,
+          "facesUnderMasthead": 4,
+          "facesInCueStrip": 6
+        },
+        "repetition": {
+          "adjacentSameTemplate": 2,
+          "maxTemplateRun": 2,
+          "uniqueTemplates": 3,
+          "heldLines": 1,
+          "jumpCuts": 0,
+          "repeatRate": 0.222,
+          "diversity": 0.3
+        },
+        "templates": {
+          "establishing-static": 1,
+          "close-speaker": 5,
+          "medium-speaker": 4,
+          "manual-override": 37
+        },
+        "overrideReasons": {
+          "authored prop framing": 3,
+          "director shot omits speaker": 14,
+          "authored framing over group": 7,
+          "silent wide needs master": 7,
+          "authored single over master": 3,
+          "shared interactive window": 3
+        },
+        "linesWithCamera": 43,
+        "keyframeCameras": 43,
+        "pushCameras": 43
+      }
+    },
+    "flagships-interactive-open": {
+      "artDirection": "illustrated-sitcom",
+      "cameraFormat": "sitcom",
+      "lines": 46,
+      "legacy": {
+        "lines": 46,
+        "cuts": 37,
+        "wideLines": 14,
+        "propFocus": 3,
+        "singleFocus": 28,
+        "pairFocus": 3,
+        "groupFocus": 0,
+        "distinctZooms": 9,
+        "distinctTargets": 10
+      },
+      "wave2": {
+        "cuts": 40,
+        "plannedLines": 11,
+        "overriddenLines": 35,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 2,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 0,
+          "medium": 5,
+          "closeUps": 4,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 0,
+          "inlineCutaways": 0,
+          "masterShots": 2,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 10,
+          "safeAreaPassRate": 0.909,
+          "denseOverlapLines": 4,
+          "facesInCaption": 4,
+          "facesUnderMasthead": 2,
+          "facesInCueStrip": 5
+        },
+        "repetition": {
+          "adjacentSameTemplate": 3,
+          "maxTemplateRun": 4,
+          "uniqueTemplates": 3,
+          "heldLines": 0,
+          "jumpCuts": 0,
+          "repeatRate": 0.3,
+          "diversity": 0.273
+        },
+        "templates": {
+          "establishing-static": 2,
+          "close-speaker": 4,
+          "medium-speaker": 5,
+          "manual-override": 35
+        },
+        "overrideReasons": {
+          "authored prop framing": 3,
+          "director shot omits speaker": 12,
+          "authored framing over group": 5,
+          "silent wide needs master": 7,
+          "authored single over master": 5,
+          "shared interactive window": 3
+        },
+        "linesWithCamera": 42,
+        "keyframeCameras": 42,
+        "pushCameras": 42
+      }
+    },
+    "flagships-interactive-nana": {
+      "artDirection": "illustrated-sitcom",
+      "cameraFormat": "sitcom",
+      "lines": 47,
+      "legacy": {
+        "lines": 47,
+        "cuts": 39,
+        "wideLines": 13,
+        "propFocus": 3,
+        "singleFocus": 29,
+        "pairFocus": 4,
+        "groupFocus": 0,
+        "distinctZooms": 10,
+        "distinctTargets": 10
+      },
+      "wave2": {
+        "cuts": 41,
+        "plannedLines": 9,
+        "overriddenLines": 38,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 1,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 0,
+          "medium": 3,
+          "closeUps": 5,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 0,
+          "inlineCutaways": 0,
+          "masterShots": 1,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 8,
+          "safeAreaPassRate": 0.889,
+          "denseOverlapLines": 0,
+          "facesInCaption": 4,
+          "facesUnderMasthead": 4,
+          "facesInCueStrip": 5
+        },
+        "repetition": {
+          "adjacentSameTemplate": 3,
+          "maxTemplateRun": 3,
+          "uniqueTemplates": 3,
+          "heldLines": 2,
+          "jumpCuts": 0,
+          "repeatRate": 0.375,
+          "diversity": 0.333
+        },
+        "templates": {
+          "establishing-static": 1,
+          "close-speaker": 5,
+          "medium-speaker": 3,
+          "manual-override": 38
+        },
+        "overrideReasons": {
+          "authored prop framing": 3,
+          "director shot omits speaker": 13,
+          "authored framing over group": 9,
+          "silent wide needs master": 7,
+          "authored single over master": 3,
+          "shared interactive window": 3
+        },
+        "linesWithCamera": 43,
+        "keyframeCameras": 43,
+        "pushCameras": 43
+      }
+    },
+    "flagships-interactive-ending-gideon": {
+      "artDirection": "illustrated-sitcom",
+      "cameraFormat": "sitcom",
+      "lines": 15,
+      "legacy": {
+        "lines": 15,
+        "cuts": 11,
+        "wideLines": 6,
+        "propFocus": 1,
+        "singleFocus": 7,
+        "pairFocus": 1,
+        "groupFocus": 0,
+        "distinctZooms": 4,
+        "distinctTargets": 5
+      },
+      "wave2": {
+        "cuts": 12,
+        "plannedLines": 4,
+        "overriddenLines": 11,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 1,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 0,
+          "medium": 1,
+          "closeUps": 2,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 0,
+          "inlineCutaways": 0,
+          "masterShots": 1,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 3,
+          "safeAreaPassRate": 0.75,
+          "denseOverlapLines": 0,
+          "facesInCaption": 1,
+          "facesUnderMasthead": 2,
+          "facesInCueStrip": 2
+        },
+        "repetition": {
+          "adjacentSameTemplate": 0,
+          "maxTemplateRun": 1,
+          "uniqueTemplates": 3,
+          "heldLines": 0,
+          "jumpCuts": 0,
+          "repeatRate": 0,
+          "diversity": 0.75
+        },
+        "templates": {
+          "establishing-static": 1,
+          "manual-override": 11,
+          "close-speaker": 2,
+          "medium-speaker": 1
+        },
+        "overrideReasons": {
+          "director shot omits speaker": 5,
+          "silent wide needs master": 3,
+          "authored framing over group": 1,
+          "authored prop framing": 1,
+          "authored single over master": 1
+        },
+        "linesWithCamera": 15,
+        "keyframeCameras": 15,
+        "pushCameras": 15
+      }
+    },
+    "flagships-interactive-stinger-nana": {
+      "artDirection": "illustrated-sitcom",
+      "cameraFormat": "sitcom",
+      "lines": 4,
+      "legacy": {
+        "lines": 4,
+        "cuts": 2,
+        "wideLines": 2,
+        "propFocus": 0,
+        "singleFocus": 1,
+        "pairFocus": 1,
+        "groupFocus": 0,
+        "distinctZooms": 3,
+        "distinctTargets": 2
+      },
+      "wave2": {
+        "cuts": 2,
+        "plannedLines": 0,
+        "overriddenLines": 4,
+        "preservedLines": 0,
+        "issues": 0,
+        "coverage": {
+          "establishing": 0,
+          "wide": 0,
+          "group": 0,
+          "twoShot": 0,
+          "overTheShoulder": 0,
+          "medium": 0,
+          "closeUps": 0,
+          "reactionCloseUps": 0,
+          "cutaways": 0,
+          "inserts": 0,
+          "inlineCutaways": 0,
+          "masterShots": 0,
+          "unsupported": [
+            "split-screen"
+          ]
+        },
+        "composition": {
+          "avgTargetOcclusion": 0,
+          "maxTargetOcclusion": 0,
+          "safeAreaPass": 0,
+          "safeAreaPassRate": 0,
+          "denseOverlapLines": 0,
+          "facesInCaption": 0,
+          "facesUnderMasthead": 0,
+          "facesInCueStrip": 0
+        },
+        "repetition": {
+          "adjacentSameTemplate": 0,
+          "maxTemplateRun": 1,
+          "uniqueTemplates": 0,
+          "heldLines": 0,
+          "jumpCuts": 0,
+          "repeatRate": 0,
+          "diversity": 0
+        },
+        "templates": {
+          "manual-override": 4
+        },
+        "overrideReasons": {
+          "authored single over master": 1,
+          "director shot omits speaker": 1,
+          "silent wide needs master": 2
+        },
+        "linesWithCamera": 3,
+        "keyframeCameras": 3,
+        "pushCameras": 3
+      }
+    }
+  }
+}
