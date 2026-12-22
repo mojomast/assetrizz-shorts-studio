@@ -3,19 +3,29 @@
 import {readFileSync, writeFileSync, mkdirSync, copyFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {parseArgs} from 'node:util';
-import {flagships, flagshipStation, interactive, FLAGSHIP_ORDER} from '../lib/flagships.mjs';
+import {flagships, flagshipStation, interactive, FLAGSHIP_ORDER, applyFlagshipWave2, WAVE2_PROFILE} from '../lib/flagships.mjs';
 import {episode} from '../lib/network.mjs';
 import {harvest} from '../lib/harvest.mjs';
 import {storyboard, renderMp4, subtitles, frame} from '../server/render.mjs';
 
 const {values} = parseArgs({options: {
   render: {type: 'boolean'}, install: {type: 'string'},
-  out: {type: 'string', default: 'data/flagships'}, fps: {type: 'string', default: '24'}
+  out: {type: 'string', default: 'data/flagships'}, fps: {type: 'string', default: '24'},
+  profile: {type: 'string', default: 'legacy'}
 }});
 const dir = resolve(values.out);
 const root = process.env.ASSETRIZZ_ROOT ??= resolve('data/real-rigs');
 const selection = JSON.parse(readFileSync(join(root, 'selection.json')));
-const episodes = flagships(selection).map(ep => episode(JSON.parse(JSON.stringify(ep))));
+const profile = values.profile;
+if (!['legacy', WAVE2_PROFILE].includes(profile)) throw new Error(`Unknown profile "${profile}" (expected legacy or ${WAVE2_PROFILE})`);
+let episodes, cameraReports = null;
+if (profile === WAVE2_PROFILE) {
+  const results = flagships(selection).map(ep => applyFlagshipWave2(ep));
+  episodes = results.map(result => result.episode).map(ep => episode(JSON.parse(JSON.stringify(ep))));
+  cameraReports = results.map(result => result.camera);
+} else {
+  episodes = flagships(selection).map(ep => episode(JSON.parse(JSON.stringify(ep))));
+}
 if (JSON.stringify(episodes.map(ep => ep.id)) !== JSON.stringify([...FLAGSHIP_ORDER])) {
   throw new Error('Flagship episode order drifted from FLAGSHIP_ORDER');
 }
@@ -33,17 +43,25 @@ writeFileSync(join(dir, 'library-drafts.json'), JSON.stringify(pack, null, 2));
 const round = n => Math.round(n * 1000) / 1000;
 const summary = {
   station,
+  profile,
   generatedAt: new Date().toISOString(),
-  episodes: episodes.map(ep => {
+  episodes: episodes.map((ep, index) => {
     const duration = round(ep.lines.reduce((sum, line) => sum + line.duration, 0));
     const spoken = ep.lines.filter(line => !line.silent);
     const chars = spoken.reduce((sum, line) => sum + line.text.length, 0);
     const maxCps = spoken.reduce((max, line) => Math.max(max, line.text.length / line.duration), 0);
+    const camera = cameraReports?.[index];
     return {
       id: ep.id, title: ep.title, kind: ep.kind, duration, lines: ep.lines.length, spokenLines: spoken.length,
       dialogueCharacters: chars, maxCharactersPerSecond: round(maxCps), scenes: ep.stage.scenes.length,
       locations: [...new Set(ep.stage.scenes.map(scene => scene.location))], cues: ep.cues.length,
-      markers: ep.markers.length, resources: (ep.resources ?? []).map(pin => `${pin.id}@${pin.version}`)
+      markers: ep.markers.length, resources: (ep.resources ?? []).map(pin => `${pin.id}@${pin.version}`),
+      ...(ep.artDirection ? {artDirection: ep.artDirection} : {}),
+      ...(camera ? {camera: {
+        format: camera.format, cuts: camera.cuts, plannedLines: camera.plannedLines,
+        overriddenLines: camera.overriddenLines, issues: camera.issues.length,
+        coverage: camera.coverage, composition: camera.composition, templates: camera.templates
+      }} : {})
     };
   }),
   interactive: {

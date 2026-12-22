@@ -50,9 +50,14 @@ function next(){
   });
 }
 function finish(){
+  const summaryPath=join(dir,`render-summary-${fps}fps.json`);
+  let previous=[];
+  try{previous=JSON.parse(readFileSync(summaryPath,'utf8')).rendered??[];}catch{}
+  const merged=new Map(previous.filter(r=>queue.some(ep=>ep.id===r.episodeId)).map(r=>[r.episodeId,r]));
+  for(const r of results)merged.set(r.episodeId,r);
   const summary={fps,concurrency,totalSeconds:Math.round((Date.now()-started)/100)/10,
-    rendered:results.sort((a,b)=>a.episodeId.localeCompare(b.episodeId))};
-  writeFileSync(join(dir,`render-summary-${fps}fps.json`),JSON.stringify(summary,null,2));
+    rendered:[...merged.values()].sort((a,b)=>a.episodeId.localeCompare(b.episodeId))};
+  writeFileSync(summaryPath,JSON.stringify(summary,null,2));
   console.log(`done: ${results.length}/${queue.length} in ${summary.totalSeconds}s`);
   for(const ep of queue)if(!existsSync(join(dir,`${ep.id}.mp4`))){console.error('missing',ep.id);process.exitCode=1;}
 }
