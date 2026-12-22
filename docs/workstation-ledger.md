@@ -26,4 +26,6 @@ Initial integrated parallel run: 448 passes, one 60-second timeout in conversati
 
 ## Remaining release gates
 
+Latest full serial test run on `49ebc65`: **451/451** with no timeouts, skipped or cancelled tests (147.8 s, no force exit). `1f15270` adds original trophy geometry and Forge inference. `b2dc69e` integrates series and playout with Network. Intermediate browser run during development: 194 passed, 3 failed, 1 partial. Fixes include the station ID callback, cut ID readback, station label and trophy preset. Final Chromium rerun started separately at `cache/workstation-final.log`; check its completion before release. The completed Create project uses the on-canvas mock badge instead of a second setup banner.
+
 Real-model brief and revision acceptance, comprehensive transfer/undo and manual-edit protection journeys, complete visual/keyboard pass, immutable external dependency packaging, and sustained broadcast verification remain open. Review the results after any changes to cut resolution, source hashes, or timing.

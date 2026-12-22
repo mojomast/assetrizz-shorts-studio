@@ -854,7 +854,9 @@ try {
 
   // ---------- 9. Setup modal: save API key/model, never echo secret ----------
   console.log('9. Setup modal -> save model configuration');
-  assert.equal(await $('#setupBanner').isVisible(), true, 'mock project keeps the mock banner');
+  assert.equal(await $('#mockBadge').isVisible(), true, 'completed preview identifies the mock writer');
+  assert.match(await text('#mockBadge'), /mock/i);
+  assert.equal(await $('#setupBanner').isVisible(), false, 'completed project does not duplicate writer configuration');
   await $('#openSetupBtn').click();
   await $('#setupDialog').waitFor({ state: 'visible' });
   assert.match(await text('#setupStatus'), /mock|no ready AI model/i);
