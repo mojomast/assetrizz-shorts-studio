@@ -328,3 +328,22 @@ SHA-256 of exported MP4s (from `report.exports`):
 - D revised (120 s): `1014b6b354aed071b19af274825bb535c811ca5ac07549f6ecf6ddefed93989f`
 - UI (44 s): `d1439e56290e45acc8af481b445c377d03a871e472232b50c487d2145664d4b4`
 - A: none (export refused, HTTP 400).
+
+## Coordinator resolution and focused re-runs (after the baseline run)
+
+The baseline full run above was executed independently against `a9ce3bd`. The
+coordinator fixed the blocking defects on the release integration branch and
+re-ran the affected scenarios with the same harness (`scripts/accept-conversational.mjs`):
+
+| Scenario | Baseline | Final focused result | Fixes verified |
+| --- | --- | --- | --- |
+| A — 5-minute astronaut comedy | 14 pass / 2 fail (no preview/export) | **16 pass / 0 fail / 0 partial** | Looping ambience/music lanes are split into <=300 s chunks (`lib/conv-sound.mjs`); auto preview 12 s done in 4.5 s; **full 304 s MP4 export verified** (H.264 1280×720@12 + AAC, 21,218,121 bytes, 105.8 s render, ffprobe duration 304 s, byte/SHA checks passed). |
+| D — revision request | 7 pass / 3 partial | **10 pass / 0 fail / 0 partial** | Scene 2 replaced as a real press-conference script (press/statement/reporters vocabulary) with Press Conference title/backdrop/props; villain/suspect matched, appearance sanitized, pose/wardrobe + emotion/acting refreshed while keeping distinct cast rigs; all music cues (including the music-recipe opening sting) removed when music is disabled; ending hash and 7/8 unaffected scenes preserved; updated preview and 120 s MP4 export verified; undo/redo restored both. |
+| E — manual edit, locks, improve | 7 pass / 1 fail / 1 partial | **9 pass / 0 fail / 0 partial** | Manual actor name + valid rig/wardrobe edit preserved through revision (`mergeManualEdits` with only non-skipped character targets); manual line preserved + reported under dialogue lock; `manual-sync` version; follow-up chat question adopts manual edits and answers from the current episode/version. Note: the harness now compares the schema-defined rig fields; an arbitrary test-only `manualEdit` marker is intentionally stripped by the episode schema (`normalizeRig`). |
+| F — variation / sequel | 5 pass / 1 fail / 1 partial | **6 pass / 0 fail / 1 partial** | Variation/sequel concept+outline now use the preserved cast (logline names match cast); chat sequel creates a new project/episode with identical character ids/rigs; original untouched. Remaining partial: the deterministic mock writer does not literally place the requested "beach" (park/kitchen/cafe) and continuity is carried by brief/summary rather than a typed parent pointer — mock-writer limitation, not a production blocker. |
+| UI journey | 12 pass / 1 partial | **13 pass / 0 fail / 0 partial** | Home link ? setup modal ? explicit mock ? live progress ? canvas/storyboard/cast ? chat revision ? undo/redo ? manual edit + chat question (adopts manual version and answers from current state) ? UI Render MP4 (44 s verified, 3.5 MB) ? reload persistence; no console/page/HTTP errors or overflow at 1366×768/1024×768. |
+| B / C / G / H | B 10P/1~, C 9P, G 5P, H 6P/1F | unchanged (not re-run end-to-end except C base used for F) | B missing book-sentence hook + H off-topic content are deterministic mock-writer prose limitations (real model path is the intended creative writer; real provider acceptance not run); G restart/resume and C surprise-me passed. |
+
+Other fixes from this acceptance pass: project-aware chat replies for mock mode; manual edits synced on chat questions; model-path usage/fixture fixes are covered in `docs/conversation-model-e2e.md`. The real-provider acceptance remains explicitly **not run** (no paid/network model calls); local fake-endpoint model path passed 50 local requests.
+
+No production source was changed by the independent harness author. Coordinator fixes are commit-tied on `studio/conversational-release`: `8797521`, `782e04e` (plus earlier `b853a13` and `64c3342`).
