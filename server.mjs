@@ -77,7 +77,7 @@ const DEFAULT_SETTINGS = {
   memoryWriteMode: "both",
   model: "opencode-go:deepseek-v4.1-flash",
   temperature: 0.7,
-  maxTokens: 4096,
+  maxTokens: 32000,
   allowCustomLooks: false,
   providerKeys: {},
   providerBaseUrls: {},
@@ -342,6 +342,7 @@ async function applyAgentBlocks(projectId, blocks, author, baseRevision) {
   const applied = [];
   const queries = [];
   const errors = [];
+  const assigned = [];
   const ops = [];
   for (const block of blocks) {
     await registry.emit("onAgentBlock", block);
@@ -375,6 +376,7 @@ async function applyAgentBlocks(projectId, blocks, author, baseRevision) {
           if (def?.apply) {
             const next = await def.apply(project, item, { applyOp, assets });
             if (next) project = repairProject(next).project;
+            if (item._assigned) assigned.push(item._assigned);
             applied.push(item);
           } else ops.push(item);
         }
@@ -385,10 +387,19 @@ async function applyAgentBlocks(projectId, blocks, author, baseRevision) {
   }
   if (ops.length) {
     const result = applyOps(project, ops);
-    if (!result.ok) errors.push(...(result.errors || [result.error]));
-    else {
+    if (!result.ok) {
+      const beatIds = (project.scenes || []).flatMap((s) => (s.beats || []).map((b) => b.id));
+      const lineIds = (project.scenes || []).flatMap((s) => (s.beats || []).flatMap((b) => (b.actions || []).filter((a) => a.type === "dialogue").map((a) => a.id)));
+      for (const err of (result.errors || [result.error])) {
+        let detail = String(err);
+        if (/beat/i.test(detail) && beatIds.length) detail += `; valid beat IDs: ${beatIds.join(", ")}`;
+        if (/line|dialogue/i.test(detail) && lineIds.length) detail += `; valid line IDs: ${lineIds.join(", ")}`;
+        errors.push(detail);
+      }
+    } else {
       project = result.project;
       applied.push(...result.applied);
+      assigned.push(...(result.assigned || []));
     }
   }
   if (applied.length && !errors.length) {
@@ -400,8 +411,8 @@ async function applyAgentBlocks(projectId, blocks, author, baseRevision) {
       project=result.project;
     }
   }
-  if(errors.length) return {project:await loadProject(projectId),applied:[],queries,errors};
-  return { project, applied, queries, errors };
+  if(errors.length) return {project:await loadProject(projectId),applied:[],queries,errors,assigned:[]};
+  return { project, applied, queries, errors, assigned };
 }
 
 function send(res, code, obj, headers = {}) {
@@ -760,7 +771,10 @@ async function handle(req, res, viewer = false) {
   async function streamChat(sess, b) {
     const settings = await getSettings();
     const catalog = await currentCatalog(settings);
-    const model = resolveModel(catalog, b.model, "") || resolveModel(catalog, sess.model, "") || resolveModel(catalog, settings.model, "");
+    const requested = typeof b.model === "string" ? b.model.trim() : "";
+    const model = (requested ? resolveModel(catalog, requested, "") : null)
+      || (sess.model ? resolveModel(catalog, sess.model, "") : null)
+      || resolveModel(catalog, settings.model || defaultModelId(catalog, settings), "");
     if (!model) return send(res, 400, { error: "unknown model" });
     const temperature = normalizeTemperature(typeof b.temperature === "number" ? b.temperature : settings.temperature);
     if (b.projectId && safeId(b.projectId)) sess.projectId = b.projectId;
@@ -828,10 +842,12 @@ async function handle(req, res, viewer = false) {
         stage = await applyAgentBlocks(projectId, blocks, "agent:" + model.id, project?.meta?.revision||0);
         if (stage.errors.length) ev("stage_error", { errors: stage.errors });
         if (stage.applied.length) {
-          ev("stage", { project: stage.project, applied: stage.applied, revision: stage.project.meta.revision });
+          ev("stage", { project: stage.project, applied: stage.applied, assigned: stage.assigned || [], revision: stage.project.meta.revision });
           project = stage.project;
         }
-        if (stage.queries.length) ev("tool_result", { results: stage.queries });
+        if (stage.queries.length || (stage.assigned && stage.assigned.length)) {
+          ev("tool_result", { results: stage.queries, assigned: stage.assigned || [] });
+        }
       }
       return { full, blocks, memory, meta, stage };
     };
@@ -840,21 +856,27 @@ async function handle(req, res, viewer = false) {
       let messages = history;
       let loops = 0;
       let last = await runTurn(messages, loops);
-      while (last.stage && !last.stage.conflict && (last.stage.queries.length || last.stage.errors.length) && loops < 3 && !ac.signal.aborted) {
+      let unresolved = [...(last.stage?.errors || [])];
+      let conflict = !!last.stage?.conflict;
+      while (!conflict && ((last.stage?.queries.length) || unresolved.length) && loops < 3 && !ac.signal.aborted) {
         loops++;
-        const note = last.stage.errors.length
-          ? "Stage validation failed. Repair with new <stage_action> blocks only:\n" + last.stage.errors.join("\n")
-          : "Tool results:\n" + JSON.stringify(last.stage.queries, null, 2) + "\nContinue directing. Use ids from these results.";
+        const assignedNote = last.stage?.assigned?.length ? "\nNewly created IDs: " + JSON.stringify(last.stage.assigned) : "";
+        const note = unresolved.length
+          ? "Stage validation failed. Repair with new <stage_action> blocks only:\n" + unresolved.join("\n") + assignedNote
+          : "Tool results:\n" + JSON.stringify({ results: last.stage.queries, assigned: last.stage.assigned || [] }, null, 2) + "\nContinue directing. Use ids from these results, including any newly created beat IDs.";
         messages = [...messages, { role: "assistant", content: last.full || "(stage blocks)" }, { role: "user", content: note }];
         ev("delta", { text: "" });
         const next = await runTurn(messages, loops);
-        last = { ...next, full: (last.full + "\n" + next.full).trim(), memory: next.memory || last.memory };
-        if (!next.stage?.queries.length && !next.stage?.errors.length) break;
+        if (next.stage?.errors?.length) unresolved = [...next.stage.errors];
+        else if (next.stage?.applied?.length) unresolved = [];
+        conflict = !!next.stage?.conflict;
+        last = { ...next, full: (last.full + "\n" + next.full).trim(), memory: next.memory || last.memory, stage: next.stage ? { ...next.stage, errors: unresolved } : { applied: [], queries: [], errors: unresolved, assigned: [] } };
+        if (!next.stage?.queries.length && !unresolved.length) break;
       }
       if (!last.full.trim() && !last.blocks.length) throw new Error("The model returned an empty reply" + (last.meta.finish ? " (finish: " + last.meta.finish + ")" : ""));
-      sess.messages.push({ role: "assistant", content: last.full, model: model.id, ts: new Date().toISOString(), ms: Date.now() - t0, usage: last.meta.usage || undefined, memory: last.memory ? { mode: last.memory.mode, content: last.memory.content } : undefined, stage: last.stage ? { applied: last.stage.applied.length, errors: last.stage.errors } : undefined });
+      sess.messages.push({ role: "assistant", content: last.full, model: model.id, ts: new Date().toISOString(), ms: Date.now() - t0, usage: last.meta.usage || undefined, memory: last.memory ? { mode: last.memory.mode, content: last.memory.content } : undefined, stage: last.stage ? { applied: last.stage.applied.length, errors: unresolved } : undefined });
       await saveSession(sess);
-      ev("done", { message: sess.messages[sess.messages.length - 1], usage: last.meta.usage, finish: last.meta.finish, ms: Date.now() - t0 });
+      ev("done", { message: sess.messages[sess.messages.length - 1], usage: last.meta.usage, finish: last.meta.finish, ms: Date.now() - t0, errors: unresolved });
     } catch (e) {
       if (ac.signal.aborted) {
         await saveSession(sess);
@@ -868,6 +890,11 @@ async function handle(req, res, viewer = false) {
   }
 
   // static: lib, plugins, public
+  if ((method === "GET" || method === "HEAD") && (p === "/favicon.ico" || p === "/favicon.svg")) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#121826"/><circle cx="16" cy="16" r="8" fill="#f0b429"/></svg>`;
+    res.writeHead(200, { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=86400" });
+    return res.end(method === "HEAD" ? undefined : svg);
+  }
   if (method === "GET") {
     // Browser-served /lib modules (bridge/network) import public core helpers
     // through ../public/core/..., which resolves here from /lib/*.mjs.

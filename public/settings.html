@@ -177,13 +177,13 @@
 
           <div class="st-subsection" aria-labelledby="serverDirectorTitle">
             <h3 id="serverDirectorTitle">Server Director parameters</h3>
-            <p>Max tokens limits the output of each chat or scene staging request, including retries. Other Director tasks use their own limits. Your provider may have a lower output limit. Temperature applies only to models that support it.</p>
+            <p>Max tokens limits the output of each chat or Director request, including retries. Your provider may have a lower output limit. Temperature applies only to models that support it.</p>
             <form id="directorServerForm" class="st-form" novalidate>
               <div class="st-grid-2">
                 <label class="st-field" for="serverTemperature">Temperature <span class="st-hint">0 – 2 · default 0.7</span>
                   <input class="st-input" id="serverTemperature" name="temperature" type="number" min="0" max="2" step="0.05" inputmode="decimal" required>
                 </label>
-                <label class="st-field" for="serverMaxTokens">Max tokens per call <span class="st-hint">16 – 64000 · default 4096</span>
+                <label class="st-field" for="serverMaxTokens">Max tokens per call <span class="st-hint">16 – 64000 · default 32000</span>
                   <input class="st-input" id="serverMaxTokens" name="maxTokens" type="number" min="16" max="64000" step="1" inputmode="numeric" required>
                 </label>
               </div>

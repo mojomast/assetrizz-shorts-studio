@@ -246,7 +246,7 @@ export function createModelAdapter(prod, deps, rt) {
         let result;
         try {
           const opts = {
-            temperature: settings.temperature, maxTokens: settings.maxTokens || 2048, sessionId: prod.id,
+            temperature: settings.temperature, maxTokens: settings.maxTokens || 32000, sessionId: prod.id,
           };
           result = await stream({
             catalog, model, system, messages: [{role: 'user', content: prompt}], opts, settings, env,

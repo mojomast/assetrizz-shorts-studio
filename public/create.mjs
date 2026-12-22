@@ -532,7 +532,7 @@ function computeTimeline(ep) {
     const sid = line.sceneId ?? (Array.isArray(ep.scenes) ? ep.scenes[line.scene]?.id : undefined) ?? defaultSid;
     let s = byId.get(sid);
     if (!s) { s = { id: sid, start: t, end: t, lines: [] }; byId.set(sid, s); order.push(s); }
-    s.lines.push({ speaker: line.speaker, actorId: line.actorId ?? null, text: line.text || '', silent: Boolean(line.silent), duration: dur, start: t, end: t + dur, shot: line.shot });
+    s.lines.push({ speaker: line.speaker, actorId: line.actorId ?? null, text: line.text || '', action: line.action || '', silent: Boolean(line.silent), duration: dur, start: t, end: t + dur, shot: line.shot });
     s.end = t + dur; t += dur;
   }
   const scenes = order.map((s, i) => {
@@ -1007,7 +1007,7 @@ function renderSceneDetail() {
     if (!sl.text && !sl.silent) continue;
     const li = document.createElement('li');
     const textEl = node('span');
-    if (sl.silent) textEl.append(node('em', 'muted', '(silent beat)'));
+    if (sl.silent) textEl.append(node('em', 'muted', sl.action ? `Silent action: ${sl.action}` : '(silent beat)'));
     else { textEl.append(node('b', '', speakerName(ep, sl) + ': ')); textEl.append(document.createTextNode(sl.text)); }
     li.append(textEl, node('small', '', `${Math.round(sl.duration)}s`));
     list.append(li);

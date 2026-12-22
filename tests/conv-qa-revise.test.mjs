@@ -1047,7 +1047,7 @@ test('applyToEpisode: rename, remove, add character, and rebuild-only operations
   const vex = rep.creative.characters.find(c => c.id === 'char-vex');
   assert.equal(vex.role, 'antihero');
   assert.equal(vex.personality, 'reluctantly kind');
-  assert.equal(vex.rig, 'rig-b');
+  assert.equal(vex.rig, undefined);
 });
 
 test('planRevisionDeterministic returns non-revision handling for chat and unresolvable targets', () => {

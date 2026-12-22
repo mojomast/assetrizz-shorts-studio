@@ -279,7 +279,7 @@ returned objects.
 - Failures after at least one completed call carry `.usage` (aggregated across completed calls), `.attempts`, and
   for `invalid_output` `.problems` (array of strings) and `.preview` (redacted, 1000 chars). `provider_error` also
   carries `.providerStatus` and `.model`.
-- **Budgets**: the provider enforces per-call token cap (`maxTokens` arg → `settings.maxTokens` → 4096) and the
+- **Budgets**: the provider enforces per-call token cap (`maxTokens` arg → `settings.maxTokens` → 32000) and the
   bounded repair count only. `project.provider.budgets` (`maxProviderCalls`, `maxCostUsd`, `maxRepairCycles`,
   `maxStageAttempts`) are **not** enforced here — the core engine must check them before calling `complete()` and
   accumulate `project.usage` from the returned `usage` (including `usage.calls` and `usage` on thrown errors).
@@ -303,7 +303,7 @@ const provider = createConversationProvider(project, {
 const { value, usage, attempts, repaired, model } = await provider.complete({
   task: "scene.write", role: "writing", system: "…", prompt: "…", input: { brief, sceneIndex },
   schema, validate: (v) => { /* throw or return false on invalid */ }, signal: abortController.signal,
-  maxTokens: 2048,
+  maxTokens: 32000,
 });
 // account usage.calls/inputTokens/outputTokens/costUsd into project.usage, persist, record model
 ```

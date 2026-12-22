@@ -281,13 +281,15 @@ function lineCard(line, i) {
   options(shot, [['auto','Auto'], ['wide','Wide'], ['left','Left'], ['right','Right']], line.shot);
   const seconds = node('input', null, `Seconds for ${label}`);
   Object.assign(seconds, { type:'number', min:1, max:30, step:.1, value:line.duration });
-  const dialogue = node('textarea', null, `Dialogue for ${label}`);
-  Object.assign(dialogue, { rows:2, maxLength:240, value:line.text, placeholder:'Write dialogue…' });
+  const dialogue = node('textarea', null, line.silent ? `Silent action for ${label}` : `Dialogue for ${label}`);
+  Object.assign(dialogue, { rows:2, maxLength:240, value:line.silent ? (line.action || '') : line.text, placeholder: line.silent ? 'Stage or camera direction…' : 'Write dialogue…' });
+  if (line.silent) dialogue.dataset.kind = 'action';
   card.dataset.side = line.speaker;
   function edit() {
     line.speaker = +speaker.value;
     line.shot = shot.value;
-    line.text = dialogue.value;
+    if (line.silent) { line.action = dialogue.value; line.text = ''; }
+    else line.text = dialogue.value;
     line.duration = Math.max(1, Math.min(30, Math.round(+seconds.value * 10) / 10));
     change(episode);
     card.dataset.side = line.speaker;

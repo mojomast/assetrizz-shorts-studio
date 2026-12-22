@@ -137,6 +137,19 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
     return s;
   }
 
+  function expandSearchTokens(query) {
+    const raw = String(query || "").toLowerCase().replace(/[_-]+/g, " ");
+    const tokens = raw.split(/[^a-z0-9]+/).filter(Boolean);
+    const extra = [];
+    const joined = tokens.join(" ");
+    const synonyms = [
+      [/\b(wizard|mage|sorcerer|witch|lich)\b/, ["wizard", "mage", "sorcerer", "witch", "lich"]],
+      [/\b(espresso|coffee|cafe|barista|latte)\b/, ["espresso", "coffee", "cafe", "barista"]],
+    ];
+    for (const [re, words] of synonyms) if (re.test(joined) || tokens.some(t => re.test(t))) extra.push(...words);
+    return [...new Set([...tokens, ...extra])];
+  }
+
   async function ensureIndex() {
     if (!indexReady) indexReady = Promise.all([loadCatalog(), loadManifest()]);
     await indexReady;
@@ -161,7 +174,7 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
   async function searchCharacters(query, filters = {}) {
     await loadCatalog();
     const local = await localAvailability();
-    const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const tokens = expandSearchTokens(query);
     const out = [];
     for (const c of catalog.characters) {
       if (local && !local.characters.has(c.id)) continue;
@@ -204,7 +217,7 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
 
   async function searchSprites(query, filters = {}) {
     await ensureIndex();
-    const tokens = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const tokens = expandSearchTokens(query);
     const out = [];
     for (const row of manifest) {
       if (filters.category && row.category !== filters.category) continue;
@@ -232,7 +245,7 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
   return {
     hasRoot: !!root,
     fetchCached, loadCatalog, loadManifest, searchCharacters, searchSprites,
-    searchAccessories, searchClothing, searchAssets, catalogWithAvailability, safeRel, upstreamUrl,
+    searchAccessories, searchClothing, searchAssets, catalogWithAvailability, safeRel, upstreamUrl, expandSearchTokens,
     stats: async () => {
       await ensureIndex();
       return {
