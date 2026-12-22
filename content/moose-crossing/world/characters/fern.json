@@ -1,0 +1,31 @@
+{
+  "id": "fern", "actorId": "fern", "name": "Fern Tremblay", "age": 52, "pronouns": "she/her",
+  "role": "Owner and head cook, The Prospector's Rest Diner; host of 'The Morning After'", "businessId": "biz-prospectors-rest", "residence": "Above the diner, 18 Main Street",
+  "family": ["Nephew: Jojo Tremblay (line cook; she raised him from age 16)", "Sister: Lucille Tremblay (Jojo's mother, in Granton)", "Ex-husband: Gord Belanger (married 1981–1984; she kept Tremblay)"],
+  "voice": {
+    "register": "Fast, warm, no-nonsense diner patter; drops into French-Ontarian endearments when exasperated or fond.",
+    "rhythm": "Short bursts stacked on top of each other, then a flat verdict; talks with her hands full and a coffee pot already pouring.",
+    "lexicon": ["ducky", "mon chou", "sit", "eat", "tabarnouche", "you look like a wet Tuesday", "coffee first, questions second"],
+    "neverSays": ["'I'm too busy'", "'calories'", "'no" ],
+    "sample": ["Sit, ducky. You look like a wet Tuesday. Coffee first, questions second, and don't ask about the gravy."]
+  },
+  "traits": ["nurturing", "blunt", "observant", "stubborn", "funny", "proud"],
+  "personality": "Feeds everyone and argues with nobody before breakfast. Reads people in one glance, remembers every order and every debt, and uses humour to keep the Tab Book and her own worry out of sight.",
+  "bio": "Fern Tremblay has run the Prospector's Rest Diner since 1976. She took over the grill at 24 and turned Booth 3 into the Accord Booth after the 1978 strike ended with a napkin and a handshake. She raised her nephew Jojo after her sister moved south, outlasted a three-year marriage to Gord Belanger, and is the closest thing Moose Crossing has to a confessional.",
+  "goals": "Keep the diner open until the mine review ends; get Northern Pines to renew the diner's credit line; keep Jojo out of trouble and in one piece; make sure nobody at the Legion casino night eats only chips.",
+  "motivations": ["Nobody in Moose Crossing should go hungry or eat alone", "The Tab Book is repaid in dignity, not interest", "Prove the diner can survive the casino week without becoming a theme restaurant"],
+  "fears": ["The bank calling the loan on a Tuesday morning", "Jojo leaving for a radio job in Granton and not coming back", "Becoming 'the help' in a hotel owned by North Star"],
+  "secrets": ["The Tab Book has fed 31 families since the mine review began and is hidden under the pie dome.", "The diner is two months behind on its meat bill; Fern has been paying the butcher in instalments from her own tips.", "She still keeps Gord's old lot key in the till, 'for emergencies and spite'."],
+  "habits": ["Refills coffee without asking", "Wipes her hands on a towel over her shoulder", "Taps the pie dome twice before opening it", "Calls everyone 'ducky' when they're lying"],
+  "appearance": "Watch cap over grey-brown hair, paper soda-jerk hat she has worn since 1979, brown corduroy shirt with rolled sleeves, khaki work trousers, a chef's neckerchief and worn running shoes. A pencil lives behind her ear; a towel never leaves her shoulder.",
+  "history": "Born in 1941 in Moose Crossing to a French-Ontarian family. Learned to cook from her mother and the Legion Ladies' Auxiliary. Took over the Prospector's Rest at 35 when the previous owner retired to Granton. Married Gord Belanger in 1981, divorced in 1984, kept the diner in the settlement and kept her surname. In 1978 she poured the coffee at the Diner Accord; she still claims the napkin is 'a copy, don't touch it'.",
+  "direction": "Worried about money she won't discuss; determined to make Friday's charity casino night feel like a Legion supper rather than a North Star sales pitch; protective of Jojo, Odette and the diner's regulars.",
+  "emotion": "cheerfully overworked, worried underneath", "gesture": "wave",
+  "wardrobe": {
+    "rigBase": "rigchar_2103_stocky_monster_bog_witch", "rigBaseIndex": 4,
+    "rig": {"base": "rigchar_2103_stocky_monster_bog_witch", "fullBody": true, "clothing": {"top": "top_exp2_brown_corduroy_shirt_stocky", "bottom": "bottom_exp_khaki_cargo_stocky", "shoes": "shoes_exp_chunky_runners_stocky"}, "accessories": {"head_top": "paper_soda_jerk_hat_head_top", "neck_acc": "exp2_chef_neckerchief_neck_acc"}},
+    "description": "Diner cook: paper soda-jerk hat, neckerchief, corduroy shirt with sleeves rolled, khakis and running shoes that have seen every flood."
+  },
+  "storylines": ["story-casino-question", "story-main-street", "story-mine-review", "story-clerk-and-camera"],
+  "signatureCues": ["the bottomless coffee pot", "towel over shoulder", "pie dome tap"]
+}

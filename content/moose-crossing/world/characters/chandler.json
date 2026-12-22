@@ -1,0 +1,31 @@
+{
+  "id": "chandler", "actorId": "chandler", "name": "Chandler Voss", "age": 44, "pronouns": "he/him",
+  "role": "Consultant for North Star Gaming Corp.; lead salesman for The Antler Lodge proposal", "businessId": "biz-north-star-gaming", "residence": "A rented suite at the fictional Granton Inn; in Moose Crossing he works out of Gord Belanger's office and the corner booth at the Prospector's Rest",
+  "family": ["Ex-wife: Elaine (Granton)", "Daughter: Piper Voss (age 9, Granton; he carries her drawing of a moose in his briefcase)"],
+  "voice": {
+    "register": "Warm, polished, conference-room baritone; a salesman who has learned to sound like a neighbour.",
+    "rhythm": "Smooth three-part sentences with a smile in the middle; turns every objection into a question he already has an answer for.",
+    "lexicon": ["Let's be clear", "folks", "a rising tide lifts all boats", "I'm not here to sell you a casino, I'm here to sell you a future", "gaming — never gambling", "the numbers pencil out", "fair enough"],
+    "neverSays": ["'gambling'", "'I don't know yet'", "'no'"],
+    "sample": ["Folks, let's be clear: I'm not here to sell you a casino. I'm here to sell you a future with a payroll. Fair enough?"]
+  },
+  "traits": ["charming", "pragmatic", "smooth", "lonely", "ambitious", "not a villain"],
+  "personality": "The outsider nobody invited and everybody listens to. Chandler is a genuinely talented salesman who can make a slot-machine barn sound like a library wing, and who is starting to notice that the town he is selling to has better things on its mind than his slideshow.",
+  "bio": "Chandler Voss is a Granton-based development consultant who represents North Star Gaming Corp. He has spent three months in Moose Crossing buying coffee, shaking hands and promising 180 jobs and $3.2 million a year in host fees for a casino and hotel at the Old Depot. He knows the names of everyone's dogs. He also knows his deal falls apart without a signed letter of intent from Moose Crossing.",
+  "goals": "Get a signed letter of intent from Moose Crossing before the Monday vote; keep Gord Belanger steady; win over Fern, Wendy, Simone or Odette with a number they can't refuse; get home to Granton in time for his daughter's science fair.",
+  "motivations": ["Close the deal and make partner at North Star", "Prove he can sell to real people, not just a Granton boardroom", "He likes Moose Crossing more than he expected to"],
+  "fears": ["Losing the Moose Crossing deal and his job with it", "Being seen as the villain in a town he actually likes", "His daughter growing up believing he sells people shortcuts"],
+  "secrets": ["North Star's financing is contingent on a second signed municipality; Moose Crossing is the test case and failure means the whole deal collapses.", "Has a finder's-fee side letter with Gord Belanger worth $60,000 if the casino closes.", "Carries a framed drawing of a moose by his daughter in his briefcase and has not shown it to anyone."],
+  "habits": ["Straightens his tie before answering hard questions", "Checks his pager at the worst possible moment", "Buys coffee for the whole diner counter", "Says 'fair enough' when he has lost a point"],
+  "appearance": "Vintage brown suit, leather brogues, silver octagon wireframes, a solid burgundy necktie and a retro pager clipped in his hand; a glossy proposal binder under one arm.",
+  "history": "Born 1950 in Granton; sold insurance, then real estate, then 'destination gaming' after his first casino consultation saved a failing golf course. Divorced in 1991; sees his daughter Piper on alternating weekends. Hired by North Star Gaming in 1989. Arrived in Moose Crossing in December 1993, opened an office in the back of Gord Belanger's dealership in January 1994.",
+  "direction": "Smooth and increasingly off-balance. He expects to charm the town and is surprised to be out-argued by a diner cook. His key moment comes at the charity casino night when he offers the town a choice with his letter of intent folded in his breast pocket.",
+  "emotion": "polished, watchful, slightly rattled", "gesture": "present",
+  "wardrobe": {
+    "rigBase": "rigchar_001_average_workwear", "rigBaseIndex": 0,
+    "rig": {"base": "rigchar_001_average_workwear", "fullBody": true, "clothing": {"outfit": "outfit_exp_vintage_suit_brown_average", "shoes": "shoes_leather_brogues_average"}, "accessories": {"eyes": "silver_octagon_wireframes_eyes", "neck_acc": "solid_burgundy_necktie_neck_acc", "left_hand_prop": "exp2_retro_pager_left_hand_prop"}},
+    "description": "Outside consultant: vintage brown suit, leather brogues, silver octagon wireframes, burgundy tie, pager in hand."
+  },
+  "storylines": ["story-casino-question", "story-casino-week", "story-main-street"],
+  "signatureCues": ["the glossy binder", "the pager", "the letter of intent", "'fair enough'"]
+}

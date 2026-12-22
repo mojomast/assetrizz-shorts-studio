@@ -1,0 +1,75 @@
+{
+  "id": "moose-crossing",
+  "version": "1.0.0",
+  "title": "Moose Crossing",
+  "subtitle": "CKMC 9 — The Little Signal That Could",
+  "fictional": true,
+  "format": "declarative-universe-pack",
+  "universe": "Moose Crossing, Ontario (fictional), broadcast week of Monday 28 February – Sunday 6 March 1994",
+  "logline": "A declining copper-nickel town on the edge of the boreal forest votes on a casino, reopens a sealed 1966 mine report, tries to patch its arena roof and keep its 500-watt TV station on the air before the thaw.",
+  "tone": "Warm, wry, specific northern-Ontario comedy-drama: civic pride, hard winters, long memories, practical jokes, and people who argue all night and still shovel each other's driveways at 6 a.m.",
+  "provenance": {
+    "source": "RizzTV original production pack",
+    "workstream": "studio/moose-crossing (isolated worktree)",
+    "baseCommit": "139374a",
+    "authors": ["Moose Crossing creative-direction subagent"],
+    "license": "MIT",
+    "note": "All places, businesses, call letters, media, teams, unions, agencies and people are fiction. No real living people or real brands are depicted."
+  },
+  "distinctFrom": {
+    "lanternBay": "Lantern Bay is a coastal harbor town built around a banquet hall and a news channel; Moose Crossing is an inland northern mining town built around a diner, a hardware store, a rink and a 500-watt TV station. No Lantern Bay characters, businesses, catchphrases, props, episode IDs or storylines are reused."
+  },
+  "engineContract": {
+    "episodeSchema": "lib/network.mjs episode()",
+    "stage": "lib/stage.mjs v1 (10 hardcoded backdrops, 23 prop kinds)",
+    "graphics": "lib/graphics.mjs 13 cue types",
+    "decisions": "lib/branching.mjs /api/audience",
+    "universe": "server/universe.mjs /api/universe/*",
+    "library": "server/library.mjs /api/tv/library + /api/tv/forge",
+    "schedule": "lib/schedule.mjs /api/tv station.save programming",
+    "showrunner": "Not present at base commit 139374a; adapter + pending manifest only"
+  },
+  "entryPoints": {
+    "check": "node scripts/moose-crossing.mjs --check",
+    "compile": "node scripts/moose-crossing.mjs --compile --out data/moose-crossing",
+    "install": "node scripts/moose-crossing.mjs --install http://127.0.0.1:8795",
+    "docs": "docs/moose-crossing.md",
+    "readme": "content/moose-crossing/README.md"
+  },
+  "files": {
+    "setting": "world/setting.json",
+    "history": "world/history.json",
+    "businesses": "world/businesses.json",
+    "locations": "world/locations.json",
+    "characters": "world/characters.json",
+    "relationships": "world/relationships.json",
+    "storylines": "world/storylines.json",
+    "universeSeed": "world/universe-seed.json",
+    "stationIdentity": "station/identity.json",
+    "stationGraphics": "station/graphics.json",
+    "libraryResources": "library/resources.json",
+    "forgeRequests": "library/forge-requests.json",
+    "shows": ["shows/hard-water.json", "shows/under-the-headframe.json", "shows/ckmc-news-at-six.json", "shows/crossing-line.json", "shows/midnight-signal.json", "shows/casino-night.json", "shows/interstitials.json"],
+    "commercials": ["commercials/prospectors-rest.json", "commercials/quills-hardware.json", "commercials/northern-pines.json"],
+    "schedule": "schedule.json",
+    "interactive": "interactive.json",
+    "fallback": "fallback.json"
+  },
+  "flagshipPrograms": [
+    {"id": "A", "showId": "show-hard-water", "title": "Hard Water", "format": "sitcom", "episodeId": "mc-a-hard-water", "targetDuration": 420},
+    {"id": "B", "showId": "show-under-the-headframe", "title": "Under the Headframe", "format": "investigative documentary", "episodeId": "mc-b-under-the-headframe", "targetDuration": 300},
+    {"id": "C", "showId": "show-ckmc-news", "title": "CKMC News at Six", "format": "local news bulletin", "episodeId": "mc-c-news-at-six", "targetDuration": 360},
+    {"id": "D", "showId": "show-crossing-line", "title": "The Crossing Line", "format": "multi-guest community debate", "episodeId": "mc-d-crossing-line", "targetDuration": 360},
+    {"id": "E", "showId": "show-commercials", "title": "Decision Week Commercial Pod", "format": "three 60-second fictional commercials", "episodeIds": ["mc-e-ad-prospectors-rest", "mc-e-ad-quills-hardware", "mc-e-ad-northern-pines"], "targetDuration": 60},
+    {"id": "F", "showId": "show-midnight-signal", "title": "The Midnight Signal", "format": "late-night conspiracy call-in", "episodeId": "mc-f-midnight-signal", "targetDuration": 300},
+    {"id": "G", "showId": "show-casino-night", "title": "Casino Night at the Legion: The Odds Have It", "format": "viewer-controlled interactive casino special with follow-up", "episodeId": "mc-g-casino-night", "branchEpisodeIds": ["mc-g-casino-cash", "mc-g-casino-ride", "mc-g-casino-fold"], "followUpEpisodeIds": ["mc-g-morning-cash", "mc-g-morning-ride", "mc-g-morning-fold"], "targetDuration": 300}
+  ],
+  "showrunnerBriefs": [
+    {"id": "mc-sr-001", "kind": "winner-aware-scheduling", "title": "Schedule the winning follow-up after Casino Night", "showId": "show-casino-night", "detail": "After the key decision closes, select the follow-up variant that matches the effective winner (cash/ride/fold) and place it in the Friday 21:05 'Morning After' slot via station override or take. No conditional schedule slot exists at base commit."},
+    {"id": "mc-sr-002", "kind": "episode-variation", "title": "Week 2 of Decision Week", "showId": "show-hard-water", "detail": "Generate the next episode of each strand from world/storylines.json using published universe canon (winner event + any poll-published proposals). Honour activeCanonKeys and blockedCanonKeys per branch."},
+    {"id": "mc-sr-003", "kind": "promo-variation", "title": "Winner-specific 'Coming Up' promo", "showId": "show-casino-night", "detail": "Produce a 30–60 s promo for the winning follow-up variant and schedule it in the Sunday preview wheel; base engine promos are static."},
+    {"id": "mc-sr-004", "kind": "interactive-extension", "title": "Second casino vote (Double or Nothing)", "showId": "show-casino-night", "detail": "Prepared but unwired: a second decision inside the ride branch needs sequential overlay chaining; base server supports one active branch overlay per station."},
+    {"id": "mc-sr-005", "kind": "sound-design", "title": "Realise non-speech sound cue sheets", "showId": "show-hard-water", "detail": "Sound cues are declarative production metadata only; the base episode schema has no non-speech audio track and exports are silent. Keep voice off."},
+    {"id": "mc-sr-006", "kind": "set-extension", "title": "Native Moose Crossing backdrops", "showId": "show-under-the-headframe", "detail": "Replace recontextualised backdrops (arena as banquet, hardware store as apartment) with native winter sets once the scenery registry supports custom locations."}
+  ]
+}

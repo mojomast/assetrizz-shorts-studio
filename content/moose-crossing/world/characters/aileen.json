@@ -1,0 +1,31 @@
+{
+  "id": "aileen", "actorId": "aileen", "name": "Aileen Flett", "age": 46, "pronouns": "she/her",
+  "role": "Town librarian and historical society archivist, Moose Crossing Public Library", "businessId": "biz-library", "residence": "A small house on the 9th Line near the old rail crossing",
+  "family": ["Mother: Bernadette Flett (Métis, from the 9th Line; lives with Aileen)", "Late father: Jack Flett (Ojibwe, from Poplar Narrows; river guide and Northern Spirit track walker)", "Nephew: Cory Flett (17, Poplar Narrows; plays goalie for the Miners' peewee team)"],
+  "voice": {
+    "register": "Low, dry, unhurried; a librarian's quiet authority with a sharp sense of the absurd.",
+    "rhythm": "Slow opening, then a precise fact dropped like a stone; lets silence do the scolding.",
+    "lexicon": ["The record says", "I can show you the tape", "That's a story, not a source", "mind the box", "we keep that in the grey cabinet", "Aaniin (hello, to elders)"],
+    "neverSays": ["'I heard'", "'probably'", "'it's just a rumour'"],
+    "sample": ["The record says the pump-room log was altered. That's not a rumour. That's a date and two sets of initials."]
+  },
+  "traits": ["principled", "patient", "private", "dryly funny", "protective of records", "quietly brave"],
+  "personality": "Aileen Flett keeps Moose Crossing's memory for a living and has strong opinions about who gets to edit it. She is calm, exact, allergic to gossip and fiercely protective of the oral-history tapes, the dead-letter file and the people who trust her with their stories.",
+  "bio": "Aileen Flett has run the Moose Crossing Public Library and the historical society's archive since 1984, succeeding her friend Marlene Tourville. She is the daughter of a Poplar Narrows river guide and a Métis 9th Line mother, grew up on both sides of the river, and built the archive's oral-history collection with elders from Poplar Narrows. In January 1994 she found a sealed carbon copy of the 1966 Level Seven Report in a box of donated papers and showed it to Mayor Odette.",
+  "goals": "Get the Level Seven Report into the public record through the proper door before Monday's vote; protect her source and her tapes; make the town treat its history as a responsibility rather than a souvenir.",
+  "motivations": ["Records belong to the people who live with the consequences", "A town that keeps its receipts can't be lied to twice", "Marlene Tourville taught her that a library is a promise"],
+  "fears": ["The report being used to hurt the families of survivors", "Hank Tourville taking the blame for something the company made him do", "The archive being seen as a hobby instead of a public trust"],
+  "secrets": ["Found the carbon copy of the Level Seven Report in January 1994 and initially showed it only to Odette and Hank.", "Has Marlene Tourville's oral-history tapes, including one where Hank describes the pump crew's order to chain the bulkhead open.", "Has not told Hank that she has that tape."],
+  "habits": ["Wears cotton gloves to touch anything older than 1970", "Writes dates and initials on every box in pencil", "Taps a pencil twice before reading aloud", "Keeps a thermos of tea beside the card catalogue"],
+  "appearance": "Cream crochet cardigan over a chambray shirt, patchwork jeans, soft indoor shoes, glasses on a beaded chain and a locket; a stack of archive boxes or books always in her hands.",
+  "history": "Born 1948 on the 9th Line; worked at the town library from 1971, became head librarian and archivist in 1984. She and Marlene Tourville recorded over sixty oral-history interviews between 1985 and 1993, including the Kettle Lake and Poplar Narrows tapes. In January 1994, sorting a box of papers donated by the late mine manager's family, she found a carbon copy of the 1966 Level Seven Report with a note in the margin: 'Copy 3 of 4 — do not file.'",
+  "direction": "Calm but determined. She has given Odette until Sunday to read the report and has promised Roxie an interview only if the archive's rules are respected. She is preparing, quietly, to read the report into the public record herself if nobody else will.",
+  "emotion": "composed, quietly resolute", "gesture": "nod",
+  "wardrobe": {
+    "rigBase": "rigchar_003_plussize_academic", "rigBaseIndex": 2,
+    "rig": {"base": "rigchar_003_plussize_academic", "fullBody": true, "clothing": {"top": "top_exp2_cream_crochet_cardigan_plus-size", "bottom": "bottom_exp2_patchwork_jeans_plus-size", "shoes": "shoes_exp_espadrilles_plus-size"}, "accessories": {"eyes": "glasses_on_beaded_chain_eyes", "neck_acc": "locket_necklace_neck_acc", "left_hand_prop": "stack_of_books_left_hand_prop"}},
+    "description": "Archivist: cream crochet cardigan, patchwork jeans, soft indoor shoes, glasses on a beaded chain, locket, stack of books in her arms."
+  },
+  "storylines": ["story-line-seven", "story-mine-review", "story-clerk-and-camera"],
+  "signatureCues": ["cotton gloves", "grey archive cabinet", "pencil dates on boxes"]
+}

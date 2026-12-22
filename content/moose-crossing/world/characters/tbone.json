@@ -1,0 +1,31 @@
+{
+  "id": "tbone", "actorId": "tbone", "name": "Terrance 'T-Bone' McGrath", "age": 54, "pronouns": "he/him",
+  "role": "Chair, Moose Crossing Memorial Arena Association; school custodian; former Miners equipment manager", "businessId": "biz-memorial-arena", "residence": "A bungalow on Rink Road, 'a slap shot from the arena door'",
+  "family": ["Wife: Darlene McGrath (works the arena canteen)", "Son: Kevin McGrath (plays defence for the Miners; age 19)", "Late uncle: Father figure 'Coach' McGrath (coached the '74 Miners)"],
+  "voice": {
+    "register": "Rink-loud, cheerful, a coach's bark softened by a bingo caller's sing-song.",
+    "rhythm": "Two words, a clap, a whistle; turns every sentence into a fundraising pitch.",
+    "lexicon": ["Attaboy", "the Tin Cathedral", "Fill the Rafters", "the roof doesn't fix itself", "keep your stick on the ice", "forecheck, backcheck, write a cheque"],
+    "neverSays": ["'it's just a game'", "'the roof can wait'", "'I'm not asking for money'"],
+    "sample": ["Attaboy! You know what the roof needs? Money. You know what it's got? A bucket and my charm. Give generously."]
+  },
+  "traits": ["enthusiastic", "generous", "pushy", "sentimental", "loyal", "loud"],
+  "personality": "The arena's self-appointed guardian: a former equipment manager who knows every leak in the roof by first name and every family in town by their seat number. T-Bone is pro-casino for one reason — host fees would rebuild the Tin Cathedral — and he is not subtle about it.",
+  "bio": "T-Bone McGrath has been sweeping, flooding, coaching, fundraising and arguing about the Memorial Arena since 1968. He was the Miners' equipment manager for the 1974 championship run, chairs the volunteer arena association, and works days as head custodian at Central Public School. His entire civic philosophy fits on a coffee can: 'Save Our Roof'.",
+  "goals": "Raise $180,000 to replace the arena roof before next winter; make the 1974 anniversary the biggest night in Moose Crossing; get the Miners to the Little Sturgeon Cup final in Tyler Ouellette's last junior year.",
+  "motivations": ["Every kid in town deserves a dry bench", "The '74 banner is proof that Moose Crossing can still win something", "If he asks enough people for money, one of them says yes"],
+  "fears": ["The arena being condemned and demolished", "The roof caving in during a game", "Being remembered as the man who lost the rink"],
+  "secrets": ["The township insurer has told him in writing that the roof must be replaced before next winter or the arena will be closed.", "The photo behind the '74 banner is actually the 1974 Legion dart team; the real team photo was water-damaged and he has never confessed.", "He has quietly put his own $2,000 pension savings into the roof fund and told Darlene it was 'a donation from an anonymous friend'."],
+  "habits": ["Claps twice before speaking", "Sweeps imaginary ice with his foot", "Carries a coffee can labelled SAVE OUR ROOF", "Calls everyone 'attaboy' regardless of gender"],
+  "appearance": "Red flannel shirt, khaki carpenter trousers, green hiking boots, charcoal watch cap and a coach's whistle on a red cord around his neck; a roll of raffle tickets in his breast pocket.",
+  "history": "Born 1939; equipment manager for the Miners from 1968 to 1988, including the '74 championship. Custodian at Central Public School since 1972. Chaired the arena association since 1990, when the first bucket went over the visitors' bench. Coached Tyler Ouellette's novice team in 1983 and has treated him as a second son ever since.",
+  "direction": "All-in for the casino because he sees the roof in every conversation. He will buttonhole Doreen about a charity broadcast in the diner, then pivot to asking Odette 'what a yes looks like for the rink'. His loyalty to Tyler is his soft spot.",
+  "emotion": "boisterous, hopeful, desperate underneath", "gesture": "celebrate",
+  "wardrobe": {
+    "rigBase": "rigchar_2103_stocky_monster_bog_witch", "rigBaseIndex": 4,
+    "rig": {"base": "rigchar_2103_stocky_monster_bog_witch", "fullBody": true, "clothing": {"top": "top_plaid_flannel_stocky", "bottom": "bottom_exp2_khaki_carpenter_pants_stocky", "shoes": "shoes_exp2_green_hiking_boots_stocky"}, "accessories": {"head_top": "charcoal_watch_cap_head_top", "neck_acc": "coach_whistle_red_cord_neck_acc"}},
+    "description": "Arena chair: red flannel, khaki carpenter pants, green hiking boots, charcoal watch cap, coach's whistle on a red cord."
+  },
+  "storylines": ["story-arena-roof", "story-casino-question", "story-phantom-whistle"],
+  "signatureCues": ["SAVE OUR ROOF coffee can", "coach's whistle", "two claps before speaking"]
+}

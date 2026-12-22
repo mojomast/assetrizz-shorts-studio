@@ -1,0 +1,31 @@
+{
+  "id": "percy", "actorId": "percy", "name": "Perceval 'Percy' Valance", "age": 25, "pronouns": "he/him",
+  "role": "Master control operator, transmitter engineer and sign-off announcer at CKMC-TV Channel 9; built 1969", "businessId": "biz-ckmc", "residence": "The transmitter room at the Old Creamery ('rent-free, climate-controlled, excellent for the joints')",
+  "birth": "Built 1969 by the Valance Radio & Appliance workshop, Granton; acquired by CKMC-TV in 1982",
+  "voice": {
+    "register": "Meticulous, courteous, slightly formal mid-Atlantic announcer voice; literal-minded.",
+    "rhythm": "Exact times, exact counts, pauses for a second thought he was not programmed to have.",
+    "lexicon": ["As a certified broadcast appliance, I am contractually unable to speculate", "Coming up on the hour", "thirty seconds to sign-off", "the transmitter is warm", "I have logged that", "good evening, Moose Crossing"],
+    "neverSays": ["'I'm sure'", "a rounded number when an exact one exists", "'I don't remember'"],
+    "sample": ["It is 11:59 and thirty seconds. I have logged the weather, the hockey score and one unexplained whistle. Good night, Moose Crossing."]
+  },
+  "traits": ["precise", "formal", "loyal", "literal", "secretly sentimental", "steady"],
+  "personality": "A 25-year-old automaton with a 1969 service heart and a broadcaster's instincts. Percy keeps the station's clocks, logs and transmitter alive with ritual precision. He is literal about rules, quietly devoted to Doreen and the station, and has begun to suspect that 'sign-off at 12:05' is not the same thing as 'goodnight'.",
+  "bio": "Percy was built in 1969 as a hotel switchboard-and-announcer automaton in Granton and bought second-hand by Reino Kivikoski in 1982 to run master control at CKMC-TV. He operates the transmitter, reads the weather and sign-off, maintains the logs, and has never missed a sign-off in twelve years. The town treats him as the station's most reliable employee; he treats the town as his extended log.",
+  "goals": "Keep CKMC on the air through Decision Week; preserve the station's 1982–1994 log tapes; decide whether to accept a job offer from CHGT-TV 5 in Granton; understand why humans say 'good night' when they intend to see each other in the morning.",
+  "motivations": ["A broadcast day should end properly", "The transmitter is warm; that is a kind of trust", "Every fact deserves a log entry"],
+  "fears": ["The transmitter failing on his watch", "Being sold or scrapped if the station closes", "The 12:05 a.m. sign-off being the last thing he ever announces"],
+  "secrets": ["Has been paying the Old Creamery's power bill from his own maintenance budget since 1991.", "His memory tapes contain the original 1982 sign-on and Roland Boudreau's first late-night broadcasts; he has never told Roland.", "Received a written job offer from CHGT-TV 5 in Granton in January 1994 and has not replied."],
+  "habits": ["Announces exact times unprompted", "Straightens the 'ON AIR' sign", "Logs everything in a leather ledger", "Counts down from ten under his breath before cueing anything"],
+  "appearance": "Tall, patrician automaton in a grey lab coat over pleated wool trousers and tan brogues; horn-rimmed glasses, a black satin bow tie, and studio headphones worn like a crown.",
+  "history": "Assembled in 1969 in Granton; worked fourteen years as a hotel lift-and-announcement automaton before Reino Kivikoski bought him at auction in 1982. Since then he has run master control at CKMC, logging every broadcast day. In 1989 he added 'sign-off announcer' to his duties after Reino's death; in 1991 he began quietly paying the Creamery's power bill.",
+  "direction": "Steady, formal and quietly anxious about the station's future. He knows more about the station's finances and history than he lets on, and will only volunteer information if asked precisely the right question.",
+  "emotion": "calm, exact, faintly wistful", "gesture": "nod",
+  "wardrobe": {
+    "rigBase": "rigchar_2001_tall_robot_service_butler", "rigBaseIndex": 3,
+    "rig": {"base": "rigchar_2001_tall_robot_service_butler", "fullBody": true, "clothing": {"top": "top_exp_lab_coat_grey_tall", "bottom": "bottom_pleated_wool_tall", "shoes": "shoes_exp_brogues_tan_tall"}, "accessories": {"head_top": "studio_headphones_head_top", "eyes": "horn_rimmed_glasses_eyes", "neck_acc": "black_satin_bow_tie_neck_acc"}},
+    "description": "Broadcast automaton: grey lab coat, pleated wool trousers, tan brogues, horn-rimmed glasses, black bow tie, studio headphones."
+  },
+  "storylines": ["story-ckmc-survival", "story-phantom-whistle", "story-clerk-and-camera"],
+  "signatureCues": ["the leather log ledger", "countdown to sign-off", "studio headphones"]
+}

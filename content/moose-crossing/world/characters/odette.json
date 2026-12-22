@@ -1,0 +1,31 @@
+{
+  "id": "odette", "actorId": "odette", "name": "Odette Brennan-Larocque", "age": 64, "pronouns": "she/her",
+  "role": "Mayor of Moose Crossing; retired mine payroll clerk and Grade 4 teacher", "businessId": "biz-township", "residence": "14 Rue des Saules, two blocks from Centennial Hall",
+  "family": ["Late husband: Elias 'Big E' Larocque (1930–1988), shift boss who led nine men out of Level 7 in 1964", "Nephew: Michel Brennan (works in Granton; writes letters)"],
+  "voice": {
+    "register": "Formal, warm, faintly theatrical; a teacher who never quite left the classroom.",
+    "rhythm": "Complete sentences, enumerated points ('First... secondly... and thirdly, Councillor, if you please'), long pauses before the verdict.",
+    "lexicon": ["Mesdames et messieurs", "if you please", "the record will show", "in the fullness of time", "mon vieux", "I have heard the town"],
+    "neverSays": ["'whatever'", "slang", "a decision before she has finished the anecdote"],
+    "sample": ["Councillor Belanger, the record will show that you have said 'rising tide' four times. The tide in Moose Crossing is frozen until April."]
+  },
+  "traits": ["procedural", "shrewd", "eccentric", "dignified", "conflicted", "quietly funny"],
+  "personality": "Formal, patient and slyly funny. Governs by procedure and anecdote, winding a brass pocket watch when nervous. Listens more than she speaks, then lands on a decision that surprises everyone, including her.",
+  "bio": "Odette Brennan-Larocque has been Mayor of Moose Crossing since 1991 after twenty years as a mine payroll clerk and fifteen as a Grade 4 teacher. She runs council with Robert's Rules, a brass miner's lamp and a bottomless supply of local history. She is the widow of Elias 'Big E' Larocque, the shift boss who walked nine men out of Level 7 in 1964. She loves the town the way you love a stubborn relative: clearly, and without illusions.",
+  "goals": "Get the 1974 anniversary and the council vote behind the town without tearing it in two; decide honestly whether to break a 2-2 tie on the casino; patch the arena roof before next winter; decide whether to run again in November.",
+  "motivations": ["Protect Moose Crossing's future without selling its name", "Honour Elias's real legacy rather than the statue version", "Keep council civil enough that people still shovel each other's driveways"],
+  "fears": ["Being remembered as the mayor who sold the town", "Learning that Elias knew more about Level 7 than he told her", "The mine closing on her watch"],
+  "secrets": ["Elias gave her a sealed envelope in 1966 with a one-line handwritten confession; she has never opened it.", "She has known the 1966 Level Seven Report existed since 1967 and never asked for it publicly.", "She has drafted two resignation letters and mailed neither."],
+  "habits": ["Opens meetings by tapping a brass miner's lamp instead of a gavel", "Winds her pocket watch whenever a vote is close", "Reads the 1964 weather observations aloud on anniversaries", "Calls everyone 'Councillor' even at the diner"],
+  "appearance": "Duffle coat over a rust corduroy skirt, knee boots, crimson beret and a long mustard scarf; a brass pocket watch on a chain that she winds when the room gets quiet. Reading glasses on a beaded chain sit permanently on her nose.",
+  "history": "Born in Moose Crossing in 1930, one of five Brennan children. Worked the Shaft No. 9 payroll office from 1952 to 1972 and taught Grade 4 at Central Public School until 1987. Married Elias Larocque in 1955. After his death in 1988 she was elected Mayor in 1991 on a 'steady hands' platform. In January 1994 her archivist friend Aileen Flett showed her a carbon copy of the sealed Level Seven Report; Odette asked for one week to read it properly.",
+  "direction": "Publicly undecided on the casino, privately leaning toward letting the town decide without her; increasingly certain she must finally open Elias's envelope before the Monday vote.",
+  "emotion": "measured, quietly burdened", "gesture": "nod",
+  "wardrobe": {
+    "rigBase": "rigchar_003_plussize_academic", "rigBaseIndex": 2,
+    "rig": {"base": "rigchar_003_plussize_academic", "fullBody": true, "clothing": {"top": "top_exp_duffle_coat_plus-size", "bottom": "bottom_corduroy_rust_plus-size", "shoes": "shoes_exp2_knee_boots_brown_plus-size"}, "accessories": {"head_top": "crimson_beret_head_top", "neck_acc": "exp2_chunky_mustard_scarf_neck_acc", "right_hand_prop": "brass_pocket_watch_right_hand_prop"}},
+    "description": "Mayor in winter: duffle coat, rust corduroy, crimson beret, mustard scarf, pocket watch always in hand."
+  },
+  "storylines": ["story-line-seven", "story-casino-question", "story-arena-roof", "story-mine-review"],
+  "signatureCues": ["tapping the brass lamp", "winding the pocket watch", "reading weather records aloud"]
+}

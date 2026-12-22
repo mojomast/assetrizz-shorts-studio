@@ -1,0 +1,31 @@
+{
+  "id": "tyler", "actorId": "tyler", "name": "Tyler Ouellette", "age": 17, "pronouns": "he/him",
+  "role": "Grade 12 student; captain of the Moose Crossing Miners (Junior B); part-time clerk at Quill's Hardware & Feed", "businessId": "biz-quills-hardware", "residence": "With his mother Sabine on Maple Street",
+  "family": ["Mother: Sabine Ouellette (branch manager, Northern Pines Credit Union)", "Grandfather: Danny 'Sawdust' Ouellette (scored the 1974 Phantom Whistle goal; lives in Granton)", "Late father: Luc Ouellette (died in a highway accident, 1989)"],
+  "voice": {
+    "register": "Polite, shy, 'yes sir / no ma'am' small-town kid; cracks dry jokes when he trusts you.",
+    "rhythm": "Short answers, a pause, then a surprisingly sharp observation. Taps his stick twice before saying something brave.",
+    "lexicon": ["Yes sir", "No ma'am", "it's a game, eh", "my grandad says", "I can close up", "two more shifts", "Sawdust's my grandad, not me"],
+    "neverSays": ["'I quit'", "'I don't care'", "bragging about the '74 goal"],
+    "sample": ["Grandad says the whistle was just a whistle. Then he changes the subject and polishes his trophy. Every time."]
+  },
+  "traits": ["earnest", "determined", "modest", "observant", "loyal", "caught between childhood and leaving"],
+  "personality": "A steady, likable 17-year-old carrying three names: his grandfather's legend, his mother's hope and the town's expectations. Tyler works the counter at Quill's, captains the Miners and secretly wants to be known for something other than a goal scored before he was born.",
+  "bio": "Tyler Ouellette is the captain of the Moose Crossing Miners and the grandson of Danny 'Sawdust' Ouellette, whose disputed 1974 overtime goal won the town its only championship. Tyler wears No. 19 because No. 9 was retired for his grandfather. He works Saturdays at Quill's Hardware, keeps the team's spirits up, and has a tryout invitation from the fictional Granton Beavers Junior A team for Sunday 13 March — the same week as the council vote and his final exams.",
+  "goals": "Win the Little Sturgeon Cup in his final junior year; make the Granton tryout without letting his mother or T-Bone down; find out once and for all whether his grandfather's whistle story is true.",
+  "motivations": ["Prove he belongs on his own merit", "Make his mother stop worrying about money for five minutes", "Be a good captain even when the roof leaks"],
+  "fears": ["Failing at the Granton tryout and having to stay", "Succeeding and leaving his mother alone", "Being just 'Sawdust's grandson' forever"],
+  "secrets": ["Has a tryout invitation from the Granton Beavers for 13 March and hasn't told his mother or T-Bone.", "Found an old referee's whistle in his grandfather's cigar box last Christmas; his grandfather took it back and said 'we don't talk about that'.", "Has quietly been covering part of Sabine's overnight shifts at the credit union by shovelling the bank steps before school."],
+  "habits": ["Taps his hockey stick twice before entering a room", "Stacks hardware shelves by colour when nervous", "Drinks hot chocolate at the diner after practice", "Says 'yes sir' to everyone over 30"],
+  "appearance": "Varsity jacket over a hoodie, olive cargos, neon-accented runners, navy baseball cap; a duffel bag or a hockey stick always within reach.",
+  "history": "Born 1976 in Moose Crossing. Started skating at three, playing peewee at six with Jojo as his volunteer assistant and T-Bone as his first coach. Led the Miners to the Northern Hockey League final in 1993; they lost to Gulliver Falls in overtime. His father Luc died in a highway accident in 1989. He started at Quill's at 15 to help with the family bills.",
+  "direction": "Quietly determined and increasingly aware that the adults in his life are all keeping secrets. He will play his heart out at Sunday's alumni game and eventually tell his mother about the tryout — once he has decided he deserves it.",
+  "emotion": "hopeful, careful, a little bottled up", "gesture": "nod",
+  "wardrobe": {
+    "rigBase": "rigchar_002_athletic_tailored", "rigBaseIndex": 1,
+    "rig": {"base": "rigchar_002_athletic_tailored", "fullBody": true, "clothing": {"top": "top_varsity_jacket_athletic", "bottom": "bottom_olive_cargos_athletic", "shoes": "shoes_exp2_running_shoes_neon_athletic"}, "accessories": {"head_top": "navy_baseball_cap_head_top"}},
+    "description": "Miners captain: varsity jacket, olive cargos, neon running shoes, navy baseball cap; hockey stick never far away."
+  },
+  "storylines": ["story-arena-roof", "story-phantom-whistle", "story-main-street", "story-casino-question"],
+  "signatureCues": ["two taps of the stick", "No. 19 jersey", "Quill's apron"]
+}

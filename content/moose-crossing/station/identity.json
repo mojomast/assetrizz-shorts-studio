@@ -1,0 +1,106 @@
+{
+  "id": "ckmc-9",
+  "callLetters": "CKMC-TV",
+  "channel": "9",
+  "number": "9",
+  "name": "CKMC 9 Moose Crossing",
+  "shortName": "CKMC 9",
+  "logo": "CKMC 9",
+  "accent": "#e8752a",
+  "slogan": "The Little Signal That Could",
+  "secondarySlogan": "Moose Crossing's Own. Channel 9.",
+  "owner": "Moose Crossing Broadcasting Co. (140 local shareholders)",
+  "founded": "6 September 1982",
+  "founder": "Reino Kivikoski (1938–1989); station manager Doreen Kivikoski",
+  "address": "The Old Creamery, 40 Main Street, Moose Crossing, Ontario",
+  "signal": "500 watts analog, Channel 9; Cable 3 on the Crossing system; 'colour picture when the wind is right'",
+  "timeZone": "America/Toronto",
+  "broadcastDay": {
+    "signOn": "06:00",
+    "signOff": "00:05",
+    "overnight": "Test pattern; Technical Difficulties standby can be scheduled by operators",
+    "note": "The engine scheduler is weekly and 24h; gaps outside scheduled slots play the station playlist default loop. CKMC's 1994 sign-off is represented by a scheduled Sign-Off episode at 00:05, followed by a standby card at 00:07 where scheduled."
+  },
+  "stationObject": {
+    "id": "ckmc-9", "number": "9", "name": "CKMC 9 Moose Crossing", "logo": "CKMC 9", "accent": "#e8752a", "enabled": true,
+    "note": "start is set to install time (epoch ms) by the installer; playlist and programming come from schedule.json."
+  },
+  "audience": "Moose Crossing and the 9th Line, Kettle Lake, Poplar Narrows and anyone within 40 km with a good aerial. 3,420 potential viewers, 'plus the miners on the night shift and whoever's in the hospital'.",
+  "announcer": {
+    "signOn": "Good morning, Moose Crossing. It's six o'clock, minus twenty-two, and this is CKMC-TV, Channel 9 — The Little Signal That Could. Please stand by while we plug in the transmitter.",
+    "signOff": "That's our broadcast day. Good night, Moose Crossing. Keep your stick on the ice.",
+    "ident5s": ["You're watching CKMC 9. Moose Crossing's own.", "CKMC 9. The Little Signal That Could.", "This is CKMC-TV, Channel 9. It's colder outside than it looks."],
+    "technicalDifficulties": "We are experiencing technical difficulties. Please stand by. CKMC 9 will return to our regular schedule as soon as the transmitter agrees.",
+    "stormCard": "Environment Canada has issued a winter storm warning for Moose Crossing. Stay off Highway 9 unless you have to. We'll be here with updates and the swap and shop.",
+    "weather": "Tonight: minus twenty-four, wind chill minus thirty-eight, flurries after midnight. Tomorrow: ice fog on the Nine Bridge until noon. The bucket at the arena is holding."
+  },
+  "logoSpec": {
+    "mark": "A chunky 1994 rounded-CRT-square badge in Midnight Spruce with an orange pickaxe diagonal behind a slab-serif '9'. The wordmark 'CKMC' sits in Hockey Cream above the 9; a small 'TV' pill sits in the lower-right corner of the badge.",
+    "wordmark": "CKMC 9 (Arial Black / Helvetica Bold fallback; tight tracking; never letterspaced)",
+    "bug": "A 48 px teal rounded square with an orange '9', designed for the bottom-right corner inside the 5% graphics safe area (x 1168-1216, y 636-684). The base engine has no persistent station-bug overlay; the station.logo text is drawn in bumper cues.",
+    "clearSpace": "Minimum clear space = height of the '9' on all sides; minimum legible wordmark width 96 px (1280x720).",
+    "colourways": ["Full colour on Midnight Spruce", "One-colour Hockey Cream on dark footage", "Reverse (Spruce on Cream) for print and the TV guide"],
+    "svgAssets": ["/moose-crossing/ckmc9-logo.svg", "/moose-crossing/ckmc9-bug.svg", "/moose-crossing/ckmc9-signoff.svg"],
+    "engineTokenNotice": "The base engine renders station.logo (text) inside bumper cues and station.accent for lower-third accents; there is no station logo-image or bug-image token. SVG assets are brand references for downstream graphics tooling."
+  },
+  "palette": [
+    {"name": "Midnight Spruce", "hex": "#153b3a", "role": "Primary station / badge / standby field"},
+    {"name": "Diner Orange", "hex": "#e8752a", "role": "Station accent token (station.accent); key numbers, lower-third rail, '9'"},
+    {"name": "Headframe Rust", "hex": "#9a3b2a", "role": "Secondary rails, warning/breaking chips, Level Seven documentary accent"},
+    {"name": "Hockey Cream", "hex": "#f4e6c8", "role": "Wordmark, light copy on dark fields"},
+    {"name": "Rink Teal", "hex": "#2f8f83", "role": "Weather/arena graphics, community bulletin"},
+    {"name": "Aurora Violet", "hex": "#3d2f63", "role": "Late-night (Midnight Signal, Casino Night) backgrounds"},
+    {"name": "Pulp Gold", "hex": "#e3b04b", "role": "Ticker, casino night, anniversary accents"},
+    {"name": "Snow Static", "hex": "#dfe7e6", "role": "Neutral copy, sign-off card"}
+  ],
+  "typography": {
+    "chyrons": "Northern Grotesk Bold (token font; Arial/Helvetica Bold fallback in engine)",
+    "headlines": "Diner Slab (token font; Georgia Bold fallback in engine)",
+    "tickers": "Northern Grotesk Bold, all caps, 27 px equivalent",
+    "numbersAndClocks": "monospace (engine fallback) — 03:12 countdowns and 4:30 call-backs",
+    "weights": "Bold only. 1994 local TV had no time for Light.",
+    "tokenNotice": "Base engine cue renderer uses hardcoded Arial/Georgia/monospace and fixed ink/mint/gold palette; typography tokens are documented for downstream graphics/Forge extension."
+  },
+  "visualLanguage1994": [
+    "4:3-safe chyrons designed inside the 16:9 frame: all key copy inside the engine's caption-clear strip (x 64-1216, y 438-540).",
+    "Chunky lower-third bars with a thick accent rail and a thin animated underline; names in capitals, roles in sentence case.",
+    "Bumpers use the station logo text in a slanted four-bar flag; the engine bumper cue shows station.logo, title and detail.",
+    "Coming Up uses double chevrons (engine-supplied) and the wording 'COMING UP' is rendered by the cue, so titles stay short.",
+    "Weather is a blue card with a big temperature in degrees Celsius and a dry one-line kicker ('Blackflies: none yet. Enjoy it.').",
+    "Tickers scroll station announcements and the two lead headlines; a gold diamond separates items.",
+    "Test-pattern rainbow strip belongs to the standby cue; technical difficulties and end-of-day cards both use standby with different copy.",
+    "Credits use a two-column role/name plate; never more than two credit rolls per episode.",
+    "Screen wipes are hard cuts; 1994 graphics 'animate' by cutting between cards. No modern lower-third glows or gradients.",
+    "Channel 9's number is always set in Diner Orange. The wordmark is always 'CKMC 9', never 'CKMCTV9' or 'Channel Nine'."
+  ],
+  "safeAreas": {
+    "frame": "1280x720",
+    "graphics": {"x": "64-1216", "y": "36-576"},
+    "captionClearStrip": {"x": "64-1216", "y": "438-540"},
+    "scoreboardSlot": {"x": "688-940", "y": "36-116"},
+    "note": "All cue copy must fit the engine's fixed strip; see public/core/tv-cues.mjs. Longest ticker detail 240 chars; other detail 80; title 48."
+  },
+  "motionTokens": {
+    "cut": "Hard cut only; graphics appear with the engine's built-in underline reveal (0.33 s).",
+    "tickerSpeed": "Engine default (~110 px/s); keep ticker detail under 200 characters for a single pass.",
+    "countdown": "Whole seconds, red field on the right, shrinking gold bar below — used for Your Call votes and live polls.",
+    "bumper": "Slanted bars oscillate at 4 Hz — no easing; everything snaps."
+  },
+  "recurringSegments": [
+    {"id": "seg-bug-report", "name": "The Bug Report", "format": "weather kicker", "description": "Percy delivers the forecast and a deadpan blackfly report; in February the count is always 'none yet' and the joke is always the same. Uses a weather cue plus a stand-up."},
+    {"id": "seg-arena-watch", "name": "What's On at the Arena", "format": "community calendar", "description": "T-Bone and Sim run down public skate, Miners home games, the roof bucket and the Save Our Roof coffee can; uses explainer/coming-up cues."},
+    {"id": "seg-swap-shop", "name": "Swap & Shop", "format": "classified ticker", "description": "Sim reads free classifieds: 'For sale: snow tires, lightly used, one careful winter. For trade: accordion for snowblower. Wanted: someone to talk to the owl in Roland's attic.' Uses ticker + lower-third."},
+    {"id": "seg-bingo-bulletin", "name": "Bingo Bulletin", "format": "community notice", "description": "Marcel reads the Legion's bingo numbers, meat-draw winners and the one rule of the hall. Uses explainer + lower-third."},
+    {"id": "seg-coffee-row", "name": "Coffee Row", "format": "person-on-the-street", "description": "Sim asks three people at the diner counter one question of the day ('Is the roof going to hold?', 'What's the first thing you'd buy with a casino cheque?'). Always ends with Fern's verdict."},
+    {"id": "seg-level-seven-files", "name": "The Level Seven Files", "format": "archive insert", "description": "Aileen Flett opens one archive box per episode; used in documentary/news and as a Midnight Signal cutaway."},
+    {"id": "seg-ask-the-oracle", "name": "Ask the Owl", "format": "call-in segment", "description": "Roland takes a caller's question and connects it to the Perogy Triangle whether or not it fits."},
+    {"id": "seg-your-call", "name": "Your Call", "format": "interactive vote", "description": "Viewer decision card using a countdown cue ('YOUR CALL: THE HOUSE EDGE') and a silent voting beat; the engine opens the decision poll automatically."}
+  ],
+  "graphicsTokenExtensionsNeeded": [
+    "Station logo-image / bug token (engine only accepts 16-char text logo and one accent colour).",
+    "Per-station cue theme (palette/typography/motion) — base cue renderer is hardcoded ink/mint/gold with Arial/Georgia.",
+    "Map cue type for geography (the 13 cue types have no map drawing).",
+    "Commercial slate / paid-partner badge cue type and 'ENCORE' repeat flag on graphics.",
+    "Sign-off / test-pattern card with clock and date (currently approximated with standby + clock cues)."
+  ]
+}

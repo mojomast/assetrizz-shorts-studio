@@ -1,0 +1,31 @@
+{
+  "id": "simone", "actorId": "simone", "name": "Dr. Simone Beaulieu", "age": 41, "pronouns": "she/her",
+  "role": "Family physician, Moose Crossing Medical Clinic; Town Councillor", "businessId": "biz-clinic", "residence": "The apartment above the clinic, 12 Main Street",
+  "family": ["Partner: Michel 'Mike' Gagnon (Legion treasurer; they have lived apart for two years and still have Sunday dinner)", "Brother: Luc Beaulieu (pharmacist in Granton)"],
+  "voice": {
+    "register": "Calm clinical clarity with a dry, unexpected wit; a doctor who has explained the same thing three times and will explain it once more.",
+    "rhythm": "Clear sentences, then a question that lands like a diagnosis; never rushes a pause.",
+    "lexicon": ["Let's look at the actual numbers", "In my practice", "I'm not against pleasure, I'm against unpaid bills", "s'il vous plaît", "breathe", "next question"],
+    "neverSays": ["'it's common sense'", "'everyone knows'", "a promise about the mine"],
+    "sample": ["I'm not against a casino, Gord. I'm against a town that treats a slot machine like a pension plan. Let's look at the actual numbers."]
+  },
+  "traits": ["pragmatic", "compassionate", "skeptical", "measured", "principled", "tired"],
+  "personality": "The town doctor: overbooked, unflappable and allergic to wishful thinking. Simone has delivered half the town's babies and signed too many layoff-stress prescriptions since February. On council she is the undecided vote nobody can predict, because she keeps asking what a 'yes' would actually cost.",
+  "bio": "Dr. Simone Beaulieu has run the Moose Crossing clinic since 1985, the only full-time physician between here and Granton. She serves on council because 'somebody has to read the fine print', sits on the arena board ex officio, and is married to the Legion's treasurer in every way except address. She is the town's most trusted source of bad news and good jokes.",
+  "goals": "Vote on the casino in a way she can defend to her patients; get a second doctor to move north; keep the clinic's mental-health and gambling-counselling referral list ready if the casino passes.",
+  "motivations": ["Public health is downstream of every other decision", "People deserve honesty delivered kindly", "A town that patches its arena roof also patches its people"],
+  "fears": ["A gambling addiction surge she has no resources to treat", "Being the tie-breaker by accident", "Burning out before a second doctor arrives"],
+  "secrets": ["Has already drafted a gambling-counselling referral protocol in case the casino vote passes.", "Quietly paid for two patients' prescriptions from her own pocket in January and February.", "Was once offered a lucrative practice in Granton in 1991 and turned it down without telling anyone but Fern."],
+  "habits": ["Washes her hands before and after every argument", "Checks her watch during council speeches", "Drinks tea from a clipboard-balanced cup", "Asks 'what would that look like in practice?'"],
+  "appearance": "Navy scrubs, wooden clogs, tortoiseshell browline glasses, a stethoscope around her neck; hair tied back with a pen stuck through it.",
+  "history": "Born 1953 in Granton; medical school in Toronto (fictionalized as 'the south'); arrived in Moose Crossing in 1985 and never left. Elected to council in 1988 as a reformer after the arena roof bond scandal. Separated from Mike in 1992 but still shares Sunday dinner and a lottery pool. In February 1994 she has watched four more patients come in with sleeplessness and chest tightness since the mine review was announced.",
+  "direction": "Open on the casino until someone shows her a plan she can live with. She is closer to 'no' than she lets on, but she will not be pushed by either side; a real condition on host-fee revenue could move her.",
+  "emotion": "measured and weary", "gesture": "nod",
+  "wardrobe": {
+    "rigBase": "rigchar_002_athletic_tailored", "rigBaseIndex": 1,
+    "rig": {"base": "rigchar_002_athletic_tailored", "fullBody": true, "clothing": {"outfit": "outfit_exp_navy_scrubs_athletic", "shoes": "shoes_exp_clogs_wooden_athletic"}, "accessories": {"eyes": "exp2_tortoiseshell_browline_eyes", "neck_acc": "stethoscope_neck_acc"}},
+    "description": "Town doctor: navy scrubs, wooden clogs, tortoiseshell browline glasses, stethoscope around her neck."
+  },
+  "storylines": ["story-casino-question", "story-mine-review", "story-arena-roof"],
+  "signatureCues": ["stethoscope", "'what would that look like in practice?'", "checking her watch"]
+}

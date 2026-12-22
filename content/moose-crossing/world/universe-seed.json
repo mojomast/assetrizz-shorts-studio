@@ -1,0 +1,118 @@
+{
+  "id": "universe-seed-moose-crossing",
+  "version": 1,
+  "provenance": {"source": "Moose Crossing production pack 1.0.0", "baseCommit": "139374a", "fictional": true},
+  "note": "All events install through POST /api/universe/events, which always creates PROPOSED drafts. There is no HTTP endpoint that publishes baseline canon: canon publishes only when an episode wins an audience poll (manual or interactive decision), via universe.publish(episodeId, pollId) in server/network.mjs. Profiles and baseline relationships install directly.",
+  "bootstrap": {
+    "profiles": "POST /api/universe/characters for each character (server/universe.mjs).",
+    "relationships": "POST /api/universe/relationships for each directed edge.",
+    "eventPublication": "Events publish only by poll win. Run a manual audience poll (POST /api/audience/poll) on the relevant episode to publish its proposals, or let a decision/branch win publish its own episode's proposals. Losing side proposals stay proposed and never enter witness knowledge.",
+    "suggestedPollOrder": [
+      {"when": "premiere of Hard Water (mc-a-hard-water)", "episodeIds": ["mc-a-hard-water"], "publishes": ["canon-hard-water-tab", "canon-baseline-diner-accord"]},
+      {"when": "first airing of Under the Headframe (mc-b-under-the-headframe)", "episodeIds": ["mc-b-under-the-headframe"], "publishes": ["canon-report-documented"]},
+      {"when": "first airing of CKMC News at Six (mc-c-news-at-six)", "episodeIds": ["mc-c-news-at-six"], "publishes": ["canon-news-review"]},
+      {"when": "first airing of The Crossing Line (mc-d-crossing-line)", "episodeIds": ["mc-d-crossing-line"], "publishes": ["canon-debate-conditions"]},
+      {"when": "first airing of The Midnight Signal (mc-f-midnight-signal)", "episodeIds": ["mc-f-midnight-signal"], "publishes": ["canon-midnight-tape", "canon-ckmc-pledge"]},
+      {"when": "Casino Night key decision (automatic, 0:50-1:02)", "episodeIds": ["mc-g-casino-branch-cash | mc-g-casino-branch-ride | mc-g-casino-branch-fold"], "publishes": ["only the effective winning branch's proposals"]},
+      {"when": "follow-up airing (winning variant only)", "episodeIds": ["mc-g-morning-cash | mc-g-morning-ride | mc-g-morning-fold"], "publishes": ["matching canon-morning-* event"]}
+    ]
+  },
+  "events": [
+    {
+      "key": "canon-baseline-diner-accord", "phase": "canon-proposal", "episodeId": "mc-a-hard-water",
+      "summary": "On the 16th anniversary of the Diner Accord, Fern Tremblay hung a fresh mug under Booth 3's framed napkin and served the first coffee on the house.",
+      "witnesses": ["fern", "odette", "hank", "jojo"],
+      "reaction": {"name": "fern", "emotion": "proud and sentimental"},
+      "tags": ["baseline", "diner-accord", "decisions-week"]
+    },
+    {
+      "key": "canon-hard-water-tab", "phase": "canon-proposal", "episodeId": "mc-a-hard-water",
+      "summary": "At the Prospector's Rest, Fern Tremblay showed Sabine Ouellette the Tab Book; Sabine admitted she has been quietly covering the diner's overdraft from her own savings against the regional board's orders.",
+      "witnesses": ["fern", "sabine", "jojo", "odette", "chandler"],
+      "relationship": {"from": "sabine", "to": "fern", "label": "Friends and banker-client; after seeing the Tab Book, Sabine admitted she has been covering the diner's overdraft from her own savings."},
+      "reaction": {"name": "sabine", "emotion": "relieved and ashamed", "goals": "Bring the Tab Book to the regional board and argue for the diner's line of credit in person."},
+      "tags": ["sitcom", "main-street"]
+    },
+    {
+      "key": "canon-report-documented", "phase": "canon-proposal", "episodeId": "mc-b-under-the-headframe",
+      "summary": "Under the Headframe broadcast the existence and key findings of the sealed 1966 Level Seven Report: the pump-room log was altered and a safety bulkhead was chained open to speed ore hauling. Hank Tourville declined to appear on camera; Mayor Odette Brennan-Larocque declined an interview.",
+      "witnesses": ["roxie", "aileen", "simran", "doreen"],
+      "reaction": {"name": "aileen", "emotion": "quietly vindicated and watchful", "goals": "Ensure the full report enters the public record before Monday's council vote."},
+      "tags": ["documentary", "level-seven"]
+    },
+    {
+      "key": "canon-news-review", "phase": "canon-proposal", "episodeId": "mc-c-news-at-six",
+      "summary": "CKMC News at Six reported that Council has asked the township solicitor to review the 1966 Level Seven Report, that Northward Ore called publication 'premature', and that Northern Hardware Barn has expressed interest in Quill's Hardware & Feed.",
+      "witnesses": ["roxie", "simran", "doreen", "percy"],
+      "reaction": {"name": "roxie", "emotion": "focused and electrically impatient"},
+      "tags": ["news", "level-seven", "main-street"]
+    },
+    {
+      "key": "canon-debate-conditions", "phase": "canon-proposal", "episodeId": "mc-d-crossing-line",
+      "summary": "At The Crossing Line debate, Wendy Quill laid out four conditions for a casino yes-vote (host-fee escrow, a binding roof fund, local hiring, a public referendum), Gord Belanger was asked about a finder's fee and denied it badly, and Mayor Odette Brennan-Larocque declined to say how she would break a 2-2 tie.",
+      "witnesses": ["doreen", "gord", "hank", "wendy", "simone", "odette", "lorraine", "marcel"],
+      "reaction": {"name": "wendy", "emotion": "steadier for having said it out loud", "goals": "Put the four casino conditions in writing before Monday's council vote."},
+      "tags": ["debate", "casino-question"]
+    },
+    {
+      "key": "canon-midnight-tape", "phase": "canon-proposal", "episodeId": "mc-f-midnight-signal",
+      "summary": "Roland Boudreau played fourteen seconds of a 1974 arena reel-to-reel tape on The Midnight Signal; a whistle sounds before the winning goal. Hank Tourville called in and agreed to bring the missing Level Seven valve wheel to the Legion on Friday.",
+      "witnesses": ["roland", "hank"],
+      "relationship": {"from": "hank", "to": "roland", "label": "Reluctant allies on the Level Seven story; Hank called The Midnight Signal and agreed to bring the valve wheel to the Legion."},
+      "reaction": {"name": "hank", "emotion": "grave and resolved", "goals": "Bring the Level Seven valve wheel to the Legion on Friday and tell the truth about 1964."},
+      "tags": ["late-night", "level-seven", "phantom-whistle"]
+    },
+    {
+      "key": "canon-ckmc-pledge", "phase": "canon-proposal", "episodeId": "mc-f-midnight-signal",
+      "summary": "The Midnight Signal launched the 'Save Our Signal' pledge drive for CKMC-TV, with donations taken at the Prospector's Rest Diner because the station's second phone line is down.",
+      "witnesses": ["roland", "doreen", "jojo"],
+      "reaction": {"name": "doreen", "emotion": "grateful and mortified", "goals": "Keep CKMC independent through Decision Week and pay the April transmitter lease."},
+      "tags": ["late-night", "ckmc-survival"]
+    },
+    {
+      "key": "canon-casino-cash", "phase": "branch-proposal", "episodeId": "mc-g-casino-branch-cash",
+      "summary": "At the Legion charity casino night, Moose Crossing cashed out its $25,000 stake. Chandler Voss's letter of intent stayed unsigned and the arena roof got a patch, not a replacement.",
+      "witnesses": ["fern", "marcel", "chandler", "odette", "jojo"],
+      "relationship": {"from": "odette", "to": "chandler", "label": "Mayor who returned North Star's letter of intent unsigned after the charity casino night."},
+      "reaction": {"name": "odette", "emotion": "relieved and cautious", "goals": "Put the $25,000 roof patch to council and keep the casino question open until Monday's vote."},
+      "tags": ["casino-night", "branch:cash", "winner-only"]
+    },
+    {
+      "key": "canon-casino-ride", "phase": "branch-proposal", "episodeId": "mc-g-casino-branch-ride",
+      "summary": "At the Legion charity casino night, Moose Crossing let it ride, won the last hand and $50,000, and Mayor Odette Brennan-Larocque signed North Star's letter of intent on the back of a Prospector's Rest napkin.",
+      "witnesses": ["fern", "marcel", "chandler", "odette", "jojo", "gord"],
+      "relationship": {"from": "odette", "to": "chandler", "label": "Mayor who signed North Star's letter of intent on a diner napkin after the charity casino night."},
+      "reaction": {"name": "odette", "emotion": "swept up and already second-guessing", "goals": "Make the letter of intent conditional on the four public conditions before Monday's vote."},
+      "tags": ["casino-night", "branch:ride", "winner-only"]
+    },
+    {
+      "key": "canon-casino-fold", "phase": "branch-proposal", "episodeId": "mc-g-casino-branch-fold",
+      "summary": "At the Legion charity casino night, Moose Crossing folded its last hand and forfeited the pot. Jojo Tremblay spotted a stacked chip tray falling out of North Star's case, and Marcel Gagnon impounded it.",
+      "witnesses": ["fern", "marcel", "chandler", "odette", "jojo"],
+      "relationship": {"from": "marcel", "to": "chandler", "label": "Legion steward who impounded North Star's stacked chip tray at the charity casino night."},
+      "reaction": {"name": "marcel", "emotion": "sternly vindicated and worried about the Branch licence", "goals": "Report the stacked chip tray to the provincial licensing office before the Branch's June renewal."},
+      "tags": ["casino-night", "branch:fold", "winner-only"]
+    },
+    {
+      "key": "canon-morning-cash", "phase": "follow-up-proposal", "episodeId": "mc-g-morning-cash",
+      "summary": "On The Morning After, Fern and Jojo reported that the town cashed out at $25,000 and left North Star's letter of intent unsigned; Sabine confirmed the Credit Union would hold the roof-patch money in trust.",
+      "witnesses": ["fern", "jojo", "sabine"],
+      "reaction": {"name": "fern", "emotion": "cautiously optimistic", "goals": "Keep the diner's doors open through Monday and make sure the roof patch actually reaches the arena."},
+      "tags": ["follow-up", "branch:cash"]
+    },
+    {
+      "key": "canon-morning-ride", "phase": "follow-up-proposal", "episodeId": "mc-g-morning-ride",
+      "summary": "On The Morning After, Fern and Jojo reported that the town won $50,000 and the Mayor signed North Star's letter of intent on a napkin; Sabine warned that the Credit Union has not seen the deal's numbers.",
+      "witnesses": ["fern", "jojo", "sabine"],
+      "reaction": {"name": "sabine", "emotion": "alarmed and professional", "goals": "Demand North Star's full financials before the Credit Union touches the Antler Lodge financing."},
+      "tags": ["follow-up", "branch:ride"]
+    },
+    {
+      "key": "canon-morning-fold", "phase": "follow-up-proposal", "episodeId": "mc-g-morning-fold",
+      "summary": "On The Morning After, Marcel described impounding North Star's stacked chip tray while Fern and Jojo reported that the town folded and forfeited the pot.",
+      "witnesses": ["fern", "jojo", "sabine", "marcel"],
+      "reaction": {"name": "jojo", "emotion": "wide-eyed and vindicated", "goals": "Tell everyone at the diner exactly what was in that chip tray."},
+      "tags": ["follow-up", "branch:fold"]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "world-moose-crossing",
+  "name": "Moose Crossing",
+  "legalName": "Township of Moose Crossing",
+  "province": "Ontario, Canada (fictional)",
+  "era": "1994",
+  "broadcastWeek": {
+    "label": "Decision Week",
+    "dates": "Monday 28 February – Sunday 6 March 1994",
+    "weatherNote": "Late February thaw that never quite arrives: bright hard cold, then 20 cm of wet snow on Wednesday, ice fog Thursday, a brief zero-degree tease Saturday, then deep cold again Sunday. The river ice is still thick enough for trucks; the arena roof is not.",
+    "storyClock": "The council casino vote is Monday 7 March 1994. Everything in the premiere week happens in the seven days before it."
+  },
+  "geography": {
+    "summary": "An inland township of 3,420 people in the boreal forest on the Canadian Shield, 412 km north of the fictional rail junction of Cartier Junction and 210 km north of the fictional city of Granton. The town sits on the east bank of the Moose Crossing River (Rivière-aux-Orignaux on the 1906 survey maps), where the fictional Highway 9 North crosses the old Northern Spirit rail line. The Number Nine mine is on the west bank, connected by the steel-girder Nine Bridge.",
+    "districts": [
+      {"id": "main-street", "name": "Main Street (Highway 9)", "detail": "Four blocks of slush, angled parking and storefronts: the Prospector's Rest Diner at 18, Quill's Hardware & Feed at 27, CKMC-TV in the Old Creamery at 40, Belanger's Fine Pre-Owned Automobiles at the south end. The Legion Branch 92 and Centennial Hall (Town Hall) sit one block back on Rue des Saules."},
+      {"id": "west-bank", "name": "The West Bank / The Nine", "detail": "Northward Ore's Shaft No. 9, the headframe, the tailings pond and the old company houses on 9th Line. The union hall (Local 1098) is a converted company bunkhouse."},
+      {"id": "riverfront", "name": "Miners' Memorial Park & the Crossing", "detail": "The green strip at the foot of Main Street where the Nine Bridge meets the river: the 1961 cenotaph for the three men lost at Shaft Four, the outdoor rink, and the best view of the headframe lights."},
+      {"id": "outskirts", "name": "Kettle Lake & the 9th Line", "detail": "Lakeside Sauna Co-op, the old rail depot (proposed casino site), and the highway that leads to Granton 'the south'."},
+      {"id": "poplar-narrows", "name": "Poplar Narrows (fictional First Nation community, 30 km downstream)", "detail": "A long-standing Anishinaabe community with family ties throughout Moose Crossing; the town's historical society keeps a joint oral-history collection with Poplar Narrows families."}
+    ],
+    "climate": {
+      "februaryRange": "-32°C to -3°C; wind chill to -42",
+      "snowOnLevel": "74 cm (breaking through the arena roof bucket by Thursday)",
+      "springThaw": "Late April; 'the river goes out' is a civic event",
+      "blackflies": "Late May to early July; not yet in Decision Week. The Bug Report exists anyway.",
+      "weatherCues": [
+        {"day": "Mon 28 Feb", "celsius": -24, "summary": "Bright, hard cold. Wind chill -38. Flurries overnight."},
+        {"day": "Tue 1 Mar", "celsius": -17, "summary": "Ice fog on the Nine Bridge until noon. High -11."},
+        {"day": "Wed 2 Mar", "celsius": -13, "summary": "Snow, 15–20 cm. Arena roof bucket watch. Plows out by 4 a.m."},
+        {"day": "Thu 3 Mar", "celsius": -9, "summary": "Clearing. Council night. Parking ban on Main Street after 6."},
+        {"day": "Fri 4 Mar", "celsius": -6, "summary": "Casino night at the Legion. Light snow, 'good packing snow'."},
+        {"day": "Sat 5 Mar", "celsius": -2, "summary": "The zero-degree tease. Everyone wears a T-shirt for one block, then regrets it."},
+        {"day": "Sun 6 Mar", "celsius": -19, "summary": "Kettle Lake wind. Miners' reunion and '74 banner ceremony at the arena."}
+      ]
+    },
+    "glossary": [
+      {"term": "the Nine", "meaning": "Shaft No. 9 and its mine; also the 1974 team and, locally, any collective effort ('all for the Nine')."},
+      {"term": "the Crossing", "meaning": "The town itself, or specifically the Nine Bridge."},
+      {"term": "going to the south", "meaning": "Going to Granton, or anywhere with a mall. Said with suspicion and envy."},
+      {"term": "the Tin Cathedral", "meaning": "Moose Crossing Memorial Arena, built 1961."},
+      {"term": "the Branch", "meaning": "Royal Canadian Legion Branch 92."},
+      {"term": "coffee row", "meaning": "The counter at the Prospector's Rest; also the informal town council that meets there before the official one."},
+      {"term": "the Accord Booth", "meaning": "Booth 3 at the Prospector's Rest, where the 1978 Diner Accord ended the Frozen Picket strike."},
+      {"term": "the Tab Book", "meaning": "Fern Tremblay's handwritten ledger of meals fed on credit to laid-off miners and their families."},
+      {"term": "salt mountain", "meaning": "The 900 bags of road salt Wendy Quill accidentally ordered, stacked in the back room of Quill's."},
+      {"term": "the wall of keys", "meaning": "The pegboard behind the counter at Quill's where every house in town has a numbered duplicate key."},
+      {"term": "the little signal", "meaning": "CKMC-TV Channel 9, 500 watts, 'The Little Signal That Could'."}
+    ]
+  },
+  "economy": {
+    "unemployment": "14.8% and rising (Dec 1993 estimate); ~310 direct mine jobs, down from 890 in 1979.",
+    "mainEmployers": ["Northward Ore Ltd. — Shaft No. 9 (310)", "Moose Crossing District School Board (~90)", "Township & services (~70)", "CKMC-TV (~9)", "Prospector's Rest Diner (~11)", "Quill's Hardware & Feed (~7)", "Belanger's Fine Pre-Owned Automobiles (3)"],
+    "moneyMood": "Everyone knows what everyone earns, who is behind on what, and whose furnace needs a loan. Cash is counted twice; credit is personal."
+  },
+  "civicLife": {
+    "council": {
+      "structure": "Mayor (presiding) plus four councillors. A 2–2 tie leaves the question until the Mayor's casting vote, which the township rule permits once the Mayor has 'heard the town'.",
+      "members": [
+        {"role": "Mayor", "characterId": "odette", "note": "Odette Brennan-Larocque; presides with a brass miner's lamp instead of a gavel; casting vote if tied."},
+        {"role": "Councillor", "characterId": "gord", "note": "Gord Belanger — yes to the casino (his lot is next door to the proposed site)."},
+        {"role": "Councillor", "characterId": "hank", "note": "Hank Tourville — no (unions, pensions, principle)."},
+        {"role": "Councillor", "characterId": "wendy", "note": "Wendy Quill — undecided; worried about rents and property taxes, and about her mother's store."},
+        {"role": "Councillor", "characterId": "simone", "note": "Dr. Simone Beaulieu — undecided; worried about gambling harm and about the arena roof."}
+      ],
+      "casinoVote": "Monday 7 March 1994, 7:00 p.m., Centennial Hall. Current count 2–2. On the evening of Sunday 6 March, Mayor Odette has still not said how she would break a tie."
+    },
+    "townIsSplit": "October 1993 non-binding plebiscite: 1,284 for exploring a casino, 1,190 against ('the 94-vote split'). Nobody in Moose Crossing calls it a 'deep division'; they call it 'the vote' and change the subject.",
+    "media": "CKMC-TV Channel 9 (500 W, Cable 3), one weekly newspaper (The Crossing Ledger, printed in Granton), one AM repeater that plays country and farm prices, and an enormous amount of Coffee Row."
+  },
+  "culture1994": {
+    "technology": "Rotary phones, answering machines with cassette taps, a station fax machine that nobody trusts, pagers for people who want to look important, one 486 at Town Hall named 'Bylaw'. No public internet; 'the information highway' is a phrase on the radio.",
+    "tvLanguage": "4:3-safe chyrons inside the 16:9 frame, thick lower-third bars, gold ticker, 'Coming Up' arrows, weather bug, station logo bug, 'CKMC 9' sign-off at 12:05 a.m., test pattern before 6 a.m.",
+    "music": "Cassette decks, kitchen parties, accordion and fiddle at the Legion, country station on the diner radio, one punk tape that Jojo guards with his life.",
+    "food": "Diner gravy ('at your own risk'), tourtière at the Legion, sauna after ice-swimming at Kettle Lake, Finnish coffee bread from the Kivikoski family recipe, salt-and-vinegar chips at the rink.",
+    "languages": "English is the town's daily language; French-Ontarian families (Tremblay, Brennan-Larocque, Gagnon, Delacroix, Beaulieu, Chénier) slip easily between 'bonjour' and 'hi'; Aileen Flett speaks Anishinaabemowin with elders from Poplar Narrows; Finnish endearments survive mostly as curses and coffee names.",
+    "hockey": "Moose Crossing Miners (Junior B, Northern Hockey League). 1974 Little Sturgeon Cup champions on the disputed 'Phantom Whistle' overtime goal. Number 9 retired for Danny 'Sawdust' Ouellette; Tyler Ouellette wears 19. The arena roof is leaking over the visitors' bench."
+  },
+  "toneRules": [
+    "The town is never the punchline. The joke is always specific behaviour, not 'small towns are dumb'.",
+    "Non-human rigs (Percy the broadcast automaton, Lorraine and Simran's cyclopean designs) are ordinary residents with jobs, not aliens/monsters gags. Nobody in Moose Crossing remarks on how they look; they remark on how they behave.",
+    "Franco-Ontarian, Finnish-Canadian, Indigenous and Indo-Canadian residents are woven into civic life without accent jokes or cultural shorthand.",
+    "Money is tight and treated honestly: layoffs, tabs, arrears and mortgages are real stakes; comedy comes from how people negotiate them.",
+    "Nobody delivers a speech about 'community' unless they are cut off by somebody asking for the ketchup.",
+    "No real brands, broadcasters, unions, teams, politicians, or living people are named."
+  ],
+  "conflicts": [
+    {"id": "conflict-casino", "question": "Will Moose Crossing license a casino at the Old Depot?", "stakes": "180 jobs and $3.2M a year in host fees vs. problem gambling, local control, the Legion's charity licence and the town's idea of itself."},
+    {"id": "conflict-mine", "question": "Will Northward Ore keep Shaft No. 9 open after the strategic review?", "stakes": "310 direct jobs, another 400 spin-off jobs, the value of every house on Main Street."},
+    {"id": "conflict-report", "question": "Should the sealed 1966 Level Seven Report become public?", "stakes": "Truth about the flood that made the town's hero, and whether it sinks the mine."},
+    {"id": "conflict-roof", "question": "Who pays for the Memorial Arena roof?", "stakes": "The '74 anniversary and the future of minor hockey."},
+    {"id": "conflict-signal", "question": "Can CKMC-TV stay independent and stay on the air?", "stakes": "The transmitter lease, North Star's sponsorship money, and whether Roxie leaves for Granton."}
+  ]
+}

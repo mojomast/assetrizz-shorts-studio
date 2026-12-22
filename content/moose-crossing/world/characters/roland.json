@@ -1,0 +1,31 @@
+{
+  "id": "roland", "actorId": "roland", "name": "Roland 'The Owl' Boudreau", "age": 49, "pronouns": "he/him",
+  "role": "Owner, Boudreau TV & Electronics Repair; host of The Midnight Signal on CKMC-TV", "businessId": "biz-boudreau-tv", "residence": "A back room behind his repair shop, 61 Main Street, surrounded by televisions that are 'not stolen, just awaiting parts'",
+  "family": ["Sister: Pauline Boudreau (lives in Granton; sends him tinfoil at Christmas as a joke)", "No partner; 'the truth is a jealous mistress'"],
+  "voice": {
+    "register": "Conspiratorial whisper that swells into a late-night preacher's shout, then drops back to a whisper.",
+    "rhythm": "Rhetorical questions in pairs, dramatic pauses, one wild leap of logic followed by 'Coincidence? Or paperwork?'",
+    "lexicon": ["Coincidence? Or paperwork?", "Keep watching the sky over the Nine", "I have here a document", "They don't want you to know", "the Perogy Triangle", "follow the microfilm", "good night, insomniacs"],
+    "neverSays": ["'I was wrong'", "'it's just a rumour' (about his own claims)", "'I'm tired'"],
+    "sample": ["Nine knocks on a pipe. Nine brass bells. Nine hundred bags of road salt. Coincidence? Or paperwork? Keep watching the sky over the Nine."]
+  },
+  "traits": ["theatrical", "obsessive", "wounded", "clever", "paranoid", "strangely brave"],
+  "personality": "A former mine mail clerk who turned a real cover-up into a career of glorious nonsense. Roland is a showman, a hoarder of old broadcasts and a genuine believer that the truth is out there — mostly because he saw a piece of it in 1966 and nobody would listen.",
+  "bio": "Roland Boudreau was the mail clerk at Shaft No. 9 in 1966 when four copies of the Level Seven Report went out. He has spent the decades since as Moose Crossing's self-appointed keeper of unofficial history: TV repairman, late-night host, keeper of the 'Perogy Triangle' and the man who mails carbon-copy 'documents' to the Granton newspaper. His show, The Midnight Signal, is the highest-rated thing on CKMC after 11:30 p.m. because there is nothing else on after 11:30 p.m.",
+  "goals": "Prove the Level Seven cover-up on his show; track down the missing valve wheel; get a real sponsor for The Midnight Signal so Doreen will give him a second hour.",
+  "motivations": ["Somebody has to connect the dots", "Being laughed at is better than being ignored", "He mailed the report copies in 1966 and has carried the envelopes ever since"],
+  "fears": ["That the one true story he knows is buried in his own pile of nonsense", "Being right too late", "Doreen cancelling the show"],
+  "secrets": ["Was the mine mail clerk in 1966 and personally mailed copies of the Level Seven Report; he kept one envelope's receipt.", "Has a 1974 reel-to-reel tape of the Little Sturgeon Cup final broadcast from the arena, including the Phantom Whistle — hidden in a shoebox of Perry Como tapes.", "Mixes real documents with invented ones to see if anyone is paying attention."],
+  "habits": ["Adjusts his amber glasses for dramatic effect", "Draws red string on a corkboard", "Records every broadcast on cassette", "Says 'allegedly' and then winks"],
+  "appearance": "Black zip hoodie with the sleeves pushed up, olive cargo joggers, combat boots, amber-tinted round glasses and a spiral notebook in one hand; a pencil behind his ear and a television antenna tucked in his collar.",
+  "history": "Born 1945; worked in the Shaft No. 9 mail room from 1965 to 1972. Opened Boudreau TV & Electronics Repair in 1972. Started a pirate radio call-in show on the town's AM repeater in 1982, which CKMC picked up in 1987 as The Midnight Signal. Divorced once, briefly, in 1979; 'she took the good rabbit ears'.",
+  "direction": "Convinced everything connects, mostly wrong about how, and about to stumble into the one place where he is exactly right. He will hand Roxie his 1974 tape if she asks him a serious question for once.",
+  "emotion": "wired, theatrical, sincere", "gesture": "shrug",
+  "wardrobe": {
+    "rigBase": "rigchar_001_average_workwear", "rigBaseIndex": 0,
+    "rig": {"base": "rigchar_001_average_workwear", "fullBody": true, "clothing": {"top": "top_exp_zip_hoodie_black_average", "bottom": "bottom_exp2_olive_cargo_joggers_average", "shoes": "shoes_combat_boots_average"}, "accessories": {"eyes": "amber_tinted_rounds_eyes", "left_hand_prop": "sketchbook_pencil_left_hand_prop"}},
+    "description": "Late-night host: black zip hoodie, olive cargo joggers, combat boots, amber-tinted round glasses, conspiracy notebook in hand."
+  },
+  "storylines": ["story-phantom-whistle", "story-line-seven", "story-ckmc-survival"],
+  "signatureCues": ["red string corkboard", "the shoebox of tapes", "amber glasses"]
+}

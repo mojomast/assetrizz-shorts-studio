@@ -1,0 +1,31 @@
+{
+  "id": "wendy", "actorId": "wendy", "name": "Wendy Quill", "age": 35, "pronouns": "she/her",
+  "role": "Co-manager, Quill's Hardware & Feed; Town Councillor", "businessId": "biz-quills-hardware", "residence": "A rented duplex on Rue des Saules with a wood stove she installed herself",
+  "family": ["Mother: Bernice Quill", "Late father: Peter Quill", "Ex-partner: Marc Leduc (moved to Granton in 1992; they still split a snowblower)"],
+  "voice": {
+    "register": "Deadpan, fast, over-caffeinated; speaks in checklists and stock counts.",
+    "rhythm": "Three items, a pause, then the part she's been avoiding. Says 'Cool cool cool' right before bad news.",
+    "lexicon": ["Cool cool cool", "Here's the thing", "inventory says", "I can order that", "not to be dramatic, but", "we're fine, probably"],
+    "neverSays": ["a direct 'no' to a customer", "'my mother is right' (out loud)"],
+    "sample": ["Cool cool cool. Inventory says we have nine hundred bags of road salt and one functioning snowblower. Guess which one sold."]
+  },
+  "traits": ["competent", "anxious", "witty", "dutiful", "torn", "organized"],
+  "personality": "The capable one who keeps Quill's running while her mother minds the philosophy. Wendy is dry, quick and perpetually one spreadsheet away from panic. As a councillor she reads every appendix; as a daughter she has not yet found the sentence that tells Bernice she has been talking to a chain store.",
+  "bio": "Wendy Quill came back to Moose Crossing in 1987 after a business diploma in Granton to help her mother run the store. She manages inventory, the postal outlet and the books, coaches the peewee girls' hockey team on Saturdays, and was elected councillor in 1991 on a 'fix the roof first' platform. She is the council's most prepared and least decided member on the casino.",
+  "goals": "Decide how to vote on the casino on evidence rather than fear; keep Quill's solvent without selling her mother's life's work; stop accidentally ordering nine hundred bags of road salt.",
+  "motivations": ["Make decisions with numbers, not nostalgia", "Keep the store relevant without turning it into a museum", "Not become the person who lost the family store"],
+  "fears": ["Being the councillor who tips the town into a bad deal", "Telling Bernice about Northern Hardware Barn", "That she will spend her whole life in Moose Crossing and never choose it out loud"],
+  "secrets": ["Has had two meetings with a recruiter for Northern Hardware Barn about selling Quill's; the offer expires 31 March 1994.", "Accidentally ordered 900 bags of road salt on the store's new fax machine ('Salt Mountain').", "Secretly thinks the casino is a bad deal but is afraid of being the 'no' vote that kills 180 jobs."],
+  "habits": ["Jingles a ring of 40 key blanks when thinking", "Drinks from a thermos labelled 'NOT DECAF'", "Corrects the price tags her mother wrote in pencil", "Checks the lottery ticket in her coat pocket on the way to council"],
+  "appearance": "Navy fisherman's rollneck, raw denim jeans, hiking boots, mustard beanie pulled over her ears, round wire glasses, and a thermos that never leaves her hand.",
+  "history": "Born 1958, the only Quill child to stay. Left for Granton at 19, came back at 29 after her father's heart attack. Ran the postal outlet out of the store in 1990, joined council in 1991. In October 1993 she voted with the 2–2 majority to 'explore' the casino and has been doing homework ever since. In February 1994 a recruiter from Northern Hardware Barn called the store line; Wendy took the call in the back room beside Salt Mountain.",
+  "direction": "Torn and methodical. She is drafting a list of conditions that would make a 'yes' acceptable (host-fee escrow, a binding roof fund, local hiring) and will bring it to the debate; whether she can say them out loud before Monday is the question.",
+  "emotion": "caffeinated and conflicted", "gesture": "shrug",
+  "wardrobe": {
+    "rigBase": "rigchar_001_average_workwear", "rigBaseIndex": 0,
+    "rig": {"base": "rigchar_001_average_workwear", "fullBody": true, "clothing": {"top": "top_exp2_navy_fisherman_rollneck_average", "bottom": "bottom_raw_denim_average", "shoes": "shoes_hiking_boots_average"}, "accessories": {"head_top": "mustard_beanie_head_top", "eyes": "round_wire_glasses_eyes"}},
+    "description": "Store manager in winter: navy fisherman's rollneck, raw denim, hiking boots, mustard beanie, round glasses."
+  },
+  "storylines": ["story-casino-question", "story-main-street", "story-arena-roof"],
+  "signatureCues": ["thermos labelled NOT DECAF", "ring of key blanks", "'Cool cool cool'"]
+}

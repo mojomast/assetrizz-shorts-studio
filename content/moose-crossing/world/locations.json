@@ -1,0 +1,118 @@
+{
+  "id": "locations-moose-crossing",
+  "note": "8 interconnected Moose Crossing locations. Each scene is a reusable library scene template mapped to one of the 10 hardcoded stage backdrops (lib/scenery-vocabulary.mjs); see docs/moose-crossing.md for the missing custom-scenery capability. Coordinates assume the 1280x720 stage.",
+  "backdropMappings": {
+    "restaurant": "Prospector's Rest dining room (booths, counter, pass window)",
+    "cafe": "Prospector's Rest window counter / Coffee Row",
+    "kitchen": "Prospector's Rest kitchen",
+    "apartment": "Quill's Hardware & Feed — shelves drawn as bookcases, with counter and sign props",
+    "studio": "CKMC-TV Channel 9 studio and news desk",
+    "banquet": "Memorial Arena concourse/rink side and Legion Branch 92 hall (two different re-dressings of the same hall backdrop)",
+    "classroom": "Centennial Hall council chamber (chalkboard becomes the council roll-call board)",
+    "library": "Moose Crossing Public Library reading room",
+    "street": "Main Street exteriors (Creamery/diner storefronts)",
+    "park": "Miners' Memorial Park and the Nine Bridge approach"
+  },
+  "locations": [
+    {
+      "id": "loc-diner", "name": "The Prospector's Rest Diner", "address": "18 Main Street (Highway 9)", "category": "diner", "businessId": "biz-prospectors-rest",
+      "owner": "fern", "staff": ["fern", "jojo"], "regulars": ["odette", "hank", "gord", "chandler", "tbone", "lorraine", "simran"],
+      "connections": ["loc-quills", "loc-ckmc", "loc-main-street", "loc-library"],
+      "description": "A twelve-stool counter, six booths, a pie dome, orange vinyl and a neon pickaxe over the door. Booth 3 — the Accord Booth — has a framed napkin above it and a small brass plaque. The front window is 'Coffee Row'; the kitchen is hot, cramped and ruled by Fern.",
+      "history": "Opened 1958; Fern took over in 1976; the 1978 Diner Accord was signed in Booth 3 on 28 February 1978.",
+      "stagingNotes": "Dining room uses backdrop 'restaurant' with tables/counter props; Coffee Row uses 'cafe' with counter + cups + sign 'COFFEE ROW'; kitchen uses 'kitchen'. Booth 3 sits centre-left; keep the cast at y≈560–600 with props at z 620–700.",
+      "scenes": [
+        {"id": "diner-floor", "resourceId": "mc-scene-diner-floor", "name": "Prospector's Rest — Dining Room", "location": "restaurant", "lighting": "day", "description": "Morning or afternoon dining room: booths, counter, pie dome."},
+        {"id": "diner-floor-night", "resourceId": "mc-scene-diner-night", "name": "Prospector's Rest — Dining Room After Dark", "location": "restaurant", "lighting": "night", "description": "After-hours dining room for late broadcasts and the follow-up show."},
+        {"id": "diner-counter", "resourceId": "mc-scene-diner-counter", "name": "Prospector's Rest — Coffee Row Window", "location": "cafe", "lighting": "day", "description": "The window counter and coffee bar where Coffee Row holds court."},
+        {"id": "diner-kitchen", "resourceId": "mc-scene-diner-kitchen", "name": "Prospector's Rest — Kitchen", "location": "kitchen", "lighting": "day", "description": "Grill, order wheel, walk-in fridge with a temperamental door."}
+      ]
+    },
+    {
+      "id": "loc-quills", "name": "Quill's Hardware & Feed", "address": "27 Main Street", "category": "hardware store", "businessId": "biz-quills-hardware",
+      "owner": "bernice", "staff": ["bernice", "wendy", "tyler"], "regulars": ["hank", "tbone", "gord"],
+      "connections": ["loc-diner", "loc-main-street", "loc-townhall"],
+      "description": "Narrow aisles stacked to the ceiling: paint cans, stove pipe, seed packets in February, a wall of duplicate house keys and a brass key machine bolted to the counter. The postal outlet and propane desk share the front counter. Through the back door: Salt Mountain.",
+      "history": "Opened 1946 by Angus Quill; the Wall of Keys began with three hooks; the postal outlet arrived in 1990 after the main post office moved to Granton.",
+      "stagingNotes": "Backdrop 'apartment' stands in for the shelving; place a counter at x≈640 y≈624 and sign 'QUILL'S HARDWARE' at x≈1040 y≈540, plus boxes labelled 'FEED'/'SALT'.",
+      "scenes": [
+        {"id": "quills-front", "resourceId": "mc-scene-quills", "name": "Quill's Hardware & Feed — Front Counter", "location": "apartment", "lighting": "day", "description": "Shelves, counter, key machine and the Wall of Keys."}
+      ]
+    },
+    {
+      "id": "loc-ckmc", "name": "CKMC-TV Channel 9 — The Old Creamery", "address": "40 Main Street", "category": "television station", "businessId": "biz-ckmc",
+      "owner": "doreen", "staff": ["doreen", "roxie", "percy", "simran"], "regulars": ["roland", "jojo"],
+      "connections": ["loc-diner", "loc-main-street", "loc-legion"],
+      "description": "A converted 1920s creamery: one studio with a hand-painted news desk, three CRTs on a shelf, a buzzing ON AIR sign, a production booth with a cassette deck, and a transmitter room where Percy lives and works. The mast is bolted to the chimney.",
+      "history": "The Old Creamery closed in 1977; Reino and Doreen Kivikoski bought it in 1981; CKMC signed on 6 September 1982.",
+      "stagingNotes": "Backdrop 'studio' with a counter as the news desk (x≈640 y≈624), desk phone, sign 'CKMC 9' and mugs. Use y≈560–585 for standing presenters; anchor at y≈600 behind the counter.",
+      "scenes": [
+        {"id": "ckmc-studio-night", "resourceId": "mc-scene-ckmc-studio", "name": "CKMC-TV Channel 9 — Studio & News Desk", "location": "studio", "lighting": "night", "description": "Night broadcast studio: news desk, CRTs, ON AIR sign."},
+        {"id": "ckmc-studio-day", "resourceId": "mc-scene-ckmc-day", "name": "CKMC-TV Channel 9 — Morning Studio", "location": "studio", "lighting": "day", "description": "Daytime studio for promos, sign-on and daytime interstitial records."}
+      ]
+    },
+    {
+      "id": "loc-arena", "name": "Moose Crossing Memorial Arena — 'the Tin Cathedral'", "address": "9 Rink Road", "category": "community arena", "businessId": "biz-memorial-arena",
+      "owner": "tbone", "staff": ["tbone"], "regulars": ["tyler", "jojo", "hank", "sabine", "odette"],
+      "connections": ["loc-legion", "loc-main-street", "loc-diner"],
+      "description": "A corrugated-steel cathedral of minor hockey: 1,100 seats, a leaking roof over the visitors' bench with a galvanized bucket beneath it, nine brass bells in the rafters, the retired No. 9 banner and the 'LITTLE STURGEON CUP CHAMPIONS 1974' banner. The community room doubles as a banquet hall on game nights.",
+      "history": "Built 1961 as a memorial to the three men lost at Shaft Four (1958). Home of the Moose Crossing Miners. Roof leaking since 1964; insurer's letter received January 1994.",
+      "stagingNotes": "Backdrop 'banquet' is re-dressed as the arena's concourse/community room: rows of chairs via bench/chair props, podium, sign 'HOME OF THE MINERS', balloons for the anniversary and a bucket prop (box labelled 'BUCKET'). Keep lighting night or dusk.",
+      "scenes": [
+        {"id": "arena-rink", "resourceId": "mc-scene-arena-rink", "name": "Memorial Arena — Rink Side & Concourse", "location": "banquet", "lighting": "night", "description": "Night: the arena concourse during games and the '74 anniversary."},
+        {"id": "arena-community", "resourceId": "mc-scene-arena-day", "name": "Memorial Arena — Community Room", "location": "banquet", "lighting": "dusk", "description": "Dusk: community room set up for the roof committee and banner cleaning."}
+      ]
+    },
+    {
+      "id": "loc-legion", "name": "Royal Canadian Legion Branch 92", "address": "3 Rue des Saules", "category": "legion hall", "businessId": "biz-legion-92",
+      "owner": "marcel", "staff": ["marcel"], "regulars": ["odette", "hank", "tbone", "fern", "sabine", "lorraine"],
+      "connections": ["loc-arena", "loc-townhall", "loc-diner", "loc-ckmc"],
+      "description": "A brick hall with a polished floor, a stage with a microphone stand, rows of stackable chairs Marcel aligns with a ruler, a portrait of the Queen, a mens' auxiliary dart board, and the Ladies' Auxiliary kitchen hatch. On Friday nights it smells of meat-draw rolls and floor wax.",
+      "history": "Built 1912 as The Crossing Hotel; became Legion Branch 92 in 1919. Holds the Branch's one-year charitable gaming licence (renewal June 1994, under review).",
+      "stagingNotes": "Backdrop 'banquet' with lighting dusk (debate) or night (casino night): podium + sign 'LEGION 92', tables, balloons, chairs. The checkered floor reads as the hall's dance floor.",
+      "scenes": [
+        {"id": "legion-hall", "resourceId": "mc-scene-legion-hall", "name": "Legion Branch 92 — Main Hall", "location": "banquet", "lighting": "dusk", "description": "Dusk: hall set for the community debate."},
+        {"id": "legion-casino", "resourceId": "mc-scene-legion-night", "name": "Legion Branch 92 — Casino Night", "location": "banquet", "lighting": "night", "description": "Night: hall set for the charity casino preview, tables and lights low."}
+      ]
+    },
+    {
+      "id": "loc-townhall", "name": "Centennial Hall — Town Hall & Council Chamber", "address": "1 Rue des Saules", "category": "municipal building", "businessId": "biz-township",
+      "owner": "odette", "staff": ["lorraine"], "regulars": ["wendy", "simone", "hank", "gord"],
+      "connections": ["loc-legion", "loc-quills", "loc-library"],
+      "description": "A 1967 brick box with a leaking skylight, a portrait of the Queen, a roll-call board with six pegs, and a public gallery of stacking chairs. The council table is a converted school table with a brass miner's lamp at the Mayor's seat. Lorraine's desk is by the door with the 486 'Bylaw'.",
+      "history": "Opened on Centennial Day, 1 July 1967. Site of the October 1993 plebiscite count and the upcoming 7 March 1994 casino vote.",
+      "stagingNotes": "Backdrop 'classroom' with night lighting; the chalkboard is the council roll-call board. Podium + round table + sign 'CENTENNIAL HALL'; councillors stand or sit at the front of the room.",
+      "scenes": [
+        {"id": "council-night", "resourceId": "mc-scene-council", "name": "Centennial Hall — Council Chamber", "location": "classroom", "lighting": "night", "description": "Night: council chamber under the leaking skylight."},
+        {"id": "townhall-day", "resourceId": "mc-scene-townhall-day", "name": "Centennial Hall — Council Chamber by Day", "location": "classroom", "lighting": "day", "description": "Day: chamber before the meeting, roll-call board blank."}
+      ]
+    },
+    {
+      "id": "loc-library", "name": "Moose Crossing Public Library & Historical Society", "address": "9 Rue des Saules", "category": "library and archive", "businessId": "biz-library",
+      "owner": "aileen", "staff": ["aileen"], "regulars": ["roxie", "simran", "odette", "hank"],
+      "connections": ["loc-townhall", "loc-diner", "loc-main-street"],
+      "description": "A warm, crowded reading room with tall windows, overflowing bookcases, a card catalogue, the grey archive cabinet and the oral-history tape shelf. A hand-lettered sign on the archive door reads: 'THE RECORD BELONGS TO EVERYONE. GLOVES ON.'",
+      "history": "Carnegie-style reading room built 1934; archive founded 1979 by Marlene Tourville and Aileen Flett; oral-history collection with Poplar Narrows families recorded 1985–1993.",
+      "stagingNotes": "Backdrop 'library' with reading lamp, round table, chair, archive boxes labelled '1907–1966' / 'LEVEL 7' and a clipboard 'REPORT'. Good for seated interviews with 'sit' + mc-seated-* clips.",
+      "scenes": [
+        {"id": "library-reading", "resourceId": "mc-scene-library", "name": "Moose Crossing Public Library — Reading Room", "location": "library", "lighting": "day", "description": "Day/dusk reading room with archive boxes and the grey cabinet."},
+        {"id": "library-night", "resourceId": "mc-scene-library-night", "name": "Moose Crossing Public Library — After Hours", "location": "library", "lighting": "night", "description": "Night: after-hours archive interview lighting."}
+      ]
+    },
+    {
+      "id": "loc-main-street", "name": "Main Street, the Nine Bridge & Miners' Memorial Park", "address": "Highway 9 at Main Street", "category": "civic district", "businessId": "biz-township",
+      "owner": "odette", "staff": [], "regulars": ["everyone"],
+      "connections": ["loc-diner", "loc-quills", "loc-ckmc", "loc-arena"],
+      "description": "Four blocks of slush, angled parking and storefronts, ending at the Nine Bridge. Miners' Memorial Park sits at the river's edge with the 1958 cenotaph, the outdoor rink and the best angle on the No. 9 headframe across the water. In February the park is under a metre of packing snow; in the fiction it is the site of the '74 anniversary bonfire and the Save Our Roof rally.",
+      "history": "Town site platted 1907; Main Street paved 1959; the Nine Bridge rebuilt 1967; the cenotaph dedicated 1961.",
+      "stagingNotes": "'street' backdrop for Main Street exteriors (storefronts, remote stand-ups, street encounters); 'park' backdrop for Miners' Memorial Park and the river approach (snow-covered in dialogue; backdrop shows green park). Use location cues to name the exact spot.",
+      "scenes": [
+        {"id": "main-street-day", "resourceId": "mc-scene-main-street", "name": "Main Street — Outside the Prospector's Rest", "location": "street", "lighting": "day", "description": "Day: Main Street storefronts, slush and the neon pickaxe."},
+        {"id": "main-street-dusk", "resourceId": "mc-scene-main-street-dusk", "name": "Main Street at Dusk", "location": "street", "lighting": "dusk", "description": "Dusk: Main Street after the plows."},
+        {"id": "main-street-night", "resourceId": "mc-scene-main-street-night", "name": "Main Street at Night", "location": "street", "lighting": "night", "description": "Night: neon pickaxe, frost on the Creamery windows."},
+        {"id": "memorial-park", "resourceId": "mc-scene-memorial-park", "name": "Miners' Memorial Park & the Nine Bridge", "location": "park", "lighting": "dusk", "description": "Dusk: cenotaph, outdoor rink and the headframe lights across the river."},
+        {"id": "memorial-park-day", "resourceId": "mc-scene-memorial-park-day", "name": "Miners' Memorial Park — Morning", "location": "park", "lighting": "day", "description": "Day: park under snow, river ice and headframe."}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "bernice", "actorId": "bernice", "name": "Bernice Quill", "age": 58, "pronouns": "she/her",
+  "role": "Owner, Quill's Hardware & Feed", "businessId": "biz-quills-hardware", "residence": "Behind the store, 27 Main Street ('saves on heating and arguments')",
+  "family": ["Daughter: Wendy Quill (co-manager and councillor)", "Late father: Angus Quill (founded the store in 1946)", "Late husband: Peter Quill (died 1989)"],
+  "voice": {
+    "register": "Clipped, practical, suspicious of anything free; lists things in threes.",
+    "rhythm": "Short declaratives; prices stated like scripture; one dry aside to finish.",
+    "lexicon": ["If it's not on the shelf, it's not in the world", "That's a two-person job", "Bring it back if it don't fit", "I've got a hook for that", "no charge for the advice"],
+    "neverSays": ["'discount'", "'I'm not sure'", "'probably'"],
+    "sample": ["Snow tires, a furnace filter and a kettle. If it's not on the shelf, it's not in the world. Bring it back if it don't fit."]
+  },
+  "traits": ["practical", "guarded", "generous quietly", "skeptical", "loyal", "wry"],
+  "personality": "A shopkeeper who trusts inventory and grudges in equal measure. Gruff on the surface, quietly covering the arena's propane bill; she has been the last hardware store in town since 1979 and intends to die behind the counter, or at least to be buried near it.",
+  "bio": "Bernice Quill runs Quill's Hardware & Feed, which her father opened in 1946. She knows every house in Moose Crossing by the number on its duplicate key (the Wall of Keys); she cuts keys, sells feed, propane and postal stamps, and holds court on the stool by the key machine. Her daughter Wendy manages the floor and the books while Bernice manages the opinions.",
+  "goals": "Keep Quill's independent and the Wall of Keys in local hands; keep Wendy from selling the store to 'a barn from Granton'; get the arena roof fixed without watching the town hollow out.",
+  "motivations": ["A store is a promise that a town intends to stay", "Debts are private; help is quiet", "Nobody should pay $40 for a hinge she can sell for $11"],
+  "fears": ["Being the last Quill and the one who closes the store", "Wendy leaving for Granton, or worse, staying and resenting it", "The mine closing and taking the store's winter trade with it"],
+  "secrets": ["Found a sealed 1966 carbon copy of the Level Seven Report in the dead-letter drawer of the postal outlet in 1989 and gave it to Aileen Flett, telling her 'put it somewhere it'll be found properly'.", "Has quietly paid the arena's propane bill since 1992 and told T-Bone it was 'a credit from the supplier'.", "Wendy doesn't know Bernice already knows about the Northern Hardware Barn recruiter."],
+  "habits": ["Counts change twice", "Taps the key machine twice for luck", "Offers unsolicited advice on snow tires", "Marks prices in pencil, not ink"],
+  "appearance": "Canvas overalls, hiking boots, checked newsboy cap, half-moon reading glasses low on her nose, a red pencil behind one ear and an adjustable wrench in her hand that she uses mostly for pointing.",
+  "history": "Born 1935 above the store; worked the floor from age nine. Took over from her father in 1971 and ran it through the 1978 strike, the 1982 recession and the arrival of the Northern Hardware Barn in Granton. Peter died in 1989; she has paid the arena's propane bill 'because the Bills had a hard winter and nobody should freeze at hockey'. In January 1994 she watched her daughter take a call from a Granton number and pretended not to hear.",
+  "direction": "Publicly staying out of the casino fight; privately gathering information from the archive and the Credit Union; protective of Wendy and hard to move on selling the store.",
+  "emotion": "dry, watchful", "gesture": "nod",
+  "wardrobe": {
+    "rigBase": "rigchar_001_average_workwear", "rigBaseIndex": 0,
+    "rig": {"base": "rigchar_001_average_workwear", "fullBody": true, "clothing": {"outfit": "outfit_canvas_overalls_average", "shoes": "shoes_hiking_boots_average"}, "accessories": {"head_top": "checkered_newsboy_cap_head_top", "eyes": "half_moon_reading_glasses_eyes", "right_hand_prop": "exp2_adjustable_wrench_right_hand_prop"}},
+    "description": "Hardware-store owner: canvas overalls, hiking boots, newsboy cap, half-moon glasses, wrench in hand."
+  },
+  "storylines": ["story-line-seven", "story-main-street", "story-arena-roof"],
+  "signatureCues": ["the key machine", "the Wall of Keys", "red pencil behind ear"]
+}

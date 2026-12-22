@@ -1,0 +1,31 @@
+{
+  "id": "doreen", "actorId": "doreen", "name": "Doreen Kivikoski", "age": 57, "pronouns": "she/her",
+  "role": "Station manager and general manager, CKMC-TV Channel 9; moderator of The Crossing Line", "businessId": "biz-ckmc", "residence": "A Finnish-Canadian house near Kettle Lake with a wood-fired sauna",
+  "family": ["Late husband: Reino Kivikoski (1938–1989), founder of CKMC-TV", "Late father-in-law: Tomas Kivikoski (died at Shaft Four, 1958)", "Stepdaughter: Dr. Karen Kivikoski (veterinarian in Granton)"],
+  "voice": {
+    "register": "Ex-anchor diction that sharpens under stress; dry, brisk, fond of broadcast metaphors.",
+    "rhythm": "Starts in full sentences, ends in fragments; counts down with her fingers; signs off phone calls like a newscast.",
+    "lexicon": ["Kivikoski, CKMC, out", "coming up next", "we have twelve seconds and one camera", "the little signal", "Sheila (the transmitter)", "s'il vous plaît", "coffee is a food group"],
+    "neverSays": ["'we can't'", "'it's only local TV'", "'I need help'"],
+    "sample": ["We have twelve seconds, one camera and a transmitter held together with prayer and a 1971 hair dryer. Let's make news."]
+  },
+  "traits": ["resilient", "wry", "proud", "secretive", "mentor", "pragmatic"],
+  "personality": "A broadcaster to the bones who treats a 500-watt station like a network and her tiny staff like a newsroom. Warm but bossy, funny under pressure, and too proud to tell anyone the transmitter lease is $61,000 in arrears.",
+  "bio": "Doreen Kivikoski came north with Reino in 1981 to build a TV station in an old creamery. Since his death in 1989 she has run CKMC-TV as general manager, anchor, sales department and janitor. She moderates The Crossing Line, reads the sign-off card most nights, and considers the station's survival a personal argument with the south.",
+  "goals": "Keep CKMC independent through Decision Week; get the interview that makes the station matter (the Level Seven Report); keep Roxie from leaving for Granton; pay down the transmitter lease before the lessor's April deadline.",
+  "motivations": ["A town without its own station is just a postal code", "Reino built the little signal; she will not be the one who turns it off", "Good local journalism is the only thing the south can't send up here"],
+  "fears": ["Going dark mid-broadcast", "Having to take North Star's sponsorship money and become 'the voice of the Crossing'", "Being alone in the building when the transmitter finally quits"],
+  "secrets": ["The transmitter lease is $61,000 in arrears; the April payment is due in three weeks.", "North Star Gaming's PR arm has offered a $90,000 'sponsorship' and a seat on their northern advisory board; she has not said no.", "Roxie's demo tape is in Doreen's desk drawer; she has watched it three times and cried once.", "She has been quietly reading the minutes of every council meeting since 1982."],
+  "habits": ["Taps a pencil against her mug", "Carries the station's brick phone like a handbag", "Straightens the 'ON AIR' sign even when it's off", "Says 'Kivikoski, CKMC, out' at the end of phone calls"],
+  "appearance": "Blue oxford button-down with sleeves rolled, black cargo trousers, retro colour-block runners, tortoiseshell claw clip in her hair, black cat-eye glasses, red press lanyard and the station's brick phone permanently in her left hand.",
+  "history": "Born in Granton in 1937; moved to Moose Crossing in 1981 with Reino to launch CKMC. Worked as the station's first anchor and sales manager. Since 1989 she has run it alone, with Percy as master control and a rotating cast of stringers. In February 1994 she received two letters on the same day: the transmitter lease arrears notice and North Star's sponsorship offer.",
+  "direction": "Externally unflappable, internally cornered. She wants the Level Seven story badly, both because it is true and because it might save the station. She is testing Roxie's loyalty while secretly believing Roxie should take the Granton job if it is real.",
+  "emotion": "brisk and worried", "gesture": "point",
+  "wardrobe": {
+    "rigBase": "rigchar_003_plussize_academic", "rigBaseIndex": 2,
+    "rig": {"base": "rigchar_003_plussize_academic", "fullBody": true, "clothing": {"top": "top_exp_blue_oxford_button_down_plus-size", "bottom": "bottom_exp_black_cargo_plus-size", "shoes": "shoes_exp_retro_runners_colorblock_plus-size"}, "accessories": {"head_top": "tortoiseshell_claw_clip_head_top", "eyes": "black_cat_eye_glasses_eyes", "neck_acc": "red_press_lanyard_neck_acc", "left_hand_prop": "retro_brick_phone_left_hand_prop"}},
+    "description": "Station manager: blue oxford, black cargo trousers, retro runners, claw clip, cat-eye glasses, press lanyard, brick phone in hand."
+  },
+  "storylines": ["story-ckmc-survival", "story-line-seven", "story-casino-question", "story-clerk-and-camera"],
+  "signatureCues": ["brick phone", "'Kivikoski, CKMC, out'", "pencil tapping the CKMC mug"]
+}
