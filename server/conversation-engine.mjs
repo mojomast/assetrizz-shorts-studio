@@ -2225,7 +2225,7 @@ export function createCreativeDirector(deps = {}) {
 
     // 2. concept
     await runStageWithRetries('concept', async () => {
-      const resp = await callCreative(project, ctx, 'concept', 'concept', { brief: project.brief.raw, structured: project.brief.structured, mode: project.mode, variationSeed }, { validate: v => { const c = unwrap(v, ['concept']); if (!isObject(c) || !(c.title || c.logline || c.premise)) throw new Error('Concept needs a title, logline or premise'); return true; } });
+      const resp = await callCreative(project, ctx, 'concept', 'concept', { brief: project.brief.raw, structured: project.brief.structured, mode: project.mode, variationSeed, characters: arr(project.creative.characters) }, { validate: v => { const c = unwrap(v, ['concept']); if (!isObject(c) || !(c.title || c.logline || c.premise)) throw new Error('Concept needs a title, logline or premise'); return true; } });
       const raw = unwrap(resp.value, ['concept']);
       const fallback = builtinMockTask('concept', { characters: arr(project.creative.characters) }, project);
       const c = isObject(raw) ? raw : {};
@@ -2616,13 +2616,30 @@ export function createCreativeDirector(deps = {}) {
     };
   }
 
-  function mergeManualEdits(rebuilt, latest, affectedScenes) {
+  function mergeManualEdits(rebuilt, latest, affectedScenes, { changedCharacters = new Set() } = {}) {
     if (!latest) return { episode: rebuilt, merged: false };
     try {
       const out = clone(rebuilt);
       const affected = new Set(affectedScenes || []);
       const latestLines = arr(latest.lines);
       if (isObject(out.stage) && isObject(latest.stage)) {
+        // Preserve manual actor name/rig/wardrobe edits for characters the plan
+        // did not explicitly target (e.g. manually rename/re-rig an actor then
+        // ask the Director to improve the episode).
+        const latestActors = new Map(arr(latest.stage.actors).map(a => [a.id, a]));
+        out.stage.actors = arr(out.stage.actors).map(actor => {
+          if (changedCharacters.has(actor.id)) return actor;
+          const la = latestActors.get(actor.id);
+          if (!la) return actor;
+          return { ...actor, ...clone(la), id: actor.id };
+        });
+        out.cast = out.stage.actors.map(a => a.name);
+        out.rigs = out.stage.actors.map(a => a.rig ?? null);
+        const actorIdx = new Map(out.stage.actors.map((a, i) => [a.id, i]));
+        for (const line of arr(out.lines)) {
+          if (line.actorId && actorIdx.has(line.actorId)) line.speaker = actorIdx.get(line.actorId);
+          else if (line.actorId === null) line.speaker = -1;
+        }
         const rebuiltScenes = arr(out.stage.scenes);
         for (const lsc of arr(latest.stage.scenes)) {
           if (affected.has(lsc.id)) continue;
@@ -2987,7 +3004,8 @@ export function createCreativeDirector(deps = {}) {
       const built = await buildEpisodeFor(working, ctx);
       episode = await applyGraphicsFor(working, await applySoundFor(working, built.episode));
       if (manualEdits) {
-        const merged = mergeManualEdits(episode, latestEpisode, affectedScenes);
+        const changedCharacters = new Set(planOps.filter(o => /^character\./.test(String(o.op || o.type || ''))).map(o => o.characterId).filter(Boolean));
+        const merged = mergeManualEdits(episode, latestEpisode, affectedScenes, { changedCharacters });
         if (merged.merged) { episode = merged.episode; warnings.push('Preserved manual edits in unaffected scenes.'); }
         else if (merged.warning) warnings.push(merged.warning);
       }
@@ -3083,14 +3101,57 @@ export function createCreativeDirector(deps = {}) {
   }
 
   // ---- chat job ------------------------------------------------------------
+  function answerProjectQuestion(project, text) {
+    const q = String(text || '').toLowerCase();
+    const ep = project.episode;
+    const chars = arr(project.creative?.characters);
+    const scenes = arr(project.creative?.screenplay?.scenes);
+    const total = Math.round(arr(ep?.lines).reduce((s, l) => s + (Number(l.duration) || 0), 0) * 10) / 10;
+    const title = project.creative?.concept?.title || ep?.title || project.title || 'this episode';
+    if (/\b(ending|end|final scene|last scene)\b/.test(q) && ep) {
+      const lastSceneId = ep.stage?.scenes?.at(-1)?.id;
+      const last = arr(ep.lines).filter(l => l.sceneId === lastSceneId && String(l.text || '').trim()).slice(-3)
+        .map(l => `${ep.cast[l.speaker] || 'Narrator'}: “${l.text}”`).join(' ');
+      return `The final scene of “${title}” ends with ${last || 'a quiet final beat'}.`;
+    }
+    if (/\b(who|cast|characters?|starring)\b/.test(q)) {
+      return `“${title}” stars ${chars.map(c => `${c.name} (${c.role || 'cast'})`).join(', ') || arr(ep?.cast).join(', ') || 'the original cast'}.`;
+    }
+    if (/\b(how long|duration|runtime|length)\b/.test(q)) {
+      return `“${title}” runs ${total} seconds across ${scenes.length || ep?.stage?.scenes?.length || 0} scenes and ${ep?.lines?.length || 0} lines.`;
+    }
+    if (/\b(what happens|plot|story|summary|about|synopsis)\b/.test(q)) {
+      return `“${title}” — ${project.creative?.concept?.logline || 'an original short episode.'} Scenes: ${scenes.map((s, i) => `${i + 1}. ${s.title || s.id}`).join('; ') || 'none yet'}.`;
+    }
+    if (/\b(sound|music|audio|sfx)\b/.test(q)) {
+      const cues = arr(ep?.soundCues);
+      return `The episode has ${cues.length} non-speech sound cue(s) (${['ambience', 'music', 'sfx'].map(k => `${k}: ${cues.filter(c => c.kind === k).length}`).join(', ')}). Voice synthesis is disabled.`;
+    }
+    if (/\b(next|change|improve|edit|do)\b/.test(q)) {
+      return 'You can ask me to make it funnier, shorten a scene, rewrite the ending, replace a scene, change a character\'s look, or adjust music and sound. Use Undo/Redo or the manual editor anytime.';
+    }
+    return `“${title}” is a ${total}-second episode with ${chars.length || arr(ep?.cast).length} character(s) and ${scenes.length || ep?.stage?.scenes?.length || 0} scene(s). ${project.creative?.concept?.logline || ''}`;
+  }
+
   async function runChatJob(ctx) {
     const { project, job } = ctx;
     const request = ctx.request || job.request || {};
     const text = str(request.text ?? '', 4000);
     job.stage = 'assistant.reply'; job.updatedAt = now();
+    // Pick up manual network edits before answering so the reply (and live
+    // preview) reflect the latest saved episode, and keep them in a version.
+    const latestNetwork = getLatestEpisode(project);
+    if (latestNetwork && project.episode && !deepEqual(latestNetwork, project.episode)) {
+      pushVersion(project, { label: 'Manual edits', episode: clone(latestNetwork), creative: clone(project.creative), reason: 'manual-sync' });
+      project.episode = clone(latestNetwork);
+      if (Number.isFinite(latestNetwork.revision)) project.episodeRevision = latestNetwork.revision;
+      appendActivity(project, { type: 'progress', message: 'Found manual edits on the network; saved them as a version before answering.' });
+      persistCtx(project, ctx);
+    } else if (latestNetwork && !project.episode) project.episode = clone(latestNetwork);
     let reply = '';
     try {
       if (typeof deps.assistantReply === 'function') reply = await deps.assistantReply({ project, text });
+      else if (project.provider.kind === 'mock') reply = answerProjectQuestion(project, text);
       else {
         const provider = await ensureProvider(project, ctx);
         const resp = await provider.complete({
