@@ -208,7 +208,7 @@ Decisions:
 
 Mandatory best-practice research topics are covered in [`docs/research.md`](research.md): 8 topics, 30 verified primary links (skeletal animation/IK, broadcast graphics/WCAG, XMLTV/HLS, DAM, human-agent collaboration, declarative generation, persistent worlds/branching, continuous playout/loudness). Research already applied: corrected RFC 8216 ?6.2.1 deadline citation and extended the live HLS playlist window to meet the ?6.2.2 3? target-duration minimum; shared declarative stage/library contracts and optimistic concurrency. Open findings recorded in the brief: no automated WCAG contrast checks in cue rendering, no XMLTV DTD validation, no loudness/true-peak normalization, in-memory room undo history, and no revision/undo protection for `universe.json`.
 
-## 11. Remaining limitations and next priorities
+## 10. Remaining limitations and next priorities
 
 State labels above distinguish tested code from operational proof. Known gaps after this program:
 
@@ -240,7 +240,7 @@ State labels above distinguish tested code from operational proof. Known gaps af
   requests when running against a local rig-only `ASSETRIZZ_ROOT`; local API, page and script failures
   still fail the run. `creative-api.test.mjs` now uses OS-assigned ports to remove a startup race.
 
-## 10. Resume instructions
+## 11. Resume instructions
 
 1. Read this ledger, `git status -sb`, `git log --oneline -5`, and `docs/expansion.md`.
 2. Confirm env: `TMPDIR`, `ASSETRIZZ_ROOT`, `data/real-rigs/SHA256SUMS`; run `npm test`.
