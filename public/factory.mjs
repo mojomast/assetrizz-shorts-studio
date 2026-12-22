@@ -1,4 +1,13 @@
 const root = document.getElementById('factory');
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
 root.innerHTML = `<h2>Production factory</h2>
   <p>Render a saved episode locally. Once the MP4 passes verification, the episode joins the end of the station loop. You can close this page while it runs.</p>
   <div class="controls">
@@ -27,7 +36,9 @@ function programs() {
   const unavailable = new Set(channel?.playlist);
   for (const job of jobs) if (active(job) && job.stationId === station.value) unavailable.add(job.episodeId);
   const options = network.episodes.filter(e => channel && !unavailable.has(e.id));
-  episode.replaceChildren(...options.map(e => new Option(e.title, e.id, false, e.id === episode.value)));
+  const previous = episode.value;
+  const wanted = [previous, rzPref('episodeId')].find(id => id && options.some(e => e.id === id));
+  episode.replaceChildren(...options.map(e => new Option(e.title, e.id, false, e.id === wanted)));
   queue.disabled = !options.length;
   if (!options.length) episode.add(new Option('No eligible episodes', ''));
 }
@@ -66,8 +77,10 @@ async function load(inventory = true) {
     if (seq !== request) return;
     network = current;
     jobs = next;
+    const previousStation = station.value;
+    const wantedStation = [previousStation, rzPref('stationId')].find(id => id && network.stations.some(s => s.enabled && s.id === id));
     station.replaceChildren(...network.stations.filter(s => s.enabled)
-      .map(s => new Option(s.name, s.id, false, s.id === station.value)));
+      .map(s => new Option(s.name, s.id, false, s.id === wantedStation)));
     programs();
     list.replaceChildren(...jobs.map(row));
     if (!jobs.length) list.textContent = 'No factory jobs yet.';
@@ -81,7 +94,27 @@ async function submit(action, body) {
   } catch (err) { message.textContent = err.message; }
   await load();
 }
-station.onchange = programs;
+station.onchange = () => {
+  const before = episode.value;
+  programs();
+  const patch = { stationId: station.value };
+  if (episode.value && episode.value !== before) patch.episodeId = episode.value;
+  rzSet(patch);
+};
+episode.onchange = () => rzSet({ episodeId: episode.value });
+window.addEventListener('rz:urlchange', event => {
+  const context = event.detail?.context || {};
+  if (!network) return;
+  let changed = false;
+  if (context.stationId && context.stationId !== station.value && [...station.options].some(o => o.value === context.stationId)) {
+    station.value = context.stationId;
+    changed = true;
+  }
+  if (changed) programs();
+  if (context.episodeId && context.episodeId !== episode.value && [...episode.options].some(o => o.value === context.episodeId)) {
+    episode.value = context.episodeId;
+  }
+});
 queue.onclick = () => submit('queue', { stationId: station.value, episodeId: episode.value });
 refresh.onclick = () => load();
 function open() { if (location.hash === '#factory') load(); }

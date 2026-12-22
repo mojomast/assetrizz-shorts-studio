@@ -21,6 +21,19 @@ npm start
 
 Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an episode by chatting, **[TV Producer](http://127.0.0.1:8795/produce.html)** to edit a show visually, or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed for the built-in demo writer or the existing network.
 
+## One studio, one shell
+
+Open **[Home](http://127.0.0.1:8795/home.html)** to start in the unified RizzTV Studio. Every authoring page now shares one operator bar: **Home · Create · Library · Universe · Network · Settings**, plus a project/episode switcher, save status, background-job indicator, a persistent **Director** drawer and a **Watch** action.
+
+- **Create** (`/create.html`) keeps the conversational Director, live preview, storyboard, timeline and exports, and adds a creative workspace rail for **Story · Stage · Animate · Camera · Sound · Graphics · Timeline · Preview · Publish** that preserves the active project and episode. Panels can be collapsed, resized and reset; layout choices are saved locally.
+- **Publish** (`/publish.html` or the `Publish to RizzTV` link in Create) checks readiness and version facts, then adds an episode to a station playlist/rotation, plays it next, or schedules a timed one-time override or recurring weekly slot using the real network APIs and authoritative readback.
+- **Network** (`/network.html`) groups stations, programming, production jobs, live control, audience summaries and operations into one workspace while preserving every advanced tool in the Control room and Ops console.
+- **Universe** (`/universe.html`) exposes world-scoped characters, relationships, proposals, canon, knowledge and continuity; **Settings** (`/settings.html`) covers model/provider setup, model selection, Director preferences, audio/storage status, shortcuts and advanced links. Voice synthesis stays disabled.
+- **Library** keeps its full published/draft collection, capture, harvest, apply and Asset Forge requests under the shared shell and preserves the return path to the production you came from.
+- **Watch** remains the separate audience experience and never loads the operator shell; the optional viewer-only listener still exposes only viewer files and audience APIs.
+
+The shared context contract, design system, route registry and verification ledger live in [`docs/unification/`](docs/unification/README.md). Existing Studio, Producer, Stage, Motion, Timeline, Library and Control room deep links continue to work; the shared context is documented in [`docs/unification/routes.md`](docs/unification/routes.md).
+
 ## Create an episode by chatting with the Director
 
 The primary product path is one screen: a conversation, a live production preview, and export.

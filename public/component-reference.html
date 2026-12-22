@@ -1,0 +1,1367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Component reference · RizzTV Studio design system</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="stylesheet" href="/unification.css">
+<script type="module" src="/unification-icons.mjs"></script>
+<script type="module" src="/unification-shell.mjs"></script>
+</head>
+<body class="rz-has-shell">
+<a class="rz-skip" href="#rz-main-target">Skip to component reference</a>
+
+<main class="rz-page" id="rz-main-target" tabindex="-1">
+
+  <!-- ============================================================ Header -->
+  <header class="rz-page-head">
+    <div class="rz-page-heading">
+      <p class="rz-eyebrow">RizzTV Studio · Design system</p>
+      <h1 class="rz-page-title">Component reference</h1>
+      <p class="rz-page-sub">Static visual fixture for the tokens and <span class="rz-mono">.rz-*</span> components defined in <span class="rz-mono">public/unification.css</span>. Every control below is an inert sample for visual review — nothing here calls an API or pretends to be a feature.</p>
+    </div>
+    <div class="rz-page-actions">
+      <span class="rz-status-pill" data-tone="accent">Visual fixture</span>
+      <span class="rz-badge">Design system v1</span>
+    </div>
+  </header>
+
+  <div class="rz-context-banner" role="note">
+    <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>
+    <span><strong>How to read this page:</strong> the operator bar above, its navigation drawer, project/jobs popovers, Director drawer and Help dialog are injected by <span class="rz-mono">unification-shell.mjs</span>. Everything in the page body is a static markup sample.</span>
+  </div>
+
+  <nav class="rz-toolbar" aria-label="Reference sections">
+    <div class="rz-toolbar-group">
+      <a class="rz-chip" href="#foundations">Foundations</a>
+      <a class="rz-chip" href="#buttons">Buttons</a>
+      <a class="rz-chip" href="#forms">Forms</a>
+      <a class="rz-chip" href="#navigation">Navigation</a>
+      <a class="rz-chip" href="#overlays">Overlays</a>
+      <a class="rz-chip" href="#feedback">Feedback</a>
+      <a class="rz-chip" href="#data-display">Data display</a>
+      <a class="rz-chip" href="#patterns">Page patterns</a>
+    </div>
+  </nav>
+
+  <!-- ======================================================== Foundations -->
+  <section class="rz-section" id="foundations" aria-labelledby="foundations-title">
+    <div class="rz-section-head">
+      <h2 id="foundations-title">Foundations</h2>
+      <p>Approved tokens from docs/unification/design-system.md — graphite surfaces, one warm amber accent, semantic colour only for state.</p>
+    </div>
+
+    <div class="rz-card">
+      <div class="rz-card-head">
+        <h3 class="rz-card-title">Palette</h3>
+        <span class="rz-badge">--rz-*</span>
+      </div>
+      <div class="rz-card-body">
+        <div class="rz-drawer-grid">
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-bg)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Background</span><span class="rz-swatch-token">--rz-bg · #0d0f12</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-bg-raised)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Raised</span><span class="rz-swatch-token">--rz-bg-raised · #14171c</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-surface)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Surface</span><span class="rz-swatch-token">--rz-surface · #1a1e24</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-surface-2)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Surface 2</span><span class="rz-swatch-token">--rz-surface-2 · #20252d</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-surface-3)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Surface 3</span><span class="rz-swatch-token">--rz-surface-3 · #282e37</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-border)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Border</span><span class="rz-swatch-token">--rz-border · #343b46</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-border-strong)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Border strong</span><span class="rz-swatch-token">--rz-border-strong · #4a5462</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-bg-raised); display: grid; place-items: center"><span style="width: 60%; height: 2px; background: var(--rz-divider)"></span></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Divider</span><span class="rz-swatch-token">--rz-divider · rgba(255,255,255,.08)</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-text)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Text</span><span class="rz-swatch-token">--rz-text · #eef2f6</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-text-secondary)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Text secondary</span><span class="rz-swatch-token">--rz-text-secondary · #b8c1cd</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-text-muted)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Text muted</span><span class="rz-swatch-token">--rz-text-muted · #8792a0</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-disabled)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Disabled text</span><span class="rz-swatch-token">--rz-disabled · #69727e</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-accent)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Accent</span><span class="rz-swatch-token">--rz-accent · #f5b942</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-accent-ink)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Accent ink</span><span class="rz-swatch-token">--rz-accent-ink · #201805</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-accent-hover)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Accent hover</span><span class="rz-swatch-token">--rz-accent-hover · #ffc85a</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-accent-soft)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Accent soft</span><span class="rz-swatch-token">--rz-accent-soft · #2c2517</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-selection)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Selection</span><span class="rz-swatch-token">--rz-selection · #2b3a4d</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-focus)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Focus ring</span><span class="rz-swatch-token">--rz-focus · #7cc7ff</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-success)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Success</span><span class="rz-swatch-token">--rz-success · #54d39a</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-warning)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Warning</span><span class="rz-swatch-token">--rz-warning · #f2c14e</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-error)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Error</span><span class="rz-swatch-token">--rz-error · #ff6b6b</span></div></div>
+          <div class="rz-swatch"><div class="rz-swatch-chip" style="background: var(--rz-info)"></div><div class="rz-swatch-meta"><span class="rz-swatch-name">Info</span><span class="rz-swatch-token">--rz-info · #7cc7ff</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Typography</h3>
+          <span class="rz-badge">12 / 13 / 14 / 16 / 20 / 24 / 32</span>
+        </div>
+        <div class="rz-card-body">
+          <p class="rz-eyebrow">Eyebrow · 12px semibold</p>
+          <p class="rz-page-title" style="font-size: var(--rz-fs-32)">Page title 32</p>
+          <p style="font-size: var(--rz-fs-24); font-weight: 700; line-height: 1.25; letter-spacing: -.02em; color: var(--rz-text)">Section heading 24</p>
+          <p style="font-size: var(--rz-fs-20); font-weight: 600; line-height: 1.25; color: var(--rz-text)">Card heading 20</p>
+          <p style="font-size: var(--rz-fs-16); font-weight: 600; line-height: 1.25; color: var(--rz-text)">Subheading 16</p>
+          <p style="font-size: var(--rz-fs-14); line-height: 1.45; color: var(--rz-text)">Body 14 / 1.45 — system UI stack. The quick brown fox directs ten scenes.</p>
+          <p style="font-size: var(--rz-fs-13); line-height: 1.45; color: var(--rz-text-secondary)">Secondary 13 — supporting copy and dense table text.</p>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12)">Muted 12 — captions, timestamps and helper text.</p>
+          <p class="rz-mono" style="color: var(--rz-text-secondary)">ui-monospace · ep_04_moon_hoa · 00:04.20</p>
+          <p style="margin: 0"><a href="#foundations">Inline text link</a> <span class="rz-muted">and <span class="rz-sr-only">screen-reader-only note: </span>muted supporting text.</span></p>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Spacing, radius, elevation &amp; layers</h3>
+          <span class="rz-badge">--rz-s1 … --rz-s9</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-row" aria-label="Spacing scale">
+            <span class="rz-chip"><span class="rz-mono">s1</span> 4px</span>
+            <span class="rz-chip"><span class="rz-mono">s2</span> 8px</span>
+            <span class="rz-chip"><span class="rz-mono">s3</span> 12px</span>
+            <span class="rz-chip"><span class="rz-mono">s4</span> 16px</span>
+            <span class="rz-chip"><span class="rz-mono">s5</span> 20px</span>
+            <span class="rz-chip"><span class="rz-mono">s6</span> 24px</span>
+            <span class="rz-chip"><span class="rz-mono">s7</span> 32px</span>
+            <span class="rz-chip"><span class="rz-mono">s8</span> 40px</span>
+            <span class="rz-chip"><span class="rz-mono">s9</span> 48px</span>
+          </div>
+          <div class="rz-row" aria-label="Radius scale">
+            <span class="rz-chip" style="border-radius: var(--rz-r1)">r1 · 4px</span>
+            <span class="rz-chip" style="border-radius: var(--rz-r2)">r2 · 6px</span>
+            <span class="rz-chip" style="border-radius: var(--rz-r3)">r3 · 8px</span>
+            <span class="rz-chip" style="border-radius: var(--rz-r4)">r4 · 12px</span>
+            <span class="rz-status-pill" data-tone="accent">pill · status only</span>
+          </div>
+          <div class="rz-row" aria-label="Elevation scale">
+            <span class="rz-chip" style="border-radius: var(--rz-r2); box-shadow: var(--rz-shadow-1); background: var(--rz-surface)">shadow-1 · low elevation</span>
+            <span class="rz-chip" style="border-radius: var(--rz-r3); box-shadow: var(--rz-shadow-2); background: var(--rz-surface)">shadow-2 · modal / popover</span>
+          </div>
+          <dl class="rz-kv">
+            <dt>Motion</dt>
+            <dd><span class="rz-mono">120ms</span> fast · <span class="rz-mono">180ms</span> medium · <span class="rz-mono">240ms</span> slow — reduced under <span class="rz-mono">prefers-reduced-motion</span></dd>
+            <dt>Layers</dt>
+            <dd>shell <span class="rz-mono">40</span> · drawer <span class="rz-mono">60</span> · popover <span class="rz-mono">70</span> · dialog <span class="rz-mono">80</span> · toast <span class="rz-mono">90</span></dd>
+            <dt>Hit targets</dt>
+            <dd>Minimum <span class="rz-mono">32px</span> on desktop, <span class="rz-mono">40px</span> for touch actions; focus is always <span class="rz-mono">2px solid var(--rz-focus)</span> with <span class="rz-mono">2px</span> offset.</dd>
+            <dt>Icons</dt>
+            <dd>Inline SVG, <span class="rz-mono">.rz-icon</span>, 20×20, 2px stroke, <span class="rz-mono">currentColor</span>, no external CDN.</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <!-- ============================================================ Buttons -->
+  <section class="rz-section" id="buttons" aria-labelledby="buttons-title">
+    <div class="rz-section-head">
+      <h2 id="buttons-title">Buttons</h2>
+      <p>One amber primary action per view. Secondary and ghost support it; danger is reserved for destructive actions; icon-only buttons always carry <span class="rz-mono">aria-label</span>.</p>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Variants, sizes and states</h3>
+          <span class="rz-badge">.rz-btn</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-row" aria-label="Button variants">
+            <button type="button" class="rz-btn rz-btn-primary">Create episode</button>
+            <button type="button" class="rz-btn rz-btn-secondary">Preview</button>
+            <button type="button" class="rz-btn rz-btn-ghost">Save draft</button>
+            <button type="button" class="rz-btn rz-btn-danger">Delete scene</button>
+          </div>
+          <div class="rz-row" aria-label="Button sizes">
+            <button type="button" class="rz-btn rz-btn-primary rz-btn-lg">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z"/></svg>
+              Render episode
+            </button>
+            <button type="button" class="rz-btn rz-btn-secondary">Default 36</button>
+            <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm">Small 32</button>
+          </div>
+          <div class="rz-row" aria-label="Buttons with icons">
+            <button type="button" class="rz-btn rz-btn-primary">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              Director
+            </button>
+            <button type="button" class="rz-btn rz-btn-secondary">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v12M7 11l5 5 5-5M4 19h16"/></svg>
+              Export
+            </button>
+            <button type="button" class="rz-btn rz-btn-ghost">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+              Add scene
+            </button>
+          </div>
+          <div class="rz-row" aria-label="Disabled buttons">
+            <button type="button" class="rz-btn rz-btn-primary" disabled>Rendering…</button>
+            <button type="button" class="rz-btn rz-btn-secondary" disabled>Unavailable</button>
+            <button type="button" class="rz-btn rz-btn-ghost" aria-disabled="true" tabindex="-1">Ghost disabled</button>
+            <button type="button" class="rz-btn rz-btn-danger" disabled>Delete locked</button>
+          </div>
+          <div class="rz-row" aria-label="Link buttons">
+            <a class="rz-btn rz-btn-secondary" href="#overlays">Open overlays section</a>
+            <a class="rz-btn rz-btn-ghost" href="#data-display">Jump to data display</a>
+            <a class="rz-btn rz-btn-primary" href="#feedback" aria-disabled="true" tabindex="-1">Unavailable action</a>
+          </div>
+          <button type="button" class="rz-btn rz-btn-secondary rz-btn-block">Full-width block button (.rz-btn-block)</button>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Icon buttons &amp; tooltips</h3>
+          <span class="rz-badge">.rz-icon-btn</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-row" role="group" aria-label="Icon button examples">
+            <button type="button" class="rz-icon-btn" aria-label="Add scene" title="Add scene">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" class="rz-icon-btn" aria-label="Search assets" title="Search assets">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            </button>
+            <button type="button" class="rz-icon-btn" aria-label="Refresh jobs" title="Refresh jobs">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7 7 0 0 1 18 7l2 4M18 15.8A7 7 0 0 1 6 17l-2-4"/></svg>
+            </button>
+            <button type="button" class="rz-icon-btn" aria-label="Notifications" title="Notifications">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4zM10 19h4"/></svg>
+              <span class="rz-badge" aria-label="2 unread">2</span>
+            </button>
+            <button type="button" class="rz-icon-btn" aria-label="Delete draft" aria-disabled="true" title="Delete draft (disabled)" disabled>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
+            </button>
+          </div>
+          <div class="rz-row" role="group" aria-label="Icon button states">
+            <button type="button" class="rz-icon-btn" aria-label="Loop playback" aria-pressed="true" title="Loop playback: on">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7 7 0 0 1 18 7l2 4M18 15.8A7 7 0 0 1 6 17l-2-4"/></svg>
+            </button>
+            <button type="button" class="rz-icon-btn" aria-label="Loop playback" aria-pressed="false" title="Loop playback: off">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7 7 0 0 1 18 7l2 4M18 15.8A7 7 0 0 1 6 17l-2-4"/></svg>
+            </button>
+            <button type="button" class="rz-icon-btn" aria-label="Inspector open" aria-expanded="true" title="Inspector open">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+            </button>
+            <button type="button" class="rz-icon-btn rz-btn-sm" aria-label="Small icon button" title="Small icon button">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <hr class="rz-divider" style="margin: 0">
+          <div class="rz-row">
+            <span class="rz-tooltip" data-tooltip="Cut at the playhead (Ctrl+B)">
+              <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm">Hover or focus me</button>
+            </span>
+            <span class="rz-tooltip" data-tooltip="Custom tooltip on an icon button">
+              <button type="button" class="rz-icon-btn" aria-label="Scene help" title="Scene help">
+                <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6M12 17h.01"/></svg>
+              </button>
+            </span>
+            <button type="button" class="rz-btn rz-btn-ghost rz-btn-sm" title="Native title tooltip">Native title tooltip</button>
+          </div>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">Tooltips: <span class="rz-mono">.rz-tooltip[data-tooltip]</span> for custom content plus native <span class="rz-mono">title</span> for simple hints. Every icon-only button keeps an <span class="rz-mono">aria-label</span>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <!-- ============================================================== Forms -->
+  <section class="rz-section" id="forms" aria-labelledby="forms-title">
+    <div class="rz-section-head">
+      <h2 id="forms-title">Forms and inputs</h2>
+      <p>Labels always visible; placeholders are examples, never labels. Focus is the blue ring; invalid and disabled states use token colours only.</p>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Fields, select, textarea &amp; search</h3>
+          <span class="rz-badge">.rz-field</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-field">
+            <label for="ref-title">Episode title</label>
+            <input class="rz-input" id="ref-title" type="text" value="Moon HOA — Episode 04" autocomplete="off">
+            <span class="rz-field-hint">Shown in the library, RizzTV guide and exports.</span>
+          </div>
+          <div class="rz-field">
+            <label for="ref-slug">Slug</label>
+            <input class="rz-input" id="ref-slug" type="text" placeholder="moon-hoa-04" autocomplete="off">
+          </div>
+          <div class="rz-grid-2" style="gap: var(--rz-s3)">
+            <div class="rz-field">
+              <label for="ref-series">Series</label>
+              <select class="rz-select" id="ref-series">
+                <option selected>Moon HOA</option>
+                <option>Break-room Fridge</option>
+                <option>Pizza Run</option>
+              </select>
+            </div>
+            <div class="rz-field">
+              <label for="ref-rating">Rating</label>
+              <select class="rz-select" id="ref-rating">
+                <option>All ages</option>
+                <option selected>Guidance suggested</option>
+                <option>Mature</option>
+              </select>
+            </div>
+          </div>
+          <div class="rz-field">
+            <label for="ref-invalid">Episode code (invalid state)</label>
+            <input class="rz-input" id="ref-invalid" type="text" value="moon 04!" aria-invalid="true" aria-describedby="ref-invalid-error">
+            <span class="rz-field-error" id="ref-invalid-error">Use lowercase letters, numbers and hyphens only.</span>
+          </div>
+          <div class="rz-field">
+            <label for="ref-disabled">Locked field</label>
+            <input class="rz-input" id="ref-disabled" type="text" value="ep_04_moon_hoa" disabled>
+            <span class="rz-field-hint">IDs are assigned by the server and cannot be edited.</span>
+          </div>
+          <div class="rz-field">
+            <label for="ref-synopsis">Synopsis</label>
+            <textarea class="rz-textarea" id="ref-synopsis" rows="3" placeholder="Describe the episode in one or two sentences.">Two astronauts discover the Moon is for sale — and the homeowners association fees are due by Friday.</textarea>
+          </div>
+          <div class="rz-field">
+            <label for="ref-search">Search assets</label>
+            <span class="rz-search">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+              <input class="rz-input" id="ref-search" type="search" placeholder="Search characters, sets, props…">
+            </span>
+          </div>
+          <div class="rz-field">
+            <label for="ref-search-bare">Search (bare input variant)</label>
+            <input class="rz-input rz-search" id="ref-search-bare" type="search" placeholder="Search the library…">
+          </div>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Checkboxes, switches, sliders &amp; segmented</h3>
+          <span class="rz-badge">.rz-check</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-stack" role="group" aria-label="Checkbox examples">
+            <label class="rz-check"><input class="rz-checkbox" type="checkbox" checked><span>Snap cuts to beats</span></label>
+            <label class="rz-check"><input class="rz-checkbox" type="checkbox"><span>Normalise dialogue loudness</span></label>
+            <label class="rz-check"><input class="rz-checkbox" type="checkbox" disabled><span>Voice synthesis (disabled)</span></label>
+          </div>
+          <hr class="rz-divider" style="margin: 0">
+          <div class="rz-stack" role="group" aria-label="Switch examples">
+            <label class="rz-switch">
+              <input type="checkbox" role="switch" checked>
+              <span class="rz-switch-track" aria-hidden="true"></span>
+              <span class="rz-switch-label">Loop playback</span>
+            </label>
+            <label class="rz-switch">
+              <input type="checkbox" role="switch">
+              <span class="rz-switch-track" aria-hidden="true"></span>
+              <span class="rz-switch-label">Auto-save drafts</span>
+            </label>
+            <label class="rz-switch">
+              <input type="checkbox" role="switch" disabled>
+              <span class="rz-switch-track" aria-hidden="true"></span>
+              <span class="rz-switch-label">Offline render (disabled)</span>
+            </label>
+            <button type="button" role="switch" aria-checked="true" class="rz-switch">
+              <span class="rz-switch-track" aria-hidden="true"></span>
+              <span class="rz-switch-label">Show safe margins (button switch)</span>
+            </button>
+          </div>
+          <hr class="rz-divider" style="margin: 0">
+          <div class="rz-field">
+            <label for="ref-volume">Preview volume</label>
+            <input class="rz-range" id="ref-volume" type="range" min="0" max="100" value="70">
+          </div>
+          <div class="rz-field">
+            <label for="ref-volume-disabled">Music ducking (disabled)</label>
+            <input class="rz-range" id="ref-volume-disabled" type="range" min="0" max="100" value="35" disabled>
+          </div>
+          <hr class="rz-divider" style="margin: 0">
+          <div class="rz-stack">
+            <div class="rz-segmented" role="group" aria-label="Preview zoom">
+              <button type="button" aria-pressed="true">50%</button>
+              <button type="button" aria-pressed="false">100%</button>
+              <button type="button" aria-pressed="false">Fit</button>
+            </div>
+            <div class="rz-segmented" role="radiogroup" aria-label="Aspect ratio">
+              <label><input type="radio" name="ref-ratio" checked> 16:9</label>
+              <label><input type="radio" name="ref-ratio"> 9:16</label>
+              <label><input type="radio" name="ref-ratio"> 1:1</label>
+            </div>
+            <div class="rz-row" role="group" aria-label="Chip filters">
+              <button type="button" class="rz-chip" aria-pressed="true">Draft</button>
+              <button type="button" class="rz-chip" aria-pressed="false">In review</button>
+              <button type="button" class="rz-chip" aria-pressed="false">Published</button>
+              <span class="rz-chip">Static chip</span>
+              <span class="rz-chip"><svg class="rz-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M14 20c.3-2.6 1.6-4 4-4 1.8 0 3 1 3.4 3"/></svg> 4 cast</span>
+              <span class="rz-chip" aria-disabled="true"><span class="rz-mono">locked</span></span>
+            </div>
+            <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">Segmented controls accept <span class="rz-mono">aria-pressed</span> buttons or radio inputs inside labels. Chip filters use <span class="rz-mono">aria-pressed</span>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <!-- ========================================================= Navigation -->
+  <section class="rz-section" id="navigation" aria-labelledby="navigation-title">
+    <div class="rz-section-head">
+      <h2 id="navigation-title">Navigation</h2>
+      <p>Tabs for sibling views, toolbars for contextual actions, a side nav for sections and the workspace rail for creative workspaces.</p>
+    </div>
+
+    <div class="rz-card">
+      <div class="rz-card-head">
+        <h3 class="rz-card-title">Tabs</h3>
+        <span class="rz-badge">role="tablist"</span>
+      </div>
+      <div class="rz-card-body">
+        <div class="rz-tabs" role="tablist" aria-label="Episode sections">
+          <button type="button" class="rz-tab" role="tab" id="ref-tab-story" aria-selected="true" aria-controls="ref-tabpanel-story">
+            <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+            Story
+          </button>
+          <button type="button" class="rz-tab" role="tab" id="ref-tab-cast" aria-selected="false">Cast</button>
+          <button type="button" class="rz-tab" role="tab" id="ref-tab-scenes" aria-selected="false">Scenes</button>
+          <button type="button" class="rz-tab" role="tab" id="ref-tab-publish" aria-selected="false">Publish</button>
+          <button type="button" class="rz-tab" role="tab" id="ref-tab-music" aria-selected="false" disabled>Music (disabled)</button>
+        </div>
+        <div class="rz-context-banner" id="ref-tabpanel-story" role="tabpanel" aria-labelledby="ref-tab-story">
+          <span><strong>Story</strong> panel sample — static fixture content for the selected tab. Arrow-key handling and panel switching are wired by page scripts in real workspaces.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rz-card">
+      <div class="rz-card-head">
+        <h3 class="rz-card-title">Toolbar</h3>
+        <span class="rz-badge">.rz-toolbar</span>
+      </div>
+      <div class="rz-card-body">
+        <div class="rz-toolbar" role="toolbar" aria-label="Library toolbar example">
+          <label class="rz-search">
+            <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <input class="rz-input" type="search" placeholder="Search the library…" aria-label="Search the library">
+          </label>
+          <div class="rz-toolbar-group" role="group" aria-label="Filters">
+            <div class="rz-segmented" role="group" aria-label="Asset type">
+              <button type="button" aria-pressed="true">All</button>
+              <button type="button" aria-pressed="false">Cast</button>
+              <button type="button" aria-pressed="false">Sets</button>
+            </div>
+          </div>
+          <span class="rz-toolbar-spacer"></span>
+          <div class="rz-toolbar-group" role="group" aria-label="Actions">
+            <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7 7 0 0 1 18 7l2 4M18 15.8A7 7 0 0 1 6 17l-2-4"/></svg>
+              Refresh
+            </button>
+            <button type="button" class="rz-btn rz-btn-primary rz-btn-sm">New asset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rz-split">
+      <nav class="rz-side-nav" aria-label="Side navigation sample">
+        <a class="rz-side-link" href="#foundations">
+          <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l3.5-1 2 13.5-3.5 1z"/></svg>
+          Foundations
+        </a>
+        <a class="rz-side-link" href="#buttons">Buttons</a>
+        <a class="rz-side-link" href="#forms">Forms and inputs</a>
+        <a class="rz-side-link active" href="#navigation" aria-current="page">Navigation</a>
+        <a class="rz-side-link" href="#overlays">Overlays</a>
+        <a class="rz-side-link" href="#feedback">Feedback and status</a>
+        <span class="rz-side-link" aria-disabled="true">Archived drafts</span>
+      </nav>
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Workspace rail</h3>
+          <span class="rz-badge">.rz-workspace-rail</span>
+        </div>
+        <div class="rz-card-body">
+          <nav class="rz-workspace-rail" aria-label="Creative workspaces sample" style="max-width: 280px">
+            <p class="rz-workspace-label">Creative workspace</p>
+            <a class="rz-workspace-link active" href="#navigation" aria-current="true">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+              Story
+            </a>
+            <a class="rz-workspace-link" href="#navigation">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9l9-5 9 5-9 5z"/><path d="M3 14l9 5 9-5M3 18l9 5 9-5"/></svg>
+              Stage
+            </a>
+            <a class="rz-workspace-link" href="#navigation">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 14l5-7 4 10 4-9 3 6h4"/></svg>
+              Animate
+            </a>
+            <a class="rz-workspace-link" href="#navigation">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7h11v10H3zM14 10l6-3v10l-6-3z"/></svg>
+              Camera
+            </a>
+            <a class="rz-workspace-link" href="#navigation">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+              Sound
+            </a>
+            <a class="rz-workspace-link" href="#navigation">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="5" height="4" rx="1"/><rect x="12" y="10" width="7" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/></svg>
+              Timeline
+            </a>
+            <a class="rz-workspace-link" href="#navigation">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>
+              Publish
+            </a>
+            <span class="rz-workspace-link" aria-disabled="true">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h12l3 3v13H4V5z"/><path d="M8 4v5h8V4M8 20v-6h8v6"/></svg>
+              Export (unavailable)
+            </span>
+          </nav>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)"><span class="rz-mono">.rz-split</span> pairs the sticky <span class="rz-mono">.rz-side-nav</span> on the left with page content on the right. Below 900px both stack, and the side nav and workspace rail scroll horizontally instead of growing taller.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <!-- ============================================================ Overlays -->
+  <section class="rz-section" id="overlays" aria-labelledby="overlays-title">
+    <div class="rz-section-head">
+      <h2 id="overlays-title">Menus, popovers, dialog &amp; drawer</h2>
+      <p>Surface components are shown inline for review. In the running app the Director drawer is fixed to the right edge and the Help dialog is a native modal <span class="rz-mono">&lt;dialog&gt;</span>.</p>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Menu</h3>
+          <span class="rz-badge">role="menu"</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-menu" role="menu" aria-label="Scene actions sample">
+            <div class="rz-menu-label">Scene</div>
+            <button type="button" class="rz-menu-item" role="menuitem">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+              Rename scene
+              <kbd>F2</kbd>
+            </button>
+            <button type="button" class="rz-menu-item" role="menuitem">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>
+              Duplicate
+            </button>
+            <button type="button" class="rz-menu-item active" role="menuitemradio" aria-checked="true">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg>
+              Set as opening scene
+            </button>
+            <hr class="rz-menu-sep">
+            <button type="button" class="rz-menu-item" role="menuitem" disabled>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 17H3zM12 9v5M12 17h.01"/></svg>
+              Merge with next (disabled)
+            </button>
+            <button type="button" class="rz-menu-item" role="menuitem">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
+              Delete scene
+              <span class="rz-badge" data-tone="error">danger</span>
+            </button>
+          </div>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">A <span class="rz-mono">.rz-menu</span> renders as its own panel; nested inside <span class="rz-mono">.rz-popover</span> it drops the extra border and shadow.</p>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Popover &amp; command list</h3>
+          <span class="rz-badge">.rz-command-list</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-popover rz-popover-inline" role="region" aria-label="Command list sample">
+            <div class="rz-popover-head">
+              <span>Quick actions</span>
+              <span class="rz-muted">⌘K</span>
+            </div>
+            <ul class="rz-command-list">
+              <li>
+                <button type="button" class="rz-menu-item">
+                  <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                  <span class="rz-menu-item-main"><span><strong>Ask the Director</strong><small>Revise the active scene in chat</small></span></span>
+                  <kbd>D</kbd>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="rz-menu-item">
+                  <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v12M7 11l5 5 5-5M4 19h16"/></svg>
+                  <span class="rz-menu-item-main"><span><strong>Render preview</strong><small>Queue a 720p preview of this episode</small></span></span>
+                  <kbd>R</kbd>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="rz-menu-item">
+                  <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+                  <span class="rz-menu-item-main"><span><strong>Open Publish</strong><small>Schedule to a RizzTV station</small></span></span>
+                  <kbd>P</kbd>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="rz-menu-item" disabled>
+                  <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6"/></svg>
+                  <span class="rz-menu-item-main"><span><strong>Voice synthesis</strong><small>Disabled feature</small></span></span>
+                  <kbd>V</kbd>
+                </button>
+              </li>
+            </ul>
+            <div class="rz-popover-foot">
+              <span class="rz-badge">esc</span>
+              <span class="rz-muted" style="font-size: var(--rz-fs-12)">to close</span>
+            </div>
+          </div>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">The Help dialog’s body also uses <span class="rz-mono">.rz-command-list</span> for its shortcut table. In the shell, menus open inside <span class="rz-mono">.rz-popover</span> (z-layer 70).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Dialog (static preview)</h3>
+          <span class="rz-badge">.rz-dialog</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-dialog" role="dialog" aria-modal="false" aria-labelledby="ref-dialog-title" style="max-height: none">
+            <div class="rz-dialog-head">
+              <div>
+                <h2 id="ref-dialog-title">Publish “Moon HOA — Episode 04”</h2>
+                <p>Choose where this snapshot should air.</p>
+              </div>
+              <button type="button" class="rz-icon-btn" aria-label="Close dialog sample" title="Close">
+                <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>
+              </button>
+            </div>
+            <div class="rz-dialog-body">
+              <p><strong>This is a static preview.</strong> Native modal dialogs created by the shell use <span class="rz-mono">&lt;dialog class="rz-dialog"&gt;</span> with the same head, body and footer structure.</p>
+              <div class="rz-field">
+                <label for="ref-dialog-station">Station</label>
+                <select class="rz-select" id="ref-dialog-station">
+                  <option selected>RizzTV One — Comedy</option>
+                  <option>RizzTV Late — Replays</option>
+                  <option>RizzTV Shorts — Loop channel</option>
+                </select>
+              </div>
+              <label class="rz-check"><input class="rz-checkbox" type="checkbox" checked><span>Add to the station’s next rotation</span></label>
+            </div>
+            <div class="rz-dialog-foot">
+              <button type="button" class="rz-btn rz-btn-secondary">Cancel</button>
+              <button type="button" class="rz-btn rz-btn-primary">Publish episode</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Director drawer (inline preview)</h3>
+          <span class="rz-badge">.rz-drawer</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-drawer rz-drawer-inline" role="region" aria-label="Director drawer sample">
+            <header class="rz-drawer-head">
+              <div>
+                <div class="rz-eyebrow">Persistent Director</div>
+                <h2 class="rz-drawer-title">Moon HOA — Episode 04</h2>
+              </div>
+              <div class="rz-toolbar-group">
+                <button type="button" class="rz-icon-btn" aria-label="Close Director preview" title="Close">
+                  <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                </button>
+              </div>
+            </header>
+            <div class="rz-context-banner">Workspace: Create · Episode: Moon HOA — Episode 04 · Scene: scn_04b</div>
+            <div class="rz-drawer-body">
+              <div class="rz-drawer-messages" role="log" aria-live="off" aria-label="Sample Director conversation">
+                <div class="rz-message user">
+                  <div class="rz-message-meta"><strong>You</strong></div>
+                  <div class="rz-message-text">Make the HOA fee due date land as the final punchline in scene 2.</div>
+                  <div class="rz-context-chip">Context: scn_04b · Beat 2.3</div>
+                </div>
+                <div class="rz-message assistant">
+                  <div class="rz-message-meta"><strong>Director</strong><span>demo writer</span></div>
+                  <div class="rz-message-text">Tightened the beat: the treasurer now slides a neon “DUE FRIDAY” notice across the desk before the airlock opens. No extra cast or props were added — only the existing notice prop and two lines of dialogue changed.</div>
+                </div>
+                <div class="rz-message assistant thinking">
+                  <div class="rz-message-meta"><strong>Director</strong><span>working…</span></div>
+                  <div class="rz-message-text">Checking continuity against scene 1.</div>
+                </div>
+                <div class="rz-message system">
+                  <div class="rz-message-meta"><strong>System</strong></div>
+                  <div class="rz-message-text">Revision saved as v13.</div>
+                </div>
+              </div>
+            </div>
+            <form class="rz-drawer-composer" action="#" onsubmit="return false">
+              <label class="rz-sr-only" for="ref-director-input">Message to Director (sample)</label>
+              <textarea class="rz-textarea" id="ref-director-input" rows="3" placeholder="Ask for a change to this production…"></textarea>
+              <div class="rz-drawer-composer-row">
+                <span class="rz-muted">Uses the same conversation as Create with Director.</span>
+                <button type="submit" class="rz-btn rz-btn-primary">Send</button>
+              </div>
+            </form>
+          </div>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">The live drawer is fixed to the right edge (width <span class="rz-mono">min(420px, 100vw)</span>, z-layer 60), opened with the <span class="rz-mono">.open</span> class and paired with <span class="rz-mono">.rz-scrim</span>. This preview adds <span class="rz-mono">.rz-drawer-inline</span> only for the fixture.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <!-- ============================================================ Feedback -->
+  <section class="rz-section" id="feedback" aria-labelledby="feedback-title">
+    <div class="rz-section-head">
+      <h2 id="feedback-title">Feedback, status and loading</h2>
+      <p>Status pills carry tone through <span class="rz-mono">data-tone</span>; toasts use <span class="rz-mono">data-kind</span>. Every async surface has explicit loading, empty and error states.</p>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Status pills, badges &amp; context banners</h3>
+          <span class="rz-badge">data-tone</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-row" aria-label="Status pill tones">
+            <span class="rz-status-pill" data-tone="neutral">Draft</span>
+            <span class="rz-status-pill" data-tone="accent">In progress</span>
+            <span class="rz-status-pill" data-tone="success">Published</span>
+            <span class="rz-status-pill" data-tone="warning">Needs review</span>
+            <span class="rz-status-pill" data-tone="error">Failed</span>
+            <span class="rz-status-pill" data-tone="info">Queued</span>
+          </div>
+          <div class="rz-row" aria-label="Badge tones">
+            <span class="rz-badge">7</span>
+            <span class="rz-badge" data-tone="accent">New</span>
+            <span class="rz-badge" data-tone="success">v13</span>
+            <span class="rz-badge" data-tone="warning">v12</span>
+            <span class="rz-badge" data-tone="error">3 errors</span>
+            <span class="rz-badge" data-tone="info">3 jobs</span>
+          </div>
+          <div class="rz-stack">
+            <div class="rz-context-banner">
+              <span><strong>Project:</strong> Moon HOA — Episode 04 <span class="rz-mono">(proj_7f3a)</span></span>
+              <div class="rz-toolbar-group"><a class="rz-btn rz-btn-ghost rz-btn-sm" href="#navigation">Switch</a></div>
+            </div>
+            <div class="rz-context-banner" data-tone="info">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>
+              <span><strong>Info:</strong> Newer revision available — reload to review v13.</span>
+            </div>
+            <div class="rz-context-banner" data-tone="warning">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 17H3zM12 9v5M12 17h.01"/></svg>
+              <span><strong>Unsaved changes:</strong> Save the draft before switching workspace.</span>
+            </div>
+            <div class="rz-context-banner" data-tone="error">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              <span><strong>Save failed:</strong> the server rejected this revision. Your text is still here.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Progress</h3>
+          <span class="rz-badge">.rz-progress</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-field">
+            <label for="ref-progress-native">Render progress (native progress, 64%)</label>
+            <progress class="rz-progress" id="ref-progress-native" max="100" value="64">64%</progress>
+          </div>
+          <div class="rz-field">
+            <span class="rz-field-label" id="ref-progress-custom-label">Upload progress (div + span, 40%)</span>
+            <div class="rz-progress" role="progressbar" aria-labelledby="ref-progress-custom-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><span style="width: 40%"></span></div>
+          </div>
+          <div class="rz-field">
+            <span class="rz-field-label" id="ref-progress-success-label">Export complete (100%)</span>
+            <div class="rz-progress" data-tone="success" role="progressbar" aria-labelledby="ref-progress-success-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span style="width: 100%"></span></div>
+          </div>
+          <div class="rz-field">
+            <span class="rz-field-label" id="ref-progress-warn-label">Storage near limit (82%)</span>
+            <div class="rz-progress" data-tone="warning" role="progressbar" aria-labelledby="ref-progress-warn-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82"><span style="width: 82%"></span></div>
+          </div>
+          <div class="rz-field">
+            <span class="rz-field-label" id="ref-progress-err-label">Transcode stalled (18%)</span>
+            <div class="rz-progress" data-tone="error" role="progressbar" aria-labelledby="ref-progress-err-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="18"><span style="width: 18%"></span></div>
+          </div>
+          <hr class="rz-divider" style="margin: 0">
+          <div class="rz-stack">
+            <div class="rz-row"><span class="rz-loading">Loading scenes…</span><span class="rz-loading rz-loading-lg">Loading director…</span></div>
+            <div class="rz-skeleton-stack" aria-hidden="true">
+              <span class="rz-skeleton rz-skeleton-title"></span>
+              <span class="rz-skeleton"></span>
+              <span class="rz-skeleton rz-skeleton-sm"></span>
+              <span class="rz-skeleton rz-skeleton-sm" style="width: 64%"></span>
+            </div>
+            <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">Skeletons use <span class="rz-mono">.rz-skeleton</span> (add <span class="rz-mono">-title</span>, <span class="rz-mono">-sm</span> or <span class="rz-mono">-lg</span>) inside a pulsing stack; the spinner is <span class="rz-mono">.rz-loading</span> with a polite live region on the container in real pages.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Toasts</h3>
+          <span class="rz-badge">data-kind</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-toasts rz-toasts-inline" aria-label="Toast kinds">
+            <div class="rz-toast" data-kind="success" role="note">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg>
+              <div class="rz-toast-body"><strong>Published to RizzTV One</strong>Episode 04 is queued for the next rotation.</div>
+            </div>
+            <div class="rz-toast" data-kind="error" role="note">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              <div class="rz-toast-body"><strong>Could not schedule the episode</strong>The chosen slot conflicts with the nightly replay.</div>
+            </div>
+            <div class="rz-toast" data-kind="info" role="note">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>
+              <div class="rz-toast-body"><strong>Director is working</strong>You can keep editing while the revision renders.</div>
+            </div>
+            <div class="rz-toast" data-kind="warning" role="note">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 17H3zM12 9v5M12 17h.01"/></svg>
+              <div class="rz-toast-body"><strong>Storage nearly full</strong>Clean up old renders to keep exports running.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Empty, loading &amp; error states</h3>
+          <span class="rz-badge">.rz-empty-state</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-empty">
+            <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <strong>No results for “turtle”</strong>
+            <span>Try a shorter search term or clear the type filter.</span>
+          </div>
+          <div class="rz-empty-state">
+            <strong>Start the conversation</strong>
+            <p class="rz-muted">Ask the Director to write, revise or improve the active production. The conversation is shared with Create with Director.</p>
+            <div class="rz-toolbar">
+              <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm">Sharpen dialogue</button>
+              <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm">Suggest improvements</button>
+            </div>
+          </div>
+          <div class="rz-error-state">
+            <strong>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              Director unavailable
+            </strong>
+            <p>The creative project could not be read. Check that the server is running and try again.</p>
+            <div class="rz-toolbar">
+              <button type="button" class="rz-btn rz-btn-primary">Retry</button>
+              <button type="button" class="rz-btn rz-btn-secondary">Open Create with Director</button>
+            </div>
+          </div>
+          <div class="rz-empty-state">
+            <span class="rz-loading rz-loading-lg">Loading Director…</span>
+            <p class="rz-muted">Loading states keep the layout stable and announce status politely.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <!-- ======================================================== Data display -->
+  <section class="rz-section" id="data-display" aria-labelledby="data-title">
+    <div class="rz-section-head">
+      <h2 id="data-title">Data display</h2>
+      <p>Tables, asset cards, lists, trees, inspector, timeline controls and key/value pairs built from the same tokens.</p>
+    </div>
+
+    <div class="rz-card">
+      <div class="rz-card-head">
+        <h3 class="rz-card-title">Table</h3>
+        <span class="rz-badge">.rz-table-wrap</span>
+      </div>
+      <div class="rz-card-body">
+        <div class="rz-table-wrap">
+          <table class="rz-table">
+            <caption>Recent exports</caption>
+            <thead>
+              <tr>
+                <th scope="col">Episode</th>
+                <th scope="col">Status</th>
+                <th scope="col">Format</th>
+                <th scope="col">Duration</th>
+                <th scope="col" class="rz-num">Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Moon HOA — Episode 04</th>
+                <td><span class="rz-status-pill" data-tone="success">Published</span></td>
+                <td class="rz-mono">16:9 · 1080p</td>
+                <td class="rz-mono">00:48</td>
+                <td class="rz-num rz-mono">09:42</td>
+              </tr>
+              <tr>
+                <th scope="row">The Break-room Fridge — Episode 02</th>
+                <td><span class="rz-status-pill" data-tone="accent">Rendering</span></td>
+                <td class="rz-mono">16:9 · 720p</td>
+                <td class="rz-mono">00:52</td>
+                <td class="rz-num rz-mono">09:40</td>
+              </tr>
+              <tr>
+                <th scope="row">Pizza Run — Episode 01</th>
+                <td><span class="rz-status-pill" data-tone="warning">Needs review</span></td>
+                <td class="rz-mono">9:16 · 1080p</td>
+                <td class="rz-mono">00:45</td>
+                <td class="rz-num rz-mono">09:12</td>
+              </tr>
+              <tr>
+                <th scope="row">Night Shift Lantern — Pilot</th>
+                <td><span class="rz-status-pill" data-tone="error">Failed</span></td>
+                <td class="rz-mono">9:16 · 720p</td>
+                <td class="rz-mono">—</td>
+                <td class="rz-num rz-mono">08:55</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">Wrap wide tables in <span class="rz-mono">.rz-table-wrap</span> so they scroll horizontally instead of breaking the page at 390px.</p>
+      </div>
+    </div>
+
+    <div class="rz-card">
+      <div class="rz-card-head">
+        <h3 class="rz-card-title">Asset cards</h3>
+        <span class="rz-badge">.rz-asset-card</span>
+      </div>
+      <div class="rz-card-body">
+        <div class="rz-drawer-grid">
+          <button type="button" class="rz-asset-card" aria-pressed="true">
+            <span class="rz-asset-thumb">
+              <svg class="rz-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M14 20c.3-2.6 1.6-4 4-4 1.8 0 3 1 3.4 3"/></svg>
+              <span class="rz-badge" data-tone="accent">Selected</span>
+            </span>
+            <span class="rz-asset-body">
+              <span class="rz-asset-title">Captain Vega</span>
+              <span class="rz-asset-meta">Character · <span class="rz-mono">chr_vega</span></span>
+            </span>
+          </button>
+          <button type="button" class="rz-asset-card" aria-pressed="false">
+            <span class="rz-asset-thumb">
+              <svg class="rz-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+            </span>
+            <span class="rz-asset-body">
+              <span class="rz-asset-title">HOA front desk</span>
+              <span class="rz-asset-meta">Set · <span class="rz-mono">set_hoa_desk</span></span>
+            </span>
+          </button>
+          <button type="button" class="rz-asset-card" aria-pressed="false">
+            <span class="rz-asset-thumb">
+              <svg class="rz-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </span>
+            <span class="rz-asset-body">
+              <span class="rz-asset-title">“DUE FRIDAY” neon notice</span>
+              <span class="rz-asset-meta">Prop · <span class="rz-mono">prp_notice</span></span>
+            </span>
+          </button>
+          <article class="rz-asset-card">
+            <div class="rz-asset-thumb">
+              <svg class="rz-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              <span class="rz-status-pill" data-tone="info">Preview</span>
+            </div>
+            <div class="rz-asset-body">
+              <h4 class="rz-asset-title">Moon surface — wide</h4>
+              <p class="rz-asset-meta">Background · <span class="rz-mono">bg_moon_wide</span></p>
+            </div>
+          </article>
+        </div>
+        <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">Selectable assets are buttons or links with <span class="rz-mono">aria-pressed</span> / <span class="rz-mono">aria-selected</span>; the amber border marks the selected card. Structure: <span class="rz-mono">.rz-asset-thumb</span> + <span class="rz-mono">.rz-asset-body</span> + <span class="rz-mono">.rz-asset-title</span> + <span class="rz-mono">.rz-asset-meta</span>.</p>
+      </div>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">List</h3>
+          <span class="rz-badge">.rz-list-item</span>
+        </div>
+        <div class="rz-card-body">
+          <ul class="rz-list">
+            <li>
+              <a class="rz-list-item" href="#data-display" aria-current="true">
+                <span class="rz-list-main">
+                  <span class="rz-list-title">Moon HOA — Episode 04</span>
+                  <span class="rz-list-meta">Creative project · <span class="rz-mono">proj_7f3a</span> · edited 2 min ago</span>
+                </span>
+                <span class="rz-status-pill" data-tone="accent">Current</span>
+              </a>
+            </li>
+            <li>
+              <a class="rz-list-item" href="#data-display">
+                <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h7l2 2h9v11H3z"/></svg>
+                <span class="rz-list-main">
+                  <span class="rz-list-title">The Break-room Fridge — Episode 02</span>
+                  <span class="rz-list-meta">Creative project · <span class="rz-mono">proj_2b91</span> · edited yesterday</span>
+                </span>
+                <span class="rz-badge">Draft</span>
+              </a>
+            </li>
+            <li>
+              <button type="button" class="rz-list-item" aria-disabled="true">
+                <span class="rz-list-main">
+                  <span class="rz-list-title">Pizza Run — Episode 01</span>
+                  <span class="rz-list-meta">Locked while another export is running</span>
+                </span>
+                <span class="rz-status-pill" data-tone="warning">Locked</span>
+              </button>
+            </li>
+            <li>
+              <div class="rz-list-item">
+                <span class="rz-list-main">
+                  <span class="rz-list-title">Night Shift Lantern — Pilot</span>
+                  <span class="rz-list-meta">Plain list row · not interactive</span>
+                </span>
+                <span class="rz-badge" data-tone="error">1 error</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Tree</h3>
+          <span class="rz-badge">.rz-tree</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-tree" role="group" aria-label="Scene hierarchy sample">
+            <details open>
+              <summary>Episode 04 — Moon HOA</summary>
+              <ul>
+                <li><button type="button" aria-selected="true">Scene 1 · Board meeting</button></li>
+                <li><button type="button">Scene 2 · Lunar porch</button></li>
+                <li>
+                  <details open>
+                    <summary>Scene 3 · HOA desk</summary>
+                    <ul>
+                      <li><button type="button">Beat 3.1 · Notice slides in</button></li>
+                      <li><button type="button">Beat 3.2 · Airlock opens</button></li>
+                    </ul>
+                  </details>
+                </li>
+              </ul>
+            </details>
+            <details>
+              <summary>Archive</summary>
+              <ul>
+                <li><button type="button">Scene 0 · Deleted cold open</button></li>
+              </ul>
+            </details>
+          </div>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">Trees use nested <span class="rz-mono">&lt;details&gt;</span> + <span class="rz-mono">&lt;ul&gt;</span>; the chevron is drawn in CSS so no script is required.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Inspector</h3>
+          <span class="rz-badge">.rz-inspector</span>
+        </div>
+        <div class="rz-card-body">
+          <aside class="rz-inspector" aria-label="Inspector sample">
+            <div class="rz-inspector-section">
+              <h3>Selection</h3>
+              <div class="rz-inspector-row"><span class="rz-inspector-label">Name</span><span class="rz-inspector-value">Moon HOA — Scene 2</span></div>
+              <div class="rz-inspector-row"><span class="rz-inspector-label">ID</span><span class="rz-inspector-value rz-mono">scn_04b</span></div>
+              <div class="rz-inspector-row"><span class="rz-inspector-label">Layer</span><span class="rz-inspector-value">Background</span></div>
+            </div>
+            <div class="rz-inspector-section">
+              <h3>Transform</h3>
+              <div class="rz-field">
+                <label for="ref-insp-x">X position</label>
+                <input class="rz-input" id="ref-insp-x" type="text" value="120 px" inputmode="numeric">
+              </div>
+              <div class="rz-field">
+                <label for="ref-insp-opacity">Opacity</label>
+                <input class="rz-range" id="ref-insp-opacity" type="range" min="0" max="100" value="85">
+              </div>
+              <label class="rz-switch">
+                <input type="checkbox" role="switch" checked>
+                <span class="rz-switch-track" aria-hidden="true"></span>
+                <span class="rz-switch-label">Lock layer</span>
+              </label>
+            </div>
+            <div class="rz-inspector-section">
+              <h3>Metadata</h3>
+              <dl class="rz-kv">
+                <dt>Duration</dt>
+                <dd class="rz-mono">4.2 s</dd>
+                <dt>Camera</dt>
+                <dd>Wide</dd>
+                <dt>Version</dt>
+                <dd><span class="rz-badge" data-tone="accent">v12</span></dd>
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Timeline controls</h3>
+          <span class="rz-badge">.rz-timeline</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-timeline" role="group" aria-label="Timeline controls sample">
+            <div class="rz-timeline-row">
+              <button type="button" class="rz-icon-btn" aria-label="Play preview" title="Play">
+                <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z"/></svg>
+              </button>
+              <button type="button" class="rz-icon-btn" aria-label="Pause preview" title="Pause">
+                <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"/></svg>
+              </button>
+              <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm">Add beat</button>
+              <button type="button" class="rz-btn rz-btn-ghost rz-btn-sm">Split</button>
+              <span class="rz-toolbar-spacer"></span>
+              <span class="rz-status-pill" data-tone="neutral">Scene 2 of 3</span>
+            </div>
+            <div class="rz-timeline-track" aria-hidden="true"><div class="rz-timeline-fill" style="width: 38%"></div></div>
+            <div class="rz-timeline-row">
+              <output for="ref-scrub">00:01.60</output>
+              <input class="rz-range" id="ref-scrub" type="range" min="0" max="4200" value="1600" aria-label="Scrub timeline (milliseconds)">
+              <span class="rz-timeline-time">00:04.20</span>
+            </div>
+            <div class="rz-timeline-row">
+              <label for="ref-zoom" class="rz-muted" style="font-size: var(--rz-fs-12)">Zoom</label>
+              <input class="rz-range" id="ref-zoom" type="range" min="1" max="10" value="4" aria-label="Timeline zoom">
+              <span class="rz-mono">4×</span>
+            </div>
+          </div>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">Timeline controls style transport buttons, scrubbers, tracks and mono timecodes. Legacy advanced editors keep their own canvas timeline.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Key / value</h3>
+          <span class="rz-badge">.rz-kv</span>
+        </div>
+        <div class="rz-card-body">
+          <dl class="rz-kv">
+            <dt>Project</dt>
+            <dd>Moon HOA — Episode 04</dd>
+            <dt>Creative ID</dt>
+            <dd class="rz-mono">proj_7f3a9c21</dd>
+            <dt>Episode ID</dt>
+            <dd class="rz-mono">ep_04_moon_hoa</dd>
+            <dt>Series</dt>
+            <dd>Moon HOA</dd>
+            <dt>Latest revision</dt>
+            <dd><span class="rz-badge" data-tone="success">v13</span> <span class="rz-muted">saved 09:41</span></dd>
+            <dt>Duration</dt>
+            <dd class="rz-mono">00:48.20</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Collapsible &amp; utilities</h3>
+          <span class="rz-badge">.rz-collapsible</span>
+        </div>
+        <div class="rz-card-body">
+          <details class="rz-collapsible" open>
+            <summary>Continuity notes (open)</summary>
+            <div class="rz-collapsible-body">
+              <p>Scene 2 must keep the notice prop in the treasurer’s right hand; scene 3 picks it up from the desk.</p>
+            </div>
+          </details>
+          <details class="rz-collapsible">
+            <summary>Render settings (collapsed)</summary>
+            <div class="rz-collapsible-body">
+              <p>720p preview · 24 fps · dialogue normalisation on.</p>
+            </div>
+          </details>
+          <div class="rz-divider-demo">
+            <span class="rz-muted">Muted helper text</span>
+            <span class="rz-mono">ep_04_moon_hoa</span>
+            <span class="rz-chip"><span class="rz-mono">rz-chip</span></span>
+            <span class="rz-badge">badge</span>
+          </div>
+          <div class="rz-row">
+            <span class="rz-sr-only">This sentence is visually hidden and read by screen readers only.</span>
+            <span class="rz-muted" style="font-size: var(--rz-fs-12)">Includes an <span class="rz-mono">.rz-sr-only</span> sentence before this text.</span>
+          </div>
+          <hr class="rz-divider" style="margin: 0">
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)"><span class="rz-mono">.rz-hidden</span> applies <span class="rz-mono">display: none !important</span> to a single element (not shown here by definition). <span class="rz-mono">.rz-muted</span> and <span class="rz-mono">.rz-mono</span> are text utilities.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <!-- ============================================================ Patterns -->
+  <section class="rz-section" id="patterns" aria-labelledby="patterns-title">
+    <div class="rz-section-head">
+      <h2 id="patterns-title">Page patterns</h2>
+      <p>Reusable landing blocks for Home and other new workspaces. Content is sample copy for the fixture.</p>
+    </div>
+
+    <div class="rz-home-hero">
+      <p class="rz-eyebrow">Home hero · .rz-home-hero</p>
+      <h2 class="rz-home-hero-title">What are we making today?</h2>
+      <p>Write an episode with the Director, pick up a draft, or publish a finished cut to RizzTV. Your project, episode and conversation stay with you across every workspace.</p>
+      <div class="rz-toolbar-group">
+        <button type="button" class="rz-btn rz-btn-primary rz-btn-lg">
+          <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+          Create with Director
+        </button>
+        <a class="rz-btn rz-btn-secondary rz-btn-lg" href="#data-display">Open library</a>
+        <a class="rz-btn rz-btn-ghost rz-btn-lg" href="#overlays">Watch RizzTV</a>
+      </div>
+    </div>
+
+    <div class="rz-container">
+    <div class="rz-grid" aria-label="Auto-fit grid example (.rz-grid)">
+      <div class="rz-card">
+        <div class="rz-card-body">
+          <p class="rz-eyebrow">Grid · cell 1</p>
+          <p style="margin: 0; font-size: var(--rz-fs-20); font-weight: 600; line-height: 1.25; color: var(--rz-text)">4 active projects</p>
+          <p class="rz-muted" style="margin: 0; font-size: var(--rz-fs-13)">.rz-grid uses repeat(auto-fit, minmax(min(100%, 260px), 1fr)).</p>
+        </div>
+      </div>
+      <div class="rz-card">
+        <div class="rz-card-body">
+          <p class="rz-eyebrow">Grid · cell 2</p>
+          <p style="margin: 0; font-size: var(--rz-fs-20); font-weight: 600; line-height: 1.25; color: var(--rz-text)">3 exports this week</p>
+          <p class="rz-muted" style="margin: 0; font-size: var(--rz-fs-13)">Gap is 16px desktop, 12px below 1100px. Cells stretch to equal height.</p>
+        </div>
+      </div>
+      <div class="rz-card">
+        <div class="rz-card-body">
+          <p class="rz-eyebrow">Grid · cell 3</p>
+          <p style="margin: 0; font-size: var(--rz-fs-20); font-weight: 600; line-height: 1.25; color: var(--rz-text)">Saved 2 minutes ago</p>
+          <p class="rz-muted" style="margin: 0; font-size: var(--rz-fs-13)">Use .rz-grid-2 / .rz-grid-3 when an explicit column count is needed; both stack below 900px.</p>
+        </div>
+      </div>
+    </div>
+    <div class="rz-grid-3" aria-label="Fixed three-column grid example (.rz-grid-3)" style="margin-top: var(--rz-s3)">
+      <div class="rz-empty">
+        <strong>.rz-grid-3 · cell 1</strong>
+        <span>Three equal columns above 1100px, two columns below 1100px, one column below 900px.</span>
+      </div>
+      <div class="rz-empty">
+        <strong>.rz-grid-3 · cell 2</strong>
+        <span>Use for stat tiles, template picks or gallery cards that need an explicit rhythm.</span>
+      </div>
+      <div class="rz-empty">
+        <strong>.rz-grid-3 · cell 3</strong>
+        <span>Both rows sit inside a .rz-container (max-width 1320px) inside the 1440px .rz-page.</span>
+      </div>
+    </div>
+    </div>
+
+    <div class="rz-grid-2">
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Quick grid</h3>
+          <span class="rz-badge">.rz-quick-grid</span>
+        </div>
+        <div class="rz-card-body">
+          <div class="rz-quick-grid">
+            <button type="button">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              New episode
+              <small>Describe a story and let the Director write it</small>
+            </button>
+            <button type="button">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+              Continue draft
+              <small>Moon HOA — Episode 04 · 2 min ago</small>
+            </button>
+            <button type="button">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+              Templates
+              <small>Start from a genre, format or series bible</small>
+            </button>
+            <button type="button">
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>
+              Publish
+              <small>Schedule a finished cut to a station</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rz-card">
+        <div class="rz-card-head">
+          <h3 class="rz-card-title">Activity list</h3>
+          <span class="rz-badge">.rz-activity-list</span>
+        </div>
+        <div class="rz-card-body">
+          <ul class="rz-activity-list">
+            <li>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg>
+              <div>
+                <strong>Episode 04 published to RizzTV One</strong>
+                <time datetime="2026-12-22T09:42:00">09:42</time>
+                <small>Snapshot v13 · next rotation slot</small>
+              </div>
+              <span class="rz-status-pill" data-tone="success">Done</span>
+            </li>
+            <li>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7 7 0 0 1 18 7l2 4M18 15.8A7 7 0 0 1 6 17l-2-4"/></svg>
+              <div>
+                <strong>Director revised scene 2 dialogue</strong>
+                <time datetime="2026-12-22T09:40:00">09:40</time>
+                <small>Creative project proj_7f3a9c21 · revision v13</small>
+              </div>
+              <span class="rz-status-pill" data-tone="accent">Saved</span>
+            </li>
+            <li>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v12M7 11l5 5 5-5M4 19h16"/></svg>
+              <div>
+                <strong>720p preview render finished</strong>
+                <time datetime="2026-12-22T09:36:00">09:36</time>
+                <small>16:9 · 00:48 · export cache</small>
+              </div>
+              <span class="rz-status-pill" data-tone="neutral">Export</span>
+            </li>
+            <li>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 17H3zM12 9v5M12 17h.01"/></svg>
+              <div>
+                <strong>Pizza Run export failed</strong>
+                <time datetime="2026-12-22T08:55:00">08:55</time>
+                <small>Renderer exited before the audio mix finished</small>
+              </div>
+              <span class="rz-status-pill" data-tone="error">Failed</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rz-divider">
+
+  <footer class="rz-section" aria-label="Reference footer">
+    <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)">RizzTV Studio design system · tokens and components live in <span class="rz-mono">public/unification.css</span>; the approved palette and rules are documented in <span class="rz-mono">docs/unification/design-system.md</span>. This page is a visual fixture: shell chrome comes from <span class="rz-mono">unification-shell.mjs</span> and nothing here reads or writes production data.</p>
+  </footer>
+
+</main>
+</body>
+</html>

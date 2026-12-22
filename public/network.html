@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RizzTV Network · RizzTV Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+<link rel="stylesheet" href="/unification.css">
+<link rel="stylesheet" href="/network.css">
+<script type="module" src="/network.mjs"></script>
+</head>
+<body class="nw-body">
+<main id="rz-main-target" class="rz-page nw-page">
+  <header class="nw-page-header">
+    <div class="nw-page-title">
+      <p class="nw-eyebrow">RizzTV operations</p>
+      <h1>RizzTV Network</h1>
+      <p class="nw-subline">Stations, schedules, production, live playout, audience and operations in one workspace over the existing network APIs. Advanced controls open in the Control room and Ops console.</p>
+    </div>
+    <div class="nw-page-meta">
+      <div class="nw-rev-block">
+        <span class="rz-status-pill nw-pill nw-pill--info" id="nw-rev-pill" data-tone="info"><span id="nw-rev-text">Loading network…</span></span>
+        <span class="nw-sync" id="nw-sync-text">Fetching authoritative state…</span>
+      </div>
+      <button type="button" class="rz-btn rz-btn-primary nw-btn nw-btn-primary" id="nw-refresh">Refresh network</button>
+    </div>
+  </header>
+
+  <p class="nw-global-status" id="nw-global-status" role="status" aria-live="polite"></p>
+
+  <div class="nw-layout">
+    <nav id="nw-tabs" class="rz-tabs nw-tabs" role="tablist" aria-label="Network areas" aria-orientation="vertical">
+      <div class="nw-tab-group" role="presentation">
+        <span class="nw-tab-group-label" aria-hidden="true">Network</span>
+        <a class="rz-tab nw-tab" id="nw-tab-overview" role="tab" href="#overview" aria-controls="nw-panel-overview" aria-selected="true" tabindex="0" data-area="overview"><span class="nw-tab-label">Overview</span></a>
+        <a class="rz-tab nw-tab" id="nw-tab-stations" role="tab" href="#stations" aria-controls="nw-panel-stations" aria-selected="false" tabindex="-1" data-area="stations"><span class="nw-tab-label">Stations</span><span class="nw-tab-badge" id="nw-badge-stations" hidden></span></a>
+      </div>
+      <div class="nw-tab-group" role="presentation">
+        <span class="nw-tab-group-label" aria-hidden="true">Programming</span>
+        <a class="rz-tab nw-tab" id="nw-tab-programming" role="tab" href="#programming" aria-controls="nw-panel-programming" aria-selected="false" tabindex="-1" data-area="programming"><span class="nw-tab-label">Programming</span></a>
+        <a class="rz-tab nw-tab" id="nw-tab-live" role="tab" href="#live" aria-controls="nw-panel-live" aria-selected="false" tabindex="-1" data-area="live"><span class="nw-tab-label">Live Control</span></a>
+        <a class="rz-tab nw-tab" id="nw-tab-audience" role="tab" href="#audience" aria-controls="nw-panel-audience" aria-selected="false" tabindex="-1" data-area="audience"><span class="nw-tab-label">Audience</span></a>
+      </div>
+      <div class="nw-tab-group" role="presentation">
+        <span class="nw-tab-group-label" aria-hidden="true">Production</span>
+        <a class="rz-tab nw-tab" id="nw-tab-production" role="tab" href="#production" aria-controls="nw-panel-production" aria-selected="false" tabindex="-1" data-area="production"><span class="nw-tab-label">Production</span><span class="nw-tab-badge" id="nw-badge-production" hidden></span></a>
+        <a class="rz-tab nw-tab" id="nw-tab-operations" role="tab" href="#operations" aria-controls="nw-panel-operations" aria-selected="false" tabindex="-1" data-area="operations"><span class="nw-tab-label">Operations</span></a>
+      </div>
+    </nav>
+
+    <div class="nw-panels">
+      <!-- OVERVIEW -->
+      <section class="nw-panel" id="nw-panel-overview" role="tabpanel" aria-labelledby="nw-tab-overview" tabindex="0" data-panel="overview">
+        <div class="nw-panel-head">
+          <div>
+            <h2>Network overview</h2>
+            <p class="nw-panel-sub">Authoritative state from the live network. Use Refresh network to re-read every source.</p>
+          </div>
+        </div>
+        <div class="rz-error-state nw-error-state" id="nw-overview-error" role="alert" hidden></div>
+        <div class="nw-stat-grid" id="nw-overview-stats" aria-busy="true"><p class="nw-loading">Loading network…</p></div>
+
+        <section class="nw-section" id="nw-overview-attention" aria-labelledby="nw-overview-attention-title" hidden>
+          <div class="nw-section-head"><h3 id="nw-overview-attention-title">Attention needed</h3></div>
+          <div class="rz-card nw-card" id="nw-overview-errors"></div>
+        </section>
+
+        <section class="nw-section" aria-labelledby="nw-overview-stations-title">
+          <div class="nw-section-head">
+            <h3 id="nw-overview-stations-title">Stations now</h3>
+            <a class="nw-text-link" href="#stations">Manage stations</a>
+          </div>
+          <div class="nw-station-grid" id="nw-overview-stations"><p class="nw-loading">Loading stations…</p></div>
+        </section>
+
+        <div class="nw-split">
+          <section class="nw-section" aria-labelledby="nw-overview-readiness-title">
+            <div class="nw-section-head">
+              <h3 id="nw-overview-readiness-title">Inventory readiness</h3>
+              <a class="nw-text-link" href="#programming">Open programming</a>
+            </div>
+            <div class="rz-card nw-card" id="nw-overview-readiness"><p class="nw-loading">Loading inventory…</p></div>
+          </section>
+          <section class="nw-section" aria-labelledby="nw-overview-production-title">
+            <div class="nw-section-head">
+              <h3 id="nw-overview-production-title">Active production</h3>
+              <a class="nw-text-link" href="#production">Open production</a>
+            </div>
+            <div class="rz-card nw-card" id="nw-overview-production"><p class="nw-loading">Loading production…</p></div>
+          </section>
+        </div>
+
+        <section class="nw-section" aria-labelledby="nw-overview-quick-title">
+          <div class="nw-section-head"><h3 id="nw-overview-quick-title">Quick links</h3></div>
+          <div class="rz-card nw-card nw-quick-links" id="nw-overview-quick">
+            <a class="nw-quick-link" href="/watch.html"><strong>Watch</strong><span>Open the RizzTV player and guide</span></a>
+            <a class="nw-quick-link" href="/publish.html"><strong>Publish</strong><span>Connect episodes to stations, slots and take</span></a>
+            <a class="nw-quick-link" href="/produce.html"><strong>Producer</strong><span>Edit screenplays, cast, sound and playlists</span></a>
+            <a class="nw-quick-link" href="/control.html"><strong>Control room</strong><span>Advanced tabs for output, schedules, automation and audience</span></a>
+            <a class="nw-quick-link" href="/create.html"><strong>Create</strong><span>Write and produce with the Director</span></a>
+            <a class="nw-quick-link" href="/ops.html"><strong>Ops console</strong><span>Inventory validation, prune and library cleanup</span></a>
+          </div>
+        </section>
+      </section>
+
+      <!-- STATIONS -->
+      <section class="nw-panel" id="nw-panel-stations" role="tabpanel" aria-labelledby="nw-tab-stations" tabindex="0" data-panel="stations" hidden>
+        <div class="nw-panel-head">
+          <div>
+            <h2>Stations</h2>
+            <p class="nw-panel-sub">Create stations, edit branding and enablement, and manage the on-air playlist. There is no station delete — uncheck Enabled to take a station off air.</p>
+          </div>
+        </div>
+        <div class="nw-stations-layout">
+          <aside class="rz-card nw-card nw-station-list-card" aria-label="Station list">
+            <div class="nw-card-head">
+              <h3>All stations</h3>
+              <button type="button" class="rz-btn rz-btn-secondary nw-btn" data-action="station-new">New station</button>
+            </div>
+            <div id="nw-station-list" class="nw-station-list"><p class="nw-loading">Loading stations…</p></div>
+          </aside>
+
+          <div class="nw-stack">
+            <form id="nw-station-form" class="rz-card nw-card nw-form" novalidate aria-labelledby="nw-station-form-title">
+              <div class="nw-card-head">
+                <div>
+                  <h3 id="nw-station-form-title">Edit station</h3>
+                  <p class="nw-hint" id="nw-station-form-sub"></p>
+                </div>
+                <span class="rz-status-pill nw-pill nw-pill--muted" id="nw-station-mode" data-tone="neutral">Editing</span>
+              </div>
+              <div class="nw-form-grid">
+                <label class="nw-field" for="nw-station-id">
+                  <span>Station ID</span>
+                  <input class="rz-input nw-control" id="nw-station-id" name="id" autocomplete="off" spellcheck="false" maxlength="96" pattern="[A-Za-z0-9_\-]{1,96}" required>
+                  <small class="nw-field-hint">Letters, digits, _ or -. Permanent; used by APIs and deep links.</small>
+                </label>
+                <label class="nw-field" for="nw-station-number">
+                  <span>Channel number</span>
+                  <input class="rz-input nw-control" id="nw-station-number" name="number" autocomplete="off" maxlength="12" required>
+                  <small class="nw-field-hint">Must be unique across all stations.</small>
+                </label>
+                <label class="nw-field nw-field-wide" for="nw-station-name">
+                  <span>Station name</span>
+                  <input class="rz-input nw-control" id="nw-station-name" name="name" autocomplete="off" maxlength="64" required>
+                </label>
+                <label class="nw-field" for="nw-station-logo">
+                  <span>Logo text</span>
+                  <input class="rz-input nw-control" id="nw-station-logo" name="logo" autocomplete="off" maxlength="16" required>
+                  <small class="nw-field-hint">Short badge shown on-air, up to 16 characters.</small>
+                </label>
+                <label class="nw-field" for="nw-station-accent">
+                  <span>Accent colour</span>
+                  <span class="nw-accent-inputs">
+                    <input type="color" id="nw-station-accent-picker" value="#f5b942" aria-label="Pick accent colour">
+                    <input class="rz-input nw-control" id="nw-station-accent" name="accent" maxlength="7" pattern="#[0-9a-fA-F]{6}" required spellcheck="false" autocomplete="off" aria-label="Accent hex colour">
+                  </span>
+                  <small class="nw-field-hint">Six-digit hex, for example #f5b942.</small>
+                </label>
+                <label class="nw-check nw-field-wide" for="nw-station-enabled">
+                  <input type="checkbox" id="nw-station-enabled" name="enabled">
+                  <span><strong>Station enabled</strong> — on air and able to take programs. Unchecking takes this station off air immediately when saved.</span>
+                </label>
+              </div>
+              <p class="nw-hint nw-preserved" id="nw-station-preserved"></p>
+              <div class="nw-form-actions">
+                <button type="submit" id="nw-station-save" class="rz-btn rz-btn-primary nw-btn nw-btn-primary">Save station</button>
+                <button type="button" class="rz-btn rz-btn-secondary nw-btn" data-action="station-reset">Reset form</button>
+              </div>
+              <p class="nw-note" id="nw-station-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <section class="rz-card nw-card" id="nw-playlist-card" aria-labelledby="nw-playlist-title">
+              <div class="nw-card-head">
+                <div>
+                  <h3 id="nw-playlist-title">Playlist</h3>
+                  <p class="nw-hint" id="nw-playlist-sub">Select a station to view its on-air loop.</p>
+                </div>
+                <a class="nw-text-link" id="nw-station-publish-link" href="/publish.html">Publish to this station</a>
+              </div>
+              <div id="nw-playlist"><p class="nw-loading">Loading playlist…</p></div>
+              <div class="nw-add-row">
+                <label class="nw-field" for="nw-playlist-add">
+                  <span>Add episode to loop</span>
+                  <select id="nw-playlist-add" class="rz-select nw-control"></select>
+                </label>
+                <button type="button" class="rz-btn rz-btn-secondary nw-btn" id="nw-playlist-add-btn" data-action="playlist-add">Add to playlist</button>
+              </div>
+              <p class="nw-hint">Playlist changes save the full station through <code>station.save</code>, preserving its programming, take override, sound, look and start clock. The station round-robin repeats from the top; the first episode starts when the clock restarts.</p>
+              <p class="nw-note" id="nw-playlist-status" role="status" aria-live="polite"></p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROGRAMMING -->
+      <section class="nw-panel" id="nw-panel-programming" role="tabpanel" aria-labelledby="nw-tab-programming" tabindex="0" data-panel="programming" hidden>
+        <div class="nw-panel-head">
+          <div>
+            <h2>Programming</h2>
+            <p class="nw-panel-sub">Station queue, weekly slots, one-time overrides, next airings compiled with the shared scheduler, and the episode inventory.</p>
+          </div>
+        </div>
+        <div class="rz-toolbar nw-toolbar">
+          <label class="nw-field nw-field-inline" for="nw-prog-station">
+            <span>Station</span>
+            <select id="nw-prog-station" class="rz-select nw-control"></select>
+          </label>
+          <a class="rz-btn rz-btn-primary nw-btn nw-btn-primary" id="nw-prog-open" href="/control.html#programming">Open full schedule editor</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" id="nw-prog-publish" href="/publish.html">Open Publish workflow</a>
+        </div>
+        <p class="nw-hint" id="nw-prog-open-hint"></p>
+        <p class="nw-note" id="nw-prog-status" role="status" aria-live="polite"></p>
+        <div class="nw-split">
+          <section class="rz-card nw-card" aria-labelledby="nw-prog-summary-title">
+            <h3 id="nw-prog-summary-title">Schedule &amp; queue</h3>
+            <div id="nw-prog-summary"><p class="nw-loading">Loading schedule…</p></div>
+          </section>
+          <section class="rz-card nw-card" aria-labelledby="nw-prog-airings-title">
+            <div class="nw-card-head">
+              <h3 id="nw-prog-airings-title">Next airings</h3>
+              <span class="rz-status-pill nw-pill nw-pill--muted" id="nw-prog-zone" data-tone="neutral">Zone</span>
+            </div>
+            <div id="nw-prog-airings"><p class="nw-loading">Compiling schedule…</p></div>
+          </section>
+        </div>
+
+        <section class="rz-card nw-card" aria-labelledby="nw-prog-inventory-title">
+          <div class="nw-card-head">
+            <div>
+              <h3 id="nw-prog-inventory-title">Episode inventory</h3>
+              <p class="nw-hint" id="nw-prog-count">Loading episodes…</p>
+            </div>
+            <div class="nw-inventory-filters">
+              <label class="nw-field nw-field-inline" for="nw-prog-search">
+                <span class="nw-sr-only">Search episodes</span>
+                <input type="search" id="nw-prog-search" class="rz-input nw-control" placeholder="Search title, ID, kind or cast" autocomplete="off">
+              </label>
+              <label class="nw-check nw-check-inline" for="nw-prog-used-only">
+                <input type="checkbox" id="nw-prog-used-only">
+                <span>Referenced only</span>
+              </label>
+            </div>
+          </div>
+          <div class="nw-table-wrap">
+            <table class="rz-table nw-table" id="nw-prog-table">
+              <thead>
+                <tr>
+                  <th scope="col">Episode</th>
+                  <th scope="col">Kind</th>
+                  <th scope="col">Cast</th>
+                  <th scope="col">Duration</th>
+                  <th scope="col">Stations using it</th>
+                  <th scope="col">Tools</th>
+                </tr>
+              </thead>
+              <tbody id="nw-prog-episodes">
+                <tr><td colspan="6"><p class="nw-loading">Loading episodes…</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- PRODUCTION -->
+      <section class="nw-panel" id="nw-panel-production" role="tabpanel" aria-labelledby="nw-tab-production" tabindex="0" data-panel="production" hidden>
+        <div class="nw-panel-head">
+          <div>
+            <h2>Production</h2>
+            <p class="nw-panel-sub">Export jobs, creative projects, the automation queue and deep links into the advanced production tabs in the Control room.</p>
+          </div>
+        </div>
+        <p class="nw-note" id="nw-production-status" role="status" aria-live="polite"></p>
+        <div class="nw-split nw-split-wide">
+          <section class="rz-card nw-card" aria-labelledby="nw-jobs-title">
+            <div class="nw-card-head">
+              <div>
+                <h3 id="nw-jobs-title">Export jobs</h3>
+                <p class="nw-hint" id="nw-jobs-summary">Loading jobs…</p>
+              </div>
+              <a class="nw-text-link" href="/control.html#output">Open Control output</a>
+            </div>
+            <div id="nw-jobs-list"><p class="nw-loading">Loading jobs…</p></div>
+          </section>
+
+          <section class="rz-card nw-card" aria-labelledby="nw-export-title">
+            <h3 id="nw-export-title">Queue station export</h3>
+            <p class="nw-hint">Runs a real server-side MP4 encode. Exports are independent of the on-air clock, and an edited episode needs a fresh export.</p>
+            <form id="nw-export-form" class="nw-form" novalidate>
+              <label class="nw-field" for="nw-export-episode">
+                <span>Episode</span>
+                <select id="nw-export-episode" class="rz-select nw-control"></select>
+              </label>
+              <div class="nw-form-grid nw-form-grid-2">
+                <label class="nw-field" for="nw-export-station">
+                  <span>Station</span>
+                  <select id="nw-export-station" class="rz-select nw-control"></select>
+                </label>
+                <label class="nw-field" for="nw-export-preset">
+                  <span>Size</span>
+                  <select id="nw-export-preset" class="rz-select nw-control">
+                    <option value="720p">720p · 1280 × 720</option>
+                    <option value="1080p">1080p · 1920 × 1080</option>
+                    <option value="vertical">Vertical</option>
+                    <option value="square">Square</option>
+                  </select>
+                </label>
+                <label class="nw-field" for="nw-export-fps">
+                  <span>Frames / s</span>
+                  <select id="nw-export-fps" class="rz-select nw-control">
+                    <option value="24">24</option>
+                    <option value="25">25</option>
+                    <option value="30">30</option>
+                    <option value="12">12</option>
+                  </select>
+                </label>
+              </div>
+              <p class="nw-hint" id="nw-export-hint"></p>
+              <div class="nw-form-actions">
+                <button type="submit" id="nw-export-submit" class="rz-btn rz-btn-secondary nw-btn">Queue export</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <div class="nw-split">
+          <section class="rz-card nw-card" aria-labelledby="nw-projects-title">
+            <div class="nw-card-head">
+              <div>
+                <h3 id="nw-projects-title">Creative projects</h3>
+                <p class="nw-hint" id="nw-projects-meta">Loading projects…</p>
+              </div>
+              <a class="nw-text-link" href="/create.html">Open Create</a>
+            </div>
+            <div id="nw-projects-list"><p class="nw-loading">Loading projects…</p></div>
+          </section>
+
+          <section class="rz-card nw-card" aria-labelledby="nw-automation-title">
+            <div class="nw-card-head">
+              <div>
+                <h3 id="nw-automation-title">Automation &amp; autopilot</h3>
+                <p class="nw-hint">Factory render + append jobs and the latest season autopilot run.</p>
+              </div>
+              <a class="nw-text-link" href="/control.html#factory">Automation controls</a>
+            </div>
+            <div id="nw-automation-list"><p class="nw-loading">Loading automation…</p></div>
+          </section>
+        </div>
+
+        <section class="rz-card nw-card" aria-labelledby="nw-production-tools-title">
+          <h3 id="nw-production-tools-title">Advanced production tools</h3>
+          <div class="nw-link-grid">
+            <a class="nw-tool-link" href="/control.html#factory"><strong>Automation</strong><span>Factory render and append queue</span></a>
+            <a class="nw-tool-link" href="/control.html#autopilot"><strong>Autopilot</strong><span>Season runs with retry and cancel</span></a>
+            <a class="nw-tool-link" href="/control.html#season"><strong>Seasons</strong><span>Expand and save a batch of episodes</span></a>
+            <a class="nw-tool-link" href="/control.html#editorial"><strong>Editorial</strong><span>Review claims and editorial policy</span></a>
+            <a class="nw-tool-link" href="/control.html#output"><strong>Output &amp; exports</strong><span>Render settings, frame checks, captions</span></a>
+            <a class="nw-tool-link" href="/control.html#versions"><strong>Versions</strong><span>Locks, snapshots and restores</span></a>
+          </div>
+        </section>
+      </section>
+
+      <!-- LIVE CONTROL -->
+      <section class="nw-panel" id="nw-panel-live" role="tabpanel" aria-labelledby="nw-tab-live" tabindex="0" data-panel="live" hidden>
+        <div class="nw-panel-head">
+          <div>
+            <h2>Live Control</h2>
+            <p class="nw-panel-sub">Inspect the current and next output for a station, take an episode live, and preview the channel or local HLS status.</p>
+          </div>
+        </div>
+        <div class="rz-toolbar nw-toolbar">
+          <label class="nw-field nw-field-inline" for="nw-live-station">
+            <span>Station</span>
+            <select id="nw-live-station" class="rz-select nw-control"></select>
+          </label>
+          <a class="rz-btn rz-btn-secondary nw-btn" id="nw-live-preview" href="/watch.html" title="Watch opens without a station parameter; choose this station in the channel list">Preview channel in Watch</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" href="/control.html#output">Control output &amp; exports</a>
+        </div>
+        <p class="nw-note" id="nw-live-status" role="status" aria-live="polite"></p>
+        <div class="nw-split">
+          <section class="rz-card nw-card" aria-labelledby="nw-live-output-title">
+            <h3 id="nw-live-output-title">Current output</h3>
+            <div id="nw-live-output"><p class="nw-loading">Loading output…</p></div>
+          </section>
+          <section class="rz-card nw-card" aria-labelledby="nw-live-take-title">
+            <h3 id="nw-live-take-title">Take now</h3>
+            <p class="nw-hint">Moves the chosen episode to the front of the playlist, resets the station clock and, when weekly programming exists, sets a take override until the episode ends. It interrupts current output immediately.</p>
+            <form id="nw-take-form" class="nw-form" novalidate>
+              <label class="nw-field" for="nw-take-episode">
+                <span>Episode to take</span>
+                <select id="nw-take-episode" class="rz-select nw-control"></select>
+              </label>
+              <p class="nw-hint" id="nw-take-hint"></p>
+              <div class="nw-form-actions">
+                <button type="submit" id="nw-take-submit" class="rz-btn rz-btn-primary nw-btn nw-btn-primary">Take now</button>
+              </div>
+            </form>
+            <p class="nw-hint">Control room → Output (<a href="/control.html#output">take, render MP4 and recent changes</a>) remains available for the legacy workflow.</p>
+          </section>
+        </div>
+
+        <section class="rz-card nw-card" aria-labelledby="nw-live-tools-title">
+          <h3 id="nw-live-tools-title">Playout tools</h3>
+          <div class="nw-link-grid">
+            <a class="nw-tool-link" href="/control.html#hls"><strong>Local HLS</strong><span>Start, stop and monitor loopback HLS playout</span></a>
+            <a class="nw-tool-link" href="/control.html#sound"><strong>Sound</strong><span>Station and episode soundtrack settings</span></a>
+            <a class="nw-tool-link" href="/control.html#cues"><strong>Graphics</strong><span>Cues and graphics</span></a>
+            <a class="nw-tool-link" href="/control.html#programming"><strong>Schedule editor</strong><span>Weekly slots and one-time overrides</span></a>
+          </div>
+        </section>
+
+        <section class="rz-card nw-card" aria-labelledby="nw-live-hls-title">
+          <div class="nw-card-head">
+            <h3 id="nw-live-hls-title">Local HLS status</h3>
+            <a class="nw-text-link" href="/control.html#hls">Open HLS controls</a>
+          </div>
+          <div id="nw-live-hls"><p class="nw-loading">Loading HLS status…</p></div>
+        </section>
+      </section>
+
+      <!-- AUDIENCE -->
+      <section class="nw-panel" id="nw-panel-audience" role="tabpanel" aria-labelledby="nw-tab-audience" tabindex="0" data-panel="audience" hidden>
+        <div class="nw-panel-head">
+          <div>
+            <h2>Audience</h2>
+            <p class="nw-panel-sub">Read-only summary of the live audience room per station: current poll, chat moderation queue, and decision/branch state. Polls, moderation and arming stay in the Control room.</p>
+          </div>
+        </div>
+        <div class="rz-toolbar nw-toolbar">
+          <label class="nw-field nw-field-inline" for="nw-aud-station">
+            <span>Station</span>
+            <select id="nw-aud-station" class="rz-select nw-control"></select>
+          </label>
+          <a class="rz-btn rz-btn-primary nw-btn nw-btn-primary" href="/control.html#moderator">Open moderation in Control</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" href="/watch.html">Open Watch</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" href="/universe.html">Universe workspace</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" href="/control.html#universe">Continuity tools</a>
+        </div>
+        <p class="nw-hint">This panel only reads <code>/api/audience/control</code>, <code>/api/audience/status</code> and, as a fallback, <code>/api/audience/state</code>. Approve or reject chat, open polls, arm decisions and close branches in Control room → Audience.</p>
+        <p class="nw-note" id="nw-aud-status" role="status" aria-live="polite"></p>
+        <div class="nw-split">
+          <section class="rz-card nw-card" aria-labelledby="nw-aud-poll-title">
+            <h3 id="nw-aud-poll-title">Audience poll</h3>
+            <div id="nw-aud-poll"><p class="nw-loading">Loading audience room…</p></div>
+          </section>
+          <section class="rz-card nw-card" aria-labelledby="nw-aud-chat-title">
+            <div class="nw-card-head">
+              <h3 id="nw-aud-chat-title">Audience chat</h3>
+              <a class="nw-text-link" href="/control.html#moderator">Moderate in Control</a>
+            </div>
+            <div id="nw-aud-chat"><p class="nw-loading">Loading chat…</p></div>
+          </section>
+        </div>
+        <section class="rz-card nw-card" aria-labelledby="nw-aud-branch-title">
+          <h3 id="nw-aud-branch-title">Decisions &amp; branching</h3>
+          <div id="nw-aud-branch"><p class="nw-loading">Loading decision status…</p></div>
+        </section>
+      </section>
+
+      <!-- OPERATIONS -->
+      <section class="nw-panel" id="nw-panel-operations" role="tabpanel" aria-labelledby="nw-tab-operations" tabindex="0" data-panel="operations" hidden>
+        <div class="nw-panel-head">
+          <div>
+            <h2>Operations</h2>
+            <p class="nw-panel-sub">Read-only inventory health, storage and retention counts, local HLS state, render totals and network revision history. Mutating cleanup stays in the Ops console.</p>
+          </div>
+        </div>
+        <div class="rz-toolbar nw-toolbar">
+          <a class="rz-btn rz-btn-primary nw-btn nw-btn-primary" href="/ops.html">Open Ops console</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" href="/control.html#versions">Versions &amp; protection</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" href="/control.html#bridge">Shorts bridge</a>
+          <a class="rz-btn rz-btn-secondary nw-btn" href="/control.html#hls">Local HLS controls</a>
+        </div>
+        <p class="nw-note" id="nw-ops-status" role="status" aria-live="polite"></p>
+        <div id="nw-ops-error" hidden></div>
+        <div class="nw-stat-grid" id="nw-ops-stats" aria-busy="true"><p class="nw-loading">Loading operations data…</p></div>
+        <div class="nw-split">
+          <section class="rz-card nw-card" aria-labelledby="nw-ops-coverage-title">
+            <h3 id="nw-ops-coverage-title">Station inventory &amp; coverage</h3>
+            <div id="nw-ops-coverage"><p class="nw-loading">Loading coverage…</p></div>
+          </section>
+          <section class="rz-card nw-card" aria-labelledby="nw-ops-storage-title">
+            <h3 id="nw-ops-storage-title">Storage, renders &amp; retention</h3>
+            <div id="nw-ops-storage"><p class="nw-loading">Loading storage…</p></div>
+          </section>
+        </div>
+        <section class="rz-card nw-card" aria-labelledby="nw-ops-history-title">
+          <h3 id="nw-ops-history-title">Network revision history</h3>
+          <div id="nw-ops-history"><p class="nw-loading">Loading history…</p></div>
+        </section>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="nw-confirm" class="rz-dialog nw-dialog" aria-labelledby="nw-confirm-title" aria-describedby="nw-confirm-message">
+  <div class="rz-dialog-body nw-dialog-body">
+    <h2 id="nw-confirm-title">Confirm action</h2>
+    <p id="nw-confirm-message"></p>
+    <ul id="nw-confirm-details" class="nw-confirm-details" hidden></ul>
+    <div class="nw-dialog-actions">
+      <button type="button" class="rz-btn rz-btn-secondary nw-btn" id="nw-confirm-cancel" data-confirm-cancel>Cancel</button>
+      <button type="button" class="rz-btn rz-btn-primary nw-btn nw-btn-primary" id="nw-confirm-accept" data-confirm-accept>Confirm</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="/unification-shell.mjs"></script>
+</body>
+</html>

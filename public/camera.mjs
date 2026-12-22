@@ -5,6 +5,16 @@ import { ensureCast } from './core/tv-rigs.mjs';
 import { syncStage, absorbStage } from '/lib/stage.mjs';
 import { cameraAt, cameraKeys, framings, motions, easings, maxKeys } from './core/tv-camera.mjs';
 
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
+
 async function api(body) {
   const response = await fetch('/api/tv', body && {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -51,7 +61,7 @@ async function mount(root) {
     select.replaceChildren(...values.map(value => new Option(value, value)));
   }
   episodeSelect.replaceChildren(...network.episodes.map(ep => new Option(ep.title, ep.id)));
-  const requested = new URLSearchParams(location.search).get('episodeId');
+  const requested = rzPref('episodeId');
   if (network.episodes.some(ep => ep.id === requested)) episodeSelect.value = requested;
   let episode, line, station, start, animation, dirty = false, progress = 0;
 
@@ -142,7 +152,7 @@ async function mount(root) {
     progress = 0;
     refresh();
   }
-  function chooseEpisode() {
+  function chooseEpisode(report = false) {
     if (dirty && !confirm('Discard unsaved camera edits in this episode?')) {
       episodeSelect.value = episode.id;
       return;
@@ -157,9 +167,17 @@ async function mount(root) {
     station = network.stations.find(s => s.playlist.includes(episode.id)) || network.stations[0];
     lineSelect.replaceChildren(...episode.lines.map((l, i) => new Option(`${i + 1} · ${episode.cast[l.speaker] ?? 'No speaker'}: ${l.text}`, i)));
     chooseLine();
+    if (report) rzSet({ episodeId: episode.id });
   }
-  episodeSelect.onchange = chooseEpisode;
+  episodeSelect.onchange = () => chooseEpisode(true);
   lineSelect.onchange = chooseLine;
+  window.addEventListener('rz:urlchange', event => {
+    const wanted = event.detail?.context?.episodeId || '';
+    if (!wanted || wanted === episodeSelect.value) return;
+    if (![...episodeSelect.options].some(o => o.value === wanted)) return;
+    episodeSelect.value = wanted;
+    chooseEpisode();
+  });
   scrub.oninput = () => seek(scrub.valueAsNumber);
   play.onclick = () => {
     if (animation) return pause();

@@ -592,3 +592,23 @@ test('regression: real mock writer completes a 300 s production with silent acti
   assert.doesNotThrow(() => validateEpisode(done.episode));
   assert.equal(done.creative.qa.review.ok, true);
 });
+
+test('regression: stale or array-shaped UI selection hints never block a deterministic revision', { timeout: 20000 }, async t => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'conv-core-selection-'));
+  t.after(() => rmSync(dataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 120 }));
+  const dir = createCreativeDirector({ dataDir, renderer: stubRenderer(), ...emptyCatalogDeps() });
+  const p = await dir.createProject({ provider: { kind: 'mock' }, brief: 'Make a 30-second animated comedy about a nervous trapeze artist who becomes a baker.' });
+  const done = await dir.whenIdle(p.id, 15000);
+  assert.equal(done.status, 'completed', JSON.stringify(done.lastError));
+  const before = done.episode.lines.map(l => l.text);
+  const versionsBefore = done.versions.length;
+  await dir.handleMessage(done, {
+    text: 'Make the opening line funnier',
+    selection: { characterId: 'not-a-real-character', characters: ['not-a-real-character'] },
+  });
+  const revised = await dir.whenIdle(p.id, 15000);
+  assert.equal(revised.status, 'completed', JSON.stringify(revised.lastError));
+  assert.equal(revised.versions.length, versionsBefore + 1);
+  assert.ok(revised.versions.at(-1).reason === 'revision');
+  assert.notDeepEqual(revised.episode.lines.map(l => l.text), before, 'opening line tone revision changes dialogue');
+});

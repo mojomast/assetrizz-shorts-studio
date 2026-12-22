@@ -3,6 +3,13 @@ import {expandSeason} from '/lib/season.mjs';
 const root=document.querySelector('#season');
 if(root) mount(root);
 
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+
 async function api(body) {
   const response=await fetch('/api/tv',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
   const data=await response.json();
@@ -97,7 +104,8 @@ Lunar eclipses | Earth casts its shadow on the Moon.</textarea></label>
     try {
       const old=network && template();
       network=await api();
-      base.replaceChildren(...network.episodes.map(e=>new Option(`${e.title} · ${e.id}`,e.id,false,e.id===old?.id)));
+      const wanted=old?.id || rzPref('episodeId');
+      base.replaceChildren(...network.episodes.map(e=>new Option(`${e.title} · ${e.id}`,e.id,false,e.id===wanted)));
       if(!template()) throw new Error('Save a script in Production first.');
       if(JSON.stringify(old)!==JSON.stringify(template())) reset();
       fields.disabled=false;

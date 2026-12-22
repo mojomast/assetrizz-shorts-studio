@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Home · RizzTV Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="stylesheet" href="/unification.css">
+<link rel="stylesheet" href="/home.css">
+<script type="module" src="/home.mjs"></script>
+</head>
+<body class="rz-home-body">
+<main id="rz-main-target" class="rz-page rz-home" tabindex="-1">
+  <div class="rz-container rz-home-container">
+
+    <header class="rz-page-head rz-home-head">
+      <div class="rz-page-heading rz-home-head-text">
+        <p class="rz-eyebrow">RizzTV Studio</p>
+        <h1 class="rz-page-title">Home</h1>
+        <p class="rz-page-sub">Continue unfinished productions, start something new with the Director, and see what recently exported or changed on RizzTV.</p>
+      </div>
+      <div class="rz-page-actions rz-home-head-actions">
+        <span class="rz-muted rz-home-updated" id="homeUpdated">Loading…</span>
+        <button type="button" class="rz-btn rz-btn-secondary" id="homeRefresh" aria-label="Refresh Home data">Refresh</button>
+      </div>
+    </header>
+
+    <p class="rz-sr-only" id="homeAnnouncer" role="status" aria-live="polite" aria-atomic="true"></p>
+    <noscript>
+      <p class="rz-home-warn" role="alert"><span>RizzTV Studio Home needs JavaScript to load your projects, templates, exports and network activity. The quick start links below still work.</span></p>
+    </noscript>
+
+    <section class="rz-section rz-home-quick" id="quickStart" aria-labelledby="quickStartTitle">
+      <div class="rz-section-head">
+        <div class="rz-home-section-heading">
+          <h2 id="quickStartTitle">Quick start</h2>
+          <p class="rz-muted">Open a workspace directly. Create with Director works with the built-in demo writer even before an AI model is configured.</p>
+        </div>
+      </div>
+      <div class="rz-quick-grid rz-home-quick-grid">
+        <a class="rz-home-quick-card" href="/create.html">
+          <span class="rz-home-quick-top">
+            <span class="rz-home-quick-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></span>
+            <span class="rz-home-quick-title">Create with Director</span>
+          </span>
+          <span class="rz-home-quick-desc">Describe an idea and let the Director plan, write, stage and preview the episode.</span>
+          <span class="rz-home-quick-go">Open Create <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="rz-home-quick-card" href="/">
+          <span class="rz-home-quick-top">
+            <span class="rz-home-quick-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 9l9-5 9 5-9 5z"/><path d="M3 14l9 5 9-5M3 18l9 5 9-5"/></svg></span>
+            <span class="rz-home-quick-title">Start manually</span>
+          </span>
+          <span class="rz-home-quick-desc">Build a short by hand in Shorts Studio, from scene setup to export.</span>
+          <span class="rz-home-quick-go">Open Shorts Studio <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="rz-home-quick-card" href="/produce.html">
+          <span class="rz-home-quick-top">
+            <span class="rz-home-quick-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+            <span class="rz-home-quick-title">TV Producer</span>
+          </span>
+          <span class="rz-home-quick-desc">Write screenplays, direct acting and preview network episodes from recipes.</span>
+          <span class="rz-home-quick-go">Open TV Producer <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="rz-home-quick-card" href="/stage.html">
+          <span class="rz-home-quick-top">
+            <span class="rz-home-quick-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M14 20c.3-2.6 1.6-4 4-4 1.8 0 3 1 3.4 3"/></svg></span>
+            <span class="rz-home-quick-title">Stage</span>
+          </span>
+          <span class="rz-home-quick-desc">Block actors, place props and time entrances on the 2D stage.</span>
+          <span class="rz-home-quick-go">Open Stage <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="rz-home-quick-card" href="/library.html">
+          <span class="rz-home-quick-top">
+            <span class="rz-home-quick-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l3.5-1 2 13.5-3.5 1z"/></svg></span>
+            <span class="rz-home-quick-title">Creative Library</span>
+          </span>
+          <span class="rz-home-quick-desc">Reuse characters, sets, props, motions, graphics and sound.</span>
+          <span class="rz-home-quick-go">Open Library <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="rz-home-quick-card" href="/network.html">
+          <span class="rz-home-quick-top">
+            <span class="rz-home-quick-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/></svg></span>
+            <span class="rz-home-quick-title">Network</span>
+          </span>
+          <span class="rz-home-quick-desc">Run stations, programming, live control and RizzTV operations.</span>
+          <span class="rz-home-quick-go">Open Network <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="rz-section" id="continueSection" aria-labelledby="continueTitle">
+      <div class="rz-section-head">
+        <div class="rz-home-section-heading">
+          <h2 id="continueTitle" tabindex="-1">Continue production</h2>
+          <p class="rz-muted">Unfinished Director productions and active renders, newest first. Open a card to pick up where it stopped.</p>
+        </div>
+      </div>
+      <div class="rz-home-section-body" id="continueBody">
+        <div class="rz-loading rz-home-loading" role="status"><span>Loading unfinished productions…</span></div>
+      </div>
+    </section>
+
+    <section class="rz-section" id="recentSection" aria-labelledby="recentTitle">
+      <div class="rz-section-head">
+        <div class="rz-home-section-heading">
+          <h2 id="recentTitle" tabindex="-1">Recent creative projects</h2>
+          <p class="rz-muted">The latest Director projects. Open one in Create, send a linked episode to Publish, or continue it in the advanced TV Producer editor.</p>
+        </div>
+      </div>
+      <div class="rz-home-section-body" id="recentBody">
+        <div class="rz-loading rz-home-loading" role="status"><span>Loading recent projects…</span></div>
+      </div>
+    </section>
+
+    <section class="rz-section" id="templatesSection" aria-labelledby="templatesTitle">
+      <div class="rz-section-head">
+        <div class="rz-home-section-heading">
+          <h2 id="templatesTitle" tabindex="-1">Templates</h2>
+          <p class="rz-muted">Sample TV recipes. Recipes are turned into episodes inside TV Producer, not copied from this page.</p>
+        </div>
+      </div>
+      <div class="rz-home-section-body" id="templatesBody">
+        <div class="rz-loading rz-home-loading" role="status"><span>Loading templates…</span></div>
+      </div>
+    </section>
+
+    <div class="rz-home-split">
+      <section class="rz-section" id="exportsSection" aria-labelledby="exportsTitle">
+        <div class="rz-section-head">
+          <div class="rz-home-section-heading">
+            <h2 id="exportsTitle" tabindex="-1">Recent exports</h2>
+            <p class="rz-muted">Finished previews and exports from Director projects and TV Producer, newest first.</p>
+          </div>
+        </div>
+        <div class="rz-home-section-body" id="exportsBody">
+          <div class="rz-loading rz-home-loading" role="status"><span>Loading recent exports…</span></div>
+        </div>
+      </section>
+
+      <section class="rz-section" id="activitySection" aria-labelledby="activityTitle">
+        <div class="rz-section-head">
+          <div class="rz-home-section-heading">
+            <h2 id="activityTitle" tabindex="-1">Recent network &amp; studio activity</h2>
+            <p class="rz-muted">A read-only snapshot of the RizzTV network and the latest saved changes.</p>
+          </div>
+        </div>
+        <div class="rz-home-section-body" id="activityBody">
+          <div class="rz-loading rz-home-loading" role="status"><span>Loading network activity…</span></div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</main>
+<script type="module" src="/unification-shell.mjs"></script>
+</body>
+</html>

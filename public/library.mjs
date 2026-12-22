@@ -18,6 +18,32 @@ const sheet = $('sheet'), panel = $('panel');
 let network, episode, library, category = '', favorites = false, matches = [], limit = 24;
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Additive shell context reporting (no-op when the shell is absent).
+let pendingShellContext = null;
+function reportContext(patch, force = false) {
+  try {
+    if (!window.RizzShell) { pendingShellContext = { patch, force }; return; }
+    pendingShellContext = null;
+    if (force) window.RizzShell.setContext?.(patch);
+    else window.RizzShell.setPageContext?.(patch);
+  } catch { /* shell may still be booting */ }
+}
+addEventListener('rz:shell-ready', () => {
+  const pending = pendingShellContext;
+  pendingShellContext = null;
+  if (!pending) return;
+  try {
+    if (pending.force) window.RizzShell?.setContext?.(pending.patch);
+    else window.RizzShell?.setPageContext?.(pending.patch);
+  } catch { /* non-blocking */ }
+}, { once: true });
+function reportLibraryItem(item) {
+  const stable = Boolean(item?.id && library?.items?.some(entry => entry.id === item.id));
+  reportContext(stable
+    ? { selectedProps: [item.id], selectedTracks: ['library'] }
+    : { selectedProps: [], selectedTracks: ['library'] });
+}
+
 function el(tag, ...children) {
   const node = document.createElement(tag);
   node.append(...children);
@@ -63,7 +89,7 @@ async function run(task) {
 }
 $('close').onclick = () => sheet.close();
 sheet.oncancel = event => { if (sheet.inert) event.preventDefault(); };
-sheet.onclose = () => panel.replaceChildren();
+sheet.onclose = () => { panel.replaceChildren(); reportContext({ selectedProps: [] }); };
 
 async function api(url, body) {
   const response = await fetch(url, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
@@ -92,11 +118,16 @@ async function change(action, patch) {
 }
 function chooseEpisode() {
   episode = network.episodes.find(e => e.id === $('episode').value);
-  const query = episode ? '?' + new URLSearchParams({episodeId:episode.id}) : '';
-  history.replaceState(null,'',location.pathname + query);
+  // Preserve project, return path and other shared context parameters when the
+  // selected episode changes; only episodeId belongs to this page's selection.
+  const params = new URLSearchParams(location.search);
+  if (episode) params.set('episodeId', episode.id); else params.delete('episodeId');
+  const query = params.toString() ? '?' + params.toString() : '';
+  history.replaceState(null,'',location.pathname + query + location.hash);
   for (const page of ['motion','stage','director']) $(page).href = `/${page}.html${query}`;
   $('capture').disabled = !episode;
   render();
+  reportContext({ workspace: 'library' });
 }
 
 // Each preview has a stable episode identity for the renderer's cast cache.
@@ -266,6 +297,7 @@ $('capture').onclick = () => {
 };
 
 function edit(item) {
+  reportLibraryItem(item);
   const name = input(item.name), version = input(item.version), tags = input(item.tags?.join(', '));
   const description = el('textarea',item.description || ''), license = input(metadata(item.license)), provenance = input(metadata(item.provenance));
   version.disabled = !!item.status;
@@ -312,6 +344,7 @@ function edit(item) {
 }
 
 function inspect(item) {
+  reportLibraryItem(item);
   const {status,type} = item;
   const versions = library.items.filter(i => i.id === item.id);
   const version = select(versions.map(i => [i.version,`v${i.version} · ${i.status}`]),item.version);

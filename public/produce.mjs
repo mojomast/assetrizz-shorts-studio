@@ -20,6 +20,36 @@ const uid = prefix => prefix + '-' + crypto.getRandomValues(new Uint32Array(2)).
 const lookup = (items, id) => items.find(item => item.id === id);
 const duration = ep => ep.lines.reduce((sum, line) => sum + line.duration, 0);
 
+// Additive shell context reporting (no-op when the shell is absent).
+let pendingShellContext = null;
+function reportContext(patch, force = false) {
+  try {
+    if (!window.RizzShell) { pendingShellContext = { patch, force }; return; }
+    pendingShellContext = null;
+    if (force) window.RizzShell.setContext?.(patch);
+    else window.RizzShell.setPageContext?.(patch);
+  } catch { /* shell may still be booting */ }
+}
+addEventListener('rz:shell-ready', () => {
+  const pending = pendingShellContext;
+  pendingShellContext = null;
+  if (!pending) return;
+  try {
+    if (pending.force) window.RizzShell?.setContext?.(pending.patch);
+    else window.RizzShell?.setPageContext?.(pending.patch);
+  } catch { /* non-blocking */ }
+}, { once: true });
+function reportLineSpeaker(line) {
+  const name = line && line.speaker >= 0 ? episode?.cast?.[line.speaker] : '';
+  reportContext({ selectedActors: name ? [name] : [] }, true);
+}
+function reportLinePlayhead(i) {
+  const line = episode?.lines?.[i];
+  if (!line) return;
+  const name = line.speaker >= 0 ? episode?.cast?.[line.speaker] : '';
+  reportContext({ playhead: Math.max(0, Number(starts[i]) || 0), selectedActors: name ? [name] : [] }, true);
+}
+
 function node(tag, text, label) {
   const el = document.createElement(tag);
   if (text != null) el.textContent = text;
@@ -189,6 +219,7 @@ function seek(t) {
 }
 
 $('seek').oninput = () => seek(+$('seek').value);
+$('seek').onchange = () => reportContext({ playhead: Math.max(0, Number(time) || 0) }, true);
 $('play').onclick = () => {
   if (frame != null) return pause();
   if (time >= total) time = 0;
@@ -218,7 +249,7 @@ function timeline() {
   $('total').textContent = clock(total);
   $('seek').max = total;
   $('shots').replaceChildren(...episode.lines.map((line, i) => {
-    const shot = button(String(i + 1).padStart(2, '0'), `Line ${i + 1} · ${episode.cast[line.speaker] ?? 'No speaker'} · ${line.duration}s`, () => seek(starts[i]));
+    const shot = button(String(i + 1).padStart(2, '0'), `Line ${i + 1} · ${episode.cast[line.speaker] ?? 'No speaker'} · ${line.duration}s`, () => { seek(starts[i]); reportLinePlayhead(i); });
     shot.dataset.side = line.speaker;
     shot.style.flex = line.duration;
     return shot;
@@ -263,10 +294,11 @@ function lineCard(line, i) {
     timeline();
     seek(starts[i]);
   }
-  speaker.onchange = shot.onchange = dialogue.oninput = seconds.oninput = edit;
+  speaker.onchange = () => { edit(); reportLineSpeaker(line); };
+  shot.onchange = dialogue.oninput = seconds.oninput = edit;
   seconds.onblur = () => { seconds.value = line.duration; };
   dialogue.onfocus = () => seek(starts[i]);
-  row.append(button('', `Preview ${label}`, () => seek(starts[i])), speaker, shot, seconds, node('span', 's'),
+  row.append(button('', `Preview ${label}`, () => { seek(starts[i]); reportLinePlayhead(i); }), speaker, shot, seconds, node('span', 's'),
     ...orderControls(episode.lines, i, label, editOrder));
   const acting=node('details');
   const performance=node('summary', 'Performance'+(line.camera?' · Custom camera':''));
@@ -356,6 +388,7 @@ function castStatus(ep) {
 }
 
 function openEpisode(ep, t = 0) {
+  const previous = episode;
   episode = ep;
   if (ep.stage) syncStage(ep);
   for (const page of ['motion','timeline','stage','library']) {
@@ -393,6 +426,7 @@ function openEpisode(ep, t = 0) {
   script();
   renderSound();
   seek(t);
+  if (previous && previous !== ep) reportContext({ selectedActors: [] });
 }
 
 $('episode').onchange = () => openEpisode(lookup(network.episodes, $('episode').value));

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0c10">
   <title>RizzTV · Live TV</title>
   <link rel="stylesheet" href="/watch.css">
   <link rel="stylesheet" href="/guide.css">
@@ -10,43 +11,65 @@
   <script type="module" src="/watch.mjs"></script>
 </head>
 <body>
+  <a class="skip" href="#player">Skip to live player</a>
   <header class="mast">
     <div class="wrap">
       <h1><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M13 2l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><rect y="8" width="40" height="28" rx="9" fill="currentColor"/><path d="M16 15v14l12-7Z" fill="#111216"/></svg>Rizz<span>TV</span></h1>
       <span class="section">Live TV</span>
-      <button id="audioToggle" aria-pressed="false">Sound off</button>
-      <time id="clock"></time>
+      <time id="clock" aria-label="Local time"></time>
+      <button id="audioToggle" type="button" aria-pressed="false" aria-keyshortcuts="m" title="Toggle sound (M)">Sound off</button>
+      <button id="helpButton" type="button" aria-haspopup="dialog" aria-controls="helpDialog" aria-label="Keyboard shortcuts" aria-keyshortcuts="?" title="Keyboard shortcuts (?)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg>
+        <span class="help-label" aria-hidden="true">Shortcuts</span>
+      </button>
     </div>
   </header>
   <main class="wrap">
-    <section id="player" aria-label="Live TV player">
-      <div id="screen">
+    <section id="player" aria-label="Live TV player" data-state="loading">
+      <div id="screen" data-state="loading">
         <canvas width="1280" height="720" aria-label="Live animation" aria-describedby="dialogue"></canvas>
-        <div id="standby" role="status">Connecting to RizzTV…</div>
+        <div id="standby" role="status" data-state="loading">
+          <span class="standby-mark" aria-hidden="true"></span>
+          <strong id="standbyTitle">Connecting to RizzTV…</strong>
+          <span id="standbyDetail">Loading today’s live schedule.</span>
+        </div>
         <div id="dialogue" class="sr" aria-live="polite"></div>
-        <button id="expand" aria-label="Enter fullscreen" title="Enter fullscreen">
+        <button id="expand" type="button" aria-label="Enter fullscreen" aria-keyshortcuts="f" title="Enter fullscreen (F)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
         </button>
       </div>
-      <p id="connection" role="status"></p>
+      <div id="statusbar">
+        <p id="connection" role="status"></p>
+        <button id="retry" type="button" hidden>Retry now</button>
+      </div>
       <div id="info" hidden>
         <div class="stationbar">
           <span class="badge" id="logo"></span>
-          <strong id="station"></strong><span id="live">Live</span>
-          <button id="prev" aria-label="Previous channel" title="Previous channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-          <button id="next" aria-label="Next channel" title="Next channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <strong id="station"></strong>
+          <span id="live">Live</span>
+          <div class="channel-switch" role="group" aria-label="Change channel">
+            <button id="prev" type="button" aria-label="Previous channel" aria-keyshortcuts="ArrowLeft PageUp" title="Previous channel (← or PageUp)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <button id="next" type="button" aria-label="Next channel" aria-keyshortcuts="ArrowRight PageDown" title="Next channel (→ or PageDown)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
         </div>
         <h2 id="title" aria-live="polite"></h2>
-        <div class="meta"><span id="times"></span><span id="remaining"></span></div>
-        <progress id="progress" aria-label="Program elapsed"></progress>
-        <div id="upcoming"><b>Up next</b><span id="following"></span></div>
+        <p id="programMeta" class="program-meta"></p>
+        <div class="meta"><span id="times"></span><span id="remaining" aria-label="Time remaining"></span></div>
+        <progress id="progress" aria-label="Program elapsed" max="1" value="0"></progress>
+        <div id="upcoming">
+          <b>Up next</b>
+          <div class="upnext-body">
+            <strong id="following"></strong>
+            <span id="followingMeta"></span>
+          </div>
+        </div>
       </div>
       <div id="audience"></div>
     </section>
     <aside aria-labelledby="guide">
       <div class="railhead">
         <h2 id="guide">Channel guide</h2>
-        <button id="filter" aria-pressed="false"><span aria-hidden="true">★</span> Favorites</button>
+        <button id="filter" type="button" aria-pressed="false"><span aria-hidden="true">★</span> Favorites</button>
       </div>
       <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" aria-label="Search channels and shows" placeholder="Search channels and shows"></label>
       <div id="channels" role="list" aria-label="Channel lineup"></div>
@@ -54,5 +77,23 @@
     </aside>
   </main>
   <div id="gridGuide" class="wrap"></div>
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+    <div class="help-head">
+      <h2 id="helpTitle">Keyboard shortcuts</h2>
+      <button id="helpClose" type="button" class="help-close" aria-label="Close keyboard shortcuts" title="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <dl class="help-list">
+      <div><dt><kbd>←</kbd><kbd>→</kbd><span class="or">or</span><kbd>Page Up</kbd><kbd>Page Down</kbd></dt><dd>Previous or next channel</dd></div>
+      <div><dt><kbd>G</kbd></dt><dd>Open or close the program schedule</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Turn sound on or off</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Enter or exit fullscreen</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Show this shortcut list</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close a dialog or exit fullscreen</dd></div>
+    </dl>
+    <p class="help-note">Channel keys work anywhere on the page except the channel guide, program schedule and audience panel. Shortcuts pause while you type in search or chat, or while a dialog is open.</p>
+    <button id="helpDone" type="button" class="help-done">Done</button>
+  </dialog>
 </body>
 </html>

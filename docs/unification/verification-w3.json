@@ -1,0 +1,2521 @@
+{
+  "startedAt": "2026-12-22T18:41:31.033Z",
+  "harness": "scripts/accept-unification.mjs",
+  "provider": "mock only (built-in demo writer, provider.kind=\"mock\"); no paid model or external network calls",
+  "node": "v26.8.1",
+  "areas": {},
+  "checks": [
+    {
+      "area": "REF",
+      "id": "home:load",
+      "status": "pass",
+      "detail": "title \"Home · RizzTV Studio\", visible h1 [\"Home\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "home:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[home] (expected home)"
+    },
+    {
+      "area": "REF",
+      "id": "home:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"HOME Home\") → ; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "home:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390; 2560x1440: 2560/2560"
+    },
+    {
+      "area": "REF",
+      "id": "create:load",
+      "status": "pass",
+      "detail": "title \"Create with Director · AssetRizz RizzTV\", visible h1 [\"Create with Director\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "create:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[create] (expected create)"
+    },
+    {
+      "area": "REF",
+      "id": "create:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"CREATE Create\"; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "create:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390; 2560x1440: 2560/2560"
+    },
+    {
+      "area": "REF",
+      "id": "library:load",
+      "status": "pass",
+      "detail": "title \"Creative library · Studio\", visible h1 [\"Creative library\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "library:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[library] (expected library)"
+    },
+    {
+      "area": "REF",
+      "id": "library:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "library:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "universe:load",
+      "status": "pass",
+      "detail": "title \"Story universe · RizzTV Studio\", visible h1 [\"Story universe\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "universe:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[universe] (expected universe)"
+    },
+    {
+      "area": "REF",
+      "id": "universe:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "universe:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "network:load",
+      "status": "pass",
+      "detail": "title \"Overview · RizzTV Network\", visible h1 [\"RizzTV Network\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "network:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[network] (expected network)"
+    },
+    {
+      "area": "REF",
+      "id": "network:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "network:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390; 2560x1440: 2560/2560"
+    },
+    {
+      "area": "REF",
+      "id": "publish:load",
+      "status": "pass",
+      "detail": "title \"Publish to RizzTV · AssetRizz\", visible h1 [\"Publish to RizzTV\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "publish:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "publish:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "publish:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "settings:load",
+      "status": "pass",
+      "detail": "title \"Settings · RizzTV Studio\", visible h1 [\"Studio settings\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "settings:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[settings] (expected settings)"
+    },
+    {
+      "area": "REF",
+      "id": "settings:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "settings:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "watch:load",
+      "status": "pass",
+      "detail": "title \"Harbor One · RizzTV Live\", visible h1 [\"Rizz TV\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "watch:shell",
+      "status": "pass",
+      "detail": "shell present=false (expected false), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "watch:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.skip(\"Skip to live player\") → button#audioToggle(\"Sound off\") → button#helpButton(\"Keyboard shortcuts\") → button#expand(\"Enter fullscreen\") → button#prev(\"Previous channel\") → button#next(\"Next channel\") → input(\"Display name\") → input(\"Message\") → button(\"Send for review\") → b; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "watch:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "component-reference:load",
+      "status": "pass",
+      "detail": "title \"Component reference · RizzTV Studio design system\", visible h1 [\"Component reference\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "component-reference:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "component-reference:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "component-reference:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "producer:load",
+      "status": "pass",
+      "detail": "title \"TV Producer · AssetRizz\", visible h1 [\"TV Producer\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "producer:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "producer:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "producer:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "stage:load",
+      "status": "pass",
+      "detail": "title \"Stage · TV Studio\", visible h1 [\"Stage\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "stage:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "stage:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "stage:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "motion:load",
+      "status": "pass",
+      "detail": "title \"Motion Editor · AssetRizz TV\", visible h1 [\"Motion Editor\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "motion:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "motion:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "motion:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "coverage:load",
+      "status": "pass",
+      "detail": "title \"Coverage · AssetRizz TV\", visible h1 [\"Coverage\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "coverage:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "coverage:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "coverage:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "timeline:load",
+      "status": "pass",
+      "detail": "title \"Episode timeline · Studio\", visible h1 [\"Episode timeline\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "timeline:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "timeline:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "timeline:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "control:load",
+      "status": "pass",
+      "detail": "title \"Control room · RizzTV\", visible h1 [\"Program output\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "control:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "control:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "control:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "director:load",
+      "status": "pass",
+      "detail": "title \"Director · RizzTV\", visible h1 [\"Director\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "director:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "director:focus",
+      "status": "pass",
+      "detail": "9 Tab stops: select#guide-select(\"Format: choose a show and st\") → button#guide-next.primary(\"Next step\") → a#guide-open.link-button(\"Show on Producer ↗\") → button#guide-dismiss(\"Dismiss\") → button#guide-restart(\"Restart\") → a(\"Producer notes\") → a(\"Network contract\") → button(\"View\") → summa; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "director:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "choreography:load",
+      "status": "pass",
+      "detail": "title \"Choreography · AssetRizz TV\", visible h1 [\"Choreography\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "choreography:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "choreography:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "choreography:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "ops:load",
+      "status": "pass",
+      "detail": "title \"RizzTV · Operations inventory\", visible h1 [\"Operations inventory\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "ops:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "ops:focus",
+      "status": "pass",
+      "detail": "10 Tab stops: a.rz-skip(\"Skip to workspace\") → a.rz-brand(\"RizzTV Studio home\") → a.rz-nav-link(\"Home\") → a.rz-nav-link(\"Create\") → a.rz-nav-link(\"Library\") → a.rz-nav-link(\"Universe\") → a.rz-nav-link(\"Network\") → a.rz-nav-link(\"Settings\") → button#rz-project-btn.rz-project-btn(\"NETWORK EPISOD; every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "ops:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "studio:load",
+      "status": "pass",
+      "detail": "title \"The Last Pastry · AssetRizz Studio\", visible h1 [\"Make an animated short\"], brokenImages 0; console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "studio:shell",
+      "status": "pass",
+      "detail": "shell present=true (expected true), aria-current=[] (expected none)"
+    },
+    {
+      "area": "REF",
+      "id": "studio:focus",
+      "status": "pass",
+      "detail": "2 Tab stops: button#welcomeDemo(\"Explore a demo\") → button#welcomeOpen(\"Browse saved shorts\"); every sampled stop shows outline/box-shadow"
+    },
+    {
+      "area": "REF",
+      "id": "studio:overflow",
+      "status": "pass",
+      "detail": "1366x768: 1366/1366; 1024x768: 1024/1024; 1920x1080: 1920/1920; 390x844: 390/390"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:help",
+      "status": "pass",
+      "detail": "\"?\" opened help dialog (open=true, \"Help & keyboard shortcuts RizzTV Studio keeps your project, episode and conversation available while you move between St\") and Esc closed it (closed=true)"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:alt-d-home",
+      "status": "pass",
+      "detail": "Alt+D opened the Director drawer (class \"rz-drawer open\", message \"No Director conversation here yet No creative project is selected. Start or open a product\") and Esc closed it=true"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:alt-d-home-focus",
+      "status": "pass",
+      "detail": "focus moved into the opened drawer=true; activeElement after Alt+D is BUTTON#rz-director-close, #rz-director-input disabled=true (openDirector calls focus() in rAF after resolveDirectorProject disabled the field)"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:alt-2-create",
+      "status": "pass",
+      "detail": "Alt+2 navigated to /create.html"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:alt-d-create",
+      "status": "pass",
+      "detail": "Alt+D on Create focuses the persistent composer #composerInput=true, drawer stays closed=true"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:alt-p-publish",
+      "status": "pass",
+      "detail": "Alt+P navigated to /publish.html?workspace=story (chooser=true, workflow=false, heading \"Choose a production to publish\")"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:network-tabs",
+      "status": "pass",
+      "detail": "click overview→[overview]/panel[overview]; ArrowDown→focus nw-tab-stations selected[stations] panel[stations]; ArrowRight→focus nw-tab-programming selected[programming]; Enter→hash #programming selected[programming]"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:network-tabs-click",
+      "status": "pass",
+      "detail": "clicked stations✓ programming✓ production✓ live✓ audience✓ operations✓ overview✓; panels render text (e.g. operations: \"Operations Read-only inventory health, storage and retention counts, l\")"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:watch-shortcuts",
+      "status": "pass",
+      "detail": "\"?\" opened watch help=true, Esc closed=true; ArrowRight \"01 · Harbor One\" → \"02 · Signal News\" (true); ArrowLeft back to \"01 · Harbor One\" (true)"
+    },
+    {
+      "area": "REF",
+      "id": "kbd:no-errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "REF",
+      "id": "state:home-error",
+      "status": "pass",
+      "detail": "503 on /api/creative/projects → error state shown=true (\"Unfinished productions unavailable Simulated outage for acceptance test Retry\"), retry button=true; after unroute+retry recovered=true"
+    },
+    {
+      "area": "REF",
+      "id": "state:network-error",
+      "status": "pass",
+      "detail": "503 on /api/tv → #nw-overview-error shown=true (\"Network state could not be refreshed Simulated TV outage for acceptance test No network snapshot is loaded yet\"), pill \"Network unavailable\"; Refresh recovered=true (pill \"Revision 0\", 10 station cards)"
+    },
+    {
+      "area": "REF",
+      "id": "state:publish-missing",
+      "status": "pass",
+      "detail": "publish.html?project=does-not-exist-acceptance → chooser=true, workflow=false, message \"Production not found Creative project “does-not-exist-acceptance” was not found. Choose a production to publish Pick a creative production with a prod\""
+    },
+    {
+      "area": "REF",
+      "id": "state:library-empty",
+      "status": "pass",
+      "detail": "search with no matches → notice \"No matches. Change filters or capture a new asset.\", cards 0"
+    },
+    {
+      "area": "A",
+      "id": "home_create_entry",
+      "status": "pass",
+      "detail": "Home quick-start \"Create with Director\" (href /create.html) in shell → /create.html?workspace=story"
+    },
+    {
+      "area": "A",
+      "id": "explicit_mock_writer",
+      "status": "pass",
+      "detail": "clicked #bannerMockBtn \"Try with built-in demo writer (no AI model)\" → #modelSummary \"Writer: built-in demo writer (mock, no AI model)\"; #mockBadge {\"hidden\":false,\"text\":\"DEMO WRITER · MOCK\"}"
+    },
+    {
+      "area": "A",
+      "id": "ui_production_completed",
+      "status": "pass",
+      "detail": "prompt sent via #composerInput/#sendBtn → \"COMPLETED\" in 2217 ms; project cp-mxz1wuk82e0a5b08 \"Trapeze Mix-Up\" status=completed, provider.kind=mock model=mock:builtin-demo, episodeId=ce-mxz1wuk82e0a5b08"
+    },
+    {
+      "area": "A",
+      "id": "live_progress_visible",
+      "status": "pass",
+      "detail": "55 DOM polls, 5 distinct progress messages, 22 stage states; sequence: Nothing in production yet. Describe an episode → Project created — Quick Create mode · Built-in → Understanding your brief… → Rendering the storyboard… → Episode ready: “Trapeze Mix-Up” · 30s · 9 line"
+    },
+    {
+      "area": "A",
+      "id": "preview_storyboard_cast",
+      "status": "pass",
+      "detail": "canvas 1280x720 luma {\"min\":23,\"max\":255,\"mean\":144}; preview \"Trapeze Mix-Up\" / \"Comedy · 3 scenes · 0:30 runtime · episode ce-mxz1\"; 3 storyboard cards (3 thumbnails loaded); 2 cast [J Juno CHEF Priya is the lead who drives the action and makes the big decision. Rig: rigchar_001_average_workwear · #1 F]; 3 timeline scenes; renders [{\"status\":\"done\",\"text\":\"Preview Clip DONE 720p · 12 fps · just now Download preview (MP4) Open preview ✓ duration 9.0s · audio aac · sha256 0144\"}]"
+    },
+    {
+      "area": "A",
+      "id": "conversational_revision",
+      "status": "pass",
+      "detail": "\"Make it funnier.\" via #composerInput → versions 2 (index 1): Original draft [production] > Revision: Tone set to funnier for 3 scen [revision]; UI 2 version items; renders [{\"status\":\"done\",\"text\":\"Preview Clip DONE 720p · 12 fps · just now Download preview (MP4) Open preview ✓ duration 9.0s · aud\"},{\"status\":\"done\",\"text\":\"Preview Clip DONE 720p · 12 fps · just now Download preview (MP4) Open preview ✓ duration 9.0s · aud\"}]; reply tail \"ike “make it funnier”, “make it shorter”, or “change the ending”, or use Render final / Export when you are happy. Note: created with the built-in demo writer (mock) — no external model was called. YOU JUST NOW Make it f\""
+    },
+    {
+      "area": "A",
+      "id": "render_mp4",
+      "status": "pass",
+      "detail": "clicked #renderFinalBtn (preset 720p, fps 12) → done in 13523 ms; render rr-mxz1x6r4d43ee1e9 status=done options={\"preset\":\"720p\",\"fps\":12,\"start\":0,\"end\":30} manifest={\"duration\":30,\"frames\":360,\"size\":2067734}; media HTTP 200 video/mp4 2067734 bytes ftyp=ftyp; ffprobe {\"duration\":30,\"video\":\"h264 1280x720 @12/1\",\"audio\":\"aac undefinedHz/undefinedch\"}; UI \"MP4 Export DONE 720p · 12 fps · just now Download MP4 Show live preview ✓ duration 30.0s · audio aac\" download=\"Trapeze-Mix-Up-preview-rr-mxz1wv9wbd2ae15b.mp4\""
+    },
+    {
+      "area": "A",
+      "id": "reload_persistence",
+      "status": "pass",
+      "detail": "reload → projectPick cp-mxz1wuk82e0a5b08 (expected cp-mxz1wuk82e0a5b08), status \"Completed\", 3 scene cards, 2 cast, 2 versions (API 2), renders [done,done,done], chat mentions \"Make it funnier\"=true, mock label \"Writer: built-in demo writer (mock, no AI model)\", title \"Trapeze Mix-Up\""
+    },
+    {
+      "area": "A",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "F",
+      "id": "second_project_api",
+      "status": "pass",
+      "detail": "POST /api/creative/projects {mode:\"quick\", provider:{kind:\"mock\"}} → \"Lighthouse Cat\" (cp-mxz1xisz10decbc5) status=completed provider=mock, episode ce-mxz1xisz10decbc5; distinct from project A (\"Trapeze Mix-Up\" / cp-mxz1wuk82e0a5b08 / ce-mxz1wuk82e0a5b08); project A episode still present=true"
+    },
+    {
+      "area": "F",
+      "id": "project_menu_lists",
+      "status": "pass",
+      "detail": "menu head \"SWITCH PROJECT 2 CREATIVE · 37 NETWORK\", labels [Creative projects, Network episodes], 2 creative projects (A=\"Trapeze Mix-Up completed · has episode · cp-mxz1wuk82e0a5b08\", B=\"Lighthouse Cat completed · has episode · cp-mxz1xisz10decbc5\"), 37 network episodes listed"
+    },
+    {
+      "area": "F",
+      "id": "switch_to_project_b",
+      "status": "pass",
+      "detail": "clicked project B in shell menu → /create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story; #projectPick=cp-mxz1xisz10decbc5, previewTitle \"Lighthouse Cat\", chat does not contain project A text=true; chat head \"YOU JUST NOW Make a 30-second animated comedy about a lighthouse cat who runs a midnight bakery for insomniac seagulls. \""
+    },
+    {
+      "area": "F",
+      "id": "switch_to_project_a",
+      "status": "pass",
+      "detail": "menu on Create marked B as Current=true; clicked project A → /create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story; #projectPick=cp-mxz1wuk82e0a5b08, previewTitle \"Trapeze Mix-Up\", chat mentions trapeze=true"
+    },
+    {
+      "area": "F",
+      "id": "rail_traverse_a",
+      "status": "pass",
+      "detail": "project cp-mxz1wuk82e0a5b08 (\"Trapeze Mix-Up\" / episode ce-mxz1wuk82e0a5b08) rail tools: stage✓ animate✓ camera✓ sound✓ graphics✓ timeline✓ publish✓(workflow=true, source mentions title=true); URL project param missing on: [none]"
+    },
+    {
+      "area": "F",
+      "id": "rail_url_project_a",
+      "status": "pass",
+      "detail": "A: every rail target URL retained project=cp-mxz1wuk82e0a5b08 and episodeId=ce-mxz1wuk82e0a5b08"
+    },
+    {
+      "area": "F",
+      "id": "rail_return_create_a",
+      "status": "pass",
+      "detail": "after each rail tool, clicking shell \"Create\" restored project \"Trapeze Mix-Up\" (cp-mxz1wuk82e0a5b08) and episode ce-mxz1wuk82e0a5b08: stage✓ animate✓ camera✓ sound✓ graphics✓ timeline✓ publish✓"
+    },
+    {
+      "area": "F",
+      "id": "rail_traverse_b",
+      "status": "pass",
+      "detail": "project cp-mxz1xisz10decbc5 (\"Lighthouse Cat\" / episode ce-mxz1xisz10decbc5) rail tools: stage✓ animate✓ camera✓ sound✓ graphics✓ timeline✓ publish✓(workflow=true, source mentions title=true); URL project param missing on: [none]"
+    },
+    {
+      "area": "F",
+      "id": "rail_url_project_b",
+      "status": "pass",
+      "detail": "B: every rail target URL retained project=cp-mxz1xisz10decbc5 and episodeId=ce-mxz1xisz10decbc5"
+    },
+    {
+      "area": "F",
+      "id": "rail_return_create_b",
+      "status": "pass",
+      "detail": "after each rail tool, clicking shell \"Create\" restored project \"Lighthouse Cat\" (cp-mxz1xisz10decbc5) and episode ce-mxz1xisz10decbc5: stage✓ animate✓ camera✓ sound✓ graphics✓ timeline✓ publish✓"
+    },
+    {
+      "area": "F",
+      "id": "back_forward_reload",
+      "status": "pass",
+      "detail": "create A → Stage (/stage.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&, #episode=ce-mxz1wuk82e0a5b08) → Back → Create #projectPick=cp-mxz1wuk82e0a5b08, title \"Trapeze Mix-Up\", url /create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08 → Forward → Stage #episode=ce-mxz1wuk82e0a5b08, ctx project=cp-mxz1wuk82e0a5b08/episode=ce-mxz1wuk82e0a5b08 → Reload → #episode=ce-mxz1wuk82e0a5b08, ctx project=cp-mxz1wuk82e0a5b08/episode=ce-mxz1wuk82e0a5b08, shell \"Trapeze Mix-Up\""
+    },
+    {
+      "area": "F",
+      "id": "no_data_lost",
+      "status": "pass",
+      "detail": "projects API lists 2 projects; A \"Trapeze Mix-Up\" status=completed versions=2 episode=ce-mxz1wuk82e0a5b08; B \"Lighthouse Cat\" status=completed versions=1 episode=ce-mxz1xisz10decbc5"
+    },
+    {
+      "area": "F",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "NAV",
+      "id": "primary_nav_links",
+      "status": "pass",
+      "detail": "shell=true, brand \"RZ RizzTV Studio\", primary=[Home→/home.html, Create→/create.html, Library→/library.html, Universe→/universe.html, Network→/network.html, Settings→/settings.html], Watch \"Watch\"→/watch.html, Director button \"Director\", help=true"
+    },
+    {
+      "area": "NAV",
+      "id": "primary_nav_navigation",
+      "status": "pass",
+      "detail": "home✓→/home.html aria-current=[home]; create✓→/create.html aria-current=[create]; library✓→/library.html aria-current=[library]; universe✓→/universe.html aria-current=[universe]; network✓→/network.html aria-current=[network]; settings✓→/settings.html aria-current=[settings]"
+    },
+    {
+      "area": "NAV",
+      "id": "watch_no_shell",
+      "status": "pass",
+      "detail": "Watch link → /watch.html; #rz-shell=false, window.RizzShell=undefined, drawer=false, admin-page links=0, 10 channels, title \"Harbor One · RizzTV Live\""
+    },
+    {
+      "area": "NAV",
+      "id": "switcher_lists",
+      "status": "pass",
+      "detail": "head \"SWITCH PROJECT 2 CREATIVE · 37 NETWORK\", labels [Creative projects, Network episodes], creative projects [Lighthouse Cat completed · has episode · cp-mx | Trapeze Mix-Up completed · has episode · cp-mx], 37 network episode buttons"
+    },
+    {
+      "area": "NAV",
+      "id": "switcher_switch_a_to_b",
+      "status": "pass",
+      "detail": "Home switcher → project \"Lighthouse Cat\" → /create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story; #projectPick=cp-mxz1xisz10decbc5, previewTitle \"Lighthouse Cat\", ctx episode=ce-mxz1xisz10decbc5, A content absent=true"
+    },
+    {
+      "area": "NAV",
+      "id": "switcher_network_episode",
+      "status": "pass",
+      "detail": "switcher network episode \"pier-guest\" on Create → /produce.html?episodeId=pier-guest&workspace=story; #episode=pier-guest, #title=\"After the last ferry\", shell project \"After the last ferry\", ctx project=\"\" episode=pier-guest"
+    },
+    {
+      "area": "NAV",
+      "id": "back_forward_reload_context",
+      "status": "pass",
+      "detail": "Create A → nav Library (/library.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspac, #episode=ce-mxz1wuk82e0a5b08, shell \"Trapeze Mix-Up\") → Back → Create pick=cp-mxz1wuk82e0a5b08 url /create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wu → Forward → Library #episode=ce-mxz1wuk82e0a5b08 ctx project=cp-mxz1wuk82e0a5b08 → Reload → #episode=ce-mxz1wuk82e0a5b08, ctx project=cp-mxz1wuk82e0a5b08/episode=ce-mxz1wuk82e0a5b08, shell \"Trapeze Mix-Up\""
+    },
+    {
+      "area": "NAV",
+      "id": "missing_project_not_substituted",
+      "status": "pass",
+      "detail": "?project=does-not-exist-w301 → toast \"Project \"does-not-exist-w301\" was not found.\"; workspace previewTitle \"No episode yet\", status \"Idle\", 0 scenes, 0 versions, ctx.creativeProjectId=\"\"; unrelated project A/B workspace content shown=false"
+    },
+    {
+      "area": "NAV",
+      "id": "missing_project_picker_state",
+      "status": "pass",
+      "detail": "#projectPick=\"\" (\"Select a project…\"), shell project button \"Create\" while the workspace is a blank not-found project"
+    },
+    {
+      "area": "NAV",
+      "id": "deep_link_stage",
+      "status": "pass",
+      "detail": "stage.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=s2 → #episode=ce-mxz1wuk82e0a5b08 (\"Trapeze Mix-Up\", expected ce-mxz1wuk82e0a5b08), shell project=\"Trapeze Mix-Up\", ctx project=cp-mxz1wuk82e0a5b08 episode=ce-mxz1wuk82e0a5b08 scene=s2, url /stage.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=s2&workspace=stage"
+    },
+    {
+      "area": "NAV",
+      "id": "deep_link_scene_ui",
+      "status": "info",
+      "detail": "Stage page's own scene select shows \"s2\" (\"The Reveal\") for line 1 while the deep link requested sceneId=s2; shell context keeps s2. Stage does not jump its editor to the requested scene."
+    },
+    {
+      "area": "NAV",
+      "id": "rail_context_persistence",
+      "status": "pass",
+      "detail": "stage✓[ep=ce-mxz1wuk82e0a5b08, proj=cp-mxz1wuk82e0a5b08, ctx=cp-mxz1wuk82e0a5b08/ce-mxz1wuk82e0a5b08, ui=ce-mxz1wuk82e0a5b08] → animate✓[ep=ce-mxz1wuk82e0a5b08, proj=cp-mxz1wuk82e0a5b08, ctx=cp-mxz1wuk82e0a5b08/ce-mxz1wuk82e0a5b08, ui=ce-mxz1wuk82e0a5b08] → camera✓[ep=ce-mxz1wuk82e0a5b08, proj=cp-mxz1wuk82e0a5b08, ctx=cp-mxz1wuk82e0a5b08/ce-mxz1wuk82e0a5b08, ui=ce-mxz1wuk82e0a5b08] → sound✓[ep=ce-mxz1wuk82e0a5b08, proj=cp-mxz1wuk82e0a5b08, ctx=cp-mxz1wuk82e0a5b08/ce-mxz1wuk82e0a5b08, ui=ce-mxz1wuk82e0a5b08, hash=#sound] → graphics✓[ep=ce-mxz1wuk82e0a5b08, proj=cp-mxz1wuk82e0a5b08, ctx=cp-mxz1wuk82e0a5b08/ce-mxz1wuk82e0a5b08, ui=ce-mxz1wuk82e0a5b08, hash=#cues] → timeline✓[ep=ce-mxz1wuk82e0a5b08, proj=cp-mxz1wuk82e0a5b08, ctx=cp-mxz1wuk82e0a5b08/ce-mxz1wuk82e0a5b08, ui=ce-mxz1wuk82e0a5b08] → publish✓[ep=ce-mxz1wuk82e0a5b08, proj=cp-mxz1wuk82e0a5b08, ctx=cp-mxz1wuk82e0a5b08/ce-mxz1wuk82e0a5b08]"
+    },
+    {
+      "area": "NAV",
+      "id": "rail_return_to_create",
+      "status": "pass",
+      "detail": "after stage: Create pick=cp-mxz1wuk82e0a5b08✓ url=/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce- → after animate: Create pick=cp-mxz1wuk82e0a5b08✓ url=/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce- → after camera: Create pick=cp-mxz1wuk82e0a5b08✓ url=/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce- → after sound: Create pick=cp-mxz1wuk82e0a5b08✓ url=/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce- → after graphics: Create pick=cp-mxz1wuk82e0a5b08✓ url=/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce- → after timeline: Create pick=cp-mxz1wuk82e0a5b08✓ url=/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce- → after publish: Create pick=cp-mxz1wuk82e0a5b08✓ url=/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-"
+    },
+    {
+      "area": "NAV",
+      "id": "rail_url_keeps_project",
+      "status": "pass",
+      "detail": "all rail targets kept project=cp-mxz1wuk82e0a5b08 in the URL"
+    },
+    {
+      "area": "NAV",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "B",
+      "id": "producer_open",
+      "status": "pass",
+      "detail": "#advancedEditorLink (/produce.html?episodeId=ce-mxz1wuk82e0a5b08&project=cp-mxz1wuk82e0a5b08) → /produce.html?episodeId=ce-mxz1wuk82e0a5b08&project=cp-mxz1wuk82e0a5b08; #episode=ce-mxz1wuk82e0a5b08, #title \"Trapeze Mix-Up\", 9 screenplay lines, ctx project=cp-mxz1wuk82e0a5b08 episode=ce-mxz1wuk82e0a5b08"
+    },
+    {
+      "area": "B",
+      "id": "producer_manual_edit_saved",
+      "status": "pass",
+      "detail": "edited #lines article 9: dialogue → \"ACCEPTANCE MANUAL LINE: The baker flips the pancake and catc\", speaker 0 → 1 (Felix); pre-save status \"Unsaved changes\" (save disabled=false); after Save status \"Saved\"; API episode lines[8].text matches=true, speaker=1; network revision 3 → 4"
+    },
+    {
+      "area": "B",
+      "id": "producer_selected_actor_context",
+      "status": "pass",
+      "detail": "clicked #shots button 1 → shell context.selectedActors=[\"Juno\"] (episode=ce-mxz1wuk82e0a5b08)"
+    },
+    {
+      "area": "B",
+      "id": "motion_editor_generate_apply_save",
+      "status": "pass",
+      "detail": "rail Animate → #episode=ce-mxz1wuk82e0a5b08; #create → Shrug \"Acceptance Shrug es3h\" (duration 2s) generated (dialog closed=true); Apply to line 1/seat 0 (enabled=true, status Applied=true) → Save (true); episode.motions now has motion-2660907987-2211982858 name \"Acceptance Shrug es3h\"; lines[0].clips=[\"motion-2660907987-2211982858\",\"idle\"]"
+    },
+    {
+      "area": "B",
+      "id": "coverage_editor_save",
+      "status": "pass",
+      "detail": "rail Camera → #episode=ce-mxz1wuk82e0a5b08, 9 storyboard cards, strategy \"balanced\" → \"dialogue\" (options balanced/dialogue/ensemble/reaction/sitcom/news/documentary/interview/debate/late-night/educational/reality/action/drama/mystery/comedy/game-show/product-demo); preview compiled=true (\"comedy · Establish each group, then follow the conversation.\"); Save status \"Saved · revision 6\"; network revision 4 → 6; episode camera/shot/coverage fields changed=true"
+    },
+    {
+      "area": "B",
+      "id": "director_drawer_open_shared_history",
+      "status": "pass",
+      "detail": "drawer on Producer: title \"Trapeze Mix-Up\", banner \"Workspace: TV Producer · Episode: Trapeze Mix-Up · Selected actors: Juno\"; history shows Create conversation (\"Make it funnier.\"=true, latest reply=true); input disabled=false, send disabled=false"
+    },
+    {
+      "area": "B",
+      "id": "drawer_revision_post",
+      "status": "pass",
+      "detail": "POST /api/creative/projects/cp-mxz1wuk82e0a5b08/messages from drawer → HTTP 202; body text=\"Make the opening line funnier\", selection={\"characterId\":\"Juno\",\"characters\":[\"Juno\"]}"
+    },
+    {
+      "area": "B",
+      "id": "drawer_revision_completed",
+      "status": "pass",
+      "detail": "\"Make the opening line funnier\" via drawer with selected actor \"Juno\" → project status=completed, versions 2 → 4 (idx 3, latest \"Revision: Tone set to funnier for 3 scene(s)\" [revision]); opening line \"We can fix this. Maybe.\" → \"That is not what I meant.\"; drawer reply \"Revision applied: Tone set to funnier for 3 scene(s); scenes flagged for rewrites. Affected scenes: scene-1, s2, s3; rewrote 3 sce\""
+    },
+    {
+      "area": "B",
+      "id": "manual_edits_survive_ai_revision",
+      "status": "pass",
+      "detail": "after drawer revision: manual line text=true (\"ACCEPTANCE MANUAL LINE: The baker flips the pancake an\"), edited speaker=true (1), motion \"Acceptance Shrug es3h\"=true (episode motions: Conv Wave, Conv Point, Conv Nod, Conv Skeptical…), coverage plan=true"
+    },
+    {
+      "area": "B",
+      "id": "create_chat_revision",
+      "status": "pass",
+      "detail": "Create #composerInput \"Make the opening line funnier\" with no selection chips (selectedActors=[]) → status=completed, versions 4 → 5 (idx 4), latest \"Revision: Tone set to funnier for 3 scene(s)\" [revision]; opening line \"That is not what I meant.\" → \"We can fix this. Maybe.\"; reply \"Revision applied: Tone set to funnier for 3 scene(s); scenes flagged for rewrites. Affected scenes: scene-1, s2, s3; rewrote 3 scenes. What \""
+    },
+    {
+      "area": "B",
+      "id": "undo_restores_previous_episode",
+      "status": "pass",
+      "detail": "Create #undoBtn → versionIndex 4 → 3 (expected 3); opening line \"We can fix this. Maybe.\" → \"That is not what I meant.\" (previous version's line \"That is not what I meant.\", restored=true); toast \"Restored “Revision: Tone set to funnier for 3 scene(s); scenes flagged for r\""
+    },
+    {
+      "area": "B",
+      "id": "undo_recovers_manual_edits",
+      "status": "pass",
+      "detail": "second Undo → versionIndex 2 (\"Manual edits\" [manual-sync]); manual edits back: manual line text=true (\"ACCEPTANCE MANUAL LINE: The baker flips the pancake an\"), edited speaker=true (1), motion \"Acceptance Shrug es3h\"=true (episode motions: Conv Wave, Conv Point, Conv Nod, Conv Skeptical…), coverage plan=true"
+    },
+    {
+      "area": "B",
+      "id": "redo_reapplies_revisions",
+      "status": "pass",
+      "detail": "two #redoBtn clicks → versionIndex 4 (expected 4); opening line \"We can fix this. Maybe.\" matches latest revised line=true"
+    },
+    {
+      "area": "B",
+      "id": "drawer_outside_create_question",
+      "status": "pass",
+      "detail": "Producer drawer history includes drawer revision=\"true\" and Create revision=\"true\"; POST \"In one sentence, what happens in the opening scene?\" → HTTP 202; reply \"“Trapeze Mix-Up” — When the trapeze goes badly wrong in the cafe, Juno and Felix have until the deadline to fix it, and every shortcut costs\"; versions 5 → 5 (non-destructive question kept versions unchanged=true)"
+    },
+    {
+      "area": "B",
+      "id": "drawer_history_shared_with_create",
+      "status": "pass",
+      "detail": "reloaded Create for \"Trapeze Mix-Up\" → chat transcript contains the drawer question=true and drawer revision request=true; versions in UI=5; transcript tail \"pening scene? DIRECTOR MOCK WRITER JUST NOW “Trapeze Mix-Up” — When the trapeze goes badly wrong in the cafe, Juno and Felix have until the deadline to fix it, and every shortcut costs more than the last. Scenes: 1. The Other One; 2. The Reveal; 3. Loose Ends.\""
+    },
+    {
+      "area": "B",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "C",
+      "id": "library_episode_context",
+      "status": "pass",
+      "detail": "Create A → nav Library → #episode=ce-mxz1wuk82e0a5b08 (\"Trapeze Mix-Up\"), shell \"Trapeze Mix-Up\", 24 cards, notice \"24 of 163 versions · Select a card to inspect or apply\", ctx project=cp-mxz1wuk82e0a5b08 episode=ce-mxz1wuk82e0a5b08, url /library.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=stor"
+    },
+    {
+      "area": "C",
+      "id": "library_search_motion",
+      "status": "pass",
+      "detail": "search \"wave\" → 1 matching cards, notice \"1 of 1 versions · Select a card to inspect or apply\"; candidate seated-wave@1.0.0 \"MOTION Seated greeting wave v1.0.0 · Published · seated · gesture · greeting · w\""
+    },
+    {
+      "area": "C",
+      "id": "library_inspect_item",
+      "status": "pass",
+      "detail": "inspector dialog \"Seated greeting wave\": buttons [Apply to episode, Deprecate, New variant, Export]; text \"Motion v1.0.0 · published Apply to episode Deprecate New variant Export Keep the legs folded in a seated stance and raise one hand for three friendly waves before returning it to the lap. #seated #gesture #greeting #wave\""
+    },
+    {
+      "area": "C",
+      "id": "library_apply_to_episode_a",
+      "status": "pass",
+      "detail": "\"Seated greeting wave\" → Apply to episode (dialog \"Apply Seated greeting wave\", fields [\"Line:0\",\"Actor:juno\"]); picked actor \"juno\", line index 0; Apply & save → sheet closed + notice \"Saved Trapeze Mix-Up (ce-mxz1wuk82e0a5b08) with Seated greeting wave v1.0.0. Open Stage to review.\"; API: lines clips=[[\"seated-wave\",\"idle\"],[\"idle\",\"conv-nod\"],[\"conv-nod\",\"idle\"],[\"speaking\",\"auto\"],[\"auto\",\"speaking\"],[\"conv-think\",\"idle\"],[\"conv-nod\",\"idle\"],[\"idle\",\"conv-think\"],[\"conv-think\",\"auto\"]], motions [Conv Wave, Conv Point, Conv Nod, Conv Skeptical, Conv Surprised, Conv Laugh, Conv Think, Conv Concerned] contains seated-wave@1.0.0=true; revision 12 → 13"
+    },
+    {
+      "area": "C",
+      "id": "library_switcher_to_project_b",
+      "status": "pass",
+      "detail": "Library project switcher → network episode ce-mxz1xisz10decbc5 (B \"Lighthouse Cat\") → #episode=ce-mxz1xisz10decbc5, shell \"Lighthouse Cat\", ctx project=cp-mxz1xisz10decbc5 episode=ce-mxz1xisz10decbc5, url /library.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc (menu had 37 episodes)"
+    },
+    {
+      "area": "C",
+      "id": "library_apply_b_detail",
+      "status": "info",
+      "detail": "dialog fields [\"Line:0\",\"Actor:sable\"]; notice \"Saved Lighthouse Cat (ce-mxz1xisz10decbc5) with Gracious loss v1.0.0. Open Stage to review.\"; episode B clips=[[\"gracious-loss\",\"idle\"],[\"auto\",\"conv-nod\"],[\"conv-nod\",\"idle\"],[\"idle\",\"speaking\"],[\"speaking\",\"idle\"],[\"idle\",\"conv-think\"],[\"speaking\",\"auto\"],[\"auto\",\"speaking\"],[\"conv-concerned\",\"auto\"]], motions=[Conv Wave, Conv Point, Conv Nod, Conv Skeptical, Conv Surprised, Conv Laugh, Conv Think, Conv Concerned, Conv Present, Conv Cheer, Conv Deadpan, Conv Shrug, Conv Warm, Conv Suspicious, Conv Nervous, Gracious loss]"
+    },
+    {
+      "area": "C",
+      "id": "library_apply_in_project_b",
+      "status": "pass",
+      "detail": "search \"shrug\" in episode B → 1 cards, picked gracious-loss@1.0.0 \"MOTION Gracious loss v1.0.0 · Published · interaction · reaction · spo\"; inspector \"Gracious loss\" has Apply=true; Apply & save in B=true; notice \"Saved Lighthouse Cat (ce-mxz1xisz10decbc5) with Gracious loss v1.0.0. Open Stage to review.\""
+    },
+    {
+      "area": "C",
+      "id": "episode_a_unchanged_by_b",
+      "status": "pass",
+      "detail": "episode A ce-mxz1wuk82e0a5b08 identical to snapshot after its own apply=true (network revision 13 → 14; episode B ce-mxz1xisz10decbc5 changed=true)"
+    },
+    {
+      "area": "C",
+      "id": "asset_forge_request",
+      "status": "partial",
+      "detail": "Library → #requests → Asset requests: type prop, brief \"A brass acceptance trophy with a tiny star on top\" (generate & validate checked=true) → Submit request; record request-1757546174-1504260235 created (requests 4 → 5, final status open); but POST /api/tv/forge returned HTTP 400 \"Forge: Prop spec requires kind, preset or a recognizable brief\" → the request stays open and the UI notice says \"Request saved, but Asset Forge is unavailable: Forge: Prop spec requires kind, preset or a recognizable brief\"; sheet lists the request=true"
+    },
+    {
+      "area": "C",
+      "id": "asset_forge_generate",
+      "status": "pass",
+      "detail": "second request type prop brief \"A chocolate wedding cake with a tiny star for the midnight bakery counter\" (recognizable prop kind) → POST /api/tv/forge ok, request request-3137663442-2615584093 status=fulfilled attempts=1 policy=review pin=forge-prop-350f611c75@1.0.0 candidate=forge-prop-350f611c75 (approved via sheet \"Approve & publish\"); sheet lists brief=true; notice \"Request request-3137663442-2615584093: fulfilled · pinned forge-prop-350f611c75@1.0.0\""
+    },
+    {
+      "area": "C",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "unexpected console=0 (1 expected console line from the rejected Asset Forge brief), pageerror=0, unexpected http>=400=0 (expected: [\"400 /api/tv/forge\"]), external=0"
+    },
+    {
+      "area": "D",
+      "id": "six_steps_visible",
+      "status": "pass",
+      "detail": "rail Publish (/publish.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=st) → /publish.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&stationId=ch1&workspace=; stepper [1 Source & version | 2 Station & series | 3 Metadata & branding | 4 Readiness | 5 Scheduling action | 6 Confirm & publish]; sections source:Source & version✓, station:Station & series✓, metadata:Metadata & branding✓, readiness:Readiness preflight✓, schedule:Scheduling action✓, confirm:Confirm & publish✓; pills [source:Project copy differs, station:Station selected, metadata:Title current, readiness:Ready with warnings, schedule:Action ready, confirm:Ready to publish]"
+    },
+    {
+      "area": "D",
+      "id": "publish_one_time_override",
+      "status": "pass",
+      "detail": "station ch2 \"Signal News\", action override, date 2026-12-23 time 04:17 (2 min) → computed \"Air time: Wed 23 Dec 2026, 04:17–04:19 America/Toronto · 2026-12-23 09:17 UTC Your browser time: Wed, 23 Dec 2026, 04:17 (America/\" (epoch 1798017420000), conflicts \"No existing override overlaps this time. Overrides are limited to 200 per station and 1–14\", ack shown=false ticked=false, pill \"Ready to publish\", publish enabled=true; result heading \"✓ Published to RizzTV\" ok=true, checks 5/5 ✓; /api/tv ch2 programming.overrides has row {\"start\":1798017420000,\"minutes\":2,\"episodeId\":\"ce-mxz1wuk82e0a5b08\"} (revision 15); readback text \"✓ Published to RizzTV Schedule a one-time override on 02 Signal News · network revision 14 → 15 · verified Tue, 22 Dec 2026, 13:47 (America/Toronto) AUTHORITATIVE READBACK CHECKS ✓ Network revision advanced from 14 to 15 (one atomic transaction). ✓ One-time overrides match the plan (0 → 1): the new \""
+    },
+    {
+      "area": "D",
+      "id": "publish_readback_text",
+      "status": "info",
+      "detail": "heading \"✓ Published to RizzTV\"; checks: ✓ ✓ Network revision advanced from 14 to 15 (one atomic transaction). | ✓ ✓ One-time overrides match the plan (0 → 1): the new override is present and replaced entries are gone. | ✓ ✓ Override verified: starts Wed 23 Dec 2026, 04:17 America/Toronto (epoch 1798017420000 ms) for 2 min. | ✓ ✓ Existing weekly slots and the station time zone were preserved. | ✓ ✓ Station identity, enabled flag, clock and playlist preserved."
+    },
+    {
+      "area": "D",
+      "id": "publish_guide_link",
+      "status": "pass",
+      "detail": "result link \"Open program guide at this placement\" → /watch.html?stationId=ch2&guide=1; GET → HTTP 200; opened watch page: {\"kind\":\"watch\",\"url\":\"/watch.html?stationId=ch2&guide=1\",\"station\":\"02 · Signal News\",\"guideOpen\":true,\"guideText\":\"Program schedule Tue, Dec 22 · 13:47:00 – 13:49:00 ‹ Earlier Now Later › LOCAL TIME 13:47:00 13:47:15 13:47:30 13:47:45 13:48:00 13:48:15 13:48:30 13:48:45 01 ·\"}"
+    },
+    {
+      "area": "D",
+      "id": "publish_watch_link",
+      "status": "pass",
+      "detail": "result link \"View channel in Watch\" → /watch.html?stationId=ch2; opened Watch: current station \"02 · Signal News\", now playing \"Lantern Bay Tonight: What You Missed\", guide lists Signal News=true (10 channels)"
+    },
+    {
+      "area": "D",
+      "id": "edit_after_publish_keeps_schedule",
+      "status": "pass",
+      "detail": "Producer #title \"Trapeze Mix-Up\" → \"Trapeze Mix-Up (Drift Cut)\" saved=true; network episode title \"Trapeze Mix-Up (Drift Cut)\"; ch2 override still present=true (episodeId=ce-mxz1wuk82e0a5b08, start unchanged=true); network revision 15 → 16"
+    },
+    {
+      "area": "D",
+      "id": "publish_drift_honesty",
+      "status": "pass",
+      "detail": "reloaded Publish after editing live title: source pill \"Project copy differs\", readiness pill \"Ready with warnings\"; source mentions differs=true; draft-title fact shown=true; new live title shown=true; snippet: \"Project copy differs from the live network episode.\""
+    },
+    {
+      "area": "D",
+      "id": "publish_metadata_and_rotation",
+      "status": "pass",
+      "detail": "#metaTitle \"Trapeze Mix-Up — Final Cut\", station ch4 \"Punchline\", action playlist → pill ready=true; result \"✓ Published to RizzTV\" (7/7 readback checks ✓) \"✓ Published to RizzTV Add to rotation (playlist member) on 04 Punchline · network revision 16 → 17 · verified Tue, 22 Dec 2026, 13:47 (America/Toronto\"; /api/tv: ch4 playlist includes episode=true (position 8/8), ch4 overrides for episode=0; ch2 override intact=true; live episode title \"Trapeze Mix-Up — Final Cut\""
+    },
+    {
+      "area": "D",
+      "id": "publish_conflict_blocker",
+      "status": "pass",
+      "detail": "same ch2 slot 2026-12-23 04:17 again → pill \"Blocked · 1\", Publish disabled=true, conflicts \"Overlaps existing override Wed 23 Dec 2026, 04:17–04:19 America/Toronto (2 min, “Trapeze Mix-Up — Final Cut”). It will be replaced only if you tick the confirmation below.\"; ack shown=true \"Confirm replacing the overlapping scheduled item: override Wed 23 Dec 2026, 04:17–04:19 America/Toronto (2 min, “Trapeze Mix-Up — \"; after ticking #ovAck → pill \"Ready to publish\", Publish enabled=true (not published; nothing else saved)"
+    },
+    {
+      "area": "D",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "E",
+      "id": "network_create_station",
+      "status": "pass",
+      "detail": "Stations → New station (#nw-station-id editable=true) → id acceptance-ch, number 77, name \"Acceptance Channel\", logo AC, accent #3fa7ff, enabled → status \"Saved “Acceptance Channel” (channel 77) at revision 18 · enabled · 0 playlist it\"; /api/tv station={\"id\":\"acceptance-ch\",\"number\":\"77\",\"name\":\"Acceptance Channel\",\"logo\":\"AC\",\"accent\":\"#3fa7ff\",\"enabled\":true,\"playlist\":[]}; revision \"Revision 17\" → 18"
+    },
+    {
+      "area": "E",
+      "id": "network_tabs_click_and_keyboard",
+      "status": "pass",
+      "detail": "clicked overview✓ stations✓ programming✓ production✓ live✓ audience✓ operations✓; keyboard from Overview: ArrowDown→nw-tab-stations/stations panel[stations], ArrowRight→nw-tab-programming/programming, Enter→hash #programming; sample panel text (operations) \"Operations Read-only inventory health, storage and retention\""
+    },
+    {
+      "area": "E",
+      "id": "network_programming_station",
+      "status": "pass",
+      "detail": "#nw-prog-station=acceptance-ch; zone \"Zone: America/Toronto (browser local)\"; counts \"Showing 37 of 37 episode(s) · 36 referenced by a station\"; schedule summary \"AC 77 · Acceptance Channel acceptance-ch · loop anchor 12/22/2026, 1:47:20 PM Enabled Zone: America/Toronto PLAYLIST LOOP 0 item(s) · empty TAKE OVERRIDE None WEEKLY PROGRAMMING None — the playlist loops from the station\"; airings \"No airings are scheduled. Add episodes to the playlist or a weekly slot.\"; inventory rows=37 (table \"EPISODE KIND CAST DURATION STATIONS USING IT TOOLS The night the pier rang pier-launch News Mara Finch, Jo Marin 0:16 02\")"
+    },
+    {
+      "area": "E",
+      "id": "network_live_take_now",
+      "status": "pass",
+      "detail": "Live Control station acceptance-ch + episode ce-mxz1wuk82e0a5b08 → confirm dialog \"Take now — interrupt live output?\": \"Put “Trapeze Mix-Up — Final Cut” on air on 77 Acceptance Channel immediately?\" → #nw-confirm-accept → status \"Authoritative readback (revision 19): on air now “Trapeze Mix-Up — Final Cut” on 77 Accept\", output \"AC 77 · Acceptance Channel acceptance-ch · playlist loop On air CURRENTLY PLAYING Live Trapeze Mix-Up — Final Cut Comedy · Juno, Felix · 0:3\"; /api/tv station playlist[0]=ce-mxz1wuk82e0a5b08 (expected ce-mxz1wuk82e0a5b08), playlist=[ce-mxz1wuk82e0a5b08], start=2026-12-22T18:47:23.062Z (take requested 2026-12-22T18:47:22.981Z)"
+    },
+    {
+      "area": "E",
+      "id": "network_overview_refresh",
+      "status": "pass",
+      "detail": "Overview after Refresh: pill \"Revision 19\" (API revision 19), sync \"Synced 01:47:23 PM · revision 19\", 11 station cards, includes \"Acceptance Channel\"=true; stats \"ENABLED STATIONS 11 / 11 11 airing a program now EPISODES 37 37 broadcastable · 2 with editorial policy IN STATION PLAYLISTS 36 72 playlist entries · all resolve SCHEDULED 1 0 weekly slot(s) · 1 overr\""
+    },
+    {
+      "area": "E",
+      "id": "watch_operator_station_guide",
+      "status": "pass",
+      "detail": "watch.html?stationId=acceptance-ch → tuned station \"77 · Acceptance Channel\", now \"Trapeze Mix-Up — Final Cut\" (1:47:23 PM – 1:47:53 PM), up next \"Trapeze Mix-Up — Final Cut\"; guide lists station=true (tune button=true); operator shell=false, admin links=0, admin vocabulary=false"
+    },
+    {
+      "area": "E",
+      "id": "watch_guide_grid",
+      "status": "pass",
+      "detail": "pressed G → guide grid details open=true, summary \"Program schedule\", grid text \"Program schedule Tue, Dec 22 · 13:47:15 – 13:49:15 ‹ Earlier Now Later › LOCAL TIME 13:47:15 13:47:30 13:47:45 13:48:00 13:48:15 13:48:30 13:48:45 13:49:00 01 · Harbor One Clam Cho\""
+    },
+    {
+      "area": "E",
+      "id": "audience_poll_opened_api",
+      "status": "pass",
+      "detail": "POST /api/audience/poll {stationId:acceptance-ch, episodeIds:[ce-mxz1wuk82e0a5b08,ce-mxz1xisz10decbc5], seconds:180} → HTTP 201, poll 81a9ea6e-bd0a-4611-9345-ea8cd0db8cd0 status=open options=[\"ce-mxz1wuk82e0a5b08:Trapeze Mix-Up — Final Cut\",\"ce-mxz1xisz10decbc5:Lighthouse Cat\"]"
+    },
+    {
+      "area": "E",
+      "id": "audience_vote_viewer_ui",
+      "status": "pass",
+      "detail": "watch audience panel showed poll buttons; clicked \"Trapeze Mix-Up — Final Cut · 0\" → status \"\"; poll text \"Vote for the next episode · 180s left Trapeze Mix-Up — Final Cut · 1 · Your vote Lighthouse Cat · 0\"; /api/audience/control poll options=[\"Trapeze Mix-Up — Final Cut:1\",\"Lighthouse Cat:0\"] total votes=1"
+    },
+    {
+      "area": "E",
+      "id": "audience_chat_viewer_ui",
+      "status": "pass",
+      "detail": "watch #audience chat form → \"\" (posted=true); /api/audience/control messages include pending \"Hello from the acceptance audience\" by \"Acceptance Guest\" approved=false"
+    },
+    {
+      "area": "E",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "G",
+      "id": "long_production_navigate_away_and_back",
+      "status": "pass",
+      "detail": "#newProjectBtn → project cp-mxz2349d137faf77 (titled \"The Lighthouse Plot\"); sent 300s prompt → Running visible=true; navigated Home → Network → Create (returned to project DIFFERENT: , URL /create.html?project=cp-mxz2349d137faf77&workspace=story, status \"Idle\", running on return=false); completed=true in 5.1 s; API status=completed, provider=mock, episode=ce-mxz2349d137faf77"
+    },
+    {
+      "area": "G",
+      "id": "home_continue_shows_active",
+      "status": "pass",
+      "detail": "Home #continueBody while production active=true: \"DIRECTOR PRODUCTION The Lighthouse Plot Running Producing · Storyboard 70% · 14 of 20 stages Quick Create 5m 04s episode Updated just now Continue in Create\" (links [\"/create.html?project=cp-mxz2349d137faf77\",\"/create.html?project=cp-mxz2349d137faf77\"]); Network overview production: \"Export jobs · 1 active / 7 total The Lighthouse Plot Running 0% Factory queue · 0 active / 0 total No factory jobs running. Creative projects · 0 active / 3 total No active creativ\" stats \"ENABLED STATIONS 11 / 11 11 airing a program now EPISODES 38 38 broadcastable · 3 with editorial policy IN STATION PLAYL\""
+    },
+    {
+      "area": "G",
+      "id": "reload_persistence_long",
+      "status": "pass",
+      "detail": "reload → #projectPick=cp-mxz2349d137faf77, previewTitle \"The Lighthouse Plot\", status \"Completed\", 8 scene cards, 4 cast, 1 versions"
+    },
+    {
+      "area": "G",
+      "id": "cancel_then_resume",
+      "status": "pass",
+      "detail": "#newProjectBtn → cp-mxz23dt77e0d9572; sent 300s prompt → Running + #stopBtn enabled=true; clicked #stopBtn → pill \"CANCELLED\" (UI cancelled=true, API status=cancelled); #resumeBtn visible=true → clicked → completed=true in 3.7 s; final API status=completed, episode=ce-mxz23dt77e0d9572, lines=70, lastError=null, versions=1"
+    },
+    {
+      "area": "G",
+      "id": "stale_revision_409",
+      "status": "pass",
+      "detail": "Producer opened pier-tide at revision 21, edited line 1 (draft retained=true); API station.save bumped revision 21 → 22; Producer #save → status.error=true \"Network changed. Reload before applying your edits.\", draft kept in textarea=true, save disabled=false; network pier-tide title \"A rope at low tide\" unchanged, line 1 not overwritten=true; direct POST /api/tv with old revision → HTTP 409 (Network changed. Reload before applying your edits.)"
+    },
+    {
+      "area": "G",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_root",
+      "status": "pass",
+      "detail": "/ on viewer port → HTTP 200"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_watch",
+      "status": "pass",
+      "detail": "/watch.html on viewer port → HTTP 200"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_shell_mjs",
+      "status": "pass",
+      "detail": "/unification-shell.mjs on viewer port → HTTP 404"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_shell_css",
+      "status": "pass",
+      "detail": "/unification.css on viewer port → HTTP 404"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_home",
+      "status": "pass",
+      "detail": "/home.html on viewer port → HTTP 404"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_network",
+      "status": "pass",
+      "detail": "/network.html on viewer port → HTTP 404"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_control",
+      "status": "pass",
+      "detail": "/control.html on viewer port → HTTP 404"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_create",
+      "status": "pass",
+      "detail": "/create.html on viewer port → HTTP 404"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_creative_projects",
+      "status": "pass",
+      "detail": "/api/creative/projects on viewer port → HTTP 403"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_tv_commands",
+      "status": "pass",
+      "detail": "/api/tv/commands on viewer port → HTTP 403"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_tv_library",
+      "status": "pass",
+      "detail": "/api/tv/library on viewer port → HTTP 403"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_audience_operator",
+      "status": "pass",
+      "detail": "/api/audience/control on viewer port → HTTP 403"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_tv_payload",
+      "status": "pass",
+      "detail": "viewer /api/tv HTTP 200, 11 stations, all enabled=true, episodes=36"
+    },
+    {
+      "area": "SEC",
+      "id": "operator_port_works",
+      "status": "pass",
+      "detail": "operator: /home.html 200, /api/creative/projects 200, /unification-shell.mjs 200"
+    },
+    {
+      "area": "SEC",
+      "id": "viewer_root_browser",
+      "status": "pass",
+      "detail": "viewer / → title \"Harbor One · RizzTV Live\", h1 \"Rizz TV\", #rz-shell=false, window.RizzShell=undefined, body \"\", 11 channels, now playing \"01 · Harbor One · Three Gadgets, One Wooden Spoon\", admin links=0, console=0, pageerror=0, http>=400=0, external=0"
+    },
+    {
+      "area": "SEC",
+      "id": "no_paid_provider",
+      "status": "pass",
+      "detail": "4 creative projects; provider kinds: Lighthouse & Cat:mock, The Lighthouse Plot:mock, Trapeze Mix-Up:mock, Lighthouse Cat:mock"
+    },
+    {
+      "area": "SEC",
+      "id": "no_external_requests",
+      "status": "pass",
+      "detail": "non-loopback requests attempted across every browser session: 0"
+    },
+    {
+      "area": "SEC",
+      "id": "fresh_data_no_model",
+      "status": "pass",
+      "detail": "fresh DATA_DIR /api/creative/status provider.kind=none, configured=false (provider API keys stripped from child env)"
+    },
+    {
+      "area": "SHOTS",
+      "id": "screenshots_valid",
+      "status": "pass",
+      "detail": "28 PNGs, 6.37 MB total, invalid=0: create-setup-mock-1366 1366x768 325KB; create-populated-1366 1366x768 350KB; create-export-done-1366 1366x768 355KB; library-motion-inspector-1366 1366x768 179KB; publish-ready-override-1366 1366x768 169KB; publish-result-readback-1366 1366x768 245KB; home-1366 1366x768 105KB; home-1024 1024x768 96KB; home-390 390x844 58KB; home-1920 1920x1080 146KB; home-2560 2560x1440 204KB; create-populated-1920 1920x1080 667KB; create-populated-2560 2560x1440 1082KB; create-populated-390 390x844 84KB; network-overview-1366 1366x768 105KB; network-overview-1920 1920x1080 159KB; network-overview-2560 2560x1440 219KB; network-overview-390 390x844 58KB; publish-populated-1366 1366x768 163KB; publish-populated-390 390x844 57KB; settings-1366 1366x768 100KB; universe-1366 1366x768 109KB; library-1366 1366x768 343KB; producer-editor-1366 1366x768 240KB; stage-1366 1366x768 381KB; watch-1366 1366x768 331KB; watch-390 390x844 99KB; component-reference-1366 1366x768 96KB"
+    },
+    {
+      "area": "SHOTS",
+      "id": "no_console_or_network_errors",
+      "status": "pass",
+      "detail": "console=0, pageerror=0, http>=400=0, external=0"
+    }
+  ],
+  "artifacts": {
+    "journeyA": {
+      "id": "cp-mxz1wuk82e0a5b08",
+      "episodeId": "ce-mxz1wuk82e0a5b08",
+      "title": "Trapeze Mix-Up",
+      "episodeTitle": "Trapeze Mix-Up",
+      "cast": [
+        "Juno",
+        "Felix"
+      ],
+      "lines": 9,
+      "versions": 2,
+      "exportRenderId": "rr-mxz1x6r4d43ee1e9",
+      "exportBytes": 2067734,
+      "durationSeconds": 30,
+      "networkRevisionAtCreate": 2,
+      "prodMs": 2217,
+      "exportMs": 13523,
+      "media": {
+        "status": 200,
+        "type": "video/mp4",
+        "bytes": 2067734,
+        "ftyp": "ftyp",
+        "sha256": "a7301d2c770cf925",
+        "ffprobe": {
+          "duration": 30,
+          "video": "h264 1280x720 @12/1",
+          "audio": "aac undefinedHz/undefinedch"
+        }
+      }
+    },
+    "rail_a": [
+      {
+        "ws": "stage",
+        "ok": true,
+        "url": "/stage.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1wuk82e0a5b08",
+        "pick": "ce-mxz1wuk82e0a5b08",
+        "ctxEp": "ce-mxz1wuk82e0a5b08",
+        "ctxProj": "cp-mxz1wuk82e0a5b08",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Trapeze Mix-Up",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1wuk82e0a5b08",
+          "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "ctxProj": "cp-mxz1wuk82e0a5b08",
+          "ctxEp": "ce-mxz1wuk82e0a5b08"
+        }
+      },
+      {
+        "ws": "animate",
+        "ok": true,
+        "url": "/motion.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1wuk82e0a5b08",
+        "pick": "ce-mxz1wuk82e0a5b08",
+        "ctxEp": "ce-mxz1wuk82e0a5b08",
+        "ctxProj": "cp-mxz1wuk82e0a5b08",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Trapeze Mix-Up",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1wuk82e0a5b08",
+          "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "ctxProj": "cp-mxz1wuk82e0a5b08",
+          "ctxEp": "ce-mxz1wuk82e0a5b08"
+        }
+      },
+      {
+        "ws": "camera",
+        "ok": true,
+        "url": "/coverage.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1wuk82e0a5b08",
+        "pick": "ce-mxz1wuk82e0a5b08",
+        "ctxEp": "ce-mxz1wuk82e0a5b08",
+        "ctxProj": "cp-mxz1wuk82e0a5b08",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Trapeze Mix-Up",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1wuk82e0a5b08",
+          "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "ctxProj": "cp-mxz1wuk82e0a5b08",
+          "ctxEp": "ce-mxz1wuk82e0a5b08"
+        }
+      },
+      {
+        "ws": "sound",
+        "ok": true,
+        "url": "/control.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html#sound",
+        "urlProject": "cp-mxz1wuk82e0a5b08",
+        "pick": "ce-mxz1wuk82e0a5b08",
+        "ctxEp": "ce-mxz1wuk82e0a5b08",
+        "ctxProj": "cp-mxz1wuk82e0a5b08",
+        "hash": "#sound",
+        "wf": null,
+        "shellProject": "Trapeze Mix-Up",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1wuk82e0a5b08",
+          "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "ctxProj": "cp-mxz1wuk82e0a5b08",
+          "ctxEp": "ce-mxz1wuk82e0a5b08"
+        }
+      },
+      {
+        "ws": "graphics",
+        "ok": true,
+        "url": "/control.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html#cues",
+        "urlProject": "cp-mxz1wuk82e0a5b08",
+        "pick": "ce-mxz1wuk82e0a5b08",
+        "ctxEp": "ce-mxz1wuk82e0a5b08",
+        "ctxProj": "cp-mxz1wuk82e0a5b08",
+        "hash": "#cues",
+        "wf": null,
+        "shellProject": "Trapeze Mix-Up",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1wuk82e0a5b08",
+          "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "ctxProj": "cp-mxz1wuk82e0a5b08",
+          "ctxEp": "ce-mxz1wuk82e0a5b08"
+        }
+      },
+      {
+        "ws": "timeline",
+        "ok": true,
+        "url": "/timeline.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html&rangeStart=0&rangeEnd=3",
+        "urlProject": "cp-mxz1wuk82e0a5b08",
+        "pick": "ce-mxz1wuk82e0a5b08",
+        "ctxEp": "ce-mxz1wuk82e0a5b08",
+        "ctxProj": "cp-mxz1wuk82e0a5b08",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Trapeze Mix-Up",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1wuk82e0a5b08",
+          "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html&rangeStart=0&rangeEnd=3",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "ctxProj": "cp-mxz1wuk82e0a5b08",
+          "ctxEp": "ce-mxz1wuk82e0a5b08"
+        }
+      },
+      {
+        "ws": "publish",
+        "ok": true,
+        "url": "/publish.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&stationId=ch1&workspace=publish&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1wuk82e0a5b08",
+        "pick": "",
+        "ctxEp": "ce-mxz1wuk82e0a5b08",
+        "ctxProj": "cp-mxz1wuk82e0a5b08",
+        "hash": "",
+        "wf": true,
+        "shellProject": "Trapeze Mix-Up",
+        "srcOk": true,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1wuk82e0a5b08",
+          "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&stationId=ch1&workspace=publish&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "ctxProj": "cp-mxz1wuk82e0a5b08",
+          "ctxEp": "ce-mxz1wuk82e0a5b08"
+        }
+      }
+    ],
+    "rail_b": [
+      {
+        "ws": "stage",
+        "ok": true,
+        "url": "/stage.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1xisz10decbc5",
+        "pick": "ce-mxz1xisz10decbc5",
+        "ctxEp": "ce-mxz1xisz10decbc5",
+        "ctxProj": "cp-mxz1xisz10decbc5",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Lighthouse Cat",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1xisz10decbc5",
+          "url": "/create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1xisz10decbc5",
+          "ctxProj": "cp-mxz1xisz10decbc5",
+          "ctxEp": "ce-mxz1xisz10decbc5"
+        }
+      },
+      {
+        "ws": "animate",
+        "ok": true,
+        "url": "/motion.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1xisz10decbc5",
+        "pick": "ce-mxz1xisz10decbc5",
+        "ctxEp": "ce-mxz1xisz10decbc5",
+        "ctxProj": "cp-mxz1xisz10decbc5",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Lighthouse Cat",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1xisz10decbc5",
+          "url": "/create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1xisz10decbc5",
+          "ctxProj": "cp-mxz1xisz10decbc5",
+          "ctxEp": "ce-mxz1xisz10decbc5"
+        }
+      },
+      {
+        "ws": "camera",
+        "ok": true,
+        "url": "/coverage.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1xisz10decbc5",
+        "pick": "ce-mxz1xisz10decbc5",
+        "ctxEp": "ce-mxz1xisz10decbc5",
+        "ctxProj": "cp-mxz1xisz10decbc5",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Lighthouse Cat",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1xisz10decbc5",
+          "url": "/create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1xisz10decbc5",
+          "ctxProj": "cp-mxz1xisz10decbc5",
+          "ctxEp": "ce-mxz1xisz10decbc5"
+        }
+      },
+      {
+        "ws": "sound",
+        "ok": true,
+        "url": "/control.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story&return=%2Fcreate.html#sound",
+        "urlProject": "cp-mxz1xisz10decbc5",
+        "pick": "ce-mxz1xisz10decbc5",
+        "ctxEp": "ce-mxz1xisz10decbc5",
+        "ctxProj": "cp-mxz1xisz10decbc5",
+        "hash": "#sound",
+        "wf": null,
+        "shellProject": "Lighthouse Cat",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1xisz10decbc5",
+          "url": "/create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1xisz10decbc5",
+          "ctxProj": "cp-mxz1xisz10decbc5",
+          "ctxEp": "ce-mxz1xisz10decbc5"
+        }
+      },
+      {
+        "ws": "graphics",
+        "ok": true,
+        "url": "/control.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story&return=%2Fcreate.html#cues",
+        "urlProject": "cp-mxz1xisz10decbc5",
+        "pick": "ce-mxz1xisz10decbc5",
+        "ctxEp": "ce-mxz1xisz10decbc5",
+        "ctxProj": "cp-mxz1xisz10decbc5",
+        "hash": "#cues",
+        "wf": null,
+        "shellProject": "Lighthouse Cat",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1xisz10decbc5",
+          "url": "/create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&workspace=story&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1xisz10decbc5",
+          "ctxProj": "cp-mxz1xisz10decbc5",
+          "ctxEp": "ce-mxz1xisz10decbc5"
+        }
+      },
+      {
+        "ws": "timeline",
+        "ok": true,
+        "url": "/timeline.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&sceneId=scene-1&workspace=story&return=%2Fcreate.html&rangeStart=0&rangeEnd=3",
+        "urlProject": "cp-mxz1xisz10decbc5",
+        "pick": "ce-mxz1xisz10decbc5",
+        "ctxEp": "ce-mxz1xisz10decbc5",
+        "ctxProj": "cp-mxz1xisz10decbc5",
+        "hash": "",
+        "wf": null,
+        "shellProject": "Lighthouse Cat",
+        "srcOk": null,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1xisz10decbc5",
+          "url": "/create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&sceneId=scene-1&workspace=story&return=%2Fcreate.html&rangeStart=0&rangeEnd=3",
+          "urlProject": "cp-mxz1xisz10decbc5",
+          "ctxProj": "cp-mxz1xisz10decbc5",
+          "ctxEp": "ce-mxz1xisz10decbc5"
+        }
+      },
+      {
+        "ws": "publish",
+        "ok": true,
+        "url": "/publish.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&stationId=ch1&workspace=publish&return=%2Fcreate.html",
+        "urlProject": "cp-mxz1xisz10decbc5",
+        "pick": "",
+        "ctxEp": "ce-mxz1xisz10decbc5",
+        "ctxProj": "cp-mxz1xisz10decbc5",
+        "hash": "",
+        "wf": true,
+        "shellProject": "Lighthouse Cat",
+        "srcOk": true,
+        "back": {
+          "ok": true,
+          "pick": "cp-mxz1xisz10decbc5",
+          "url": "/create.html?project=cp-mxz1xisz10decbc5&episodeId=ce-mxz1xisz10decbc5&stationId=ch1&workspace=publish&return=%2Fcreate.html",
+          "urlProject": "cp-mxz1xisz10decbc5",
+          "ctxProj": "cp-mxz1xisz10decbc5",
+          "ctxEp": "ce-mxz1xisz10decbc5"
+        }
+      }
+    ],
+    "nav": {
+      "railRows": [
+        {
+          "ws": "stage",
+          "page": "stage",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "urlEpisode": "ce-mxz1wuk82e0a5b08",
+          "hash": "",
+          "ctxProject": "cp-mxz1wuk82e0a5b08",
+          "ctxEpisode": "ce-mxz1wuk82e0a5b08",
+          "ctxStation": "",
+          "selectValue": "ce-mxz1wuk82e0a5b08",
+          "publishHasEpisode": null,
+          "back": {
+            "pick": "cp-mxz1wuk82e0a5b08",
+            "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+            "ctx": {
+              "creativeProjectId": "cp-mxz1wuk82e0a5b08",
+              "episodeId": "ce-mxz1wuk82e0a5b08",
+              "stationId": "",
+              "universeWorld": "",
+              "sceneId": "scene-1",
+              "selectedActors": [],
+              "selectedProps": [],
+              "selectedTracks": [],
+              "timeRange": null,
+              "playhead": 0,
+              "workspace": "story",
+              "page": "create",
+              "revision": 0,
+              "unsaved": false,
+              "activeRenderId": "",
+              "conversationId": "cp-mxz1wuk82e0a5b08",
+              "returnTo": "/create.html"
+            }
+          }
+        },
+        {
+          "ws": "animate",
+          "page": "motion",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "urlEpisode": "ce-mxz1wuk82e0a5b08",
+          "hash": "",
+          "ctxProject": "cp-mxz1wuk82e0a5b08",
+          "ctxEpisode": "ce-mxz1wuk82e0a5b08",
+          "ctxStation": "",
+          "selectValue": "ce-mxz1wuk82e0a5b08",
+          "publishHasEpisode": null,
+          "back": {
+            "pick": "cp-mxz1wuk82e0a5b08",
+            "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html",
+            "ctx": {
+              "creativeProjectId": "cp-mxz1wuk82e0a5b08",
+              "episodeId": "ce-mxz1wuk82e0a5b08",
+              "stationId": "",
+              "universeWorld": "",
+              "sceneId": "",
+              "selectedActors": [],
+              "selectedProps": [],
+              "selectedTracks": [],
+              "timeRange": null,
+              "playhead": 0,
+              "workspace": "story",
+              "page": "create",
+              "revision": 0,
+              "unsaved": false,
+              "activeRenderId": "",
+              "conversationId": "cp-mxz1wuk82e0a5b08",
+              "returnTo": "/create.html"
+            }
+          }
+        },
+        {
+          "ws": "camera",
+          "page": "coverage",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "urlEpisode": "ce-mxz1wuk82e0a5b08",
+          "hash": "",
+          "ctxProject": "cp-mxz1wuk82e0a5b08",
+          "ctxEpisode": "ce-mxz1wuk82e0a5b08",
+          "ctxStation": "",
+          "selectValue": "ce-mxz1wuk82e0a5b08",
+          "publishHasEpisode": null,
+          "back": {
+            "pick": "cp-mxz1wuk82e0a5b08",
+            "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html",
+            "ctx": {
+              "creativeProjectId": "cp-mxz1wuk82e0a5b08",
+              "episodeId": "ce-mxz1wuk82e0a5b08",
+              "stationId": "",
+              "universeWorld": "",
+              "sceneId": "scene-1",
+              "selectedActors": [],
+              "selectedProps": [],
+              "selectedTracks": [],
+              "timeRange": null,
+              "playhead": 0,
+              "workspace": "story",
+              "page": "create",
+              "revision": 0,
+              "unsaved": false,
+              "activeRenderId": "",
+              "conversationId": "cp-mxz1wuk82e0a5b08",
+              "returnTo": "/create.html"
+            }
+          }
+        },
+        {
+          "ws": "sound",
+          "page": "control",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "urlEpisode": "ce-mxz1wuk82e0a5b08",
+          "hash": "#sound",
+          "ctxProject": "cp-mxz1wuk82e0a5b08",
+          "ctxEpisode": "ce-mxz1wuk82e0a5b08",
+          "ctxStation": "",
+          "selectValue": "ce-mxz1wuk82e0a5b08",
+          "publishHasEpisode": null,
+          "back": {
+            "pick": "cp-mxz1wuk82e0a5b08",
+            "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html",
+            "ctx": {
+              "creativeProjectId": "cp-mxz1wuk82e0a5b08",
+              "episodeId": "ce-mxz1wuk82e0a5b08",
+              "stationId": "",
+              "universeWorld": "",
+              "sceneId": "",
+              "selectedActors": [],
+              "selectedProps": [],
+              "selectedTracks": [],
+              "timeRange": null,
+              "playhead": 0,
+              "workspace": "story",
+              "page": "create",
+              "revision": 0,
+              "unsaved": false,
+              "activeRenderId": "",
+              "conversationId": "cp-mxz1wuk82e0a5b08",
+              "returnTo": "/create.html"
+            }
+          }
+        },
+        {
+          "ws": "graphics",
+          "page": "control",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "urlEpisode": "ce-mxz1wuk82e0a5b08",
+          "hash": "#cues",
+          "ctxProject": "cp-mxz1wuk82e0a5b08",
+          "ctxEpisode": "ce-mxz1wuk82e0a5b08",
+          "ctxStation": "",
+          "selectValue": "ce-mxz1wuk82e0a5b08",
+          "publishHasEpisode": null,
+          "back": {
+            "pick": "cp-mxz1wuk82e0a5b08",
+            "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&workspace=story&return=%2Fcreate.html",
+            "ctx": {
+              "creativeProjectId": "cp-mxz1wuk82e0a5b08",
+              "episodeId": "ce-mxz1wuk82e0a5b08",
+              "stationId": "",
+              "universeWorld": "",
+              "sceneId": "",
+              "selectedActors": [],
+              "selectedProps": [],
+              "selectedTracks": [],
+              "timeRange": null,
+              "playhead": 0,
+              "workspace": "story",
+              "page": "create",
+              "revision": 0,
+              "unsaved": false,
+              "activeRenderId": "",
+              "conversationId": "cp-mxz1wuk82e0a5b08",
+              "returnTo": "/create.html"
+            }
+          }
+        },
+        {
+          "ws": "timeline",
+          "page": "timeline",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "urlEpisode": "ce-mxz1wuk82e0a5b08",
+          "hash": "",
+          "ctxProject": "cp-mxz1wuk82e0a5b08",
+          "ctxEpisode": "ce-mxz1wuk82e0a5b08",
+          "ctxStation": "",
+          "selectValue": "ce-mxz1wuk82e0a5b08",
+          "publishHasEpisode": null,
+          "back": {
+            "pick": "cp-mxz1wuk82e0a5b08",
+            "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&sceneId=scene-1&workspace=story&return=%2Fcreate.html&rangeStart=0&rangeEnd=3",
+            "ctx": {
+              "creativeProjectId": "cp-mxz1wuk82e0a5b08",
+              "episodeId": "ce-mxz1wuk82e0a5b08",
+              "stationId": "",
+              "universeWorld": "",
+              "sceneId": "scene-1",
+              "selectedActors": [],
+              "selectedProps": [],
+              "selectedTracks": [],
+              "timeRange": {
+                "start": 0,
+                "end": 3
+              },
+              "playhead": 0,
+              "workspace": "story",
+              "page": "create",
+              "revision": 0,
+              "unsaved": false,
+              "activeRenderId": "",
+              "conversationId": "cp-mxz1wuk82e0a5b08",
+              "returnTo": "/create.html"
+            }
+          }
+        },
+        {
+          "ws": "publish",
+          "page": "publish",
+          "urlProject": "cp-mxz1wuk82e0a5b08",
+          "urlEpisode": "ce-mxz1wuk82e0a5b08",
+          "hash": "",
+          "ctxProject": "cp-mxz1wuk82e0a5b08",
+          "ctxEpisode": "ce-mxz1wuk82e0a5b08",
+          "ctxStation": "ch1",
+          "selectValue": null,
+          "publishHasEpisode": true,
+          "back": {
+            "pick": "cp-mxz1wuk82e0a5b08",
+            "url": "/create.html?project=cp-mxz1wuk82e0a5b08&episodeId=ce-mxz1wuk82e0a5b08&stationId=ch1&workspace=publish&return=%2Fcreate.html",
+            "ctx": {
+              "creativeProjectId": "cp-mxz1wuk82e0a5b08",
+              "episodeId": "ce-mxz1wuk82e0a5b08",
+              "stationId": "ch1",
+              "universeWorld": "",
+              "sceneId": "",
+              "selectedActors": [],
+              "selectedProps": [],
+              "selectedTracks": [],
+              "timeRange": null,
+              "playhead": 0,
+              "workspace": "publish",
+              "page": "create",
+              "revision": 0,
+              "unsaved": false,
+              "activeRenderId": "",
+              "conversationId": "cp-mxz1wuk82e0a5b08",
+              "returnTo": "/create.html"
+            }
+          }
+        }
+      ]
+    },
+    "journeyB": {
+      "marker": "ACCEPTANCE MANUAL LINE: The baker flips the pancake and catches it on a rolling pin.",
+      "lastIdx": 8,
+      "speaker": "1",
+      "motionName": "Acceptance Shrug es3h",
+      "motionId": "motion-2660907987-2211982858",
+      "openingBefore": "We can fix this. Maybe.",
+      "openingDrawer": "That is not what I meant.",
+      "openingLatest": "We can fix this. Maybe.",
+      "keepAfterDrawer": {
+        "lastLineText": true,
+        "speaker": true,
+        "motion": true,
+        "coverage": true
+      },
+      "keepAfterCreate": {
+        "lastLineText": true,
+        "speaker": true,
+        "motion": true,
+        "coverage": true
+      },
+      "keepAfterUndo2": {
+        "lastLineText": true,
+        "speaker": true,
+        "motion": true,
+        "coverage": true
+      },
+      "drawerVerdict": {
+        "status": "completed",
+        "lastError": null,
+        "versions": 4,
+        "reply": "Revision applied: Tone set to funnier for 3 scene(s); scenes flagged for rewrites. Affected scenes: scene-1, s2, s3; rewrote 3 scenes.\nWhat changed: tone (all) — Tone set to funnier for 3 scene(s); scenes flagged for rewrites.\nPreserved: scene:scene-1 (not targeted); scene:s2 (not targeted); scene:s3 (not targeted); ending (ending not targeted); character:juno (unchanged).\nNotes: Preserved manual edits in unaffected scenes.\nA new version was saved (4 total); Undo restores “Manual edits”."
+      },
+      "questionReply": "“Trapeze Mix-Up” — When the trapeze goes badly wrong in the cafe, Juno and Felix have until the deadline to fix it, and every shortcut costs more than the last. Scenes: 1. The Other One; 2. The Reveal; 3. Loose Ends."
+    },
+    "journeyC": {
+      "motionA": "seated-wave",
+      "motionB": "gracious-loss",
+      "forge": {
+        "badBriefRequest": {
+          "id": "request-1757546174-1504260235",
+          "status": "open",
+          "httpError": {
+            "status": 400,
+            "error": "Forge: Prop spec requires kind, preset or a recognizable brief",
+            "body": {
+              "error": "Forge: Prop spec requires kind, preset or a recognizable brief",
+              "revision": 21
+            }
+          }
+        },
+        "goodBriefRequest": {
+          "id": "request-3137663442-2615584093",
+          "status": "fulfilled",
+          "pin": "forge-prop-350f611c75@1.0.0"
+        }
+      }
+    },
+    "journeyD": {
+      "stationId": "ch2",
+      "stationName": "Signal News",
+      "dateStr": "2026-12-23",
+      "timeStr": "04:17",
+      "minutes": 2,
+      "epoch": 1798017420000,
+      "finalTitle": "Trapeze Mix-Up — Final Cut",
+      "driftTitle": "Trapeze Mix-Up (Drift Cut)",
+      "origTitle": "Trapeze Mix-Up",
+      "rotationStation": "ch4",
+      "guideHref": "/watch.html?stationId=ch2&guide=1",
+      "watchHref": "/watch.html?stationId=ch2",
+      "readbackText": "✓ Published to RizzTV Schedule a one-time override on 02 Signal News · network revision 14 → 15 · verified Tue, 22 Dec 2026, 13:47 (America/Toronto) AUTHORITATIVE READBACK CHECKS ✓ Network revision advanced from 14 to 15 (one atomic transaction). ✓ One-time overrides match the plan (0 → 1): the new override is present and replaced entries are gone. ✓ Override verified: starts Wed 23 Dec 2026, 04:17 America/Toronto (epoch 1798017420000 ms) for 2 min. ✓ Existing weekly slots and the station time zone were preserved. ✓ Station identity, enabled flag, clock and playlist preserved. One-time override: Wed 23 Dec 2026, 04:17 America/Toronto for 2 min (epoch 1798017420000 ms). NEXT AIRINGS OF “TRAPEZE MIX-UP” ON 02 SIGNAL NEWS Wed 23 Dec, 04:17:00–04:17:30 Trapeze Mix-Up ★ Wed 23 Dec, 04:17–04:18 Trapeze Mix-Up ★ Wed 23 Dec, 04:18:00–04:18:30 Trapeze Mix-Up ★ Wed 23 Dec, 04:18–04:19 Trapeze Mix-"
+    },
+    "journeyE": {
+      "stationId": "acceptance-ch",
+      "stationName": "Acceptance Channel",
+      "stationNumber": "77",
+      "pollId": "81a9ea6e-bd0a-4611-9345-ea8cd0db8cd0",
+      "voted": 1
+    },
+    "journeyG": {
+      "longProjectId": "cp-mxz2349d137faf77",
+      "longTitle": "The Lighthouse Plot",
+      "longEpisodeId": "ce-mxz2349d137faf77",
+      "longMs": 5053,
+      "caughtHome": true,
+      "stillRunningOnReturn": false,
+      "resumeMs": 3681,
+      "cancelProjectId": "cp-mxz23dt77e0d9572"
+    },
+    "security": {
+      "probes": [
+        {
+          "id": "viewer_root",
+          "status": 200,
+          "ok": true
+        },
+        {
+          "id": "viewer_watch",
+          "status": 200,
+          "ok": true
+        },
+        {
+          "id": "viewer_shell_mjs",
+          "status": 404,
+          "ok": true
+        },
+        {
+          "id": "viewer_shell_css",
+          "status": 404,
+          "ok": true
+        },
+        {
+          "id": "viewer_home",
+          "status": 404,
+          "ok": true
+        },
+        {
+          "id": "viewer_network",
+          "status": 404,
+          "ok": true
+        },
+        {
+          "id": "viewer_control",
+          "status": 404,
+          "ok": true
+        },
+        {
+          "id": "viewer_create",
+          "status": 404,
+          "ok": true
+        },
+        {
+          "id": "viewer_creative_projects",
+          "status": 403,
+          "ok": true
+        },
+        {
+          "id": "viewer_tv_commands",
+          "status": 403,
+          "ok": true
+        },
+        {
+          "id": "viewer_tv_library",
+          "status": 403,
+          "ok": true
+        },
+        {
+          "id": "viewer_audience_operator",
+          "status": 403,
+          "ok": true
+        }
+      ],
+      "externalAttempts": []
+    },
+    "screenshots": [
+      {
+        "name": "create-setup-mock-1366.png",
+        "bytes": 332834,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "create-populated-1366.png",
+        "bytes": 358171,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "create-export-done-1366.png",
+        "bytes": 363901,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "library-motion-inspector-1366.png",
+        "bytes": 183113,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "publish-ready-override-1366.png",
+        "bytes": 173031,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "publish-result-readback-1366.png",
+        "bytes": 251237,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "home-1366.png",
+        "bytes": 107107,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "home-1024.png",
+        "bytes": 97943,
+        "dims": {
+          "w": 1024,
+          "h": 768
+        }
+      },
+      {
+        "name": "home-390.png",
+        "bytes": 59895,
+        "dims": {
+          "w": 390,
+          "h": 844
+        }
+      },
+      {
+        "name": "home-1920.png",
+        "bytes": 149294,
+        "dims": {
+          "w": 1920,
+          "h": 1080
+        }
+      },
+      {
+        "name": "home-2560.png",
+        "bytes": 209150,
+        "dims": {
+          "w": 2560,
+          "h": 1440
+        }
+      },
+      {
+        "name": "create-populated-1920.png",
+        "bytes": 682523,
+        "dims": {
+          "w": 1920,
+          "h": 1080
+        }
+      },
+      {
+        "name": "create-populated-2560.png",
+        "bytes": 1108051,
+        "dims": {
+          "w": 2560,
+          "h": 1440
+        }
+      },
+      {
+        "name": "create-populated-390.png",
+        "bytes": 85877,
+        "dims": {
+          "w": 390,
+          "h": 844
+        }
+      },
+      {
+        "name": "network-overview-1366.png",
+        "bytes": 107094,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "network-overview-1920.png",
+        "bytes": 162873,
+        "dims": {
+          "w": 1920,
+          "h": 1080
+        }
+      },
+      {
+        "name": "network-overview-2560.png",
+        "bytes": 224381,
+        "dims": {
+          "w": 2560,
+          "h": 1440
+        }
+      },
+      {
+        "name": "network-overview-390.png",
+        "bytes": 59640,
+        "dims": {
+          "w": 390,
+          "h": 844
+        }
+      },
+      {
+        "name": "publish-populated-1366.png",
+        "bytes": 166913,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "publish-populated-390.png",
+        "bytes": 58766,
+        "dims": {
+          "w": 390,
+          "h": 844
+        }
+      },
+      {
+        "name": "settings-1366.png",
+        "bytes": 102876,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "universe-1366.png",
+        "bytes": 111996,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "library-1366.png",
+        "bytes": 350783,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "producer-editor-1366.png",
+        "bytes": 245581,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "stage-1366.png",
+        "bytes": 390101,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "watch-1366.png",
+        "bytes": 339334,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      },
+      {
+        "name": "watch-390.png",
+        "bytes": 101191,
+        "dims": {
+          "w": 390,
+          "h": 844
+        }
+      },
+      {
+        "name": "component-reference-1366.png",
+        "bytes": 98684,
+        "dims": {
+          "w": 1366,
+          "h": 768
+        }
+      }
+    ],
+    "externalAttempts": [],
+    "dataDirKept": null
+  },
+  "tree": {
+    "head": "4b554c5",
+    "dirty": [
+      "M docs/unification/capabilities.md",
+      "M docs/unification/remaining-work.md",
+      "M docs/unification/verification.md",
+      "?? docs/unification/screenshots/",
+      "?? docs/unification/verification-w3.json",
+      "?? docs/unification/visual-review.md",
+      "?? scripts/accept-unification.mjs"
+    ]
+  },
+  "finishedAt": "2026-12-22T18:48:54.297Z",
+  "durationMs": 443264,
+  "summary": {
+    "totals": {
+      "pass": 197,
+      "fail": 0,
+      "partial": 1,
+      "info": 3,
+      "total": 201
+    },
+    "areas": {
+      "REF": {
+        "pass": 90,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 90
+      },
+      "A": {
+        "pass": 9,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 9
+      },
+      "F": {
+        "pass": 13,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 13
+      },
+      "NAV": {
+        "pass": 14,
+        "fail": 0,
+        "partial": 0,
+        "info": 1,
+        "total": 15
+      },
+      "B": {
+        "pass": 16,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 16
+      },
+      "C": {
+        "pass": 9,
+        "fail": 0,
+        "partial": 1,
+        "info": 1,
+        "total": 11
+      },
+      "D": {
+        "pass": 9,
+        "fail": 0,
+        "partial": 0,
+        "info": 1,
+        "total": 10
+      },
+      "E": {
+        "pass": 11,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 11
+      },
+      "G": {
+        "pass": 6,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 6
+      },
+      "SEC": {
+        "pass": 18,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 18
+      },
+      "SHOTS": {
+        "pass": 2,
+        "fail": 0,
+        "partial": 0,
+        "info": 0,
+        "total": 2
+      }
+    }
+  },
+  "defects": [
+    {
+      "area": "C",
+      "id": "asset_forge_request",
+      "status": "partial",
+      "detail": "Library → #requests → Asset requests: type prop, brief \"A brass acceptance trophy with a tiny star on top\" (generate & validate checked=true) → Submit request; record request-1757546174-1504260235 created (requests 4 → 5, final status open); but POST /api/tv/forge returned HTTP 400 \"Forge: Prop spec requires kind, preset or a recognizable brief\" → the request stays open and the UI notice says \"Request saved, but Asset Forge is unavailable: Forge: Prop spec requires kind, preset or a recognizable brief\"; sheet lists the request=true"
+    }
+  ],
+  "fatal": null,
+  "shots": [
+    {
+      "name": "create-setup-mock-1366.png",
+      "bytes": 332834,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "create-populated-1366.png",
+      "bytes": 358171,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "create-export-done-1366.png",
+      "bytes": 363901,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "library-motion-inspector-1366.png",
+      "bytes": 183113,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "publish-ready-override-1366.png",
+      "bytes": 173031,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "publish-result-readback-1366.png",
+      "bytes": 251237,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "home-1366.png",
+      "bytes": 107107,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "home-1024.png",
+      "bytes": 97943,
+      "dims": {
+        "w": 1024,
+        "h": 768
+      }
+    },
+    {
+      "name": "home-390.png",
+      "bytes": 59895,
+      "dims": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "home-1920.png",
+      "bytes": 149294,
+      "dims": {
+        "w": 1920,
+        "h": 1080
+      }
+    },
+    {
+      "name": "home-2560.png",
+      "bytes": 209150,
+      "dims": {
+        "w": 2560,
+        "h": 1440
+      }
+    },
+    {
+      "name": "create-populated-1920.png",
+      "bytes": 682523,
+      "dims": {
+        "w": 1920,
+        "h": 1080
+      }
+    },
+    {
+      "name": "create-populated-2560.png",
+      "bytes": 1108051,
+      "dims": {
+        "w": 2560,
+        "h": 1440
+      }
+    },
+    {
+      "name": "create-populated-390.png",
+      "bytes": 85877,
+      "dims": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "network-overview-1366.png",
+      "bytes": 107094,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "network-overview-1920.png",
+      "bytes": 162873,
+      "dims": {
+        "w": 1920,
+        "h": 1080
+      }
+    },
+    {
+      "name": "network-overview-2560.png",
+      "bytes": 224381,
+      "dims": {
+        "w": 2560,
+        "h": 1440
+      }
+    },
+    {
+      "name": "network-overview-390.png",
+      "bytes": 59640,
+      "dims": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "publish-populated-1366.png",
+      "bytes": 166913,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "publish-populated-390.png",
+      "bytes": 58766,
+      "dims": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "settings-1366.png",
+      "bytes": 102876,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "universe-1366.png",
+      "bytes": 111996,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "library-1366.png",
+      "bytes": 350783,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "producer-editor-1366.png",
+      "bytes": 245581,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "stage-1366.png",
+      "bytes": 390101,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "watch-1366.png",
+      "bytes": 339334,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    {
+      "name": "watch-390.png",
+      "bytes": 101191,
+      "dims": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "component-reference-1366.png",
+      "bytes": 98684,
+      "dims": {
+        "w": 1366,
+        "h": 768
+      }
+    }
+  ],
+  "limitations": [
+    "All Director productions use the explicit built-in demo writer (provider.kind=\"mock\"); no real model inference or paid API is exercised.",
+    "Screenshots are viewport captures at the listed size; they are data artifacts for manual/visual review, not pixel baselines."
+  ]
+}

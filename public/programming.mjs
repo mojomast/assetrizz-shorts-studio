@@ -3,6 +3,16 @@ import { normalizeProgramming, schedule } from '/lib/schedule.mjs';
 const panel = document.getElementById('programming');
 if (panel) mount(panel);
 
+function rzPref(key) {
+  let explicit = '';
+  try { explicit = new URLSearchParams(location.search).get(key) || ''; } catch {}
+  if (explicit) return explicit;
+  try { return window.RizzShell?.getContext?.()?.[key] || ''; } catch { return ''; }
+}
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
+
 function mount(root) {
   root.innerHTML = `<h1>Station programming</h1>
     <div class="controls"><label>Station<select></select></label><button>Reload inventory</button></div>
@@ -103,7 +113,7 @@ function mount(root) {
     } catch (err) { status.textContent = err.message; }
     finally { root.inert = false; }
   }
-  station.onchange = render;
+  station.onchange = () => { render(); rzSet({stationId: station.value}); };
   find('button').onclick = () => sync();
   for (const button of root.querySelectorAll('[data-add]')) button.onclick = () => {
     add(button.dataset.add);
@@ -128,9 +138,13 @@ function mount(root) {
     } catch (err) { status.textContent = err.message; }
   };
   sync().then(() => {
-    const wanted = new URLSearchParams(location.search).get('episodeId');
-    if (!wanted || !network.episodes.some(e => e.id === wanted)) return;
-    const candidate = network.stations.find(s => s.playlist.includes(wanted)) || network.stations.find(s => s.enabled);
+    const wanted = rzPref('episodeId');
+    const requestedStation = network.stations.find(s => s.id === rzPref('stationId'));
+    if (!wanted || !network.episodes.some(e => e.id === wanted)) {
+      if (requestedStation) { station.value = requestedStation.id; render(); }
+      return;
+    }
+    const candidate = requestedStation || network.stations.find(s => s.playlist.includes(wanted)) || network.stations.find(s => s.enabled);
     if (!candidate) return;
     station.value = candidate.id;
     render();

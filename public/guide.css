@@ -1,25 +1,30 @@
 #gridGuide {
   --eg-green: var(--lime, #cbfe61);
-  --eg-grey: var(--muted, #abb0bd);
-  --eg-edge: 1px solid #34353e;
-  --eg-label: clamp(104px, 16vw, 170px);
+  --eg-grey: var(--muted, #a7adbb);
+  --eg-surface: #13151b;
+  --eg-surface-2: #1b1e27;
+  --eg-line: #2a2d38;
+  --eg-line-strong: #3b3f4d;
+  --eg-edge: 1px solid var(--eg-line);
+  --eg-label: clamp(108px, 15vw, 168px);
   grid-column: 1 / -1;
   min-width: 0;
-  margin-block: 12px;
-  color: #f7f7fb;
-  font: 14px/1.4 system-ui, sans-serif;
+  margin-block: 8px 36px;
+  color: #f4f5f9;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  scroll-margin-top: 16px;
 }
 #gridGuide * { box-sizing: border-box }
 #gridGuide details, #gridGuide dialog, #gridGuide .eg-alert {
-  background: #16171d;
+  background: var(--eg-surface);
   border: var(--eg-edge);
   border-radius: 16px;
   color: inherit;
 }
-#gridGuide summary { padding: 17px; cursor: pointer; font-size: 17px; font-weight: 700; border-radius: 14px }
+#gridGuide summary { padding: 16px 18px; cursor: pointer; font-size: 16px; font-weight: 700; letter-spacing: -.01em; border-radius: 15px; transition: background-color .15s ease }
 #gridGuide details:not([open]) > :not(summary) { display: none !important }
 #gridGuide summary::marker { color: var(--eg-green) }
-#gridGuide summary:hover { background: #202128 }
+#gridGuide summary:hover { background: #1b1e27 }
 #gridGuide button {
   display: block;
   min-height: 40px;
@@ -27,47 +32,57 @@
   cursor: pointer;
   border: none;
   border-radius: 9px;
-  background: #30313b;
+  background: #292c37;
   color: inherit;
   font: inherit;
   font-weight: 600;
+  transition: background-color .15s ease, color .15s ease;
 }
-#gridGuide button:hover { filter: brightness(1.25) }
-#gridGuide :focus-visible { outline: 3px solid var(--eg-green); outline-offset: -3px }
+#gridGuide button:hover { background: #363a48 }
+#gridGuide :focus-visible { outline: 2px solid var(--eg-green); outline-offset: 2px }
+#gridGuide summary:focus-visible, #gridGuide .eg-scroll:focus-visible { outline-offset: -3px }
+#gridGuide .eg-cell:focus-visible, #gridGuide .eg-channel:focus-visible { outline-offset: -3px; z-index: 4 }
 #gridGuide .eg-tools, #gridGuide .eg-actions, #gridGuide .eg-alert {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
-#gridGuide .eg-tools { padding: 0 14px 14px; justify-content: space-between; gap: 12px }
-#gridGuide .eg-range { font-variant-numeric: tabular-nums }
+#gridGuide .eg-tools { padding: 0 16px 14px; justify-content: space-between; gap: 10px 12px }
+#gridGuide .eg-range { font-variant-numeric: tabular-nums; font-size: 13px; color: #d6d9e2 }
 #gridGuide .eg-now { color: var(--eg-green) }
 #gridGuide .eg-scroll {
   overflow: auto;
   max-height: min(62dvh, 580px);
   border-block: var(--eg-edge);
   scroll-padding: 40px 0 0 var(--eg-label);
-  scrollbar-color: #565965 #101115;
+  scrollbar-color: #4c505d #0e0f14;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
-#gridGuide .eg-table { min-width: calc(var(--eg-label) + 960px); background: #101115 }
+#gridGuide .eg-table { min-width: calc(var(--eg-label) + 920px); background: #0e0f14 }
 #gridGuide .eg-row { display: grid; grid-template-columns: var(--eg-label) 1fr; border-bottom: var(--eg-edge) }
+#gridGuide .eg-row:last-child { border-bottom: 0 }
 #gridGuide .eg-channel {
   position: sticky;
   left: 0;
   z-index: 2;
-  background: #1e1f26;
+  background: var(--eg-surface-2);
   border-right: var(--eg-edge);
   border-radius: 0;
   text-align: left;
   overflow-wrap: anywhere;
   box-shadow: inset 4px 0 var(--brand, transparent);
   padding: 10px 12px;
+  transition: background-color .15s ease, color .15s ease;
 }
+#gridGuide button.eg-channel:hover { background: #252936 }
+#gridGuide .eg-channel.eg-tuned { background: color-mix(in srgb, var(--brand, var(--eg-green)) 20%, #1b1e27); box-shadow: inset 5px 0 var(--brand, var(--eg-green)); color: #fff }
 #gridGuide .eg-track, #gridGuide .eg-ruler { position: relative; min-width: 0; min-height: 65px }
-#gridGuide .eg-axis { position: sticky; top: 0; z-index: 3; font-size: 12px; color: #c1c4cf; background: #1e1f26 }
+#gridGuide .eg-axis { position: sticky; top: 0; z-index: 3; font-size: 12px; color: #c1c5d1; background: #1a1d26 }
+#gridGuide .eg-axis .eg-channel { background: #1a1d26; color: #c1c5d1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; box-shadow: none }
 #gridGuide .eg-ruler { display: grid; grid-template-columns: repeat(8, 1fr); min-height: 0; font-variant-numeric: tabular-nums }
-#gridGuide .eg-ruler span { border-left: var(--eg-edge); padding: 10px 6px }
+#gridGuide .eg-ruler span { border-left: var(--eg-edge); padding: 10px 6px; white-space: nowrap; overflow: hidden }
 #gridGuide .eg-live :is(.eg-track, .eg-ruler)::after {
   content: '';
   position: absolute;
@@ -83,28 +98,55 @@
   inset-block: 3px;
   min-width: 0;
   padding: 0;
-  border-inline: 1px solid #101115;
-  background: #252630;
+  border-inline: 1px solid #0e0f14;
+  background: #232631;
   border-radius: 7px;
   text-align: left;
   overflow: hidden;
 }
+#gridGuide .eg-cell:hover { background: #2d3140 }
 #gridGuide .eg-cell > * { padding-inline: 10px; display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
-#gridGuide .eg-cell small { font-weight: 500; color: #c7cad4; margin-top: 3px }
-#gridGuide .eg-cell[aria-current=true] { background: color-mix(in srgb, var(--brand) 17%, #181920); box-shadow: inset 0 -3px var(--brand) }
+#gridGuide .eg-cell strong { font-size: 13px; line-height: 1.35; padding-top: 8px }
+#gridGuide .eg-cell small { font-weight: 500; font-size: 11.5px; color: #c0c4d0; margin-top: 2px }
+#gridGuide .eg-cell[aria-current=true] { background: color-mix(in srgb, var(--brand) 17%, #181a22); box-shadow: inset 0 -3px var(--brand) }
+/* A program about to end can be clipped to a thin sliver at the window edge; keep it tappable. */
+#gridGuide .eg-cell.eg-edge { min-width: 24px; z-index: 1 }
 #gridGuide .eg-saved { box-shadow: inset 0 -3px var(--eg-green) }
 #gridGuide .eg-saved strong::before { content: '● '; color: var(--eg-green) }
-#gridGuide .eg-off, #gridGuide .eg-hint { display: block; padding: 14px; margin: 0; color: var(--eg-grey); font-size: 13px }
-#gridGuide dialog { width: min(460px, 92%); padding: 24px; overflow-wrap: anywhere }
-#gridGuide dialog::backdrop { background: #06070bd6 }
+#gridGuide .eg-off, #gridGuide .eg-hint { display: block; padding: 14px 16px; margin: 0; color: var(--eg-grey); font-size: 13px }
+#gridGuide .eg-hint { padding-bottom: 16px; line-height: 1.45 }
+
+/* Program details dialog */
+#gridGuide dialog { width: min(460px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; padding: 24px; overflow-wrap: anywhere; border-color: var(--eg-line-strong); border-radius: 18px; box-shadow: 0 24px 64px -16px #000 }
+#gridGuide dialog::backdrop { background: #05060ad9 }
 #gridGuide dialog p { color: var(--eg-grey); margin: 8px 0 }
-#gridGuide dialog h2 { margin: 12px 0; line-height: 1.15; font-size: 24px }
-#gridGuide dialog .eg-station { color: var(--eg-green); font-weight: bold }
+#gridGuide dialog h2 { margin: 12px 0; line-height: 1.15; font-size: 24px; letter-spacing: -.02em; color: #f4f5f9 }
+#gridGuide dialog .eg-station { color: var(--eg-green); font-weight: 700; font-size: 13px; letter-spacing: .01em }
 #gridGuide dialog .eg-actions { margin-top: 24px }
-#gridGuide dialog .eg-note { font-size: 13px; margin-top: 16px }
+#gridGuide dialog .eg-note { font-size: 13px; margin-top: 16px; line-height: 1.45 }
 #gridGuide .eg-watch { background: var(--eg-green); color: #121319 }
-#gridGuide .eg-watch:focus-visible { outline-color: black }
+#gridGuide .eg-watch:hover { background: #d9ff80 }
+#gridGuide .eg-watch:focus-visible { outline-color: #101115; outline-offset: -4px }
+
+/* Reminder alerts */
 #gridGuide .eg-alerts { position: fixed; z-index: 101; right: 4vw; bottom: 4vh; max-height: 70vh; width: min(92vw, 380px); overflow: auto }
-#gridGuide .eg-alert { border-color: var(--eg-green); margin-top: 8px; padding: 16px }
-#gridGuide .eg-alert strong { flex-basis: 100%; overflow-wrap: anywhere }
+#gridGuide .eg-alert { border-color: var(--eg-green); margin-top: 8px; padding: 16px; background: #191c24; box-shadow: 0 18px 44px -18px #000 }
+#gridGuide .eg-alert strong { flex-basis: 100%; overflow-wrap: anywhere; line-height: 1.4 }
 #gridGuide [hidden] { display: none }
+
+@media (max-width: 600px) {
+  #gridGuide { --eg-label: 96px; margin-block: 4px 28px }
+  #gridGuide summary { padding: 14px; font-size: 15px }
+  #gridGuide .eg-tools { padding: 0 12px 12px; gap: 8px }
+  #gridGuide .eg-actions { width: 100% }
+  #gridGuide .eg-actions button { flex: 1 1 auto; min-height: 42px }
+  #gridGuide .eg-table { min-width: calc(var(--eg-label) + 820px) }
+  #gridGuide .eg-channel { padding: 9px 8px; font-size: 12px }
+  #gridGuide .eg-axis .eg-channel { font-size: 10px }
+  #gridGuide .eg-hint { padding: 12px 14px 14px }
+  #gridGuide dialog { padding: 20px 16px }
+  #gridGuide .eg-alerts { right: 12px; bottom: 12px; width: calc(100vw - 24px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gridGuide *, #gridGuide *::before, #gridGuide *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important }
+}

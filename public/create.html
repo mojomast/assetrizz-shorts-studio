@@ -7,6 +7,7 @@
 <title>Create with Director · AssetRizz RizzTV</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
 <link rel="stylesheet" href="/create.css">
+<link rel="stylesheet" href="/unification.css">
 <script type="module" src="/create.mjs"></script>
 </head>
 <body>
@@ -37,6 +38,30 @@
     <a class="topLink" href="/">Studio</a>
     <a class="topLink" href="/produce.html">Producer</a>
     <a class="topLink" href="/watch.html">Watch</a>
+  </div>
+  <nav class="create-workspace-rail" id="createWorkspaceRail" aria-label="Creative workspace tools">
+    <a class="create-workspace-link active" data-workspace="story" href="/create.html" aria-current="page">Story</a>
+    <a class="create-workspace-link" data-workspace="stage" href="/stage.html">Stage</a>
+    <a class="create-workspace-link" data-workspace="animate" href="/motion.html">Animate</a>
+    <a class="create-workspace-link" data-workspace="camera" href="/coverage.html">Camera</a>
+    <a class="create-workspace-link" data-workspace="sound" href="/control.html#sound">Sound</a>
+    <a class="create-workspace-link" data-workspace="graphics" href="/control.html#cues">Graphics</a>
+    <a class="create-workspace-link" data-workspace="timeline" href="/timeline.html">Timeline</a>
+    <a class="create-workspace-link" data-workspace="preview" href="#previewTitle">Preview</a>
+    <a class="create-workspace-link" data-workspace="publish" href="/publish.html">Publish</a>
+    <span class="railTools">
+      <button type="button" id="layoutBtn" class="ghost" aria-expanded="false" aria-controls="layoutPopover">Layout</button>
+      <button type="button" id="resetLayoutBtn" class="ghost" title="Reset the workspace layout">Reset layout</button>
+    </span>
+  </nav>
+  <div class="layoutPopover" id="layoutPopover" role="dialog" aria-label="Workspace layout" hidden>
+    <div class="row">
+      <button type="button" id="toggleChatPane" class="ghost">Hide Director chat</button>
+      <button type="button" id="toggleSidePane" class="ghost">Hide side panel</button>
+    </div>
+    <label class="layoutRange">Director chat width <input id="chatWidth" type="range" min="260" max="480" step="4" value="356"></label>
+    <label class="layoutRange">Side panel width <input id="sideWidth" type="range" min="260" max="460" step="4" value="340"></label>
+    <p class="small muted">Panels collapse automatically on narrow screens. Layout preferences are saved in this browser.</p>
   </div>
   <div class="setupBanner" id="setupBanner" role="status" hidden>
     <p id="setupBannerText"></p>
@@ -209,6 +234,7 @@
         <div class="linkRow" role="group" aria-label="Downloads and links">
           <a id="captionsLink" href="#" aria-disabled="true">Captions (SRT)</a>
           <a id="packageLink" href="#" aria-disabled="true">Project package</a>
+          <a id="publishLink" href="/publish.html" aria-disabled="true" class="primaryLink">Publish to RizzTV</a>
           <a id="advancedEditorLink" href="/produce.html" aria-disabled="true">Open in advanced editor ↗</a>
         </div>
         <div class="scheduleRow" id="scheduleRow" hidden>
@@ -300,5 +326,6 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/unification-shell.mjs"></script>
 </body>
 </html>

@@ -1,6 +1,10 @@
 import {studioToEpisode,episodeToStudio} from '/lib/bridge.mjs';
 import {shotPlan} from '/core/tv-frame.mjs';
 
+function rzSet(patch) {
+  try { window.RizzShell?.setContext?.(patch); } catch {}
+}
+
 async function api(path,body) {
   const response = await fetch(path,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
   const data = await response.json();
@@ -95,6 +99,7 @@ function mount(root) {
     if (event.target === get('project')) run(loadProject);
     if (event.target === get('scene')) seats();
     if (event.target === get('blocking')) blocking();
+    if (event.target === get('episode')) rzSet({episodeId:get('episode').value});
     if ([get('mode'),get('episode')].includes(event.target)) direction();
   };
   get('load').onclick = load;

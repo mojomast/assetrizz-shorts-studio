@@ -2,8 +2,40 @@
 // Talks only to the documented HTTP API (/api/creative/*, /api/settings, /api/models, /api/tv).
 // Preview is drawn client-side with the shared browser renderer, with a server frame PNG fallback.
 
+import { readLayoutPreference, writeLayoutPreference } from '/unification-context.mjs';
+
 const $ = id => document.getElementById(id);
 const enc = encodeURIComponent;
+const DEFAULT_LAYOUT = { chatWidth: 356, sideWidth: 340, chatCollapsed: false, sideCollapsed: false };
+let layoutPrefs = { ...DEFAULT_LAYOUT };
+function loadLayout() {
+  const saved = readLayoutPreference(localStorage, DEFAULT_LAYOUT);
+  const clampW = (v, lo, hi, fallback) => { const n = Number(v); return Number.isFinite(n) ? clamp(n, lo, hi) : fallback; };
+  layoutPrefs = {
+    chatWidth: clampW(saved.chatWidth, 260, 480, DEFAULT_LAYOUT.chatWidth),
+    sideWidth: clampW(saved.sideWidth, 260, 460, DEFAULT_LAYOUT.sideWidth),
+    chatCollapsed: Boolean(saved.chatCollapsed),
+    sideCollapsed: Boolean(saved.sideCollapsed),
+  };
+}
+function persistLayout() {
+  writeLayoutPreference(localStorage, { ...readLayoutPreference(localStorage, {}), ...layoutPrefs });
+}
+function applyLayout() {
+  const ws = document.querySelector('.workspace');
+  if (ws) {
+    ws.style.setProperty('--rz-chat-w', `${layoutPrefs.chatWidth}px`);
+    ws.style.setProperty('--rz-side-w', `${layoutPrefs.sideWidth}px`);
+    ws.classList.toggle('chat-collapsed', layoutPrefs.chatCollapsed);
+    ws.classList.toggle('side-collapsed', layoutPrefs.sideCollapsed);
+  }
+  const chatToggle = $('toggleChatPane'), sideToggle = $('toggleSidePane');
+  if (chatToggle) { chatToggle.textContent = layoutPrefs.chatCollapsed ? 'Show Director chat' : 'Hide Director chat'; chatToggle.setAttribute('aria-pressed', String(layoutPrefs.chatCollapsed)); }
+  if (sideToggle) { sideToggle.textContent = layoutPrefs.sideCollapsed ? 'Show side panel' : 'Hide side panel'; sideToggle.setAttribute('aria-pressed', String(layoutPrefs.sideCollapsed)); }
+  const chatRange = $('chatWidth'), sideRange = $('sideWidth');
+  if (chatRange) chatRange.value = String(layoutPrefs.chatWidth);
+  if (sideRange) sideRange.value = String(layoutPrefs.sideWidth);
+}
 
 const MODES = {
   quick: { label: 'Quick Create', help: 'Quick Create — zero checkpoints. The Director produces the whole episode autonomously.' },
@@ -60,6 +92,7 @@ const state = {
   prevJobActive: false,
   finalizing: false,
   poll: { timer: 0, fails: 0, note: '' },
+  sharedSig: '',
   keys: {},
 };
 const player = { t: 0, playing: false, raf: 0, last: 0, duration: 0, soundOn: false, canvasFailed: false, lastFallbackAt: 0, lastDialogue: '' };
@@ -181,6 +214,8 @@ async function refreshProjects() {
 }
 function startBlankProject() {
   state.project = null; state.activity = []; state.activitySeq = 0; state.selectedSceneId = null; state.context = [];
+  state.sharedSig = '';
+  if (window.RizzShell) { try { window.RizzShell.setContext({ creativeProjectId: '', episodeId: '', conversationId: '', sceneId: '' }); } catch { /* shell may still be starting */ } }
   state.epKey = undefined; state.ep = null; state.timeline = { scenes: [], total: 0, cues: [] };
   state.prevJobActive = false; state.finalizing = false; state.videoRenderId = null; state.preferCanvas = false; state.optimistic = null;
   clearTimeout(state.poll.timer); state.poll.timer = 0; state.poll.fails = 0; state.poll.note = '';
@@ -220,7 +255,49 @@ function applyProject(p, { activity = null, replaceActivity = false } = {}) {
   if (prevActive && !nowActive) finalizeJob(p.id);
   state.prevJobActive = nowActive;
   renderAll();
+  syncShellProject(p);
   schedulePoll(shouldPoll() ? 450 : 0);
+}
+function syncShellProject(p = state.project, { force = false } = {}) {
+  const shell = window.RizzShell;
+  const episodeId = p?.episodeId || p?.episode?.id || '';
+  if (!p?.id) { renderWorkspaceLinks(); return; }
+  if (shell) {
+    const sig = `${p.id}|${episodeId}`;
+    if (force || state.sharedSig !== sig) {
+      const prevCtx = shell.getContext ? shell.getContext() : {};
+      const sameProject = prevCtx.creativeProjectId === p.id;
+      state.sharedSig = sig;
+      shell.registerProject?.({ id: p.id, title: p.title || 'Untitled production', status: p.status || 'draft', episodeId, episodeTitle: p.episode?.title || p.episode?.creative?.concept?.title || '', mode: p.mode });
+      shell.setContext({ creativeProjectId: p.id, episodeId, conversationId: p.id, ...(sameProject ? {} : { sceneId: '' }) });
+      shell.setSaveState('saved', 'Project saved');
+    }
+  }
+  renderWorkspaceLinks();
+}
+function renderWorkspaceLinks() {
+  const rail = $('createWorkspaceRail');
+  if (!rail) return;
+  const shell = window.RizzShell;
+  const p = state.project;
+  const ep = p?.episodeId || p?.episode?.id || '';
+  const map = { stage: ['/stage.html', ''], animate: ['/motion.html', ''], camera: ['/coverage.html', ''], sound: ['/control.html', 'sound'], graphics: ['/control.html', 'cues'], timeline: ['/timeline.html', ''], publish: ['/publish.html', ''] };
+  for (const a of rail.querySelectorAll('[data-workspace]')) {
+    const id = a.dataset.workspace;
+    if (id === 'story') { a.href = shell ? shell.link('/create.html') : '/create.html'; continue; }
+    if (id === 'preview') { a.href = '#previewTitle'; continue; }
+    if (shell && typeof shell.workspaceTarget === 'function') { a.href = shell.workspaceTarget(id, { from: '/create.html' }); continue; }
+    const [path, hash] = map[id] || ['/create.html', ''];
+    let href = path;
+    if (id !== 'story' && p?.id) {
+      const q = new URLSearchParams(); q.set('project', p.id); if (ep) q.set('episodeId', ep);
+      href += `?${q.toString()}`;
+    }
+    if (hash) href += `#${hash}`;
+    a.href = href;
+  }
+  const pub = $('publishLink');
+  if (pub && pub.getAttribute('aria-disabled') === 'true') pub.href = '#';
 }
 function maxSeq(list) { return list.reduce((m, ev) => Math.max(m, Number(ev?.seq) || 0), 0); }
 async function finalizeJob(id) {
@@ -242,12 +319,14 @@ async function loadProject(id) {
   try {
     const p = await api(`/api/creative/projects/${enc(id)}`);
     state.poll.fails = 0; state.poll.note = '';
+    const requestedScene = window.RizzShell?.getContext?.().sceneId || new URLSearchParams(location.search).get('sceneId') || '';
     state.epKey = undefined; state.ep = null; state.selectedSceneId = null; state.context = []; state.optimistic = null;
     state.videoRenderId = null; state.preferCanvas = false; state.prevJobActive = false; state.finalizing = false;
     player.playing = false; player.t = 0; cancelAnimationFrame(player.raf);
     state.project = null; // force per-project key reset
     applyProject(p, { replaceActivity: true });
     saveLocal('lastProject', id);
+    if (requestedScene && state.timeline.scenes.some(s => s.id === requestedScene)) selectScene(requestedScene, { jump: true });
     if (isJobActive(p)) schedulePoll(350);
   } catch (err) {
     toast(`Could not open project: ${err.message}`, true);
@@ -548,9 +627,12 @@ function renderHeader() {
     state.keys.header = sig;
     const sel = $('projectPick');
     sel.replaceChildren();
-    if (!list.length) sel.append(new Option('No projects yet — describe an episode', ''));
+    // With no active project (including a missing explicit ?project= deep link),
+    // show a neutral placeholder instead of letting the browser display the first
+    // unrelated project in the list.
+    if (!p?.id) sel.append(new Option(list.length ? 'Select a project…' : 'No projects yet — describe an episode', ''));
     for (const pr of list) sel.append(new Option(`${pr.title || 'Untitled project'} · ${STATUS_LABEL[pr.status] || pr.status || 'new'}`, pr.id));
-    if (p?.id) sel.value = p.id;
+    if (p?.id) sel.value = p.id; else sel.value = '';
   }
 }
 function renderBanner() {
@@ -1046,7 +1128,8 @@ function renderLinks() {
   };
   setLink($('captionsLink'), p ? `/api/creative/projects/${enc(p.id)}/captions.srt` : '#', hasEp);
   setLink($('packageLink'), p ? `/api/creative/projects/${enc(p.id)}/package` : '#', hasEp);
-  setLink($('advancedEditorLink'), `/produce.html?episodeId=${enc(epub || '')}`, hasEp && Boolean(epub));
+  setLink($('publishLink'), p ? `/publish.html?project=${enc(p.id)}&episodeId=${enc(epub || '')}&return=${encodeURIComponent('/create.html')}` : '#', Boolean(p));
+  setLink($('advancedEditorLink'), `/produce.html?episodeId=${enc(epub || '')}${p?.id ? `&project=${enc(p.id)}` : ''}`, hasEp && Boolean(epub));
   $('renderPreviewBtn').disabled = !hasEp || !p || isJobActive();
   $('renderFinalBtn').disabled = !hasEp || !p || isJobActive() || hasActiveRender();
 }
@@ -1365,6 +1448,7 @@ async function addToSchedule() {
 }
 function selectScene(id, { attach = false, jump = false } = {}) {
   state.selectedSceneId = id;
+  if (window.RizzShell && state.project?.id) { try { window.RizzShell.setContext({ sceneId: id || '' }); } catch { /* non-blocking */ } }
   if (attach) {
     const s = state.timeline.scenes.find(x => x.id === id);
     addContext({ kind: 'scene', id, label: `Scene ${s ? s.index + 1 : ''}: ${s?.title || id}`.replace('  ', ' ') });
@@ -1545,6 +1629,17 @@ async function saveCustomEndpoint() {
 
 /* ---------------- event wiring ---------------- */
 function bindEvents() {
+  // Workspace layout popover (collapsible/resizable panels, browser-local prefs)
+  const layoutBtn = $('layoutBtn'), layoutPop = $('layoutPopover');
+  const setLayoutOpen = open => { if (!layoutPop || !layoutBtn) return; layoutPop.hidden = !open; layoutBtn.setAttribute('aria-expanded', String(open)); };
+  layoutBtn?.addEventListener('click', e => { e.stopPropagation(); setLayoutOpen(layoutPop.hidden); });
+  $('toggleChatPane')?.addEventListener('click', () => { layoutPrefs.chatCollapsed = !layoutPrefs.chatCollapsed; applyLayout(); persistLayout(); });
+  $('toggleSidePane')?.addEventListener('click', () => { layoutPrefs.sideCollapsed = !layoutPrefs.sideCollapsed; applyLayout(); persistLayout(); });
+  $('chatWidth')?.addEventListener('input', e => { layoutPrefs.chatWidth = clamp(Number(e.target.value) || DEFAULT_LAYOUT.chatWidth, 260, 480); applyLayout(); persistLayout(); });
+  $('sideWidth')?.addEventListener('input', e => { layoutPrefs.sideWidth = clamp(Number(e.target.value) || DEFAULT_LAYOUT.sideWidth, 260, 460); applyLayout(); persistLayout(); });
+  $('resetLayoutBtn')?.addEventListener('click', () => { layoutPrefs = { ...DEFAULT_LAYOUT }; applyLayout(); persistLayout(); setLayoutOpen(false); toast('Workspace layout reset.'); });
+  document.addEventListener('pointerdown', e => { if (layoutPop && !layoutPop.hidden && !e.target.closest('#layoutPopover, #layoutBtn')) setLayoutOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && layoutPop && !layoutPop.hidden) { setLayoutOpen(false); layoutBtn?.focus(); } });
   // Mode selector (radio group with roving tabindex)
   const modeSwitch = $('modeSwitch');
   modeSwitch.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
@@ -1626,7 +1721,15 @@ function bindEvents() {
   $('renderPreviewBtn').addEventListener('click', () => requestRender('preview'));
   $('renderFinalBtn').addEventListener('click', () => requestRender('export'));
   $('scheduleAddBtn').addEventListener('click', addToSchedule);
-  for (const id of ['captionsLink', 'packageLink', 'advancedEditorLink']) $(id).addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+  for (const id of ['captionsLink', 'packageLink', 'publishLink', 'advancedEditorLink']) $(id).addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+  window.addEventListener('rz:urlchange', e => {
+    const ctx = e.detail?.context;
+    if (!ctx) return;
+    const target = ctx.creativeProjectId || '';
+    if (target && target !== state.project?.id) { state.sharedSig = ''; loadProject(target); }
+    else renderWorkspaceLinks();
+  });
+  window.addEventListener('rz:shell-ready', () => { renderWorkspaceLinks(); if (state.project) syncShellProject(state.project, { force: true }); });
   $('retryBtn').addEventListener('click', () => resumeOrRetry('retry'));
   $('resumeBtn').addEventListener('click', () => resumeOrRetry('resume'));
   // Setup dialog
@@ -1655,6 +1758,7 @@ async function loadStations() {
 }
 
 async function init() {
+  loadLayout(); applyLayout();
   bindEvents();
   state.mode = MODES[readLocal('mode', 'quick')] ? readLocal('mode', 'quick') : 'quick';
   const savedChoice = readLocal('providerChoice', null);
@@ -1668,10 +1772,19 @@ async function init() {
     drawPreview();
   }).catch(err => { drawFrame = null; rendererStatus = 'failed'; markCanvasFailed(err?.message || 'renderer import failed'); drawPreview(); });
   await Promise.all([refreshCatalog(), refreshProjects(), loadStations()]);
-  const last = readLocal('lastProject', null);
-  const pick = state.projects.find(p => p.id === last) || state.projects[0];
-  if (pick) await loadProject(pick.id); else startBlankProject();
+  const requested = new URLSearchParams(location.search).get('project');
+  if (requested) {
+    // A specific project was requested (deep link / back-forward): never silently
+    // substitute an unrelated last-used project when it is missing.
+    await loadProject(requested);
+    if (!state.project) { startBlankProject(); toast(`Project "${requested}" was not found.`, true); }
+  } else {
+    const last = readLocal('lastProject', null);
+    const pick = state.projects.find(p => p.id === last) || state.projects[0];
+    if (pick) await loadProject(pick.id); else startBlankProject();
+  }
   renderAll();
+  renderWorkspaceLinks();
   if (state.project && isJobActive()) schedulePoll(300);
 }
 

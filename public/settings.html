@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · RizzTV Studio</title>
+  <link rel="stylesheet" href="/unification.css">
+  <link rel="stylesheet" href="/settings.css">
+</head>
+<body class="st-body">
+  <a class="st-skip" href="#settingsContent">Skip to settings</a>
+  <main id="rz-main-target" class="st-page" data-density="comfortable">
+    <header class="st-hero">
+      <div class="st-hero-copy">
+        <p class="st-eyebrow">Settings</p>
+        <h1>Studio settings</h1>
+        <p class="st-lead">Model providers and the default model, browser-local Create preferences, audio and storage status, appearance, shortcuts and advanced operator links. Nothing on this page sends a paid model request.</p>
+      </div>
+      <div class="st-hero-actions">
+        <button type="button" class="st-btn st-btn-secondary" id="stReloadAll">
+          <span class="st-btn-label">Reload all status</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="st-overview" id="stOverview" aria-label="Settings overview" aria-live="polite">
+      <div class="st-chip"><span class="st-chip-label">Default model</span><strong id="ovModel">Loading…</strong></div>
+      <div class="st-chip"><span class="st-chip-label">Providers ready</span><strong id="ovProviders">Loading…</strong></div>
+      <div class="st-chip"><span class="st-chip-label">Demo writer</span><strong id="ovMock">Built-in · mock</strong></div>
+      <div class="st-chip"><span class="st-chip-label">Voice synthesis</span><strong id="ovVoice">Disabled</strong></div>
+    </section>
+
+    <div class="st-layout">
+      <nav class="st-nav" id="stNav" aria-label="Settings sections">
+        <p class="st-nav-title">Sections</p>
+        <ul>
+          <li><a href="#providers">Model providers</a></li>
+          <li><a href="#models">Model selection</a></li>
+          <li><a href="#director">Director preferences</a></li>
+          <li><a href="#voice">Voice <span class="st-nav-tag">disabled</span></a></li>
+          <li><a href="#audio">Audio preferences</a></li>
+          <li><a href="#storage">Storage</a></li>
+          <li><a href="#export">Export defaults</a></li>
+          <li><a href="#appearance">Appearance</a></li>
+          <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+          <li><a href="#advanced">Advanced operations</a></li>
+        </ul>
+      </nav>
+
+      <div class="st-content" id="settingsContent">
+
+        <!-- ============================ MODEL PROVIDERS ============================ -->
+        <section class="st-section" id="providers" aria-labelledby="providersTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Providers</p>
+              <h2 id="providersTitle">Model providers</h2>
+              <p>Real configuration status from <code>GET /api/settings</code> and <code>GET /api/creative/providers</code>. API keys are stored on the server and are never returned by the API. Fields below always start blank: only a newly typed key is sent, so saving another field never erases a stored key.</p>
+            </div>
+          </div>
+
+          <div class="st-callout st-callout-info" role="note">
+            <strong>No paid requests from Settings.</strong>
+            <span>Saving a key or pressing <em>Test readiness</em> only reads the catalog and settings. Paid provider requests happen only when you produce — for example when Create or the Director generates a project with a configured model.</span>
+          </div>
+
+          <div class="st-toolbar">
+            <button type="button" class="st-btn st-btn-secondary" id="testReadinessBtn">Test readiness</button>
+            <span class="st-feedback" id="providersFeedback" role="status" aria-live="polite"></span>
+          </div>
+
+          <div id="providersSummary" class="st-summary" aria-live="polite">Loading providers…</div>
+          <div id="providerList" class="st-provider-list"></div>
+
+          <div class="st-subsection" aria-labelledby="customEndpointTitle">
+            <h3 id="customEndpointTitle">Custom OpenAI-compatible endpoints</h3>
+            <p>Add a private gateway or self-hosted server by name, base URL and served model IDs. Stored endpoint keys are shown only as masked hints; leaving the key field blank keeps the stored key. Endpoints defined by server environment variables appear in the provider list above and are not editable here.</p>
+            <div id="customEndpointList" class="st-endpoint-list"></div>
+            <form id="customEndpointForm" class="st-form st-endpoint-form" novalidate>
+              <div class="st-grid-2">
+                <label class="st-field" for="customName">Endpoint name
+                  <input class="st-input" id="customName" name="name" type="text" maxlength="80" autocomplete="off" placeholder="My local gateway" required>
+                </label>
+                <label class="st-field" for="customBaseUrl">Base URL
+                  <input class="st-input" id="customBaseUrl" name="baseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1" required>
+                </label>
+                <label class="st-field" for="customModels">Model IDs served <span class="st-hint">comma or newline separated</span>
+                  <input class="st-input" id="customModels" name="models" type="text" autocomplete="off" spellcheck="false" placeholder="my-model-a, my-model-b" required>
+                </label>
+                <label class="st-field" for="customKey">API key <span class="st-hint">optional · new key only</span>
+                  <input class="st-input" id="customKey" name="apiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Leave blank if the endpoint needs no key">
+                </label>
+              </div>
+              <div class="st-toolbar">
+                <button type="submit" class="st-btn st-btn-secondary" id="customEndpointAdd">Add endpoint</button>
+                <span class="st-feedback" id="customEndpointFeedback" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============================ MODEL SELECTION ============================ -->
+        <section class="st-section" id="models" aria-labelledby="modelsTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Default model</p>
+              <h2 id="modelsTitle">Model selection</h2>
+              <p>Choose the server-side default model from the real catalog (provider, price, features and readiness). The saved model applies to new Director projects and is the server default; an existing project keeps its own provider until switched in Create.</p>
+            </div>
+          </div>
+
+          <div id="modelSelectionSummary" class="st-summary" aria-live="polite">Loading model catalog…</div>
+
+          <form id="modelForm" class="st-form" novalidate>
+            <div class="st-grid-2">
+              <label class="st-field" for="modelProviderFilter">Filter by provider
+                <select class="st-select" id="modelProviderFilter"></select>
+              </label>
+              <label class="st-field" for="modelSelect">Default model
+                <select class="st-select" id="modelSelect"></select>
+              </label>
+            </div>
+            <div id="modelDetail" class="st-model-detail" aria-live="polite"></div>
+            <div class="st-toolbar">
+              <button type="submit" class="st-btn st-btn-primary" id="saveModelBtn">Save default model</button>
+              <button type="button" class="st-btn st-btn-secondary" id="refreshCatalogBtn">Refresh catalog</button>
+              <span class="st-feedback" id="modelFeedback" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div class="st-table-wrap" tabindex="0" role="region" aria-label="Model catalog table">
+            <table class="st-table" id="modelTable">
+              <caption class="st-sr-only">Models reported by the server catalog with price, capabilities and readiness</caption>
+              <thead>
+                <tr><th scope="col">Model</th><th scope="col">Provider</th><th scope="col">Price</th><th scope="col">Capabilities</th><th scope="col">Status</th><th scope="col"><span class="st-sr-only">Choose</span></th></tr>
+              </thead>
+              <tbody id="modelTableBody">
+                <tr><td colspan="6">Loading catalog…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============================ DIRECTOR PREFERENCES ============================ -->
+        <section class="st-section" id="director" aria-labelledby="directorTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Director</p>
+              <h2 id="directorTitle">Director preferences</h2>
+              <p>Create defaults are stored only in this browser, using the same keys Create already reads. Server parameters below are saved through <code>PUT /api/settings</code>.</p>
+            </div>
+          </div>
+
+          <div class="st-subsection" aria-labelledby="createPrefsTitle">
+            <h3 id="createPrefsTitle">Create defaults <span class="st-tag">this browser only</span></h3>
+            <p>These values are read by Create when it loads: they apply to new projects in this browser. Existing projects keep their own mode and writer. Stored in <code>localStorage</code> under <code>create.mode</code> and <code>create.providerChoice</code>; Create also keeps its own <code>create.lastProject</code> key, which this page never changes.</p>
+            <form id="createPrefsForm" class="st-form" novalidate>
+              <div class="st-grid-2">
+                <label class="st-field" for="createMode">Default creation mode
+                  <select class="st-select" id="createMode">
+                    <option value="quick">Quick Create — no checkpoints</option>
+                    <option value="collaborative">Collaborative — pauses at key checkpoints</option>
+                    <option value="full_control">Full Control — every checkpoint enabled</option>
+                  </select>
+                </label>
+                <label class="st-field" for="createWriter">Default writer for new projects
+                  <select class="st-select" id="createWriter"></select>
+                </label>
+              </div>
+              <div class="st-toolbar">
+                <button type="submit" class="st-btn st-btn-secondary" id="saveCreatePrefsBtn">Save browser defaults</button>
+                <button type="button" class="st-btn st-btn-ghost" id="resetCreatePrefsBtn">Reset to Create defaults</button>
+                <span class="st-feedback" id="createPrefsFeedback" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+
+          <div class="st-subsection" aria-labelledby="serverDirectorTitle">
+            <h3 id="serverDirectorTitle">Server Director parameters</h3>
+            <p>Stored in server <code>settings.json</code>. They are the server defaults for chat model calls: temperature (0–2) and maximum tokens per call (16–64000). Conversational Director stages may apply their own per-task token limits, and models marked <code>temp:false</code> never receive a temperature value.</p>
+            <form id="directorServerForm" class="st-form" novalidate>
+              <div class="st-grid-2">
+                <label class="st-field" for="serverTemperature">Temperature <span class="st-hint">0 – 2 · default 0.7</span>
+                  <input class="st-input" id="serverTemperature" name="temperature" type="number" min="0" max="2" step="0.05" inputmode="decimal" required>
+                </label>
+                <label class="st-field" for="serverMaxTokens">Max tokens per call <span class="st-hint">16 – 64000 · default 4096</span>
+                  <input class="st-input" id="serverMaxTokens" name="maxTokens" type="number" min="16" max="64000" step="1" inputmode="numeric" required>
+                </label>
+              </div>
+              <div class="st-toolbar">
+                <button type="submit" class="st-btn st-btn-secondary" id="saveDirectorServerBtn">Save server parameters</button>
+                <span class="st-feedback" id="directorServerFeedback" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============================ VOICE ============================ -->
+        <section class="st-section" id="voice" aria-labelledby="voiceTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Voice</p>
+              <h2 id="voiceTitle">Voice <span class="st-status" data-tone="warning">Disabled by release policy</span></h2>
+              <p>Voice synthesis is disabled in this release. There is no enable switch here, and no paid speech provider is configured from Settings.</p>
+            </div>
+          </div>
+          <div class="st-callout st-callout-warn" role="note">
+            <strong>No paid speech can be turned on from this page.</strong>
+            <span>Prepared speech stays optional and operator-only: <a href="/control.html#sound">Control room · Sound</a> supports mock tones and local recordings, audio starts Off, and nothing plays until you press Play. An optional OpenRouter speech adapter exists only for server operators who set dedicated environment variables (<code>VOICE_ALLOW_PAID=1</code>, <code>VOICE_OPENROUTER_KEY</code>, <code>VOICE_MODEL</code>, <code>VOICE_A</code>, <code>VOICE_B</code>) and restart the server. It is never required for development.</span>
+          </div>
+          <ul class="st-link-list">
+            <li><a href="/docs/audio.md" target="_blank" rel="noopener">Audio and voice documentation (docs/audio.md)</a></li>
+            <li><a href="/control.html#sound">Operator voice preview and sound panel</a></li>
+          </ul>
+        </section>
+
+        <!-- ============================ AUDIO ============================ -->
+        <section class="st-section" id="audio" aria-labelledby="audioTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Audio</p>
+              <h2 id="audioTitle">Audio preferences</h2>
+              <p>Real audio defaults reported by the server. Audio playback starts Off in Create and Control previews, and this release has no persisted browser audio preference, so there are no fake sound or volume toggles here.</p>
+            </div>
+          </div>
+          <div id="audioStatus" class="st-summary" aria-live="polite">Loading audio status…</div>
+          <div class="st-toolbar">
+            <button type="button" class="st-btn st-btn-secondary" id="refreshAudioBtn">Refresh audio status</button>
+            <a class="st-btn st-btn-ghost" href="/control.html#sound">Open sound panel</a>
+          </div>
+        </section>
+
+        <!-- ============================ STORAGE ============================ -->
+        <section class="st-section" id="storage" aria-labelledby="storageTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Storage</p>
+              <h2 id="storageTitle">Storage</h2>
+              <p>Read-only summary from <code>GET /api/health</code> and <code>GET /api/ops/inventory</code>. Inventory is an operator-only, loopback-only route and may be unavailable in some environments. No cleanup or deletion happens on this page.</p>
+            </div>
+          </div>
+          <div id="storageHealth" class="st-summary" aria-live="polite">Loading server health…</div>
+          <div id="storageInventory" class="st-summary" aria-live="polite">Loading storage inventory…</div>
+          <div class="st-toolbar">
+            <button type="button" class="st-btn st-btn-secondary" id="refreshStorageBtn">Refresh storage</button>
+            <a class="st-btn st-btn-ghost" href="/ops.html">Open Operations &amp; retention</a>
+          </div>
+          <div class="st-callout st-callout-info" role="note">
+            <strong>Data directory guidance.</strong>
+            <span>Server data lives under <code>DATA_DIR</code> (network, audience, universe, renders, library database and provider settings). Stop Node before copying <code>DATA_DIR</code> to a private backup, and restore the whole directory together. Keep provider settings private because they can contain API keys. See <a href="/docs/network.md" target="_blank" rel="noopener">docs/network.md</a> and <a href="/docs/inventory-management.md" target="_blank" rel="noopener">docs/inventory-management.md</a>.</span>
+          </div>
+        </section>
+
+        <!-- ============================ EXPORT DEFAULTS ============================ -->
+        <section class="st-section" id="export" aria-labelledby="exportTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Export</p>
+              <h2 id="exportTitle">Export defaults</h2>
+              <p>Export size and frame rate are chosen per export in Create and Control. No server-side export default is stored, so this page documents the supported values and links to the real controls instead of keeping a preference that would not change anything.</p>
+            </div>
+          </div>
+          <div class="st-table-wrap" tabindex="0" role="region" aria-label="Supported export presets">
+            <table class="st-table">
+              <caption class="st-sr-only">Export presets and frame rates supported by Create and Control</caption>
+              <thead><tr><th scope="col">Setting</th><th scope="col">Supported values</th><th scope="col">Notes</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Preview clip (Create)</th><td>720p · 12 fps</td><td>Previews always render at 720p and 12 fps.</td></tr>
+                <tr><th scope="row">Export preset (Create)</th><td><code>720p</code> 1280 × 720 (16:9) · <code>1080p</code> 1920 × 1080 (16:9) · <code>vertical</code> 9:16 · <code>square</code> 1:1</td><td>Chosen in the Create export panel for each final render.</td></tr>
+                <tr><th scope="row">Export FPS (Create)</th><td>12 · 24 · 30 fps</td><td>Chosen in the Create export panel for each final render.</td></tr>
+                <tr><th scope="row">Control room MP4 render</th><td>Size: 720p · 1080p · vertical · square · Frames/s: 12 · 24 · 25 · 30</td><td>Chosen with the export settings in Playout &amp; export, with optional start/end range.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="st-toolbar">
+            <a class="st-btn st-btn-secondary" href="/create.html">Open Create export panel</a>
+            <a class="st-btn st-btn-ghost" href="/control.html#output">Open Control room · Playout &amp; export</a>
+          </div>
+        </section>
+
+        <!-- ============================ APPEARANCE ============================ -->
+        <section class="st-section" id="appearance" aria-labelledby="appearanceTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Appearance</p>
+              <h2 id="appearanceTitle">Appearance</h2>
+              <p>Studio stays dark by design; there is no light theme switch. Workspace density is a real browser-local preference stored in <code>rizztv.unification.layout</code> (the same preference object the shared shell uses for drawer width).</p>
+            </div>
+          </div>
+          <fieldset class="st-fieldset">
+            <legend>Workspace density <span class="st-tag">applies to this Settings workspace</span></legend>
+            <div class="st-segmented" role="radiogroup" aria-label="Workspace density">
+              <label class="st-segment"><input type="radio" name="stDensity" value="comfortable"><span>Comfortable</span></label>
+              <label class="st-segment"><input type="radio" name="stDensity" value="compact"><span>Compact</span></label>
+            </div>
+            <p class="st-hint">Compact reduces spacing and control height on this page only. Other workspaces keep their own layout.</p>
+            <p class="st-feedback" id="densityFeedback" role="status" aria-live="polite"></p>
+          </fieldset>
+          <dl class="st-kv st-kv-inline">
+            <div><dt>Reduced motion (operating system)</dt><dd id="osReducedMotion">Checking…</dd></div>
+            <div><dt>Theme</dt><dd>Dark (fixed)</dd></div>
+          </dl>
+        </section>
+
+        <!-- ============================ KEYBOARD SHORTCUTS ============================ -->
+        <section class="st-section" id="shortcuts" aria-labelledby="shortcutsTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Keyboard</p>
+              <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+              <p>Shortcuts implemented by the shared application shell. They are ignored while focus is in a text field, select or editable region, and they require the shell script on the page.</p>
+            </div>
+          </div>
+          <div class="st-table-wrap" tabindex="0" role="region" aria-label="Shell keyboard shortcuts">
+            <table class="st-table st-shortcut-table">
+              <thead><tr><th scope="col">Shortcut</th><th scope="col">Action</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>Alt</kbd> + <kbd>1</kbd></td><td>Go to Home</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>2</kbd></td><td>Go to Create</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>3</kbd></td><td>Go to Library</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>4</kbd></td><td>Go to Universe</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>5</kbd></td><td>Go to Network</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>6</kbd></td><td>Go to Settings</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>D</kbd></td><td>Open the persistent Director drawer (focuses the composer on Create)</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>P</kbd></td><td>Open Publish for the active production</td></tr>
+                <tr><td><kbd>?</kbd></td><td>Open the shell help and shortcut dialog</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Close open shell menus, the Director drawer, mobile navigation or the help dialog</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="st-toolbar">
+            <button type="button" class="st-btn st-btn-secondary" id="openShellHelp">Open shell help</button>
+            <span class="st-feedback" id="shortcutsFeedback" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <!-- ============================ ADVANCED OPERATIONS ============================ -->
+        <section class="st-section" id="advanced" aria-labelledby="advancedTitle">
+          <div class="st-section-head">
+            <div>
+              <p class="st-section-kicker">Advanced</p>
+              <h2 id="advancedTitle">Advanced operations</h2>
+              <p>Deep links to the preserved operator tools and reference documentation. These open the real pages and APIs; none of them are simulated here.</p>
+            </div>
+          </div>
+
+          <div class="st-callout st-callout-warn" role="note">
+            <strong>Access and security.</strong>
+            <span>The operator listener is trusted and unauthenticated: anyone who can reach it can change settings, projects, canon and playout. Keep it on localhost or a private network. The optional viewer listener (<code>VIEWER_PORT</code>) is a separate read-only listener that serves viewer assets only — admin pages, the shared shell and privileged APIs such as <code>/api/settings</code> and <code>/api/creative/*</code> are not exposed there.</span>
+          </div>
+
+          <div class="st-link-grid">
+            <a class="st-link-card" href="/ops.html"><strong>Operations</strong><span>Inventory, schedule health, render retention and recovery.</span></a>
+            <a class="st-link-card" href="/network.html"><strong>Network workspace</strong><span>Stations, programming, production, live control, audience and operations.</span></a>
+            <a class="st-link-card" href="/control.html#hls"><strong>Local HLS</strong><span>Local HLS streaming status and controls in the Control room.</span></a>
+            <a class="st-link-card" href="/control.html#versions"><strong>Versions &amp; protection</strong><span>Named snapshots, locks and object history.</span></a>
+            <a class="st-link-card" href="/control.html#bridge"><strong>Shorts bridge</strong><span>Bridge between Shorts Studio projects and network episodes.</span></a>
+            <a class="st-link-card" href="/control.html#moderator"><strong>Audience &amp; moderation</strong><span>Chat, polls and moderator controls that publish canon on poll winners.</span></a>
+            <a class="st-link-card" href="/control.html#sound"><strong>Sound</strong><span>Operator voice preview, procedural sound and mix.</span></a>
+            <a class="st-link-card" href="/director.html"><strong>Guided Director</strong><span>Episode-linked human + agent direction workspace.</span></a>
+            <a class="st-link-card" href="/component-reference.html"><strong>Design system reference</strong><span>Shared tokens and components used by unified workspaces.</span></a>
+          </div>
+
+          <h3>Documentation and API discovery</h3>
+          <ul class="st-link-list st-link-list-2col">
+            <li><a href="/docs/network.md" target="_blank" rel="noopener">Network, data directory and backups</a></li>
+            <li><a href="/docs/conversation-providers.md" target="_blank" rel="noopener">Model providers and structured output</a></li>
+            <li><a href="/docs/universe.md" target="_blank" rel="noopener">Story universe, canon and continuity</a></li>
+            <li><a href="/docs/inventory-management.md" target="_blank" rel="noopener">Inventory and render retention</a></li>
+            <li><a href="/docs/audio.md" target="_blank" rel="noopener">Audio and voice preview</a></li>
+            <li><a href="/api/capabilities" target="_blank" rel="noopener">GET /api/capabilities <span class="st-hint">JSON</span></a></li>
+            <li><a href="/api/tv/commands" target="_blank" rel="noopener">GET /api/tv/commands <span class="st-hint">JSON</span></a></li>
+            <li><a href="/api/health" target="_blank" rel="noopener">GET /api/health <span class="st-hint">JSON</span></a></li>
+          </ul>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/settings.mjs"></script>
+  <script type="module" src="/unification-shell.mjs"></script>
+</body>
+</html>

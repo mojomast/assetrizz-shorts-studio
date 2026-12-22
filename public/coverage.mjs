@@ -11,6 +11,47 @@ const hints = {
 };
 let network, source, station, preview, overrides, conflict = false;
 
+// Additive shell context reporting (no-op when the shell is absent).
+let pendingShellContext = null;
+function reportContext(patch, force = false) {
+  try {
+    if (!window.RizzShell) { pendingShellContext = { patch, force }; return; }
+    pendingShellContext = null;
+    if (force) window.RizzShell.setContext?.(patch);
+    else window.RizzShell.setPageContext?.(patch);
+  } catch { /* shell may still be booting */ }
+}
+addEventListener('rz:shell-ready', () => {
+  const pending = pendingShellContext;
+  pendingShellContext = null;
+  if (!pending) return;
+  try {
+    if (pending.force) window.RizzShell?.setContext?.(pending.patch);
+    else window.RizzShell?.setPageContext?.(pending.patch);
+  } catch { /* non-blocking */ }
+}, { once: true });
+function reportCoverage(i = 0, force = false) {
+  try {
+    const ep = preview;
+    const line = ep?.lines?.[i];
+    if (!line) return;
+    const start = ep.lines.slice(0, i).reduce((sum, l) => sum + Number(l.duration || 0), 0);
+    const actorIds = new Set((ep.stage?.actors || []).map(a => a.id));
+    const focus = Array.isArray(line.focus) ? line.focus : [];
+    let actors = focus.filter(id => actorIds.has(id));
+    if (!actors.length && !focus.length) {
+      if (line.actorId && actorIds.has(line.actorId)) actors = [line.actorId];
+      else if (Number.isInteger(line.speaker) && line.speaker >= 0 && ep.cast?.[line.speaker]) actors = [ep.cast[line.speaker]];
+    }
+    reportContext({
+      sceneId: line.sceneId || '',
+      selectedActors: actors,
+      selectedTracks: ['camera'],
+      playhead: Math.max(0, start),
+    }, force);
+  } catch { /* non-blocking */ }
+}
+
 function status(message, error = false) {
   $('status').textContent = message;
   $('status').classList.toggle('error', error);
@@ -68,10 +109,11 @@ function card(line, i, start) {
     const { shot: value, focus } = choices[shot.selectedIndex];
     overrides[i] = { shot:value, focus, zoom:zoom.value === '' ? undefined : zoom.valueAsNumber };
     compile();
+    reportCoverage(i, true);
   }
   shot.onchange = () => { zoom.value = ''; edit(); };
   zoom.onchange = edit;
-  reset.onclick = () => { delete overrides[i]; compile(); };
+  reset.onclick = () => { delete overrides[i]; compile(); reportCoverage(i, true); };
   return article;
 }
 
@@ -113,6 +155,7 @@ function openEpisode(id) {
   for (const link of document.querySelectorAll('nav a')) link.search = new URLSearchParams({ episodeId:source.id });
   overrides = {};
   compile();
+  reportCoverage(0, false);
 }
 
 $('controls').onchange = event => event.target === $('episode') ? openEpisode(event.target.value) : compile();
