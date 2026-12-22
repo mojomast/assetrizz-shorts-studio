@@ -83,13 +83,13 @@ dialog > * + * { margin-top:16px }
 @media(max-width:640px) {
   header { padding:10px 3%; gap:10px; justify-content:space-between }
   h1 { font-size:16px; gap:5px }
-  nav { font-size:12px; gap:10px }
+  nav { font-size:12px; gap:10px; max-width:100%; flex-wrap:wrap }
   .save { width:100%; justify-content:space-between }
   main:not([hidden]) { margin-top:10px; gap:10px }
   section,dialog { padding:11px }
   .toolbar,article .row { flex-wrap:wrap }
   #episode { flex-basis:100% }
-  .toolbar button { flex:1 }
+  .toolbar button { flex:1 1 max-content; white-space:normal }
   .tag { display:none }
   article select:first-of-type { flex-basis:calc(100% - 65px) }
   article button { min-width:36px; min-height:36px }

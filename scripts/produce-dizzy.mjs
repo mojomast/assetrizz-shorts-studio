@@ -4,6 +4,7 @@ import {resolve,join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {dizzy} from '../lib/dizzy.mjs';
 import {episode} from '../lib/network.mjs';
+import {harvest} from '../lib/harvest.mjs';
 import {storyboard,renderMp4,subtitles,frame} from '../server/render.mjs';
 
 const {values}=parseArgs({options:{render:{type:'boolean'},install:{type:'string'},out:{type:'string',default:'data/dizzy'},fps:{type:'string',default:'24'}}});
@@ -15,6 +16,9 @@ mkdirSync(dir,{recursive:true});
 copyFileSync(join(root,'LICENSE'),join(dir,'AssetRizz-LICENSE.txt'));
 const operations=[...episodes.map(episode=>({type:'episode.save',episode})),{type:'station.save',station}];
 writeFileSync(join(dir,'operations.json'),JSON.stringify(operations,null,2));
+const pack=harvest(episodes);
+writeFileSync(join(dir,'library-drafts.json'),JSON.stringify(pack,null,2));
+console.log('Review pack:',pack.counts);
 if(values.install){
   const url=new URL('/api/tv',values.install);
   if(url.hostname!=='127.0.0.1'||url.protocol!=='http:')throw Error('Use the local Studio or agent port');

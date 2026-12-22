@@ -56,7 +56,10 @@ try {
     for (const size of [desktop, { width: 1920, height: 1080 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(size);
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
-      if (width > size.width) issue(`${name}: ${width}px document at ${size.width}px`);
+      if (width > size.width) {
+        const overflow=await page.evaluate(()=>Array.from(document.querySelectorAll('*')).filter(x=>x.getBoundingClientRect().right+scrollX>innerWidth||x.scrollWidth>x.clientWidth+10).map(x=>[x.id||x.className||x.tagName,x.scrollWidth,x.clientWidth].join(':')).slice(0,15));
+        issue(`${name}: ${width}px document at ${size.width}px (${overflow.join(', ')})`);
+      }
     }
     await page.setViewportSize(desktop);
   }

@@ -120,6 +120,10 @@ test('scoped agent migrates a desk show, publishes a prop and stages a six-actor
 
   await stop();await start();
   const restored=await api();
+  const pack=await api('/harvest',{episodeIds:[episode.id]});
+  assert.ok(pack.items.some(i=>i.type==='prop'));
+  assert.ok(pack.items.every(i=>i.status==='draft'&&i.provenance.episodes.includes(episode.id)));
+  await library(used.revision,'import',{items:pack.items,preview:true});
   assert.equal(restored.revision,final.revision);
   assert.deepEqual(restored.episodes.find(e=>e.id===episode.id),episode);
   assert.match((await save(restored.revision,changed,409)).error,/set locked/i);

@@ -415,6 +415,11 @@ function exportPack(records) {
   setTimeout(() => URL.revokeObjectURL(url),1000);
 }
 $('export').onclick = () => exportPack(matches);
+$('harvest').onclick = () => run(async()=>{
+  const pack=await api('/api/tv/harvest',{episodeIds:[$('episode').value]});
+  if(!pack.items.length)throw Error('No reusable stage assets found.');
+  await reviewPack(pack.items,'Episode harvest');
+});
 $('import').onclick = () => $('file').click();
 $('file').onchange = () => run(async () => {
   const file = $('file').files[0];
@@ -422,16 +427,19 @@ $('file').onchange = () => run(async () => {
   $('file').value = '';
   const pack = JSON.parse(await file.text()), items = Array.isArray(pack) ? pack : pack.items;
   if (!Array.isArray(items) || !items.length) throw Error('Select a JSON pack with a nonempty items array.');
+  await reviewPack(items,file.name);
+});
+async function reviewPack(items,name){
   const revision = library.revision;
   const report = await api(endpoint,{action:'import',revision,items,preview:true});
   const apply = button(`Import ${items.length} versions`,() => run(async () => {
     await change('import',{items});
     sheet.close();
-    notice(`Imported ${file.name}.`);
+    notice(`Imported ${name}.`);
   }),'primary');
-  open('Review pack',el('strong',file.name),el('p',items.slice(0,12).map(i => `${i.name} v${i.version}`).join(' · ')),
+  open('Review pack',el('strong',name),el('p',items.slice(0,12).map(i => `${i.name} v${i.version}`).join(' · ')),
     el('p',items.length > 12 ? `And ${items.length-12} more` : ''),el('p',report.conflicts?.length ? JSON.stringify(report.conflicts) : ''),apply);
-});
+}
 
 function populate(id) {
   $('episode').replaceChildren(...network.episodes.map(ep => new Option(ep.title,ep.id)));

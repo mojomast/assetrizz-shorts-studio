@@ -10,7 +10,7 @@
 
 ## Quick start
 
-Use **Node.js 22** and npm. The package supports Node 20 or later. Install [FFmpeg](https://ffmpeg.org/download.html) and `ffprobe` on your `PATH` for MP4 export and local HLS. Browser editing and playback work without them.
+Use **Node.js 22.13+** and npm for the full application, including the built-in SQLite creative library. Install [FFmpeg](https://ffmpeg.org/download.html) and `ffprobe` on your `PATH` for MP4 export and local HLS. Browser editing and playback work without them.
 
 ```sh
 git clone --branch studio/network-integration https://github.com/mojomast/assetrizz-shorts-studio.git
@@ -24,7 +24,10 @@ Open **[TV Producer](http://127.0.0.1:8795/produce.html)** to make a show or **[
 | I want to… | Open locally | What happens there |
 | --- | --- | --- |
 | Build a short from scratch | [Shorts Studio](http://127.0.0.1:8795/) | Stage actors and props, edit beats, collaborate in a room, optionally ask the Director. |
-| Make an episode | [TV Producer](http://127.0.0.1:8795/produce.html) | Start from a recipe, choose two performers and a backdrop, edit dialogue, preview shots and manage playlists. |
+| Make an episode | [TV Producer](http://127.0.0.1:8795/produce.html) | Start from a recipe, edit dialogue, preview shots and manage playlists. |
+| Block an ensemble | [Stage](http://127.0.0.1:8795/stage.html) | Drag performers and props, set entrances, keyframe movement and change locations. |
+| Reuse a production asset | [Creative library](http://127.0.0.1:8795/library.html) | Search published versions, capture an item, edit a draft, publish a variation or request something missing. |
+| Coordinate a scene | [Interactions](http://127.0.0.1:8795/choreography.html) · [Coverage](http://127.0.0.1:8795/coverage.html) | Direct a group, rehearse a handoff and plan camera cuts. |
 | Animate a rig | [Motion editor](http://127.0.0.1:8795/motion.html) | Generate a gesture or pose joints by hand, scrub the keyframes and assign a clip to a performer. |
 | Refine timing | [Timeline](http://127.0.0.1:8795/timeline.html) | Inspect episode tracks, trim lines, place markers and scrub the output. [Editing guide](docs/timeline.md) |
 | Run the network | [Control room](http://127.0.0.1:8795/control.html) | Direct cameras and graphics, schedule programs, export media, review canon and moderate polls. |
@@ -52,7 +55,32 @@ The sample network is set in **Lantern Bay**, where a chowder geyser on Pier 9 b
 
 **Shorts Studio** supports free staging, rigged characters, scene and beat editing, direct canvas manipulation, an inspector and a multitrack timeline. Start with **+ New Short** or open *The Last Pastry* or *Night Shift Lantern*. Studio can fetch and cache [AssetRizz](https://github.com/mojomast/assetrizz) catalog entries and artwork on demand. The repository does not bundle that upstream collection.
 
-**TV Producer** supports two performers. Either seat can use an AssetRizz rig or a built-in presenter. Existing episodes keep their original cast until you change it. **Control room → Shorts bridge** transfers rigs, wardrobe, dialogue and motion clips as a new editable copy. Review the diagnostics for staging and camera differences. [Bridge guide](docs/bridge.md) · [Shorts Studio reference](docs/shorts.md)
+**TV Producer** keeps the original desk format for existing shows. **Stage** adds scenes with zero, one or many performers, including offstage speakers. **Control room → Shorts bridge** transfers rigs, wardrobe, dialogue and motion clips as an independent editable copy. Review the diagnostics for staging and camera differences. [Bridge guide](docs/bridge.md) · [Shorts Studio reference](docs/shorts.md)
+
+### Block a scene and build a reusable library
+
+1. Open **Stage → New episode**. Choose a location, add actors and drag them into place. Select a performer and enter a rig ID or use a built-in character. Keep actors offstage until their entrance. Add props and scrub to set path keys. [Blocking guide](docs/blocking.md)
+2. Save, then open **Interactions**. Select the line and performers in role order. Rehearse a cup handoff or a group walk. **Coverage** creates editable shot plans. [Choreography](docs/choreography.md) · [Coverage](docs/coverage.md)
+3. Open **Library** to capture a motion, appearance, prop, camera, scene or episode. Edit a draft and preview before publishing. Apply an exact version to another production. The first library includes 26 authored motions, ten props and five camera presets. [Library guide](docs/library-ui.md) · [Agent API](docs/library-api.md)
+4. Choose **Harvest episode** to review a batch of reusable assets from a saved stage episode. Import the batch as drafts, review individual items, then publish the ones you want available to other productions. The Dizzy Clam build also writes `library-drafts.json` containing both programs’ deduplicated designs. [Integration and verification ledger](docs/expansion.md)
+
+![Ensemble blocking on the Dizzy Clam stage](docs/screenshots/stage.jpg)
+
+![Search and preview in the creative library](docs/screenshots/library.jpg)
+
+### Reproduce The Dizzy Clam
+
+The five-minute sitcom and 83-second *Field Notes: The Traveling Cup* use six real characters from a [pinned AssetRizz sample](docs/real-rigs.md). The sample is downloaded separately. [Artwork license](docs/AssetRizz-LICENSE.txt) · [Script, vote and canon runbook](docs/dizzy.md)
+
+```sh
+mkdir -p data/tmp
+export TMPDIR="$PWD/data/tmp" ASSETRIZZ_ROOT="$PWD/data/real-rigs"
+node scripts/snapshot-rigs.mjs
+node scripts/produce-dizzy.mjs --render --fps 12
+DATA_DIR="$PWD/data/clam-network" npm start
+```
+
+Open `data/dizzy/` for the silent MP4s, subtitles, storyboards and editable operations. In another terminal at the repository root, run `node scripts/produce-dizzy.mjs --install http://127.0.0.1:8795` to install both shows on **81 · Lantern Bay Local**. The installer refuses to overwrite an existing show or station. Open Watch and select channel 81. The sample library resolves the six selected rigs; other catalog entries need their own files.
 
 ### Cast and animate an AssetRizz character
 
@@ -63,7 +91,7 @@ Studio loads the catalog and selected assets on demand. To use an existing local
 3. For a new move, open **Motion editor**. Start blank or generate a gesture. Scrub, drag wrists and ankles, adjust head tilt and set easing. Select the line and seat, apply the motion and save. Explicit clips restart at each line; give the line enough time to finish the move.
 4. Reuse a motion by exporting and importing its JSON, or use the saved episode as a season template. These moves use joint offsets so they can play on different rigs. [Offline setup and agent example](docs/rigs.md)
 
-The robot in both screenshots is an original offline test rig. No AssetRizz artwork is included.
+The robot in the two screenshots below is an original offline test rig.
 
 ![Casting preview with an offline test character](docs/screenshots/casting.jpg)
 
@@ -110,7 +138,7 @@ For external agents, enable the separate `TV_AGENT_PORT` and set a private `TV_A
 
 ## Export and playout
 
-Choose an episode and station in **Playout & export**. Inspect the start frame, open a storyboard, download SRT captions or queue an MP4. Export settings include 720p, 1080p, square and vertical at 24, 25 or 30 fps, with optional start and end times. The worker runs while the editor is closed. Finished jobs include a manifest and checksum.
+Choose an episode and station in **Playout & export**. Inspect the start frame, open a storyboard, download SRT captions or queue an MP4. Export settings include 720p, 1080p, square and vertical at 12, 24, 25 or 30 fps, with optional start and end times. The worker runs while the editor is closed. Finished jobs include a manifest and checksum.
 
 ```sh
 # input.json contains { "episode": ..., "station": ... } — see the renderer guide

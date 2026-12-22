@@ -1,5 +1,23 @@
 # Creative expansion integration ledger
 
+## Integrated evidence · 2026-12-22
+
+`cc73338` introduced ensemble stages and pinned rig support; `d5f31a5` integrated the creative library, coverage, choreography, continuity and productions. The follow-up integrates harvest, verification and screenshots. All specialist assignments below returned; no outstanding shared-file conflicts.
+
+| Area | Evidence and limits |
+| --- | --- |
+| Composition | 0–32 actor [benchmark](bench-stage.md), real [rig verification](real-rigs.md), [stage acceptance](stage-acceptance.md), [bridge](bridge.md). 32 actors sharing six bases averaged 71.04 ms/frame at 720p. Automatic layout and fallback actors remain simpler than manually directed scenes. |
+| Library | 41 starter publications: 26 motions, 10 props, 5 camera presets. Six locations, three lighting states, five interaction recipes, four coverage strategies, 13 graphic types, 30 detailed show recipes and five pilots are available across the application, not all packaged as library records. The local review database holds 23 additional drafts, 64 total. |
+| Reuse | Comparing the two edited programs by normalized design: 6 of 6 character appearances, 5 of 6 motion designs and 3 of 9 prop designs appear in both. Two distinct cue packages. Reuse by common source, not evidence of time saved or prior SQLite retrieval. `library-drafts.json` imports under review; assets are not automatically approved. |
+| Production | [Dizzy](dizzy.md) 300 seconds, 76 beats, 3,600 decoded frames. Field Notes 83 seconds, 16 beats, 996 decoded frames. 1280×720 H.264, 12 fps, video-only. Both MP4s probed and sampled after [picture review](flagship-review.md) led to corrections to cup blocking, sign, commercial backdrop and reconstruction. Full real-time perceptual review remains open. Channel 81 and both shows survived server restart. |
+| Human and agent | Chromium acceptance passed Producer edits, viewer tuning, guide and all 15 control panels at three widths after toolbar correction. Separate Chromium journey verified six real rigs, paths, saving, library and guide. [Agent acceptance](creative-api.md) covers protected work, scoped saves, handoff, PNG and restart. Combined automated run: 179 passed, no skips with `TV_VERIFY_EXPORT=1` and local snapshot. Follow-up harvest passed targeted HTTP and browser checks. |
+| Continuity | Proposed relationships and witness reactions publish only with a selected outcome. Tests verify evidence and losing-branch isolation. The on-screen ballot still requires poll activation; no audience outcome is assumed by installation. |
+| Playout | `scripts/soak.mjs` over 120.060 s on Chromium 160, stations 01–03: 2,404 draws, max draw gap 70 ms, max driver gap 614 ms, two switches, zero context losses/errors. Accelerated checks covered 88,268 slots on 11 stations over seven simulated days. The short trial did not reproduce earlier gaps or establish their root cause. No 24-hour reliability claim. |
+
+### Remaining work
+
+Full concurrent dialogue tracks, per-limb masks and live hand constraints, richer walking and seating, cross-editor animated blocking fidelity, calibrated wardrobe compatibility across the whole catalog, large-library paging and search measurements, policy-driven autonomous generation/repair, expanded reviewed content targets, deeper per-actor editing permissions and long real-time browser/HLS recovery trials remain open. The application still uses a two-seat path for legacy desk programs. [Initial independent audit](expansion-audit.md) predates copy-on-migration, pin checks, range-aware downloads and sparse performance fixes. Protecting an original, preflighting assets and inspecting actual output remain necessary.
+
 Base c739e1a, clean local and remote studio/network-integration. Exclusive file ownership on shared branch. Use TMPDIR=$PWD/data/tmp. No speech, public services, new dependencies or art in git. Only snapshot specialist downloads real assets. Use ASSETRIZZ_ROOT=$PWD/data/real-rigs when ready. Node 22.
 
 ## Ownership and dependencies

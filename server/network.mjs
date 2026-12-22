@@ -23,6 +23,7 @@ import {toStage} from '../lib/stage.mjs';
 import {choreograph,recipes as interactions} from '../lib/choreography.mjs';
 import {planCoverage,strategies} from '../lib/coverage.mjs';
 import {applyItem} from '../lib/apply-item.mjs';
+import {harvest} from '../lib/harvest.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -145,6 +146,14 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
         return send(res,200,xmltv(get(),now,now+3600000),{'Content-Type':'application/xml; charset=utf-8'});
       }
       if(viewer) return denied();
+      if(post&&p==='/api/tv/harvest'){
+        if(!scopes.includes('edit'))return denied();
+        const ids=body.episodeIds;
+        if(!Array.isArray(ids)||!ids.length||ids.length>100)throw Error('Choose 1–100 episode IDs');
+        const sources=ids.map(id=>get().episodes.find(e=>e.id===id));
+        if(sources.some(e=>!e?.stage))throw Error('Choose saved stage episodes');
+        return reply(harvest(sources));
+      }
       if(p==='/api/tv/library'){
         return reply((await openLibrary())(url.searchParams,post?body:null,scopes));
       }

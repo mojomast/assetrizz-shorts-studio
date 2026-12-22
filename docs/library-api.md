@@ -8,6 +8,10 @@
 
 ## Write
 
+`POST /api/tv/harvest` with `{"episodeIds":["dizzy-reopening","dizzy-field-notes"]}` requires edit scope. It returns `{items,counts}` without writing. Motion signatures ignore local ID and title. Cast signatures retain names. Props retain design, label, scale and color, resetting episode-specific paths and positions. Graphics remain grouped per cue package. Review the pack, then pass `items` to `import` with `preview:true` before committing. A colliding local ID with different content requires a new ID or version.
+
+`POST /api/tv/apply` with `{"episodeId":"dizzy-reopening","selections":[{"id":"follow-dialogue","version":"1.0.0","options":{"lineIndex":0}}]}` previews an ordered application of published resources. Motion options also accept `actorId`. The returned episode includes the resource pins; use `episode.save` with the reviewed network revision to commit. `/api/tv/coverage` and `/api/tv/choreograph` similarly return editable previews. Network writes and library writes have independent revision counters.
+
 `POST /api/tv/library` requires the **edit** scope and the current **library** revision. Successful actions return the first `status=all` page and advance revision once, including accepted duplicate submissions. Set `preview:true` to validate, see the proposed snapshot with `preview:true` and the original revision, then roll back. To commit, resend without `preview`.
 
 ```json
