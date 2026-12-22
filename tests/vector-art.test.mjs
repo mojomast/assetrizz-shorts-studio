@@ -45,8 +45,34 @@ test('SVG import accepts safe shapes and rejects scripts, events and external re
   assert.equal(/<script|onclick|javascript:/i.test(svg), false);
 });
 
+test('Forge recognizes award briefs and builds a removable star above a metallic trophy', () => {
+  const infer = (brief, spec = {}) => normalizeSpec({type: 'prop', ...spec}, {brief});
+  const brass = infer('Polished brass league trophy topped with a little star');
+  assert.equal(brass.preset, 'trophy');
+  assert.equal(brass.color, '#bf903f');
+  const art = generateAsset(brass).data.art;
+  const star = art.items.find(item => item.kind === 'polygon' && item.points.length === 10);
+  assert.equal(star.fill, brass.color);
+  const cup = generateAsset(infer('Brass award', {parts: ['cup']})).data.art;
+  const rim = cup.items.find(item => item.kind === 'roundRect');
+  assert.ok(star.points.every(([, y]) => y < rim.y));
+  assert.ok(cup.items.some(item => item.kind === 'path' && item.fill === brass.color));
+  const plain = infer('Golden championship cup without a star', {label: 'Finals'});
+  assert.equal(plain.color, '#d4a63a');
+  assert.equal(plain.variant, 'plain');
+  assert.deepEqual(normalizeSpec(plain), plain);
+  const items = generateAsset(plain).data.art.items;
+  assert.ok(items.some(item => item.text === 'Finals'));
+  assert.ok(!items.some(item => item.points?.length === 10));
+  assert.deepEqual(generateAsset(infer('Gold award without a crest', {
+    preset: 'award', color: brass.color, variant: 'star'
+  })).data.art, art);
+  assert.equal(infer('Coffee cup for the awards dinner').preset, 'cup');
+  assert.throws(() => infer('Trophy', {variant: 'unknown'}), /variant for trophy/);
+});
+
 test('vector prop and scene backdrop recipes are valid, distinct and parameterized', () => {
-  assert.equal(vectorPropPresetNames().length, 8);
+  assert.equal(vectorPropPresetNames().length, 9);
   assert.equal(sceneBackdropPresetNames().length, 1);
   const hashes = new Set();
   for (const name of vectorPropPresetNames()) {
@@ -59,7 +85,7 @@ test('vector prop and scene backdrop recipes are valid, distinct and parameteriz
     assert.equal(report.ok, true, `${name}: ${report.issues.join('; ')}`);
     hashes.add(JSON.stringify(art));
   }
-  assert.equal(hashes.size, 8);
+  assert.equal(hashes.size, 9);
   const recipe = VECTOR_PROP_RECIPES['vector-dishwasher'];
   const custom = resolveRecipeParams(recipe, { color: '#336699', label: 'RINSE', parts: ['body'] });
   assert.equal(custom.color, '#336699');
