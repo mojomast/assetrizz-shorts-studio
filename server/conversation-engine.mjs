@@ -2596,6 +2596,19 @@ export function createCreativeDirector(deps = {}) {
     }
   }
 
+  function describeRevisionItem(item) {
+    if (typeof item === 'string') return item;
+    if (!isObject(item)) return '';
+    if (item.op || item.type) {
+      const target = item.target || item.sceneId || item.characterId || '';
+      const detail = item.detail || item.summary || item.description || '';
+      return [item.op || item.type, target ? `(${target})` : '', detail ? `— ${detail}` : ''].filter(Boolean).join(' ').slice(0, 220);
+    }
+    if (item.what) return `${item.what}${item.reason ? ` (${item.reason})` : ''}`.slice(0, 160);
+    if (item.code || item.message) return String(item.message || item.code).slice(0, 160);
+    return JSON.stringify(item).slice(0, 160);
+  }
+
   function completeRevisionNoop(project, job, text, meta = {}) {
     job.status = 'completed'; job.error = null; job.stage = 'present'; job.updatedAt = now();
     project.status = 'completed'; project.lastError = null;
@@ -2723,7 +2736,7 @@ export function createCreativeDirector(deps = {}) {
     let affectedScenes = new Set(arr(applied.affectedScenes).map(String));
     const warnings = [...arr(applied.warnings)];
     let requiresRebuild = applied.requiresRebuild !== false;
-    const summary = str(applied.summary, 400) || str(plan.summary, 400) || 'Targeted revision';
+    let summary = str(applied.summary, 500) || str(plan.summary, 500) || 'Targeted revision';
 
     const working = clone(project);
     working.creative = normalizeCreative(applied.creative);
@@ -2745,6 +2758,12 @@ export function createCreativeDirector(deps = {}) {
       assertActive(ctx);
       const sc = sceneList[idx];
       const prev = originalScenes.get(sid);
+      const replaceOp = planOps.find(o => (o.op || o.type) === 'scene.replace' && o.sceneId === sc.id);
+      if (replaceOp) {
+        const newTitle = str(replaceOp.title, 60)
+          || (str(replaceOp.description, 60) ? str(replaceOp.description, 60).replace(/\b\w/g, ch => ch.toUpperCase()) : '');
+        if (newTitle) sc.title = newTitle.slice(0, 60);
+      }
       const outlineSc = {
         id: sc.id, title: sc.title || `Scene ${idx + 1}`,
         location: STAGE_LOCATIONS.includes(sc.location) ? sc.location : 'studio',
@@ -2789,7 +2808,13 @@ export function createCreativeDirector(deps = {}) {
       persistCtx(project, ctx);
     }
     if (sceneList.length) working.creative.screenplay = { ...(working.creative.screenplay || {}), scenes: sceneList };
-    if (rewriteIds.size) requiresRebuild = true;
+    if (rewriteIds.size) {
+      requiresRebuild = true;
+      summary = `${summary.replace(/[.;\s]+$/, '')}; rewrote ${rewriteIds.size} scene${rewriteIds.size === 1 ? '' : 's'}`.slice(0, 500);
+    }
+    if (planOps.some(o => (o.op || o.type) === 'sound' && o.action === 'remove' && /music/i.test(String(o.target || '')))) {
+      summary = summary.replace(/Removed 0 music cue\(s\)/gi, 'Removed background music');
+    }
 
     let episode = null;
     let rebuilt = false;
@@ -2890,14 +2915,16 @@ export function createCreativeDirector(deps = {}) {
     job.status = 'completed'; job.error = null; job.stage = 'present'; job.updatedAt = now();
     project.status = 'completed';
     project.conversationSummary = `${project.creative.concept?.title || savedEpisode.title}: ${project.creative.concept?.logline || ''} Latest revision: ${summary}.`;
-    const changedList = changed.length ? changed : [summary];
-    appendActivity(project, { type: 'artifact', stage: 'revision.apply', status: 'done', message: `Updated episode: ${summary}`, data: { changed: changedList, preserved, affectedScenes: [...affectedScenes], warnings, protected: saveResult.skippedTracks } });
-    const replyText = `Revision applied${saveResult.saved ? '' : ' locally'}: ${summary}.\nWhat changed: ${changedList.slice(0, 6).join('; ')}.` +
-      (preserved.length ? `\nPreserved: ${preserved.slice(0, 5).join('; ')}.` : '') +
+    const changedList = (changed.length ? changed.map(describeRevisionItem) : []).filter(Boolean);
+    const preservedList = preserved.map(describeRevisionItem).filter(Boolean);
+    const shownChanges = changedList.length ? changedList : [summary];
+    appendActivity(project, { type: 'artifact', stage: 'revision.apply', status: 'done', message: `Updated episode: ${summary}`, data: { changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, affectedScenes: [...affectedScenes], warnings, protected: saveResult.skippedTracks } });
+    const replyText = `Revision applied${saveResult.saved ? '' : ' locally'}: ${summary}.\nWhat changed: ${shownChanges.slice(0, 6).join('; ')}.` +
+      (preservedList.length ? `\nPreserved: ${preservedList.slice(0, 5).join('; ')}.` : '') +
       (arr(saveResult.skippedTracks).length ? `\nLocked/protected tracks kept as they were: ${saveResult.skippedTracks.join(', ')}.` : '') +
       (warnings.length ? `\nNotes: ${warnings.slice(0, 3).join(' ')}` : '') +
       `\nA new version was saved (${project.versions.length} total); Undo restores “${project.versions[project.versionIndex - 1]?.label || 'the previous version'}”.`;
-    addMessage(project, { role: 'assistant', text: replyText, meta: { kind: 'revision', changed: changedList, preserved, skippedTracks: saveResult.skippedTracks } });
+    addMessage(project, { role: 'assistant', text: replyText, meta: { kind: 'revision', changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, skippedTracks: saveResult.skippedTracks } });
     appendActivity(project, { type: 'project', status: 'completed', message: `Revision complete: ${summary}` });
     persist(project);
     await queuePreviewAfterChange(project);
