@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story universe · RizzTV Studio</title>
+  <link rel="stylesheet" href="/unification.css">
+  <link rel="stylesheet" href="/universe.css">
+</head>
+<body class="uz-body">
+  <main id="rz-main-target" class="uz-page">
+    <header class="uz-hero">
+      <div class="uz-hero-copy">
+        <p class="uz-eyebrow">Universe</p>
+        <h1>Story universe</h1>
+        <p class="uz-lead">Worlds, characters, relationships, proposals and published canon for your RizzTV cast. Profiles and relationships are direction; only published events are witnessed canon. Every change uses the current revision and can be undone.</p>
+      </div>
+      <div class="uz-actions">
+        <a class="uz-btn uz-btn-secondary" href="/network.html#audience">Network · Audience &amp; polls</a>
+        <a class="uz-btn uz-btn-ghost" href="/control.html#moderator">Control room · Moderation</a>
+      </div>
+    </header>
+
+    <section class="uz-stats" aria-label="Universe summary">
+      <div class="uz-stat"><span>Characters in view</span><strong data-universe-stat="characters">—</strong></div>
+      <div class="uz-stat"><span>Relationships</span><strong data-universe-stat="relationships">—</strong></div>
+      <div class="uz-stat"><span>Proposed events</span><strong data-universe-stat="proposed">—</strong></div>
+      <div class="uz-stat"><span>Published canon</span><strong data-universe-stat="published">—</strong></div>
+      <div class="uz-stat"><span>Worlds</span><strong data-universe-stat="worlds">—</strong></div>
+      <div class="uz-stat"><span>Revision</span><strong data-universe-stat="revision">—</strong></div>
+    </section>
+
+    <nav class="uz-jump" aria-label="Universe sections">
+      <a href="#u-characters">Characters &amp; relationships</a>
+      <a href="#u-propose">Propose an event</a>
+      <a href="#u-canon">Canon &amp; continuity</a>
+      <a href="#how-canon">How canon is published</a>
+    </nav>
+
+    <section id="universe" class="uz-workspace" aria-label="Story universe workspace">
+      <p class="uz-loading" role="status">Loading universe…</p>
+    </section>
+
+    <section id="how-canon" class="uz-info" aria-labelledby="howCanonTitle">
+      <h2 id="howCanonTitle">How canon is published</h2>
+      <p>Proposals saved in this workspace never become canon on their own. Publishing happens only through the audience poll flow:</p>
+      <ol class="uz-steps">
+        <li>Write a proposal for an existing episode, choose its witnesses and optionally a published cause, a relationship change or one witness reaction. The proposal is stored as <em>proposed</em>.</li>
+        <li>When an audience poll or branch decision closes, the server publishes the proposals for the <strong>winning episode only</strong>. Losing proposals stay proposed for a possible later win.</li>
+        <li>Witness reactions and relationship changes are applied only after that win. A receipt per winning poll prevents any proposal from being published twice.</li>
+      </ol>
+      <p>Run and moderate polls from <a href="/network.html#audience">Network · Audience</a> or the preserved <a href="/control.html#moderator">Control room moderation tab</a>. The viewer-facing result is on <a href="/watch.html">Watch</a>; the legacy embedded editor remains at <a href="/control.html#universe">Control room · Continuity</a>. Full contract: <a href="/docs/universe.md" target="_blank" rel="noopener">docs/universe.md</a>.</p>
+    </section>
+  </main>
+
+  <script type="module" src="/universe.mjs"></script>
+  <script type="module" src="/unification-shell.mjs"></script>
+</body>
+</html>
