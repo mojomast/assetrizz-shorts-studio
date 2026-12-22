@@ -109,3 +109,7 @@ inspected; do not disturb ports 18960/18961.
 - **UX fixes integrated** (`7a978d3..3be06b5`): Studio demo artwork 0 broken images/404s, timeline/mobile containment, Producer render/sound links + all 12 acting presets, Control 15 tab semantics/keyboard, Watch guide/search/channel accessibility, Library scoped inspector; `scripts/accept-ux-fixes.mjs` passes all checks; docs/ux-fixes.md.
 - **Full suite after these merges:** 296 passed, 0 failed, 0 skipped.
 - **24h soak:** still running on ports 18960/18961 (PIDs 77972/78392), no errors reported.
+
+### Integration update (09:56 local)
+
+- **Flagship Wave 2 re-render integrated** (`2b9fe5b..54210c7`): opt-in `flagships(ids,{profile:'wave2'})`, 9/9 episodes verified (12 fps, 1280x720, exact frames, no audio stream), static holds **19.1% ? 0.0%** (84 runs =1.5 s ? 0), contact sheets/metrics in `docs/evidence/flagships-wave2/`, report `docs/flagships-wave2.md`; 8 new tests. Remaining gaps documented: walk-stop pop, camera reaction-bias adoption, dense wides, render cost/concurrency 2.
