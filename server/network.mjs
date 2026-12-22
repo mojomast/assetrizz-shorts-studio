@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {seed,transact,commands} from '../lib/network.mjs';
+import {seed,transact,commands,sparseStageExample} from '../lib/network.mjs';
 import {pilots} from '../lib/pilots.mjs';
 import {stageRecipe} from '../lib/production-pack.mjs';
 import {episode as validateEpisode} from '../lib/network.mjs';
@@ -24,6 +24,7 @@ import {choreograph,recipes as interactions} from '../lib/choreography.mjs';
 import {planCoverage,strategies} from '../lib/coverage.mjs';
 import {applyItem} from '../lib/apply-item.mjs';
 import {harvest} from '../lib/harvest.mjs';
+import {createLibrary} from './library.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -45,11 +46,11 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   if(!state) persist({network:seed(recipes),history:[],winners:[]});
   if(state.network.version!==1) throw new Error('Unsupported network version');
   const get=()=>state.network;
+  // Open lazily but synchronously on first need. Every writer (HTTP, factory, autopilot)
+  // validates immutable resource pins against the same SQLite catalogue, including a
+  // cold process whose first operation is an autopilot or factory commit.
   let library;
-  async function openLibrary(){
-    const {createLibrary}=await import('./library.mjs');
-    return library??=createLibrary(dir);
-  }
+  function openLibrary(){return library??=createLibrary(dir)}
   function change(request,scopes,actor,winner) {
     if(!scopes.includes('editorial') && Array.isArray(request.operations)) {
       for(const op of request.operations) if(op.type==='episode.save') {
@@ -62,8 +63,8 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       const previous=get().episodes.find(e=>e.id===op.episode.id)?.resources??[];
       for(const pin of op.episode.resources){
         if(previous.some(p=>p.id===pin.id&&p.version===pin.version))continue;
-        const matches=library?.(new URLSearchParams({id:pin.id,version:pin.version}));
-        if(!matches?.total)throw Error(`Missing published resource ${pin.id}@${pin.version}`);
+        const matches=openLibrary()(new URLSearchParams({id:pin.id,version:pin.version}));
+        if(!matches.total)throw Error(`Missing published resource ${pin.id}@${pin.version}`);
       }
     }
     enforceLocks(state,network);
@@ -206,7 +207,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       }
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);
-      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,library:'/api/tv/library',stage:{preview:'POST /api/tv/stage',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
+      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,library:'/api/tv/library',stage:{preview:'POST /api/tv/stage (non-writing migration preview; returns a new stage ID unless replace:true)',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions,example:sparseStageExample},transaction:{endpoint:'POST /api/tv',preview:'Add preview:true to run revision, lock, pin and playlist checks without persisting; resend without preview to commit.'},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
       if(post&&p==='/api/tv/motion')return scopes.includes('edit')?reply(generateMotion(body)):denied();
       if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();

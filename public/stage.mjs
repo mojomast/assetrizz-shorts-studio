@@ -3,6 +3,7 @@ import {assetId, stockClips} from '/lib/motions.mjs';
 import {cuts} from '/lib/tv-timeline.mjs';
 import {drawFrame} from '/core/tv-frame.mjs';
 import {stageAt} from '/core/tv-stage.mjs';
+import {locations,propCatalog} from '/core/scenery.mjs';
 
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
@@ -40,8 +41,8 @@ function button(parent,label,active,click) {
   $(parent).append(b);
   return b;
 }
-options('location',['street','restaurant','studio','cafe','park','apartment']);
-options('kind',['cup','table','chair','sign','mic','plant','counter','box','bench','lamp']);
+options('location',locations);
+options('kind',propCatalog.map(([id,name])=>({id,name})));
 options('shot',['auto','wide','left','right']);
 
 // History owns editable fields only. Large recordings, motion libraries and graphics are immutable here.

@@ -26,8 +26,11 @@ test('a new library publishes the complete starter pack and preserves its payloa
       assert.ok(saved.provenance.source);
       assert.deepEqual(saved.data,original.data);
     }
-    assert.equal(new Set(items.filter(i=>i.type==='prop').map(i=>i.data.kind)).size,10);
-    assert.ok(items.filter(i=>i.type==='camera').length>=5);
+    assert.equal(new Set(items.filter(i=>i.type==='prop').map(i=>i.data.kind)).size,23);
+    assert.ok(items.filter(i=>i.type==='camera').length>=13);
+    for(const type of ['motion','prop','camera','character','scene','graphics'])assert.ok(items.some(i=>i.type===type),type);
+    assert.ok(items.filter(i=>i.type==='motion').length>=47);
+    assert.equal(new Set(items.filter(i=>i.type==='prop').map(i=>i.data.kind)).size,starterItems.filter(i=>i.type==='prop').length);
   }finally{library.close()}
 });
 

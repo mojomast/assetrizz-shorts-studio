@@ -7,6 +7,7 @@ import {normalizeMotion} from '../lib/motions.mjs';
 import {normalizeStage} from '../lib/stage.mjs';
 import {normalizeCues} from '../lib/graphics.mjs';
 import {episode} from '../lib/network.mjs';
+import {locations,propKinds} from '../public/core/scenery.mjs';
 
 function check(ok,message,status=400){if(!ok)throw Object.assign(new Error(message),{status});}
 function record(v){return v!==null&&typeof v==='object'&&!Array.isArray(v);}
@@ -34,11 +35,11 @@ function canonical(v,depth=0){
 // Templates can refer to actors supplied later by the destination episode.
 function stagePart(type,v){
   const scene=type==='scene'?v:{id:'sample',name:'Sample',location:'studio',placements:[],props:type==='prop'?[v]:[]};
-  check(['street','restaurant','studio','cafe','park','apartment'].includes(scene.location),'Unknown location');
+  check(locations.includes(scene.location),'Unknown location');
   check(scene.lighting===undefined||['day','dusk','night'].includes(scene.lighting),'Unknown lighting');
   const ids=new Set(list(scene.placements,4096).map(p=>id(p.actorId)));
   for(const p of list(scene.props,4096)){
-    check(['cup','table','chair','sign','mic','plant','counter','box','bench','lamp'].includes(p.kind),'Unknown prop');
+    check(propKinds.includes(p.kind),'Unknown prop');
     if(p.ownerId!=null)ids.add(id(p.ownerId));
   }
   const actors=type==='character'?[v]:Array.from(ids,id=>({id,name:'Target'}));
@@ -102,7 +103,9 @@ const schema=`
   CREATE TRIGGER IF NOT EXISTS permanent BEFORE DELETE ON resources
     WHEN OLD.status IN ('published','deprecated') BEGIN SELECT RAISE(ABORT,'Immutable publication'); END;
   CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, content TEXT NOT NULL, dedup TEXT UNIQUE) STRICT;
+  CREATE TABLE IF NOT EXISTS library_packs(name TEXT PRIMARY KEY, digest TEXT NOT NULL) STRICT;
 `;
+const starterPack = createHash('sha256').update(JSON.stringify(starterItems)).digest('hex');
 function find(db,ref){return db.prepare('SELECT * FROM resources WHERE id=? AND version=?').get(ref.id,ref.version);}
 function mutable(row){return ['draft','review'].includes(row.status);}
 function fold(s){return s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');}
@@ -229,9 +232,24 @@ export function createLibrary(dir){
     db.exec('PRAGMA busy_timeout=2000; PRAGMA synchronous=FULL');
     transaction(true,false,()=>{
       db.exec(schema);
-      if(!db.prepare('SELECT revision FROM library_meta').get()){
+      const meta=db.prepare('SELECT revision FROM library_meta').get();
+      if(!meta){
         db.exec('INSERT INTO library_meta VALUES(0)');
         if(starterItems.length)batch(db,starterItems,0);
+        db.prepare('INSERT OR REPLACE INTO library_packs VALUES(?,?)').run('starter',starterPack);
+      }else{
+        // Additive starter-pack upgrades: preserve every existing row, draft, pin and user publication.
+        const seeded=db.prepare('SELECT digest FROM library_packs WHERE name=?').get('starter');
+        if(seeded?.digest!==starterPack){
+          const exists=db.prepare('SELECT 1 FROM resources WHERE id=? AND version=?');
+          const inserted=starterItems.filter(raw=>{const item=normalize(raw);return !exists.get(item.id,item.version)}).length;
+          if(inserted){
+            const next=meta.revision+1;
+            batch(db,starterItems,next);
+            db.prepare('UPDATE library_meta SET revision=?').run(next);
+          }
+          db.prepare('INSERT OR REPLACE INTO library_packs VALUES(?,?)').run('starter',starterPack);
+        }
       }
     });
   }catch(e){db.close();throw e;}

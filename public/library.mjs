@@ -2,7 +2,7 @@ import { toStage, syncStage } from '/lib/stage.mjs';
 import { applyItem, stageCopyId } from '/lib/apply-item.mjs';
 import { sampleMotion } from '/lib/motions.mjs';
 import { drawFrame } from '/core/tv-frame.mjs';
-import { drawProp } from '/core/scenery.mjs';
+import { drawProp, locations, propKinds } from '/core/scenery.mjs';
 
 const $ = id => document.getElementById(id);
 const types = ['motion','prop','character','scene','episode','camera','graphics','other'];
@@ -269,8 +269,8 @@ function edit(item) {
   json.className = 'code';
   const image = el('div',preview(item)), controls = row();
   const options = {
-    motion:{duration:2},prop:{color:'#ffca54',label:'',scale:1},character:{name:''},
-    scene:{location:['street','restaurant','studio','cafe','park','apartment'],lighting:['day','dusk','night']},
+    motion:{duration:2},prop:{kind:propKinds,color:'#ffca54',label:'',scale:1},character:{name:''},
+    scene:{location:locations,lighting:['day','dusk','night']},
     camera:{shot:['auto','wide','left','right'],zoom:1},episode:{title:''}
   };
   function refresh() {
