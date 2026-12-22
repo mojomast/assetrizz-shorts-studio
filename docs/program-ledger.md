@@ -80,24 +80,24 @@ later changes.
 
 | ID | Requirement | Baseline state | Evidence / gap |
 | --- | --- | --- | --- |
-| R01 | Preserve existing functionality; no AI/voice requirement | INTEGRATED | 178 tests pass, voice off by default, optional providers |
-| R02 | Canonical editable stage model for 0..N actors | IN PROGRESS | `lib/stage.mjs` v1 stage exists; legacy two-seat desk path remains; concurrent dialogue limited |
-| R03 | Real AssetRizz rig art/animation compatibility | AUTOMATICALLY VERIFIED (pinned sample) | 6 rigs, 207 files, offline snapshot + export tests; whole-catalog wardrobe not calibrated |
-| R04 | Professional character animation (breathing, gaze, IK, interactions) | IN PROGRESS | idle/walk/clips, 8 choreography recipes (handshake, high-five, hug added), 14 generated gestures mapped distinctly onto rigs; no per-limb masks/live IK constraints |
-| R05 | Persistent creative library (SQLite, versions, dependencies, packs, search) | INTEGRATED | `server/library.mjs`, 99 starter publications (47 motions, 23 props, 13 cameras, 8 characters, 4 scenes, 4 graphics) + additive upgrade migration; 20k-item benchmark: search ~30-40 ms, last-page browse ~53 ms |
-| R06 | Expanded reviewed creative inventory | IN PROGRESS | 99 starter publications; 10 locations, 23 prop kinds, 8 interaction recipes, 13 cue types, 30 recipes, 5 pilots; visual review of new props/sets done for kitchen/banquet/props sheet |
-| R07 | Autonomous missing-asset request → generation → review → publish | IN PROGRESS | requests queue exists; generation/review automation incomplete |
-| R08 | Human editor without JSON for common workflows | IN PROGRESS | Timeline now adds graphic cues + opening sequences and edits title/detail; Schedule shortcut preselects episode and drafts a weekly slot; Studio project switcher/drawers/acting being implemented in worktree `studio/shorts-usability` |
-| R09 | Agent API parity and collaboration safety | INTEGRATED (partial) | checked transactions, locks, preview, snapshots; parity matrix incomplete |
-| R10 | Persistent characters, relationships, knowledge, canon isolation | INTEGRATED (partial) | universe store + witness/knowledge tests; deeper arcs/possessions/history missing |
-| R11 | Autonomous episode/series production | IN PROGRESS | season/factory/autopilot queue exists; asset generation + visual repair loop incomplete |
-| R12 | Multiple stations, guide, schedules, XMLTV | INTEGRATED | 10 seeded stations, weekly schedule, guide tests; browser polish |
-| R13 | Audience participation and mid-episode branching | IN PROGRESS | polls/ballots/canon tests; on-screen poll activation pending |
-| R14 | Reliable continuous playout / local HLS | IN PROGRESS | HLS persisted start intent + supervisor (watchdog timer recovery, 12s stall abort, auto-resume on restart) tested; 5-minute browser soak started on isolated `data/soak-baseline`; 24h soak unverified |
-| R15 | Flagship productions A–E | MISSING at baseline | only Dizzy Clam + Field Notes exist; must add new independent demonstrations |
-| R16 | Cross-production asset reuse demonstration | MISSING as controlled evidence | shared-source designs exist; no fresh-context library retrieval demo |
-| R17 | Performance benchmark and optimization | UNASSESSED on this machine | Linux baseline 71 ms/frame at 32 actors; script is Linux-only |
-| R18 | Independent acceptance A–Z with visual/media evidence | IN PROGRESS | partial evidence in docs; see section 6 |
+| R01 | Preserve existing functionality; no AI/voice requirement | INTEGRATED | 228 tests pass across legacy, TV, library, branching and performance; voice off by default; browser journeys pass with no provider keys |
+| R02 | Canonical editable stage model for 0..N actors | IN PROGRESS | `lib/stage.mjs` v1 stage, 10 locations/23 prop kinds, branching decisions; legacy two-seat desk path remains; simultaneous dialogue tracks limited |
+| R03 | Real AssetRizz rig art/animation compatibility | AUTOMATICALLY VERIFIED (pinned sample) | 6 rigs, 207 files, snapshot digest, real-rig export + browser journeys; whole-catalog wardrobe not calibrated |
+| R04 | Professional character animation (breathing, gaze, IK, interactions) | IN PROGRESS | 8 choreography recipes (incl. handshake/high-five/hug), 14 distinct acting gestures, real-rig clip layers; no per-limb masks, foot IK or gaze targets |
+| R05 | Persistent creative library (SQLite, versions, dependencies, packs, search) | INTEGRATED | 99 starter publications + additive upgrade; 20k benchmark search ~30-40 ms / last page ~53 ms; forge adds review-gated generation |
+| R06 | Expanded reviewed creative inventory | IN PROGRESS | 99 starter publications, 10 locations, 23 prop kinds, 8 interactions, 13 cue types, 30 recipes, 5 pilots; flagship batches add more (see flagships doc) |
+| R07 | Autonomous missing-asset request ? generation ? review ? publish | AUTOMATICALLY VERIFIED (controlled demo) | Asset Forge 14 tests + HTTP test + fresh-process reuse demo; deterministic declarative specs, no arbitrary code or paid service |
+| R08 | Human editor without JSON for common workflows | IN PROGRESS | Studio project switcher/deep links/conflict rebase/drawers/acting/camera/a11y browser-verified; timeline graphics/opening/schedule shortcut verified; timeline trim still pointer-only |
+| R09 | Agent API parity and collaboration safety | INTEGRATED (partial) | checked transactions, locks, preview, snapshots, forge/branching discovery, rebase-retry; full operation parity matrix still open |
+| R10 | Persistent characters, relationships, knowledge, canon isolation | INTEGRATED (partial) | universe store + witness/knowledge tests + branch-winner-only canon receipts; deeper arcs/possessions/history missing |
+| R11 | Autonomous episode/series production | IN PROGRESS | season/factory/autopilot + forge; factory/autopilot cold-start pins fixed; LLM brief?script and visual repair loop remain manual/template-driven |
+| R12 | Multiple stations, guide, schedules, XMLTV | INTEGRATED | seeded stations, branch-overlay schedule + guide tests, programming UI with draft slot shortcut |
+| R13 | Audience participation and mid-episode branching | AUTOMATICALLY VERIFIED (tests + browser) | 16 branching tests incl. real HTTP/restart; poll activation at line offset, tie/zero/default/fallback, bounded branch playout, viewer/control flows |
+| R14 | Reliable continuous playout / local HLS | IN PROGRESS | 300.22 s browser soak passed (6,007 draws, max draw gap 64 ms, 0 errors); HLS persisted intent + supervisor + real-process restart acceptance; 24h unverified |
+| R15 | Flagship productions A?E | IN PROGRESS | flagships worktree implements five programs; export/visual verification status recorded below and in docs/flagships.md |
+| R16 | Cross-production asset reuse demonstration | AUTOMATICALLY VERIFIED (fresh process) | `scripts/demo-reuse.mjs`: 2 missing assets generated/published then reused by a separate agent process via library search with identical IDs/versions/hashes, 0 Phase-B forge calls, 0 new items |
+| R17 | Performance benchmark and optimization | AUTOMATICALLY VERIFIED | Windows 0?32 actor baseline: 5.41?3.58 ms empty, 29.56?25.57 ms at 32; 354-frame parity 0 changes, 570 cache parity checks; rig drawing is residual bottleneck |
+| R18 | Independent acceptance A?Z with visual/media evidence | IN PROGRESS | browser journeys pass (Producer 15 panels, Stage/Library, Studio UX, timeline, HLS restart); see section 6 and flagship evidence |
 
 ## 5. Ownership and workstreams
 
@@ -119,32 +119,32 @@ disjoint files or work in isolated `git worktree` checkouts and report before in
 
 | Gate | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| A | Human-only creation without AI | UNASSESSED | pending browser journey |
-| B | Agent-only creation via structured tools | UNASSESSED | pending HTTP/agent demo |
-| C | Human-agent collaborative editing | UNASSESSED | tests exist; demo pending |
-| D | Protected human changes | UNASSESSED | lock tests exist; independent demo pending |
-| E | Voice-disabled operation | AUTOMATICALLY VERIFIED (baseline) | default off, tests; revisit after changes |
-| F | Arbitrary character counts | AUTOMATICALLY VERIFIED (tests) | 0–32 bench/Linux, stage tests; Windows baseline pending |
-| G | Real AssetRizz compatibility | AUTOMATICALLY VERIFIED (pinned sample) | snapshot + rig-media tests |
-| H | Editable custom animation | IN PROGRESS | motion editor + tests; visual review pending |
-| I | Multi-character interactions | IN PROGRESS | 5 recipes/tests; visual review pending |
-| J | Reusable asset creation/retrieval | IN PROGRESS | library tests; autonomous demo pending |
-| K | Cross-production reuse | MISSING evidence | to be proven with asset IDs/versions |
-| L | Missing asset generation/repair | MISSING | asset factory to build |
-| M | Character development across episodes | IN PROGRESS | universe tests; flagship demonstration pending |
-| N | Professional camera coverage | IN PROGRESS | 4 strategies; visual review pending |
-| O | Broadcast graphic customization | IN PROGRESS | cues/branding exist; inventory expansion pending |
-| P | Complete media export | AUTOMATICALLY VERIFIED (baseline) | FFmpeg tests; flagship exports pending |
-| Q | Multiple stations | INTEGRATED | 10 seeded stations, tests |
-| R | Television guide | IN PROGRESS | guide tests; fresh browser pass pending |
-| S | Audience participation | IN PROGRESS | tests; flagship live poll pending |
-| T | Mid-episode branching | MISSING automation | pending design/implementation |
-| U | Canonical consequence isolation | AUTOMATICALLY VERIFIED (tests) | universe tests; revisit with branching |
-| V | Restart recovery | IN PROGRESS | network/creative/factory tests; playout restart pending |
-| W | Provider failure recovery | IN PROGRESS | mock/failure tests; adversarial run pending |
-| X | Extended continuous playback | BLOCKED on runtime | run progressively longer soak; 24h not yet |
-| Y | Existing project migration | IN PROGRESS | copy-on-migrate/pin tests; audit fixes to verify |
-| Z | Full integrated regression suite | AUTOMATICALLY VERIFIED (baseline) | 178 pass + 9 export; rerun at final commit |
+| A | Human-only creation without AI | AUTOMATICALLY VERIFIED (browser) | `accept-studio` creates/edits/reopens 3-actor short with acting/camera; `accept-ui` Producer/Viewer; no provider keys |
+| B | Agent-only creation via structured tools | IN PROGRESS | `creative-api`, forge HTTP, branching HTTP tests pass; flagship agent production script pending |
+| C | Human-agent collaborative editing | AUTOMATICALLY VERIFIED | Studio conflict-rebase browser check (external edit + UI edit both kept); rooms/API tests |
+| D | Protected human changes | AUTOMATICALLY VERIFIED (tests) | creative-api lock/unlock, snapshot restart checks; sparse acting lock fix tested |
+| E | Voice-disabled operation | AUTOMATICALLY VERIFIED | default off, mock/provider tests, every browser acceptance run has no keys and voice disabled |
+| F | Arbitrary character counts | AUTOMATICALLY VERIFIED | Windows 0?32 benchmark, 0/1/2/many stage + bridge tests |
+| G | Real AssetRizz compatibility | AUTOMATICALLY VERIFIED (pinned sample) | 207-file snapshot digest, real-rig export tests, Stage/Library browser journey |
+| H | Editable custom animation | IN PROGRESS | motion editor tests, sampled clip tests, generated gesture poses distinct; full human visual timing review pending |
+| I | Multi-character interactions | IN PROGRESS | 8 recipes, contact math tests, hug/handshake distances; flagship choreography visual review pending |
+| J | Reusable asset creation/retrieval | AUTOMATICALLY VERIFIED | library 14+ tests, forge 14 tests, HTTP tests, reuse demo; `docs/reuse-demo.md` |
+| K | Cross-production reuse | AUTOMATICALLY VERIFIED | fresh-process demo: identical IDs/versions/hashes, 0 new items/forge calls in Phase B |
+| L | Missing asset generation/repair | AUTOMATICALLY VERIFIED (controlled) | Asset Forge lifecycle: request?validate?review?publish?fulfill; invalid specs zero writes; bounded retries/cancel/recovery |
+| M | Character development across episodes | IN PROGRESS | universe + branch canon tests; flagship continuity demonstration pending |
+| N | Professional camera coverage | IN PROGRESS | 4 coverage strategies tested; storyboard pin editor; flagship coverage/visual review pending |
+| O | Broadcast graphic customization | IN PROGRESS | 13 cue types, 4 graphics packages, openingSequence/defaultCue, timeline title/detail editing; flagship graphics pending |
+| P | Complete media export | AUTOMATICALLY VERIFIED (baseline + real rigs) | FFmpeg export tests + real-rig media; flagship MP4 exports pending |
+| Q | Multiple stations | INTEGRATED | seeded stations, station creation via Producer, schedule/branch overlays |
+| R | Television guide | AUTOMATICALLY VERIFIED (tests + browser) | accept-ui guide window/details; schedule/XMLTV branch tests; flagship guide listing pending |
+| S | Audience participation | AUTOMATICALLY VERIFIED (branching) | 16 branching tests + browser vote/close/air; flagship live poll pending |
+| T | Mid-episode branching | AUTOMATICALLY VERIFIED | episode `decisions` schema, timed activation, bounded window, parent resume, viewer/control UI, HTTP/restart tests |
+| U | Canonical consequence isolation | AUTOMATICALLY VERIFIED | universe tests + branching integration: only effective winner publishes canon; losers never air/publish |
+| V | Restart recovery | AUTOMATICALLY VERIFIED | network/creative/factory/branching restart tests; `accept-hls.mjs` real-process HLS auto-resume |
+| W | Provider failure recovery | IN PROGRESS | HLS watchdog/retry tests, factory retry, provider mock failure tests; no adversarial long provider outage run |
+| X | Extended continuous playback | IN PROGRESS | 300.22 s Chromium soak passed with draw/sampling checks; 24h soak not yet run |
+| Y | Existing project migration | AUTOMATICALLY VERIFIED (tests) | copy-on-migrate, pin validation, additive starter upgrade, legacy bridge tests |
+| Z | Full integrated regression suite | AUTOMATICALLY VERIFIED (current) | `TV_VERIFY_EXPORT=1 npm test`: 228 pass / 0 fail / 0 skip at `996cfdc`; rerun final commit |
 
 ## 7. Measurements, evidence and artifacts
 
