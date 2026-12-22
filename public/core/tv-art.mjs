@@ -1,3 +1,597 @@
+// ---------------------------------------------------------------------------
+// Art-direction runtime (profiles, WCAG contrast, safe areas, cue themes, audit).
+// Lives beside the picture layer so editor and viewer module allowlists need no
+// new files; lib/art-direction.mjs re-exports this module for Node consumers.
+// Coherent art-direction profiles, WCAG contrast utilities and broadcast graphics
+// audits. Pure and browser-safe: tv-frame/tv-cues import this module directly.
+// Nothing here runs unless a look is selected; legacy output is untouched.
+
+const hex2 = value => value.toString(16).padStart(2, '0');
+
+export function parseColor(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  let match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+  if (match) {
+    const digits = match[1].length === 3 ? match[1].replace(/./g, '$&$&') : match[1];
+    return { r: parseInt(digits.slice(0, 2), 16), g: parseInt(digits.slice(2, 4), 16), b: parseInt(digits.slice(4, 6), 16), a: 1 };
+  }
+  match = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i.exec(text);
+  if (match) {
+    const channel = v => Math.max(0, Math.min(255, Math.round(Number(v))));
+    return { r: channel(match[1]), g: channel(match[2]), b: channel(match[3]), a: match[4] === undefined ? 1 : Math.max(0, Math.min(1, Number(match[4]))) };
+  }
+  return null;
+}
+
+export function toHex(color) {
+  const c = typeof color === 'string' ? parseColor(color) : color;
+  if (!c) throw new Error(`Invalid colour: ${color}`);
+  return '#' + hex2(c.r) + hex2(c.g) + hex2(c.b);
+}
+
+export function mixHex(a, b, amount) {
+  const ca = parseColor(a), cb = parseColor(b);
+  if (!ca || !cb) throw new Error('Invalid colour');
+  const t = Math.max(0, Math.min(1, amount));
+  const mix = (x, y) => Math.round(x + (y - x) * t);
+  return '#' + hex2(mix(ca.r, cb.r)) + hex2(mix(ca.g, cb.g)) + hex2(mix(ca.b, cb.b));
+}
+
+// WCAG 2.2 relative luminance / contrast ratio (SC 1.4.3, 1.4.11).
+export function relativeLuminance(color) {
+  const c = parseColor(color);
+  if (!c) throw new Error(`Invalid colour: ${color}`);
+  const channel = v => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+}
+
+export function contrastRatio(a, b) {
+  const la = relativeLuminance(a), lb = relativeLuminance(b);
+  const hi = Math.max(la, lb), lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// Return a colour close to `preferred` that reaches `min` against `background`.
+// Mixing walks toward black or white, whichever direction yields the target with
+// less movement; if neither can reach it, the higher-contrast pole wins.
+export function ensureContrast(foreground, background, min = 4.5) {
+  const fg = parseColor(foreground), bg = parseColor(background);
+  if (!fg || !bg) throw new Error('Invalid colour');
+  if (contrastRatio(toHex(fg), toHex(bg)) >= min) return toHex(fg);
+  const base = toHex(fg), bgHex = toHex(bg);
+  let best = null;
+  for (const pole of ['#000000', '#ffffff']) {
+    let lo = 0, hi = 1, found = null;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      const candidate = mixHex(base, pole, mid);
+      if (contrastRatio(candidate, bgHex) >= min) { found = candidate; hi = mid; }
+      else lo = mid;
+    }
+    if (found) {
+      const ratio = contrastRatio(found, bgHex);
+      if (!best || ratio < best.ratio) best = { color: found, ratio };
+    }
+  }
+  if (best) return best.color;
+  return contrastRatio('#ffffff', bgHex) >= contrastRatio('#000000', bgHex) ? '#ffffff' : '#000000';
+}
+
+// Choose readable text ink for a background. Preferred ink is kept when it
+// passes; otherwise the better of black/white wins (same crossover rule used by
+// broadcast lower thirds, made explicit and testable).
+export function pickTextColor(background, preferred, min = 4.5) {
+  const bg = parseColor(background);
+  if (!bg) throw new Error(`Invalid colour: ${background}`);
+  const bgHex = toHex(bg);
+  if (preferred) {
+    try {
+      const pref = toHex(preferred);
+      if (contrastRatio(pref, bgHex) >= min) return pref;
+    } catch { /* fall through to poles */ }
+  }
+  const white = contrastRatio('#ffffff', bgHex), black = contrastRatio('#000000', bgHex);
+  return white >= black ? '#ffffff' : '#000000';
+}
+
+export function blendOver(top, bottom, alpha) {
+  const t = parseColor(top), b = parseColor(bottom);
+  if (!t || !b) throw new Error('Invalid colour');
+  const a = Math.max(0, Math.min(1, alpha));
+  const mix = (x, y) => Math.round(x * a + y * (1 - a));
+  return '#' + hex2(mix(t.r, b.r)) + hex2(mix(t.g, b.g)) + hex2(mix(t.b, b.b));
+}
+
+// ---------------------------------------------------------------------------
+// Broadcast safe areas at 1280×720 logical pixels.
+// EBU R 95: action safe 3.5% per edge, graphics safe 5% per edge.
+export const SAFE_AREAS = Object.freeze({
+  width: 1280, height: 720,
+  action: Object.freeze({ x: 45, y: 25, width: 1190, height: 670 }),
+  graphics: Object.freeze({ x: 64, y: 36, width: 1152, height: 648 }),
+  masthead: Object.freeze({ x: 0, y: 0, width: 1280, height: 122 }),
+  faceZone: Object.freeze({ x: 64, y: 128, width: 1152, height: 300 }),
+  caption: Object.freeze({ x: 64, y: 546, width: 1152, height: 138 }),
+  cueStrip: Object.freeze({ x: 64, y: 438, width: 1152, height: 102 }),
+  scoreLane: Object.freeze({ x: 688, y: 36, width: 252, height: 80 }),
+});
+
+// Envelope each cue template is allowed to paint inside (matches tv-cues.mjs).
+export const CUE_LANES = Object.freeze({
+  scoreboard: Object.freeze({ layer: 'scoreboard', x: 688, y: 36, width: 252, height: 80 }),
+  bumper: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  explainer: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  ticker: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  credits: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  standby: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  clock: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  chart: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  'coming-up': Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  location: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  weather: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  countdown: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  'lower-third': Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+});
+
+// Text boxes per template: width available to each copy field and the nominal
+// bold font size. Shared by the audit so fitting can be verified without pixels.
+export const CUE_TEXT_BOXES = Object.freeze({
+  scoreboard: [{ field: 'title', width: 141, size: 21, family: 'label', max: 12 }, { field: 'detail', width: 141, size: 21, family: 'label', max: 12 }],
+  bumper: [{ field: 'title', width: 633, size: 34, family: 'heading' }, { field: 'detail', width: 633, size: 23, family: 'label' }],
+  explainer: [{ field: 'title', width: 990, size: 31, family: 'heading' }, { field: 'detail', width: 990, size: 24, family: 'label' }],
+  ticker: [{ field: 'title', width: 218, size: 24, family: 'label' }],
+  credits: [{ field: 'title', width: 381, size: 24, family: 'label' }, { field: 'detail', width: 668, size: 34, family: 'heading' }],
+  standby: [{ field: 'title', width: 702, size: 30, family: 'heading' }, { field: 'detail', width: 702, size: 22, family: 'label' }],
+  clock: [{ field: 'title', width: 476, size: 30, family: 'heading' }, { field: 'detail', width: 476, size: 22, family: 'label' }],
+  chart: [{ field: 'title', width: 440, size: 30, family: 'heading' }, { field: 'detail', width: 440, size: 22, family: 'label' }],
+  'coming-up': [{ field: 'title', width: 544, size: 33, family: 'heading' }, { field: 'detail', width: 544, size: 23, family: 'label' }],
+  location: [{ field: 'title', width: 534, size: 32, family: 'heading' }, { field: 'detail', width: 534, size: 22, family: 'label' }],
+  weather: [{ field: 'title', width: 532, size: 32, family: 'heading' }, { field: 'detail', width: 532, size: 23, family: 'label' }],
+  countdown: [{ field: 'title', width: 550, size: 32, family: 'heading' }, { field: 'detail', width: 550, size: 22, family: 'label' }],
+  'lower-third': [{ field: 'title', width: 802, size: 34, family: 'heading' }, { field: 'detail', width: 802, size: 23, family: 'label' }],
+});
+
+function rectInside(inner, outer) {
+  return inner.x >= outer.x - 1e-6 && inner.y >= outer.y - 1e-6 &&
+    inner.x + inner.width <= outer.x + outer.width + 1e-6 && inner.y + inner.height <= outer.y + outer.height + 1e-6;
+}
+function rectsIntersect(a, b) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+function rectArea(r) { return r.width * r.height; }
+
+// ---------------------------------------------------------------------------
+// Art-direction profiles. Each look supplies a palette treatment, grading
+// filter, tint, vignette, atmosphere/lighting overlay, typography, broadcast
+// graphics tokens and character-grounding preferences.
+export const ART_DIRECTIONS = Object.freeze([
+  {
+    id: 'illustrated-sitcom', name: 'Illustrated Sitcom',
+    tagline: 'Warm storybook half-hour comedy',
+    description: 'Clean saturated colour, a soft warm key light, cream serif titles and rounded ribbon plaques.',
+    worksFor: ['comedy', 'sitcom'],
+    grade: { contrast: 1.06, saturate: 1.16, brightness: 1.03, sepia: 0.03, hueRotate: 0, tint: '#ffb066', tintMode: 'soft-light', tintStrength: 0.10 },
+    vignette: { strength: 0.26, color: '#1d1026', inner: 0.58, outer: 1.08 },
+    lighting: { kind: 'studio-key', color: '#ffe2b0', color2: '#ffb37a', strength: 0.22 },
+    atmosphere: { kind: 'dust', color: '#ffe9c4', density: 26, opacity: 0.28, speed: 8 },
+    typography: { heading: 'Georgia, "Times New Roman", serif', label: '"Trebuchet MS", Verdana, sans-serif', mono: '"Courier New", monospace', upper: false, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#1c2748', panelAlt: '#31427a', paper: '#fff4dc', block: '#ffd166', text: '#fff8ea', textAlt: '#ffd98a', stroke: '#ffd166', radius: 14, plate: 'ribbon', borderWidth: 2, accentMode: 'station', scanlines: false, shadow: 'rgba(8,10,28,.45)' },
+    grounding: { opacity: 0.34, width: 1.35, height: 1.45, color: '#1a0f28', glow: 0.16, glowColor: '#ffcf8a' },
+  },
+  {
+    id: 'stylized-sitcom', name: 'Stylized Sitcom',
+    tagline: 'Bold prime-time studio comedy',
+    description: 'Punchy magenta and teal, crisp cel key, chunky slab plaques and uppercase labels.',
+    worksFor: ['comedy', 'sitcom', 'talk'],
+    grade: { contrast: 1.11, saturate: 1.26, brightness: 1.02, sepia: 0, hueRotate: -2, tint: '#ff4fa3', tintMode: 'soft-light', tintStrength: 0.08 },
+    vignette: { strength: 0.32, color: '#140a2e', inner: 0.6, outer: 1.06 },
+    lighting: { kind: 'neon', color: '#ff4fa3', color2: '#27e0d0', strength: 0.18 },
+    atmosphere: { kind: 'sparkle', color: '#fff1b8', density: 20, opacity: 0.3, speed: 14 },
+    typography: { heading: '"Arial Black", "Arial Bold", Arial, sans-serif', label: 'Arial, sans-serif', mono: '"Courier New", monospace', upper: true, headingWeight: '900', labelWeight: 'bold' },
+    graphics: { panel: '#1a0f33', panelAlt: '#3a1d5e', paper: '#fff0f7', block: '#ffd23f', text: '#ffffff', textAlt: '#7ff3e6', stroke: '#ff5aa8', radius: 16, plate: 'slab', borderWidth: 3, accentMode: 'station', scanlines: false, shadow: 'rgba(20,8,40,.5)' },
+    grounding: { opacity: 0.36, width: 1.4, height: 1.5, color: '#160a30', glow: 0.2, glowColor: '#ff8ac4' },
+  },
+  {
+    id: 'retro-1990s-tv', name: 'Retro 1990s TV',
+    tagline: 'NTSC broadcast nostalgia',
+    description: 'Soft scanlines, warm CRT bloom, beveled navy plaques and monospace readouts.',
+    worksFor: ['comedy', 'talk', 'game'],
+    grade: { contrast: 1.05, saturate: 1.12, brightness: 1.02, sepia: 0.12, hueRotate: -6, tint: '#ffb35c', tintMode: 'soft-light', tintStrength: 0.10 },
+    vignette: { strength: 0.46, color: '#070a1c', inner: 0.5, outer: 1.02 },
+    lighting: { kind: 'crt-bloom', color: '#dfe8ff', color2: '#ffd9a0', strength: 0.2 },
+    atmosphere: { kind: 'scanlines', color: '#050918', density: 4, opacity: 0.1, speed: 0 },
+    typography: { heading: 'Verdana, Geneva, sans-serif', label: 'Verdana, Geneva, sans-serif', mono: '"Courier New", monospace', upper: true, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#141a3c', panelAlt: '#2a3570', paper: '#eef2ff', block: '#ffd76a', text: '#f6f8ff', textAlt: '#7fe9ff', stroke: '#6a7cff', radius: 5, plate: 'bevel', borderWidth: 2, accentMode: 'station', scanlines: true, shadow: 'rgba(4,6,20,.55)' },
+    grounding: { opacity: 0.32, width: 1.25, height: 1.4, color: '#080b1e', glow: 0.14, glowColor: '#8fb4ff' },
+  },
+  {
+    id: 'detailed-illustrated', name: 'Detailed Illustrated',
+    tagline: 'Painted modern animated feature',
+    description: 'Deep contrast, teal-orange grade, soft window light, gentle haze and elegant serif captions.',
+    worksFor: ['drama', 'comedy', 'mystery'],
+    grade: { contrast: 1.1, saturate: 1.08, brightness: 0.99, sepia: 0.03, hueRotate: 0, tint: '#1f7a8c', tintMode: 'soft-light', tintStrength: 0.14 },
+    vignette: { strength: 0.36, color: '#081826', inner: 0.55, outer: 1.05 },
+    lighting: { kind: 'window-shafts', color: '#ffd9a0', color2: '#ffeccd', strength: 0.22 },
+    atmosphere: { kind: 'haze', color: '#ffe8cf', density: 5, opacity: 0.12, speed: 5 },
+    typography: { heading: 'Georgia, "Times New Roman", serif', label: '"Trebuchet MS", Verdana, sans-serif', mono: '"Courier New", monospace', upper: false, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#12263a', panelAlt: '#1f4058', paper: '#fdf3dd', block: '#ffcf7a', text: '#fdf6e3', textAlt: '#9fe6da', stroke: '#ffcf7a', radius: 10, plate: 'band', borderWidth: 1.5, accentMode: 'station', scanlines: false, shadow: 'rgba(4,14,24,.5)' },
+    grounding: { opacity: 0.34, width: 1.3, height: 1.35, color: '#081a26', glow: 0.16, glowColor: '#ffd9a4' },
+  },
+  {
+    id: 'cartoon', name: 'Cartoon',
+    tagline: 'Bright Saturday-morning energy',
+    description: 'High saturation, punchy cel-light wedge, thick ink outlines and white outlined plaques.',
+    worksFor: ['comedy', 'game', 'educational'],
+    grade: { contrast: 1.08, saturate: 1.34, brightness: 1.06, sepia: 0, hueRotate: 0, tint: '#fff3a8', tintMode: 'soft-light', tintStrength: 0.08 },
+    vignette: { strength: 0.16, color: '#1d2a6b', inner: 0.68, outer: 1.1 },
+    lighting: { kind: 'cel-light', color: '#fff6c2', color2: '#9be7ff', strength: 0.2 },
+    atmosphere: { kind: 'sparkle', color: '#ffffff', density: 14, opacity: 0.32, speed: 10 },
+    typography: { heading: '"Arial Black", "Arial Bold", Arial, sans-serif', label: '"Arial Bold", Arial, sans-serif', mono: '"Courier New", monospace', upper: true, headingWeight: '900', labelWeight: 'bold' },
+    graphics: { panel: '#fffdf4', panelAlt: '#ffe45c', paper: '#ffffff', block: '#ff6b6b', text: '#17172e', textAlt: '#2b2b55', stroke: '#17172e', radius: 14, plate: 'outline', borderWidth: 4, accentMode: 'station', scanlines: false, shadow: 'rgba(20,20,50,.35)' },
+    grounding: { opacity: 0.3, width: 1.3, height: 1.3, color: '#1b1b3a', glow: 0.1, glowColor: '#fff1a8' },
+  },
+  {
+    id: 'minimal-vector', name: 'Minimal Vector',
+    tagline: 'Flat Swiss modernism',
+    description: 'Restrained flat colour, hairline rules, zero grain and crisp white cards with grotesk captions.',
+    worksFor: ['educational', 'product-demo', 'news'],
+    grade: { contrast: 1.02, saturate: 0.94, brightness: 1.02, sepia: 0, hueRotate: 0, tint: '#f2f0ea', tintMode: 'soft-light', tintStrength: 0.06 },
+    vignette: { strength: 0.1, color: '#101114', inner: 0.72, outer: 1.12 },
+    lighting: { kind: 'studio-key', color: '#ffffff', color2: '#e8ecf2', strength: 0.08 },
+    atmosphere: { kind: 'none', color: '#ffffff', density: 0, opacity: 0, speed: 0 },
+    typography: { heading: '"Helvetica Neue", Helvetica, Arial, sans-serif', label: '"Helvetica Neue", Helvetica, Arial, sans-serif', mono: '"Courier New", monospace', upper: false, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#ffffff', panelAlt: '#111318', paper: '#ffffff', block: '#111318', text: '#111318', textAlt: '#1c1f26', stroke: '#111318', radius: 0, plate: 'flat', borderWidth: 0, accentMode: 'station', scanlines: false, shadow: 'rgba(0,0,0,.25)' },
+    grounding: { opacity: 0.22, width: 1.2, height: 1.1, color: '#101318', glow: 0.08, glowColor: '#ffffff' },
+  },
+  {
+    id: 'graphic-novel', name: 'Graphic Novel',
+    tagline: 'Ink-heavy comic panel',
+    description: 'Crushed contrast, desaturated inks with a hot yellow spot colour, halftone dots and heavy framed captions.',
+    worksFor: ['action', 'mystery', 'drama'],
+    grade: { contrast: 1.26, saturate: 0.84, brightness: 0.98, sepia: 0.04, hueRotate: 0, tint: '#ffcf33', tintMode: 'soft-light', tintStrength: 0.06 },
+    vignette: { strength: 0.5, color: '#050507', inner: 0.5, outer: 1.02 },
+    lighting: { kind: 'cel-light', color: '#f2f4ff', color2: '#ffd23f', strength: 0.2 },
+    atmosphere: { kind: 'halftone', color: '#0a0a0c', density: 22, opacity: 0.16, speed: 0 },
+    typography: { heading: 'Impact, "Arial Black", Arial, sans-serif', label: '"Arial Black", Arial, sans-serif', mono: '"Courier New", monospace', upper: true, headingWeight: '900', labelWeight: '900' },
+    graphics: { panel: '#0d0d10', panelAlt: '#26262c', paper: '#fff7df', block: '#f5e642', text: '#fbf7e8', textAlt: '#f5e642', stroke: '#f5e642', radius: 0, plate: 'frame', borderWidth: 3, accentMode: 'station', scanlines: false, shadow: 'rgba(0,0,0,.6)' },
+    grounding: { opacity: 0.42, width: 1.45, height: 1.35, color: '#050507', glow: 0.08, glowColor: '#ffe45c' },
+  },
+  {
+    id: 'educational', name: 'Educational',
+    tagline: 'Friendly classroom explainer',
+    description: 'Bright even light, sky-blue grade, rounded cards, generous labels and clear progress accents.',
+    worksFor: ['educational', 'product-demo', 'documentary'],
+    grade: { contrast: 1.02, saturate: 1.08, brightness: 1.04, sepia: 0, hueRotate: 0, tint: '#bfe4ff', tintMode: 'soft-light', tintStrength: 0.08 },
+    vignette: { strength: 0.14, color: '#0d2a4a', inner: 0.7, outer: 1.1 },
+    lighting: { kind: 'studio-key', color: '#e8f5ff', color2: '#fff6d8', strength: 0.16 },
+    atmosphere: { kind: 'dust', color: '#ffffff', density: 14, opacity: 0.16, speed: 6 },
+    typography: { heading: 'Verdana, Geneva, sans-serif', label: 'Verdana, Geneva, sans-serif', mono: '"Courier New", monospace', upper: false, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#14385c', panelAlt: '#1f5687', paper: '#f4fbff', block: '#ffd166', text: '#f7fbff', textAlt: '#a9e8ff', stroke: '#ffd166', radius: 14, plate: 'card', borderWidth: 2, accentMode: 'station', scanlines: false, shadow: 'rgba(6,24,44,.4)' },
+    grounding: { opacity: 0.26, width: 1.3, height: 1.25, color: '#0c2238', glow: 0.12, glowColor: '#cfeaff' },
+  },
+  {
+    id: 'noir', name: 'Noir',
+    tagline: 'Monochrome shadows and blinds',
+    description: 'Near-desaturated silver gel, deep blacks, venetian-blind shadows, film grain and small-caps serif film strips.',
+    worksFor: ['mystery', 'drama', 'news'],
+    grade: { contrast: 1.32, saturate: 0.12, brightness: 0.96, sepia: 0.06, hueRotate: 0, tint: '#8fa3bf', tintMode: 'soft-light', tintStrength: 0.12 },
+    vignette: { strength: 0.68, color: '#030406', inner: 0.46, outer: 1.0 },
+    lighting: { kind: 'blinds', color: '#0a0f1a', color2: '#dfe6f2', strength: 0.34 },
+    atmosphere: { kind: 'grain', color: '#ffffff', density: 90, opacity: 0.09, speed: 12 },
+    typography: { heading: 'Georgia, "Times New Roman", serif', label: 'Georgia, "Times New Roman", serif', mono: '"Courier New", monospace', upper: true, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#0b0c0f', panelAlt: '#1b1d22', paper: '#e9e5d8', block: '#e8d9b0', text: '#f2efe6', textAlt: '#d9d4c4', stroke: '#e8d9b0', radius: 0, plate: 'film', borderWidth: 1.5, accentMode: 'silver', scanlines: false, shadow: 'rgba(0,0,0,.65)' },
+    grounding: { opacity: 0.44, width: 1.35, height: 1.3, color: '#020304', glow: 0.12, glowColor: '#cfd8e8' },
+  },
+  {
+    id: 'cinematic-drama', name: 'Cinematic Drama',
+    tagline: 'Anamorphic prestige drama',
+    description: 'Teal shadows and amber window light, low-key contrast, soft shadow detail and wide-spaced serif titles.',
+    worksFor: ['drama', 'mystery', 'documentary'],
+    grade: { contrast: 1.14, saturate: 0.98, brightness: 0.97, sepia: 0.04, hueRotate: 0, tint: '#0f4c5c', tintMode: 'soft-light', tintStrength: 0.18 },
+    vignette: { strength: 0.6, color: '#040d12', inner: 0.48, outer: 1.02 },
+    lighting: { kind: 'window-shafts', color: '#ffbe78', color2: '#ffe0b8', strength: 0.26 },
+    atmosphere: { kind: 'grain', color: '#f4e6cf', density: 36, opacity: 0.05, speed: 9 },
+    typography: { heading: 'Georgia, "Times New Roman", serif', label: '"Trebuchet MS", Verdana, sans-serif', mono: '"Courier New", monospace', upper: false, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#0d1b22', panelAlt: '#17343c', paper: '#f2eadb', block: '#ffc27a', text: '#f4efe4', textAlt: '#9ad8d2', stroke: '#ffc27a', radius: 2, plate: 'band', borderWidth: 1, accentMode: 'station', scanlines: false, shadow: 'rgba(2,10,14,.55)' },
+    grounding: { opacity: 0.38, width: 1.35, height: 1.35, color: '#030d12', glow: 0.16, glowColor: '#ffc888' },
+  },
+  {
+    id: 'science-fiction', name: 'Science Fiction',
+    tagline: 'Neon HUD interface',
+    description: 'Cyan and violet grade, scanlines, drifting particles, monospace captions and bracketed HUD panels.',
+    worksFor: ['action', 'mystery', 'news'],
+    grade: { contrast: 1.1, saturate: 1.2, brightness: 1.0, sepia: 0, hueRotate: 0, tint: '#22d3ee', tintMode: 'soft-light', tintStrength: 0.13 },
+    vignette: { strength: 0.42, color: '#030716', inner: 0.54, outer: 1.05 },
+    lighting: { kind: 'neon', color: '#38e8ff', color2: '#8b5cf6', strength: 0.2 },
+    atmosphere: { kind: 'stars', color: '#bdf6ff', density: 40, opacity: 0.34, speed: 18 },
+    typography: { heading: '"Trebuchet MS", Verdana, sans-serif', label: '"Courier New", "Consolas", monospace', mono: '"Courier New", monospace', upper: true, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#071226', panelAlt: '#0e2646', paper: '#dff7ff', block: '#4ff3ff', text: '#e8fbff', textAlt: '#c9a9ff', stroke: '#4ff3ff', radius: 2, plate: 'hud', borderWidth: 1.5, accentMode: 'station', scanlines: true, shadow: 'rgba(2,8,20,.55)' },
+    grounding: { opacity: 0.34, width: 1.35, height: 1.3, color: '#020b1a', glow: 0.22, glowColor: '#4ff3ff' },
+  },
+  {
+    id: 'documentary', name: 'Documentary',
+    tagline: 'Observational field report',
+    description: 'Muted natural colour, available window light, fine grain, serif titles and understated paper caption cards.',
+    worksFor: ['documentary', 'news', 'interview'],
+    grade: { contrast: 1.01, saturate: 0.86, brightness: 1.0, sepia: 0.07, hueRotate: 0, tint: '#c9a66b', tintMode: 'soft-light', tintStrength: 0.09 },
+    vignette: { strength: 0.3, color: '#11100d', inner: 0.6, outer: 1.08 },
+    lighting: { kind: 'window-shafts', color: '#d5e4ff', color2: '#f4ead8', strength: 0.13 },
+    atmosphere: { kind: 'grain', color: '#fff8e8', density: 40, opacity: 0.045, speed: 8 },
+    typography: { heading: 'Georgia, "Times New Roman", serif', label: 'Arial, sans-serif', mono: '"Courier New", monospace', upper: false, headingWeight: 'bold', labelWeight: 'bold' },
+    graphics: { panel: '#f3ecd9', panelAlt: '#1e2c3a', paper: '#f7f1e1', block: '#8a2d2d', text: '#1e1b16', textAlt: '#2d4a5a', stroke: '#1e1b16', radius: 2, plate: 'paper', borderWidth: 1, accentMode: 'station', scanlines: false, shadow: 'rgba(10,8,6,.4)' },
+    grounding: { opacity: 0.26, width: 1.25, height: 1.2, color: '#1a1611', glow: 0.1, glowColor: '#f0e2c8' },
+  },
+]);
+
+export const artDirectionIds = Object.freeze(ART_DIRECTIONS.map(look => look.id));
+const byId = new Map(ART_DIRECTIONS.map(look => [look.id, look]));
+
+export function getArtDirection(id) {
+  if (id === undefined || id === null || id === '' || id === 'default' || id === 'none') return null;
+  return typeof id === 'string' ? byId.get(id) ?? null : null;
+}
+
+// Resolve the active look. Precedence: explicit option, episode, station.
+// Unknown ids are ignored (legacy output) rather than throwing inside draw loops.
+export function resolveArtDirection(...candidates) {
+  for (const candidate of candidates) {
+    if (candidate === undefined || candidate === null) continue;
+    const id = typeof candidate === 'string' ? candidate : candidate.artDirection;
+    if (id === undefined || id === null || id === '' || id === 'default' || id === 'none') continue;
+    const look = getArtDirection(id);
+    if (look) return look;
+  }
+  return null;
+}
+
+export function normalizeArtDirection(value) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !(value === 'default' || byId.has(value))) {
+    throw new Error(`Unknown art direction: expected default or ${artDirectionIds.join(', ')}`);
+  }
+  return value;
+}
+
+// Resolve broadcast graphics tokens for a look + station accent. Every text
+// colour is contrast-checked against the surface it is drawn on (4.5:1).
+export function cueTheme(lookOrId, station = {}) {
+  const look = typeof lookOrId === 'string' ? getArtDirection(lookOrId) : lookOrId;
+  const g = look?.graphics;
+  const stationAccent = /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(station?.accent ?? '') ? toHex(station.accent) : '#56efdb';
+  if (!g) {
+    // Legacy defaults, documented for audits; tv-cues keeps its original code
+    // path so pixel output stays identical when no look is selected.
+    return {
+      legacy: true, look: null,
+      panel: '#091427', panelAlt: '#253b64', paper: '#fff6df', block: stationAccent,
+      onAlt: pickTextColor('#253b64', '#ffcc61'), onPaper: '#091427', highlightText: '#ffcc61',
+      text: '#ffffff', textAlt: '#80ffe1', highlight: '#ffcc61', onBlock: pickTextColor(stationAccent, '#091427'),
+      accent: stationAccent, onAccent: pickTextColor(stationAccent, '#091427'),
+      stroke: '#091427', track: '#406373', radius: 0, plate: 'flat', borderWidth: 0,
+      fonts: { label: 'Arial, sans-serif', heading: 'Arial, sans-serif', mono: 'monospace' },
+      upper: false, scanlines: false, shadow: 'rgba(0,0,0,.4)', weightLabel: 'bold', weightHeading: 'bold',
+    };
+  }
+  let accent = stationAccent;
+  if (g.accentMode === 'profile' && g.block) accent = toHex(g.block);
+  if (g.accentMode === 'tinted') accent = mixHex(stationAccent, g.stroke ?? g.block ?? '#ffffff', 0.35);
+  if (g.accentMode === 'silver') accent = mixHex(mixHex(stationAccent, '#c9c9c9', 0.78), '#0b0c0f', 0.08);
+  const panel = toHex(g.panel), panelAlt = toHex(g.panelAlt ?? g.panel);
+  const paper = toHex(g.paper ?? g.panelAlt ?? g.panel);
+  const block = toHex(accent);
+  const prefer = (color, bg, min = 4.5) => {
+    try { return ensureContrast(toHex(color), bg, min); } catch { return pickTextColor(bg, null, min); }
+  };
+  return {
+    legacy: false, look: look.id,
+    panel, panelAlt, paper, block,
+    text: prefer(g.text, panel), textAlt: prefer(g.textAlt, panel),
+    onAlt: prefer(g.text ?? '#ffffff', panelAlt),
+    onBlock: pickTextColor(block, g.text ?? g.ink ?? '#ffffff'),
+    onPaper: pickTextColor(paper, g.text ?? g.ink ?? '#111111'),
+    onPanelText: prefer(g.text, panel), highlightText: prefer(g.textAlt, panel),
+    accent, onAccent: pickTextColor(accent, g.text ?? g.ink ?? '#ffffff'),
+    stroke: toHex(g.stroke ?? g.panelAlt ?? '#ffffff'), track: panelAlt,
+    radius: g.radius ?? 0, plate: g.plate ?? 'flat', borderWidth: g.borderWidth ?? 0,
+    scanlines: !!g.scanlines, shadow: g.shadow ?? 'rgba(0,0,0,.4)',
+    fonts: { label: look.typography.label, heading: look.typography.heading, mono: look.typography.mono },
+    upper: !!look.typography.upper, weightLabel: look.typography.labelWeight ?? 'bold',
+    weightHeading: look.typography.headingWeight ?? 'bold',
+  };
+}
+
+// Masthead / lower-third tokens (graphics styling in tv-frame).
+export function frameTheme(look, station = {}) {
+  const cue = cueTheme(look, station);
+  if (!look) {
+    return { ...cue, heading: 'Arial, sans-serif', label: 'Arial, sans-serif', titleUpper: false, chipInk: cue.onAccent, slugBg: '#080f20' };
+  }
+  return {
+    ...cue,
+    heading: look.typography.heading, label: look.typography.label,
+    titleUpper: !!look.typography.upper,
+    chipInk: pickTextColor(cue.accent, look.graphics.panel),
+    slugBg: toHex(look.graphics.panel),
+    headingWeight: look.typography.headingWeight ?? 'bold', labelWeight: look.typography.labelWeight ?? 'bold',
+  };
+}
+
+// Location/lighting coherence: nudges the grade and overlays so a look reads
+// naturally in each stage environment without touching scenery artwork.
+const WARM_LOCATIONS = new Set(['kitchen', 'banquet', 'restaurant', 'cafe', 'apartment', 'library']);
+export function resolveEnvironment(look, { location, lighting = 'day' } = {}) {
+  if (!look) return null;
+  const warm = location ? WARM_LOCATIONS.has(location) : null;
+  const night = lighting === 'night', dusk = lighting === 'dusk';
+  const grade = { ...look.grade };
+  let brightness = grade.brightness ?? 1;
+  let tint = grade.tint, tintStrength = grade.tintStrength ?? 0;
+  let lightColor = look.lighting.color, lightStrength = look.lighting.strength;
+  let vignette = look.vignette.strength, opacity = look.atmosphere.opacity ?? 0;
+  if (lighting === 'night') {
+    brightness *= 0.955; tintStrength += 0.035; tint = mixHex(tint, '#1b2a55', 0.45);
+    lightStrength *= 1.12; vignette += 0.07;
+  } else if (dusk) {
+    tintStrength += 0.03; tint = mixHex(tint, '#ff9a5c', 0.4);
+    lightColor = mixHex(lightColor, '#ffc48a', 0.35); lightStrength *= 1.08; vignette += 0.03;
+  }
+  if (warm === true) lightColor = mixHex(lightColor, '#ffd39a', 0.3);
+  if (warm === false) { lightColor = mixHex(lightColor, '#a9d4ff', 0.3); tintStrength += 0.015; }
+  const filter = [
+    `contrast(${(grade.contrast ?? 1).toFixed(3)})`,
+    `saturate(${(grade.saturate ?? 1).toFixed(3)})`,
+    `brightness(${brightness.toFixed(3)})`,
+    grade.sepia ? `sepia(${grade.sepia.toFixed(3)})` : '',
+    grade.hueRotate ? `hue-rotate(${grade.hueRotate}deg)` : '',
+  ].filter(Boolean).join(' ');
+  return {
+    location: location ?? null, lighting, warm,
+    filter, brightness, tint, tintMode: grade.tintMode ?? 'soft-light', tintStrength: Math.min(0.4, tintStrength),
+    lightColor, lightStrength: Math.min(0.5, lightStrength),
+    vignette: Math.min(0.85, vignette), atmosphereOpacity: opacity, atmosphereDensity: look.atmosphere.density ?? 0,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Graphics audit: safe areas, fitting/overflow, collisions and WCAG contrast.
+function estimateWidth(text, size, family, weight = 'bold') {
+  const factor = /mono|Courier|Consolas/i.test(family) ? 0.6 : /Georgia|Times|serif/i.test(family) && !/sans-serif/i.test(family) ? 0.53 : 0.57;
+  return String(text ?? '').length * size * factor * (weight === 'bold' || weight === '900' ? 1.04 : 1);
+}
+
+function measureWidth(measure, text, size, family, weight) {
+  if (typeof measure === 'function') return measure(text, size, family, weight);
+  return estimateWidth(text, size, family, weight);
+}
+
+// Semantic contrast pairs each template paints (foreground token, background token, role).
+const TEXT_PAIRS = {
+  scoreboard: [['text', 'panel'], ['textAlt', 'panel'], ['onBlock', 'block']],
+  bumper: [['text', 'panel'], ['textAlt', 'panel'], ['onBlock', 'block']],
+  explainer: [['onPaper', 'paper'], ['onAlt', 'panelAlt'], ['textAlt', 'panel'], ['onBlock', 'block']],
+  ticker: [['onBlock', 'block'], ['text', 'panel'], ['textAlt', 'panel']],
+  credits: [['textAlt', 'panel'], ['text', 'panel']],
+  standby: [['text', 'panel'], ['textAlt', 'panel']],
+  clock: [['onBlock', 'block'], ['text', 'panel'], ['textAlt', 'panel']],
+  chart: [['text', 'panel'], ['textAlt', 'panel'], ['onBlock', 'block']],
+  'coming-up': [['onBlock', 'block'], ['text', 'panel'], ['textAlt', 'panel']],
+  location: [['onPaper', 'paper'], ['onBlock', 'block'], ['textAlt', 'panel']],
+  weather: [['onBlock', 'block'], ['text', 'panel'], ['textAlt', 'panel']],
+  countdown: [['text', 'panel'], ['textAlt', 'panel'], ['onBlock', 'block']],
+  'lower-third': [['text', 'panel'], ['textAlt', 'panel'], ['onAccent', 'accent']],
+};
+
+export function checkCueLayout(cue, theme, { measure } = {}) {
+  const issues = [];
+  const lane = CUE_LANES[cue.type];
+  const problems = [];
+  if (!lane) problems.push(`unknown template ${cue.type}`);
+  else {
+    if (!rectInside(lane, SAFE_AREAS.graphics)) problems.push('lane outside graphics safe area');
+    if (lane.layer === 'scoreboard' && !rectInside(lane, SAFE_AREAS.scoreLane)) problems.push('scoreboard outside score lane');
+    const label = `cue ${cue.type} "${String(cue.title ?? '').slice(0, 24)}"`;
+    for (const box of CUE_TEXT_BOXES[cue.type] ?? []) {
+      const text = String(cue[box.field] ?? '');
+      if (!text) continue;
+      const family = box.family === 'heading' ? theme.fonts.heading : box.family === 'mono' ? theme.fonts.mono : theme.fonts.label;
+      const weight = box.family === 'heading' ? theme.weightHeading : theme.weightLabel;
+      const width = measureWidth(measure, text, box.size, family, weight);
+      if (width > box.width) {
+        const ratio = width / box.width;
+        // Styled renderers shrink to 72% before squeezing; legacy relies on fillText maxWidth.
+        if (!theme.legacy && ratio > 1 / 0.72) problems.push(`${label}: ${box.field} overflows (${Math.round(width)}px > ${box.width}px)`);
+        else if (theme.legacy && ratio > 1.25) problems.push(`${label}: ${box.field} heavily condensed (${ratio.toFixed(2)}×)`);
+      }
+    }
+    const pairs = TEXT_PAIRS[cue.type] ?? [];
+    for (const [fgKey, bgKey] of pairs) {
+      const fg = fgKey === 'onBlock' ? theme.onBlock : theme[fgKey];
+      const bg = theme[bgKey];
+      if (!fg || !bg) continue;
+      const ratio = contrastRatio(fg, bg);
+      if (ratio < 4.5) problems.push(`${label}: ${fgKey} on ${bgKey} contrast ${ratio.toFixed(2)} < 4.5`);
+    }
+    for (const issue of problems) issues.push({ cue: cue.type, title: cue.title, start: cue.start, duration: cue.duration, issue });
+  }
+  return issues;
+}
+
+// Full graphics audit for an episode + station + optional art direction:
+// contrast pairs, safe-area containment, text fitting and simultaneous collisions.
+export function auditGraphics(episode, station = {}, options = {}) {
+  const look = resolveArtDirection(options.artDirection, episode?.artDirection, station?.artDirection);
+  const theme = cueTheme(look, station);
+  const measure = options.measure;
+  const cues = Array.isArray(episode?.cues) ? episode.cues : [];
+  const issues = [];
+  const checks = [];
+  const mw = (text, size, family, weight) => measureWidth(measure, text, size, family, weight);
+  for (const cue of cues) {
+    const lane = CUE_LANES[cue.type];
+    const pairs = (TEXT_PAIRS[cue.type] ?? []).map(([fgKey, bgKey]) => {
+      const fg = fgKey === 'onBlock' ? theme.onBlock : theme[fgKey];
+      const bg = theme[bgKey];
+      return { pair: `${fgKey}/${bgKey}`, fg, bg, ratio: Number(contrastRatio(fg, bg).toFixed(2)), required: 4.5, pass: contrastRatio(fg, bg) >= 4.5 };
+    });
+    const boxes = (CUE_TEXT_BOXES[cue.type] ?? []).map(box => {
+      const text = String(cue[box.field] ?? '');
+      const family = box.family === 'heading' ? theme.fonts.heading : box.family === 'mono' ? theme.fonts.mono : theme.fonts.label;
+      const weight = box.family === 'heading' ? theme.weightHeading : theme.weightLabel;
+      const width = text ? mw(text, box.size, family, weight) : 0;
+      return { field: box.field, width: Math.round(width), available: box.width, ratio: box.width ? Number((width / box.width).toFixed(3)) : 0, fits: width <= box.width, shrinkable: !theme.legacy && width <= box.width / 0.72 };
+    });
+    const cueIssues = checkCueLayout(cue, theme, { measure });
+    checks.push({
+      cue: { type: cue.type, title: cue.title, start: cue.start, duration: cue.duration },
+      layer: lane?.layer ?? 'strap', lane: lane ?? null,
+      safeArea: !!lane && rectInside(lane, SAFE_AREAS.graphics), pairs, boxes, issues: cueIssues.map(x => x.issue),
+    });
+    issues.push(...cueIssues);
+  }
+  // Simultaneous collisions: scoreboard vs strap are separate lanes; anything
+  // else overlapping in time shares the strap keyer (last active wins) and the
+  // earlier cue is fully hidden rather than composited.
+  const collisions = [];
+  for (let i = 0; i < cues.length; i++) for (let j = i + 1; j < cues.length; j++) {
+    const a = cues[i], b = cues[j];
+    const overlap = Math.min(a.start + a.duration, b.start + b.duration) - Math.max(a.start, b.start);
+    if (overlap <= 0) continue;
+    const la = CUE_LANES[a.type], lb = CUE_LANES[b.type];
+    if (!la || !lb) continue;
+    if (la.layer !== lb.layer) {
+      if (rectsIntersect(la, lb)) { collisions.push({ a: a.type, b: b.type, overlap, reason: 'lane overlap' }); issues.push({ cue: a.type, issue: `overlaps ${b.type} lane` }); }
+      continue;
+    }
+    const [top, under] = b.start >= a.start ? [b, a] : [a, b];
+    collisions.push({ a: a.type, b: b.type, overlap, reason: 'keyer preemption (last active wins)', preempted: under.type, winner: top.type });
+  }
+  // Reserved regions must not intersect the cue lanes.
+  for (const [name, lane] of Object.entries(CUE_LANES)) {
+    for (const reserved of ['caption', 'faceZone']) {
+      if (rectsIntersect(lane, SAFE_AREAS[reserved])) issues.push({ cue: name, issue: `lane intersects ${reserved}` });
+    }
+  }
+  return { ok: issues.length === 0, look: look?.id ?? 'default', theme, checks, collisions, issues, safeAreas: SAFE_AREAS };
+}
+
+// Publishable pack data: art-direction profiles and their broadcast tokens.
+export function artDirectionPack() {
+  return {
+    version: '1.0.0',
+    kind: 'art-direction-pack',
+    items: ART_DIRECTIONS.map(look => ({
+      id: `art-direction.${look.id}`, version: '1.0.0', type: 'art-direction', name: look.name,
+      description: `${look.tagline}. ${look.description}`,
+      tags: ['art-direction', 'look', ...look.worksFor],
+      data: structuredClone(look),
+    })),
+  };
+}
+
 // All poses are functions of program time, including the practical lights.
 const ink = '#191831', cream = '#fff9e9', gold = '#ffcc59'
 const { sin, cos, PI } = Math
@@ -397,4 +991,273 @@ export function drawCast(c, kind, speaker, t, cast, line, progress=.5, drawSeat)
     c.restore()
   }
   c.restore()
+}
+
+// ---------------------------------------------------------------------------
+// Art-direction helpers (grounding and environment overlays). These are pure
+// canvas operations layered around the existing scenery/rig artwork; the
+// scenery and rig modules themselves are untouched.
+function rgba(color, alpha) {
+  const c = parseColor(color)
+  if (!c) return `rgba(0,0,0,${alpha})`
+  return `rgba(${c.r},${c.g},${c.b},${Math.max(0, Math.min(1, alpha))})`
+}
+
+const hash01 = (a, b) => {
+  let n = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263)
+  n = Math.imul(n ^ (n >>> 13), 1274126177)
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295
+}
+
+// Soft contact shadows and floor bounce under stage actors. `items` and
+// `camera` come from stageAt()/stageCamera() at the current frame so the
+// grounding follows camera moves, paths and depth order exactly.
+export function drawContactShadows(ctx, items, camera, grounding) {
+  if (!grounding || !items?.length || !camera) return
+  const { x: cx, y: cy, zoom } = camera
+  ctx.save()
+  for (const item of items) {
+    if (!item.actor) continue
+    const px = (item.x - cx) * zoom + 640
+    const py = (item.y - cy) * zoom + 360
+    const rx = 106 * item.scale * zoom * (grounding.width ?? 1.3)
+    const ry = 16 * item.scale * zoom * (grounding.height ?? 1.3)
+    if (px + rx < -40 || px - rx > 1320 || py + ry < 0 || py - ry > 760) continue
+    if (grounding.glow) {
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      ctx.translate(px, py)
+      ctx.scale(rx * 1.9, ry * 2.6)
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+      glow.addColorStop(0, rgba(grounding.glowColor ?? '#ffffff', grounding.glow * 0.55))
+      glow.addColorStop(1, rgba(grounding.glowColor ?? '#ffffff', 0))
+      ctx.fillStyle = glow
+      ctx.beginPath()
+      ctx.arc(0, 0, 1, 0, 2 * Math.PI)
+      ctx.fill()
+      ctx.restore()
+    }
+    ctx.save()
+    ctx.translate(px, py + ry * 0.18)
+    ctx.scale(rx, ry)
+    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+    const a = grounding.opacity ?? 0.3
+    shade.addColorStop(0, rgba(grounding.color ?? '#0b0b16', a))
+    shade.addColorStop(0.55, rgba(grounding.color ?? '#0b0b16', a * 0.55))
+    shade.addColorStop(1, rgba(grounding.color ?? '#0b0b16', 0))
+    ctx.fillStyle = shade
+    ctx.beginPath()
+    ctx.arc(0, 0, 1, 0, 2 * Math.PI)
+    ctx.fill()
+    ctx.restore()
+  }
+  ctx.restore()
+}
+
+// Environment lighting, atmosphere, tint and vignette applied to the picture
+// layer (never to broadcast graphics). `env` is resolveEnvironment(look, ...).
+export function drawEnvironmentOverlay(ctx, look, env, t) {
+  if (!look || !env) return
+  const W = 1280, H = 720
+  const light = env.lightColor, light2 = look.lighting.color2 ?? env.lightColor
+  const strength = env.lightStrength
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  // 1. Directional / practical lighting overlay.
+  switch (look.lighting.kind) {
+    case 'studio-key': {
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      const key = ctx.createRadialGradient(640, 150, 40, 640, 210, 620)
+      key.addColorStop(0, rgba(light, strength * 0.75))
+      key.addColorStop(0.55, rgba(light, strength * 0.3))
+      key.addColorStop(1, rgba(light, 0))
+      ctx.fillStyle = key
+      ctx.fillRect(0, 0, W, H)
+      const floor = ctx.createLinearGradient(0, 520, 0, 720)
+      floor.addColorStop(0, rgba(light, 0))
+      floor.addColorStop(1, rgba(light, strength * 0.35))
+      ctx.fillStyle = floor
+      ctx.fillRect(0, 520, W, 200)
+      ctx.restore()
+      break
+    }
+    case 'window-shafts': {
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      for (let i = 0; i < 3; i++) {
+        const sway = Math.sin(t * 0.35 + i * 1.7) * 10
+        const x = 120 + i * 190 + sway
+        const g = ctx.createLinearGradient(x, 0, x + 300, 720)
+        g.addColorStop(0, rgba(i === 1 ? light2 : light, strength * (0.55 - i * 0.1)))
+        g.addColorStop(0.7, rgba(light, strength * 0.14))
+        g.addColorStop(1, rgba(light, 0))
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.moveTo(x, -10)
+        ctx.lineTo(x + 150, -10)
+        ctx.lineTo(x + 500, 730)
+        ctx.lineTo(x + 310, 730)
+        ctx.closePath()
+        ctx.fill()
+      }
+      ctx.restore()
+      break
+    }
+    case 'neon': {
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      const pulse = 0.85 + 0.15 * Math.sin(t * 1.7)
+      const left = ctx.createRadialGradient(90, 300, 10, 90, 300, 520)
+      left.addColorStop(0, rgba(light, strength * 0.8 * pulse))
+      left.addColorStop(1, rgba(light, 0))
+      ctx.fillStyle = left
+      ctx.fillRect(0, 0, 700, H)
+      const right = ctx.createRadialGradient(1190, 330, 10, 1190, 330, 520)
+      right.addColorStop(0, rgba(light2, strength * 0.8 * pulse))
+      right.addColorStop(1, rgba(light2, 0))
+      ctx.fillStyle = right
+      ctx.fillRect(580, 0, 700, H)
+      ctx.restore()
+      break
+    }
+    case 'blinds': {
+      ctx.save()
+      ctx.translate(360, 210)
+      ctx.rotate(-0.3)
+      ctx.globalCompositeOperation = 'multiply'
+      ctx.fillStyle = rgba(light, Math.min(0.75, strength * 1.5))
+      for (let i = -8; i < 14; i++) ctx.fillRect(-520, i * 46, 1100, 21)
+      ctx.globalCompositeOperation = 'screen'
+      ctx.fillStyle = rgba(light2, strength * 0.28)
+      for (let i = -8; i < 14; i++) ctx.fillRect(-520, i * 46 + 27, 1100, 9)
+      ctx.restore()
+      break
+    }
+    case 'crt-bloom': {
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      const top = ctx.createLinearGradient(0, 0, 0, 300)
+      top.addColorStop(0, rgba(light, strength * 0.75))
+      top.addColorStop(1, rgba(light, 0))
+      ctx.fillStyle = top
+      ctx.fillRect(0, 0, W, 300)
+      const glow = ctx.createRadialGradient(640, 360, 80, 640, 360, 700)
+      glow.addColorStop(0, rgba(light2, strength * 0.35))
+      glow.addColorStop(1, rgba(light2, 0))
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, W, H)
+      ctx.restore()
+      break
+    }
+    case 'cel-light': {
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      const off = Math.sin(t * 0.25) * 6
+      ctx.fillStyle = rgba(light, strength * 0.62)
+      ctx.beginPath()
+      ctx.moveTo(700 + off, -10)
+      ctx.lineTo(1290, -10)
+      ctx.lineTo(1290, 260 + off)
+      ctx.lineTo(420 + off, 740)
+      ctx.lineTo(250 + off, 740)
+      ctx.closePath()
+      ctx.fill()
+      ctx.fillStyle = rgba(light2, strength * 0.32)
+      ctx.beginPath()
+      ctx.moveTo(980, -10)
+      ctx.lineTo(1290, -10)
+      ctx.lineTo(1290, 140)
+      ctx.closePath()
+      ctx.fill()
+      ctx.restore()
+      break
+    }
+    case 'lamp-pool': {
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      const pool = ctx.createRadialGradient(640, 520, 20, 640, 480, 460)
+      pool.addColorStop(0, rgba(light, strength * 0.8))
+      pool.addColorStop(1, rgba(light, 0))
+      ctx.fillStyle = pool
+      ctx.fillRect(0, 0, W, H)
+      ctx.restore()
+      break
+    }
+  }
+  // 2. Palette tint wash.
+  if (env.tint && env.tintStrength > 0) {
+    ctx.save()
+    ctx.globalCompositeOperation = env.tintMode || 'soft-light'
+    ctx.fillStyle = rgba(env.tint, env.tintStrength)
+    ctx.fillRect(0, 0, W, H)
+    ctx.restore()
+  }
+  // 3. Atmosphere.
+  const air = look.atmosphere
+  const density = Math.round((air.density ?? 0) * (env.atmosphereDensity > 0 ? 1 : 0))
+  const opacity = (air.opacity ?? 0) * (air.kind === 'halftone' ? 1 : 1)
+  if (air.kind === 'scanlines') {
+    ctx.save()
+    ctx.fillStyle = rgba(air.color, air.opacity ?? 0.1)
+    for (let y = 1; y < H; y += Math.max(2, Math.round(air.density ?? 4))) ctx.fillRect(0, y, W, 1.4)
+    ctx.restore()
+  } else if (air.kind === 'halftone') {
+    ctx.save()
+    ctx.fillStyle = rgba(air.color, air.opacity ?? 0.14)
+    const step = 26
+    for (let gy = 0; gy < H / step; gy++) for (let gx = 0; gx < W / step; gx++) {
+      const x = gx * step + step / 2, y = gy * step + step / 2
+      // Dots gather in two opposing corners, leaving faces and captions clean.
+      const d1 = Math.hypot(x, y), d2 = Math.hypot(W - x, H - y)
+      const near = Math.min(d1, d2)
+      if (near > 330) continue
+      const r = 1.2 + 3.8 * (1 - near / 330)
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, 2 * Math.PI)
+      ctx.fill()
+    }
+    ctx.restore()
+  } else if (air.kind === 'grain') {
+    ctx.save()
+    const frame = Math.floor(t * (air.speed ?? 10))
+    ctx.fillStyle = rgba(air.color, opacity)
+    for (let i = 0; i < density; i++) {
+      const x = Math.floor(hash01(i * 3 + 1, frame) * W)
+      const y = Math.floor(hash01(i * 3 + 2, frame + 7) * H)
+      const w = 1 + Math.floor(hash01(i * 3 + 3, frame + 19) * 2)
+      ctx.fillRect(x, y, w, 1)
+    }
+    ctx.restore()
+  } else if (air.kind && air.kind !== 'none' && density > 0) {
+    ctx.save()
+    const rise = air.kind === 'dust' || air.kind === 'haze' || air.kind === 'sparkle'
+    for (let i = 0; i < density; i++) {
+      const seedX = hash01(i, 11), seedY = hash01(i, 23), seedS = hash01(i, 37)
+      const speed = air.speed ?? 8
+      const x = (seedX * W + Math.sin(t * 0.35 + i * 1.9) * (air.kind === 'sparkle' ? 26 : 18) + t * (rise ? 3 : 0)) % W
+      let y = seedY * H + (rise ? -t * speed : t * speed) * (0.4 + seedS * 0.8)
+      y = ((y % H) + H) % H
+      const twinkle = air.kind === 'sparkle' || air.kind === 'stars' ? 0.45 + 0.55 * Math.abs(Math.sin(t * (1.2 + seedS * 2) + i)) : 1
+      const radius = air.kind === 'sparkle' || air.kind === 'stars' ? 1 + seedS * 1.8 : 0.8 + seedS * 2.2
+      ctx.fillStyle = rgba(air.color, opacity * twinkle * (0.5 + seedS * 0.5))
+      ctx.beginPath()
+      ctx.arc((x + W) % W, y, radius, 0, 2 * Math.PI)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+  // 4. Vignette.
+  if (env.vignette > 0) {
+    ctx.save()
+    const g = ctx.createRadialGradient(640, 360, 330, 640, 360, 760)
+    g.addColorStop(0, rgba(look.vignette.color, 0))
+    g.addColorStop(0.62, rgba(look.vignette.color, env.vignette * 0.35))
+    g.addColorStop(1, rgba(look.vignette.color, env.vignette))
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, H)
+    ctx.restore()
+  }
+  ctx.restore()
 }
