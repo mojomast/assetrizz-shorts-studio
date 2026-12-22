@@ -1076,3 +1076,74 @@ test('planRevisionDeterministic picks scenes by ordinal, last, title mention and
   assert.equal(byId.plan.operations[0].sceneId, 'scene-2');
 });
 function firstOp(planned) { return planned.plan.operations[0]; }
+
+test('repair: resolves three actors stacked on the same spot and restores a missing speaker placement', () => {
+  const project = makeProject();
+  const ep = makeEpisode();
+  // Three actors at exactly the same spot in scene 3.
+  for (const p of ep.stage.scenes[2].placements) p.x = 640;
+  const qa = runQA(ep, project);
+  assert.ok(qa.issues.filter(i => i.id.startsWith('overlap.actors.scene-3.mid.')).length === 3, idsOf(qa).join(','));
+  const fixed = repairCreative(project, ep, qa);
+  assert.equal(fixed.qa.ok, true, JSON.stringify(fixed.remaining));
+  const xs = fixed.episode.stage.scenes[2].placements.map(p => p.x);
+  assert.equal(new Set(xs).size, 3);
+  for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+    assert.ok(Math.abs(xs[i] - xs[j]) >= 160, `actors ${i} and ${j} too close: ${xs}`);
+  }
+
+  // Missing placement for a speaker: repair places them and switches to wide.
+  const ep2 = makeEpisode();
+  ep2.stage.scenes[2].placements = ep2.stage.scenes[2].placements.filter(p => p.actorId !== 'char-vex');
+  const qa2 = runQA(ep2, project);
+  assert.ok(idsOf(qa2).includes('scenes.cast.scene-3.char-vex'));
+  assert.ok(idsOf(qa2).includes('camera.speaker.7'));
+  const fixed2 = repairCreative(project, ep2, qa2);
+  assert.equal(fixed2.schemaOk, true);
+  assert.ok(fixed2.episode.stage.scenes[2].placements.some(p => p.actorId === 'char-vex'));
+  assert.equal(fixed2.episode.lines[7].shot, 'wide');
+  assert.equal(fixed2.qa.issues.filter(i => i.severity === 'error').length, 0, JSON.stringify(fixed2.remaining));
+  assert.ok(fixed2.creative.sceneDirections['scene-3'].placements.some(p => p.actorId === 'char-vex'));
+});
+
+test('repair: scales line durations toward the target duration without breaking pacing', () => {
+  const project = makeProject();
+  const ep = makeEpisode();
+  for (const line of ep.lines) line.duration = 1; // 9s vs 24s target
+  const pacing = runQA(ep, project);
+  assert.ok(pacing.issues.some(i => i.id === 'duration.target'));
+  const fixed = repairCreative(project, ep, pacing);
+  assert.equal(fixed.qa.ok, true, JSON.stringify(fixed.remaining));
+  assert.ok(Math.abs(episodeDuration(fixed.episode) - 24) <= 2.4, `duration ${episodeDuration(fixed.episode)}`);
+  assert.ok(fixed.repairs.some(r => r.issueId === 'duration.target'));
+  assert.ok(fixed.episode.lines.every(l => l.duration >= 1 && l.duration <= 30));
+});
+
+test('music removal keeps jingles; locked tracks are skipped with a warning', () => {
+  const project = makeProject();
+  const addJingle = planRevisionDeterministic('add a jingle', project).plan;
+  const removeMusic = planRevisionDeterministic('remove the background music', project).plan;
+  const withJingle = applyToEpisode(makeEpisode(), addJingle, project).episode;
+  assert.ok(withJingle.soundCues.some(c => c.recipe === 'commercial_jingle_sting'));
+  const both = applyToEpisode(withJingle, removeMusic, project);
+  const recipes = both.episode.soundCues.map(c => c.recipe);
+  assert.ok(!recipes.some(r => String(r).startsWith('music_')));
+  assert.ok(recipes.includes('commercial_jingle_sting'), 'jingle must survive background-music removal');
+  assert.ok(recipes.includes('amb_studio_room'));
+  validateEpisode(clone(both.episode));
+  // Creative path: add jingle then remove music.
+  const c1 = applyRevisionPlan(project, addJingle).creative;
+  const c2 = applyRevisionPlan({ ...project, creative: c1 }, removeMusic);
+  const cRecipes = c2.creative.sound.cues.map(c => c.recipe);
+  assert.ok(cRecipes.includes('commercial_jingle_sting'));
+  assert.ok(!cRecipes.some(r => r.startsWith('music_')));
+
+  // Locked music track: skipped honestly.
+  const locked = applyRevisionPlan(project, removeMusic, { locks: { tracks: ['music'] } });
+  assert.ok(locked.warnings.some(w => /locked/.test(w)));
+  assert.equal(locked.requiresRebuild, false);
+  assert.ok(locked.creative.sound.cues.some(c => c.recipe === 'music_warm_pad'));
+  const lockedEp = applyToEpisode(makeEpisode(), removeMusic, project, { locks: { tracks: ['music'] } });
+  assert.ok(lockedEp.episode.soundCues.some(c => c.recipe === 'music_warm_pad'));
+  assert.ok(lockedEp.warnings.some(w => /locked/.test(w)));
+});
