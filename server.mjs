@@ -880,7 +880,7 @@ viewerFiles.set('/',path.join(PUBLIC,'watch.html'));
 viewerFiles.set('/lib/schedule.mjs',path.join(LIB,'schedule.mjs'));
 viewerFiles.set('/lib/branching.mjs',path.join(LIB,'branching.mjs'));
 for(const module of ['motions','visemes','stage','scenery-vocabulary','performance','vector-art'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
-for(const module of ['rig','assets','tv-rigs','tv-stage','scenery','rig-animation'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
+for(const module of ['rig','assets','rig-animation','tv-rigs','tv-stage','scenery'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['core/tv-audio.mjs','core/tv-cues.mjs','core/tv-camera.mjs','guide.mjs','guide.css']) viewerFiles.set('/'+module,path.join(PUBLIC,module));
