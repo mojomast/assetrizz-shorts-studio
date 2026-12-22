@@ -66,6 +66,12 @@ function mount(root) {
     const episode = field('Episode', 'select');
     for (const ep of network.episodes) episode.add(new Option(ep.title, ep.id));
     if (row.episodeId) episode.value = row.episodeId;
+    if (row.cutId) {
+      const pin=document.createElement('span');
+      pin.textContent=`Pinned · ${row.cutId.slice(0,8)}`;
+      item.append(pin);
+      episode.onchange=()=>{pin.hidden=episode.value!==row.episodeId;};
+    }
     const locked = weekly && field('Locked', 'checkbox');
     if (weekly) locked.checked = row.locked ?? false;
     const remove = document.createElement('button');
@@ -74,6 +80,7 @@ function mount(root) {
     remove.onclick = () => { item.remove(); preview.textContent = ''; };
     item.append(remove);
     item.read = () => ({ episodeId: episode.value, minutes: minutes.valueAsNumber,
+      ...(row.cutId && episode.value === row.episodeId ? {cutId:row.cutId} : {}),
       ...(weekly ? {day: Number(weekday.value), start: start.value, locked: locked.checked} : {start: Date.parse(start.value+'Z')}) });
     list(key).append(item);
   }

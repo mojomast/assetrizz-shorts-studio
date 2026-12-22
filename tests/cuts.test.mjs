@@ -29,6 +29,38 @@ function fixture(t) {
   return { request, restart, file: join(dir, 'network.json') };
 }
 
+test('one-time and weekly slots can run independent versions after republish and restart', async t => {
+  const {request, restart} = fixture(t);
+  const initial = await request();
+  const episodeId = 'two-cuts';
+  const episode = {...initial.episodes[0],id:episodeId,title:'Opening night'};
+  const start = Date.UTC(2030,0,6,12);
+  const station = {...initial.stations[0],timeZone:undefined,enabled:true,start:start-1000,playlist:[episodeId],programming:{timeZone:'UTC',
+    overrides:[{episodeId,start,minutes:5}], slots:[]}};
+  const tx = {revision:initial.revision,publishEpisodeId:episodeId,pinSlot:{stationId:station.id,start},
+    operations:[{type:'episode.save',episode},{type:'station.save',station}]};
+  await request('', {...tx,pinSlot:{...tx.pinSlot,start:start+1}}, 409);
+  const saved = await request('',tx);
+  const liveStation = saved.stations.find(s=>s.id===station.id);
+  const first = liveStation.programming.overrides[0].cutId;
+  assert.ok(first);
+  liveStation.programming.slots.push({day:0,start:'12:05',minutes:10,episodeId});
+  const result = await request('',{revision:saved.revision,publishEpisodeId:episodeId,
+    pinSlot:{stationId:station.id,day:0,start:'12:05'},operations:[{type:'episode.save',episode:{...episode,title:'Encore'}},{type:'station.save',station:liveStation}]});
+  restart();
+  const feed = await request('', null, 200, true);
+  const channel = feed.stations.find(s=>s.id===station.id);
+  assert.equal(current(feed,channel,start).episode.title,'Opening night');
+  const encore = current(feed,channel,start+300000);
+  assert.equal(encore.episode.title,'Encore');
+  assert.notEqual(encore.cutId,first);
+  const replacement = result.stations.find(s=>s.id===station.id);
+  replacement.programming.overrides[0].cutId=encore.cutId;
+  await request('',{revision:result.revision,operations:[{type:'station.save',station:replacement}]});
+  const updated = await request('?playout=1');
+  assert.equal(current(updated,replacement,start).episode.title,'Encore');
+});
+
 test('publish + schedule is atomic; draft never reaches viewer, guide, cut render or restart', async t => {
   const {request, restart, file} = fixture(t);
   const initial = await request();

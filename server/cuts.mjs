@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { episodeHash } from '../lib/render-source.mjs';
 import { broadcastable } from '../lib/editorial.mjs';
 import { validatePlayout } from '../lib/network.mjs';
+import { scheduledCuts } from './slot-pins.mjs';
 
 function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
@@ -37,6 +38,9 @@ export function activeCuts(state) {
 }
 
 export function verifyCuts(state) {
+  check(new Set(state.cuts?.map(c=>c.id)).size === (state.cuts?.length ?? 0), 'Duplicate cut id');
+  activeCuts(state);
+  scheduledCuts(state,state.network.stations);
   for (const cut of state.cuts ?? []) {
     check(cut.episodeId === cut.episode.id && cut.hash === episodeHash(cut.episode), 'Damaged episode cut');
   }
@@ -49,10 +53,11 @@ export function verifyCuts(state) {
 
 export function playout(state, network = state.network) {
   const active = activeCuts(state);
+  const pins = scheduledCuts(state, network.stations);
   if (!active.size) return network;
   const episodes = network.episodes.map(e => active.get(e.id)?.episode ?? e);
   for (const id of active.keys()) check(episodes.some(e => e.id === id), 'Cannot remove a published episode', 409);
-  return {...network, episodes};
+  return {...network, episodes, ...pins};
 }
 
 export function publishCut(state, {action, episodeId, cutId, revision}, actor) {

@@ -33,6 +33,7 @@ import {createDirector} from './director.mjs';
 import {createSound} from './sound.mjs';
 import {createCreativeDirector} from './conversation-engine.mjs';
 import {activeCuts,cutIndex,findCut,playout,publishCut,verifyCuts} from './cuts.mjs';
+import {pinSlot,scheduledCuts} from './slot-pins.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -78,6 +79,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
       if(actor!=='operator') throw Object.assign(new Error('Requires operator'),{status:403});
       // Use the normalized, post-operation episode and its timing for station.take.
       publication=publishCut({...state,network:next},{action:'publish',episodeId:request.publishEpisodeId,revision:request.revision},actor);
+      pinSlot(next,request,activeCuts(publication).get(request.publishEpisodeId));
       return playout(publication,next);
     });
     for(const op of request.operations)if(op.type==='episode.save'&&op.episode.resources?.length){
@@ -237,13 +239,14 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
       }
       if(!post && p==='/api/tv') {
         if(url.searchParams.get('since')===String(get().revision)) return reply({revision:get().revision});
-        if(!viewer) return reply(url.searchParams.get('playout')==='1'?live():get());
+        if(!viewer) return reply(url.searchParams.get('playout')==='1'?live():{...get(),...scheduledCuts(state,get().stations)});
         const network=live();
         const stations=network.stations.filter(s=>s.enabled);
         const branches=viewerBranches(network);
         const ids=new Set([...stations.flatMap(s=>[...s.playlist,...scheduledIds(s)]),...branches.map(b=>b.episodeId)]);
         const episodes=network.episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).map(e=>e.editorial?{...e,editorial:{mode:e.editorial.mode}}:e);
-        return reply({...network,stations,episodes,branches});
+        const {scheduledCuts: omitted, ...feed}=network;
+        return reply({...feed,stations,episodes,branches,...scheduledCuts(state,stations,true)});
       }
       if(!post && p==='/api/tv/guide.xml') {
         const now=Date.now();
