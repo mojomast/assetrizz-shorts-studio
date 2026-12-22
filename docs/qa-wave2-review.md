@@ -75,11 +75,25 @@ sampled frames/static holds rather than a full real-time 24-hour viewing.
 - One-hour detached browser soak passed with 0 errors, 72,012 draws, max draw gap 75 ms, max static 521 ms
   (`docs/soak-long.md`).
 
+## Resolution status after Wave 2 continuation (2026-12-22)
+
+The baseline defects above were re-checked after integrating the continuation workstreams:
+
+- **Studio demo 404s:** fixed — demo projects now use local rig assets and thumbnail fallbacks; `accept-ux-fixes.mjs` reports 0 broken images/404s/console errors (`docs/ux-fixes.md`).
+- **Timeline/mobile overflow, small targets, unnamed controls, Control tab semantics, Watch guide/search, Producer render/sound/acting controls, Library inspector scoping:** fixed and browser-verified (`docs/ux-fixes.md`).
+- **Flagship static holds:** fixed in the opt-in Wave 2 profile — 19.1% → 0.0% static across all nine episodes, 84 runs ≥1.5 s → 0 (`docs/flagships-wave2.md`).
+- **Moose Crossing production:** completed — 31/31 episodes compiled/installed/rendered/media-verified, live interactive decision and follow-up verified (`docs/moose-crossing-production.md`).
+- **Sound:** procedural soundtrack now muxed to MP4/AAC with measured loudness, `/api/sound`, browser playback and Producer/Control UI (`docs/sound-integration.md`).
+- **Guided Director UX:** six modes, reversible intents, coach walkthroughs and parity API delivered (`docs/director.md`).
+
+Remaining gaps are documented in `docs/definition-of-done.md` and `docs/wave2-ledger.md`: 24-hour soak is
+still in progress (one-hour soak passed), two walk-stop animation acceptance checks remain, Moose schedule
+covers 435/10,080 weekly minutes and renders are silent, showrunner real-provider calls are not exercised,
+and bridge/renderer support for transitions/parallel playback is partial.
+
 ## Release recommendation
 
-**Not yet a polished public release.** The integrated Wave 2 branches add substantial capability (showrunner,
-IK/animation, camera/art direction, library, Forge vector, sound mixer, ops, timeline convergence), but
-this review's defects must be re-checked after integration and re-rendering: Studio demo assets, static
-holds/group framing, timeline overflow, Producer render/sound/acting controls, Control tab semantics, and
-Moose Crossing production completion. Do not claim 24-hour broadcast verification; only a one-hour soak has
-been measured.
+**Ready for integration review / merge as a verified Wave 2 candidate, not a claim of every long-term
+target.** The P0/P1 usability and flagship static-hold defects from this baseline review are resolved and
+re-verified; the remaining gaps are explicit in the ledger and definition-of-done. Do not claim 24-hour
+broadcast verification until the running 24-hour soak completes and its log is inspected.

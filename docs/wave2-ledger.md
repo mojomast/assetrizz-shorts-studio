@@ -131,3 +131,10 @@ All six continuation workstreams are integrated on `studio/completion-program`:
 - **Coordinator fixes:** viewer allowlist (`performance`, `rig-animation`, `vector-art`), `/public/*` module serving, docs serving, duplicate `renderLink` id fix (`c5f2f81`).
 
 **Verification on combined branch:** full `npm test` **336 passed, 0 failed, 0 skipped**; `accept-ui.mjs`, `accept-ux-fixes.mjs`, `accept-director.mjs` passed; `render-sound-demo.mjs` and `verify-sound-browser.mjs` passed. **24-hour soak** still running from ~09:03 on ports 18960/18961 (PIDs 77972/78392), no errors so far; not yet complete and not claimed as 24h evidence.
+
+### Final merge-ready state (2026-12-22)
+
+- Combined branch `studio/completion-program` at `8cd2d2c` (plus QA resolution note commit) is clean and pushed to `origin`; PR #2 is open, mergeable and clean against `main`.
+- Combined verification: **336 tests passed, 0 failed, 0 skipped**; `accept-ui.mjs`, `accept-ux-fixes.mjs`, `accept-director.mjs`, `render-sound-demo.mjs`, `verify-sound-browser.mjs` passed.
+- 24-hour soak remains running in the background on isolated ports 18960/18961 (PIDs 77972/78392, `cache/soak-24h-2.log`); it is not yet complete and is not claimed as 24h evidence.
+- Remaining gaps are tracked in `docs/definition-of-done.md`; QA baseline resolution status is in `docs/qa-wave2-review.md`.
