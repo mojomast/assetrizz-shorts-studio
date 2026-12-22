@@ -220,16 +220,21 @@ function deriveSaveState(page) {
   const extraText = cleanText(extras.map(el => el.textContent).join(' '));
   const errorClass = Boolean(statusEl?.classList?.contains('error')) || statusEl?.dataset?.tone === 'error';
 
+  const concise = (text, fallback, max = 42) => {
+    const clean = cleanText(text);
+    if (!clean) return fallback;
+    return clean.length <= max ? clean : fallback;
+  };
   if (errorClass || ERROR_TEXT_RE.test(statusText) || ERROR_TEXT_RE.test(extraText)) {
-    return { state: 'error', label: truncate(statusText || extraText || 'Save failed') };
+    return { state: 'error', label: concise(statusText || extraText, 'Save failed') };
   }
   // Dirty status text wins over words like "Saving converts this desk episode…".
   if (DIRTY_TEXT_RE.test(statusText)) {
-    return { state: 'dirty', label: truncate(statusText || 'Unsaved changes') };
+    return { state: 'dirty', label: concise(statusText, 'Draft changes') };
   }
   // A "Saving…" status can coexist with an "Unsaved" revision marker.
   if (BUSY_TEXT_RE.test(statusText)) {
-    return { state: 'saving', label: truncate(statusText) };
+    return { state: 'saving', label: concise(statusText, 'Saving…') };
   }
   if (DIRTY_TEXT_RE.test(extraText)) {
     return { state: 'dirty', label: 'Unsaved changes' };
@@ -239,7 +244,7 @@ function deriveSaveState(page) {
     return { state: 'saved', label: useStatus ? statusText : 'All changes saved' };
   }
   if (saveEl) {
-    if (!saveEl.disabled) return { state: 'dirty', label: truncate(statusText || 'Unsaved changes') };
+    if (!saveEl.disabled) return { state: 'dirty', label: concise(statusText, 'Unsaved changes') };
     return { state: 'saved', label: 'All changes saved' };
   }
   return { state: 'saved', label: 'All changes saved' };

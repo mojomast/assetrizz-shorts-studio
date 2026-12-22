@@ -243,17 +243,17 @@ export function workspaceTarget(id, context, { from = '/create.html' } = {}) {
     case 'preview':
       return buildContextUrl('/create.html', { ...ctx, workspace: 'story' }, { extra: { return: back } });
     case 'stage':
-      return buildContextUrl('/stage.html', ctx);
+      return buildContextUrl('/stage.html', ctx, { extra: { return: back } });
     case 'animate':
-      return buildContextUrl(ctx.episodeId ? '/motion.html' : '/create.html', { ...ctx, workspace: 'animate' });
+      return ctx.episodeId ? buildContextUrl('/motion.html', ctx, { extra: { return: back } }) : buildContextUrl('/create.html', { ...ctx, workspace: 'animate' });
     case 'camera':
-      return ctx.episodeId ? buildContextUrl('/coverage.html', ctx) : buildContextUrl('/create.html', { ...ctx, workspace: 'camera' }, { hash: 'storyboardHeading' });
+      return ctx.episodeId ? buildContextUrl('/coverage.html', ctx, { extra: { return: back } }) : buildContextUrl('/create.html', { ...ctx, workspace: 'camera' }, { hash: 'storyboardHeading' });
     case 'sound':
-      return ctx.episodeId ? buildContextUrl('/control.html', ctx, { hash: 'sound' }) : buildContextUrl('/create.html', { ...ctx, workspace: 'sound' }, { hash: 'exportPanel' });
+      return ctx.episodeId ? buildContextUrl('/control.html', ctx, { extra: { return: back }, hash: 'sound' }) : buildContextUrl('/create.html', { ...ctx, workspace: 'sound' }, { hash: 'exportPanel' });
     case 'graphics':
-      return ctx.episodeId ? buildContextUrl('/control.html', ctx, { hash: 'cues' }) : buildContextUrl('/create.html', { ...ctx, workspace: 'graphics' });
+      return ctx.episodeId ? buildContextUrl('/control.html', ctx, { extra: { return: back }, hash: 'cues' }) : buildContextUrl('/create.html', { ...ctx, workspace: 'graphics' });
     case 'timeline':
-      return ctx.episodeId ? buildContextUrl('/timeline.html', ctx) : buildContextUrl('/create.html', { ...ctx, workspace: 'timeline' }, { hash: 'timelineHeading' });
+      return ctx.episodeId ? buildContextUrl('/timeline.html', ctx, { extra: { return: back } }) : buildContextUrl('/create.html', { ...ctx, workspace: 'timeline' }, { hash: 'timelineHeading' });
     case 'publish':
       return buildContextUrl('/publish.html', ctx, { extra: { return: back } });
     default:

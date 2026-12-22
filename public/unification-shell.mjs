@@ -264,9 +264,14 @@ function initShell() {
   function renderContextLinks() {
     const ctx = store.get();
     const current = info.path;
+    const here = `${location.pathname}${location.search}`;
     header.querySelectorAll('.rz-nav-link').forEach(link => {
       const item = primaryNav.find(n => n.id === link.dataset.nav);
-      if (item) link.href = store.link(item.path, { extra: item.id === 'create' && ctx.returnTo ? { return: ctx.returnTo } : undefined });
+      if (!item) return;
+      let opts;
+      if (item.id === 'create' && ctx.returnTo) opts = { extra: { return: ctx.returnTo } };
+      else if (item.id === 'library' && info.page !== 'library' && (ctx.creativeProjectId || ctx.episodeId)) opts = { extra: { return: here } };
+      link.href = store.link(item.path, opts);
     });
     const watch = shellContextEls.watchLink;
     if (watch) {
@@ -341,7 +346,7 @@ function initShell() {
       const url = new URL(location.href);
       const existing = new URLSearchParams(url.search);
       for (const key of ['project', 'episodeId', 'stationId', 'world', 'sceneId', 'workspace', 'rangeStart', 'rangeEnd', 't', 'return']) existing.delete(key);
-      const generated = new URLSearchParams(buildContextQuery(ctx, { include: ['creativeProjectId', 'episodeId', 'stationId', 'universeWorld', 'sceneId', 'workspace', 'timeRange', 'playhead'] }));
+      const generated = new URLSearchParams(buildContextQuery(ctx, { include: ['creativeProjectId', 'episodeId', 'stationId', 'universeWorld', 'sceneId', 'workspace', 'timeRange', 'playhead', 'returnTo'] }));
       for (const [key, value] of generated) existing.set(key, value);
       url.search = existing.toString();
       history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
@@ -518,9 +523,15 @@ function initShell() {
   function directorSelection() {
     const ctx = store.get();
     const out = {};
-    if (ctx.selectedActors?.length) out.characters = [...ctx.selectedActors];
-    if (ctx.sceneId) out.scenes = [ctx.sceneId];
+    // Structured targeting keys understood by the revision planner, plus the
+    // UI context arrays used by Create's chips and transcript metadata.
+    if (ctx.selectedActors?.length) {
+      out.characterId = ctx.selectedActors[0];
+      out.characters = [...ctx.selectedActors];
+    }
+    if (ctx.sceneId) { out.sceneId = ctx.sceneId; out.scenes = [ctx.sceneId]; }
     if (ctx.selectedProps?.length) out.assets = [...ctx.selectedProps];
+    if (ctx.timeRange) { out.start = ctx.timeRange.start; out.end = ctx.timeRange.end; }
     return out;
   }
 
@@ -811,6 +822,7 @@ function initShell() {
       creativeProjectId: parsed.patch.creativeProjectId || '', episodeId: parsed.patch.episodeId || '',
       stationId: parsed.patch.stationId || '', universeWorld: parsed.patch.universeWorld || '',
       sceneId: parsed.patch.sceneId || '', workspace: parsed.patch.workspace || '',
+      returnTo: parsed.patch.returnTo || '',
     });
     updateShellContext();
   });
