@@ -851,7 +851,7 @@ const tv=createNetwork(DATA,{send,readBody,assets,serveFile});
 const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
 viewerFiles.set('/',path.join(PUBLIC,'watch.html'));
 viewerFiles.set('/lib/schedule.mjs',path.join(LIB,'schedule.mjs'));
-for(const module of ['motions','visemes','stage'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
+for(const module of ['motions','visemes','stage','scenery-vocabulary'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['rig','assets','tv-rigs','tv-stage','scenery'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
