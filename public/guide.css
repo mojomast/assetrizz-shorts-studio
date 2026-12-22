@@ -140,9 +140,18 @@
   #gridGuide .eg-tools { padding: 0 12px 12px; gap: 8px }
   #gridGuide .eg-actions { width: 100% }
   #gridGuide .eg-actions button { flex: 1 1 auto; min-height: 42px }
-  #gridGuide .eg-table { min-width: calc(var(--eg-label) + 820px) }
-  #gridGuide .eg-channel { padding: 9px 8px; font-size: 12px }
-  #gridGuide .eg-axis .eg-channel { font-size: 10px }
+  #gridGuide .eg-scroll { scroll-padding: 0 }
+  #gridGuide .eg-table { min-width: 0 }
+  #gridGuide .eg-row { grid-template-columns: minmax(0, 1fr) }
+  #gridGuide .eg-axis, #gridGuide .eg-live .eg-track::after { display: none }
+  #gridGuide .eg-channel { position: static; min-height: 44px }
+  #gridGuide .eg-track { display: grid; gap: 4px; padding: 6px; min-height: 0 }
+  #gridGuide .eg-cell { position: static; width: 100% !important; padding-bottom: 8px; min-height: 44px }
+  #gridGuide .eg-cell strong { white-space: normal; overflow-wrap: anywhere; font-size: 14px }
+  /* Keep earlier/later windows browsable; compact the live window to Now and Next. */
+  #gridGuide .eg-live .eg-track:has([aria-current=true]) .eg-cell:not([aria-current=true], [aria-current=true] + .eg-cell) { display: none }
+  #gridGuide .eg-cell[aria-current=true] small::before { content: 'Now · '; color: var(--eg-green) }
+  #gridGuide .eg-cell[aria-current=true] + .eg-cell small::before { content: 'Next · ' }
   #gridGuide .eg-hint { padding: 12px 14px 14px }
   #gridGuide dialog { padding: 20px 16px }
   #gridGuide .eg-alerts { right: 12px; bottom: 12px; width: calc(100vw - 24px) }

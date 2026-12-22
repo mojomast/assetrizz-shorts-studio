@@ -24,6 +24,13 @@ function save(key, value) {
 }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 600px)');
+function guideHint() {
+  const hint = document.querySelector('#gridGuide .eg-hint');
+  if (hint) text(hint, phone.matches ? 'Tap a channel to watch live or a program for details.' :
+    'Choose a program for details. Use the arrow keys to move between shows and channels.');
+}
+phone.addEventListener('change', guideHint);
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 
 /* ------------------------------------------------------------------ sound */
@@ -263,9 +270,15 @@ function render(ms) {
   const station = active?.station;
   const slot = active?.at(ms);
   const episode = slot?.episode;
-  if (!previous || previous.station !== station || previous.start !== slot?.start || previous.episode !== episode) {
+  const cutId = slot?.cutId;
+  if (!previous || previous.station !== station || previous.start !== slot?.start || previous.end !== slot?.end ||
+      previous.episode !== episode || previous.cutId !== cutId) {
+    if (previous && previous.cutId !== cutId) {
+      syncAudio(null, 0, false);
+      syncSoundCues(null, 0, false);
+    }
     const next = active ? nextAfter(active, slot?.end ?? station.start, ms) : null;
-    previous = { station, start: slot?.start, episode };
+    previous = { station, start: slot?.start, end: slot?.end, episode, cutId };
     $('live').hidden = $('progress').hidden = !slot;
     $('upcoming').hidden = !next;
     text($('title'), episode?.title ?? (station ? 'Off air' : ''));
@@ -281,7 +294,7 @@ function render(ms) {
     branchOverlay.hidden = !branch;
     if (branch) text(branchOverlay.querySelector('span'), branch.label ? `${branch.label} · ${episode.title}` : episode.title);
     guide(ms);
-    window.dispatchEvent(new CustomEvent('tune', { detail: { station, episode } }));
+    window.dispatchEvent(new CustomEvent('tune', { detail: { station, episode, cutId } }));
   }
   if (!slot) { syncAudio(null, 0, false); syncSoundCues(null, 0, false); return; }
   const elapsed = (ms - slot.start) / 1000;
@@ -356,7 +369,8 @@ async function refresh(immediate = false) {
     if (!loaded) setScreenState('loading', 'Reconnecting to RizzTV…', 'Trying to reach the live schedule again.');
   }
   try {
-    const response = await fetch(loaded ? `/api/tv?since=${revision}` : '/api/tv', { cache: 'no-store', signal: abort.signal });
+    const url = loaded ? `/api/tv?playout=1&since=${revision}` : '/api/tv?playout=1';
+    const response = await fetch(url, { cache: 'no-store', signal: abort.signal });
     if (!response.ok) throw new Error(`Schedule request failed (${response.status})`);
     const network = await response.json();
     if (run !== refreshRun) return;
@@ -372,6 +386,7 @@ async function refresh(immediate = false) {
       failures = 0;
       select(selected);
       updateGuide(network, select, active?.station.id);
+      guideHint();
     }
     failures = 0;
     if (hadFailures || immediate) flashConnection('Reconnected. Schedule is up to date.');
