@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Publish to RizzTV · AssetRizz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+<link rel="stylesheet" href="/unification.css">
+<link rel="stylesheet" href="/publish.css">
+</head>
+<body>
+<a class="pub-skip" href="#rz-main-target">Skip to publish workflow</a>
+<main id="rz-main-target" class="rz-page pub-page" tabindex="-1">
+  <header class="pub-header">
+    <div class="pub-header-copy">
+      <p class="pub-eyebrow">RizzTV distribution</p>
+      <h1>Publish to RizzTV</h1>
+      <p class="pub-lede">Review a completed production, choose a destination station, check readiness, then add it to rotation, play it next, or schedule a timed broadcast. Nothing is saved until you confirm in Step 6.</p>
+    </div>
+    <div class="rz-toolbar pub-header-actions" role="group" aria-label="Related workspaces">
+      <a id="returnLink" class="rz-btn rz-btn-secondary" href="/create.html">← Back to Create</a>
+      <a id="networkLink" class="rz-btn rz-btn-ghost" href="/network.html#programming">Network programming</a>
+      <a id="universeLink" class="rz-btn rz-btn-ghost" href="/universe.html">Universe</a>
+    </div>
+  </header>
+
+  <div id="banner" class="pub-banner" role="status" aria-live="polite" tabindex="-1" hidden></div>
+
+  <div id="loadingState" class="pub-loading" role="status" aria-live="polite">
+    <span class="pub-spinner" aria-hidden="true"></span>
+    <div>
+      <strong>Loading production and RizzTV network…</strong>
+      <p>Reading the creative project, the authoritative network state and station schedules.</p>
+    </div>
+  </div>
+
+  <div id="chooser" class="pub-chooser" hidden></div>
+  <div id="workflow" hidden></div>
+
+  <footer class="pub-footer">
+    <p>Publishing uses the real RizzTV API: <code>GET /api/tv</code>, <code>POST /api/tv</code> with atomic <code>episode.save</code>, <code>station.save</code> and <code>station.take</code> operations, followed by an authoritative readback.</p>
+    <nav class="pub-footer-links" aria-label="Related destinations">
+      <a href="/network.html#programming">Network programming</a>
+      <a href="/network.html">Network overview</a>
+      <a href="/universe.html">Universe</a>
+      <a href="/control.html#programming">Control room schedules</a>
+      <a href="/watch.html">Watch</a>
+    </nav>
+  </footer>
+</main>
+<noscript>
+  <p class="pub-noscript">Publish to RizzTV needs JavaScript to read the creative project and the live network, and to save changes. You can still <a href="/network.html#programming">open Network programming</a> or <a href="/produce.html">TV Producer</a>.</p>
+</noscript>
+<script type="module" src="/unification-shell.mjs"></script>
+<script type="module" src="/publish.mjs"></script>
+</body>
+</html>
