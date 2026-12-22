@@ -138,3 +138,6 @@ are recorded in `docs/unification/visual-review.md` and
 - Real paid-model inference was **not** run; all UI/revision evidence uses the
   explicit deterministic mock writer, with the model adapter verified only
   against a local fake endpoint earlier. Voice synthesis remains disabled.
+- **Merge record:** PR #4 merged into `main` at
+  `69ba65d3f6bb064d6c7b71c5e727f9fb85fae7b6` (2026-12-22); local `main` synced
+  and clean. The independent 24-hour soak on ports 18960/18961 was untouched.

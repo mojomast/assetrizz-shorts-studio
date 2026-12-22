@@ -3,7 +3,8 @@
 - Date: 2026-12-22 (afternoon local)
 - Integration branch: `studio/unification-release` (from `main` `fcdfeb5`)
 - Status: implemented, integrated, independently accepted, visual review
-  recorded, full regression green; ready to push and open PR (not merged).
+  recorded, full regression green; **PR #4 merged into `main` at commit
+  `69ba65d3f6bb064d6c7b71c5e727f9fb85fae7b6`** (2026-12-22). Local `main` synced.
 - Coordinator: active final wrap-up.
 
 ## Final evidence
