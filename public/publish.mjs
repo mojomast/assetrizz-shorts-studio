@@ -321,6 +321,7 @@ const state = {
   cuts: null,
   cutError: '',
   cutNotice: '',
+  duplicateId: '',
   playout: null,
   override: { date: '', time: '', minutes: '', replaceAck: false },
   recurring: { day: 1, start: '18:00', minutes: '', locked: false, replaceAck: false, lockedAck: false },
@@ -388,29 +389,57 @@ async function loadCuts(network, episodeId) {
   refresh();
 }
 
+async function duplicateCut({ episodeId, revision }, cut) {
+  const source = await fetchJson(`${cutsUrl(episodeId)}&cutId=${enc(cut.id)}`);
+  if (source?.revision !== revision || source.episodeId !== episodeId || source.episode?.id !== episodeId ||
+      !source.cuts?.some(c => c.id === cut.id && c.hash === cut.hash)) {
+    throw new Error('Could not verify the selected cut. Reload before duplicating.');
+  }
+  // Keep the reviewed title and all production data intact. episode.save is an upsert.
+  const id = `draft-${crypto.getRandomValues(new Uint32Array(4)).join('-')}`;
+  if (state.network.episodes.some(e => e.id === id)) throw new Error('Draft ID already exists. Try again.');
+  const episode = { ...source.episode, id };
+  const saved = await fetchJson('/api/tv', {
+    method: 'POST', body: JSON.stringify({ revision, operations: [{ type: 'episode.save', episode }] }),
+  });
+  if (saved?.revision !== revision + 1 || !Array.isArray(saved.episodes) ||
+      stableStringify(saved.episodes.find(e => e.id === id)) !== stableStringify(episode)) {
+    throw new Error(`Could not verify draft ${id}. Check the network before retrying.`);
+  }
+  return { revision: saved.revision, id };
+}
+
 async function manageCut(action, cutId) {
   const index = state.cuts;
   if (!index || state.inFlight || state.newStation.inFlight) return;
   const { episodeId, revision } = index;
   const cut = index.cuts.find(c => c.id === cutId);
   const messages = {
+    duplicate: cut && `Duplicate “${cut.title}” (revision ${cut.revision}) as a new, unscheduled draft? The original working copy and broadcasts will stay unchanged.`,
     publish: 'Publish the saved draft to rotation and unpinned schedules? Pinned broadcasts keep their version.',
     rollback: `Roll back rotation and unpinned schedules to “${cut?.title}” (revision ${cut?.revision})? The draft and pinned broadcasts will be kept.`,
     restore: `Replace the saved working copy with “${cut?.title}” (revision ${cut?.revision})? Unpublished changes will be lost. The pinned cut stays on air.`,
   };
   if (!messages[action] || !window.confirm(messages[action])) return;
   state.inFlight = true;
+  state.duplicateId = '';
   state.cutNotice = state.busyLabel = 'Updating episode versions…';
   state.result = state.conflict = null;
   state.error = '';
   refresh();
   let saved;
   try {
-    saved = await postCut(episodeId, revision, action, cutId);
+    saved = action === 'duplicate' ? await duplicateCut(index, cut) : await postCut(episodeId, revision, action, cutId);
     const fresh = await fetchJson('/api/tv');
     applyNetworkRefresh(fresh, { adoptLiveTitle: action === 'restore' });
     if (fresh.revision !== saved.revision) throw new Error('Network changed again. Review the current versions.');
-    state.cutNotice = action === 'restore' ? `Restored working copy from ${cutId}.` : `Published cut ${saved.publishedCutId} for rotation and unpinned schedules.`;
+    if (action === 'duplicate') {
+      if (!fresh.episodes.some(e => e.id === saved.id)) throw new Error('New draft missing from network.');
+      state.duplicateId = saved.id;
+      state.cutNotice = `Created unscheduled draft ${saved.id} from revision ${cut.revision}.`;
+    } else {
+      state.cutNotice = action === 'restore' ? `Restored working copy from ${cutId}.` : `Published cut ${saved.publishedCutId} for rotation and unpinned schedules.`;
+    }
     shellSaveState('saved', `Revision ${fresh.revision}`);
   } catch (error) {
     state.cutNotice = `${saved ? 'Saved, but readback needs review. ' : ''}${error.message}`;
@@ -1406,6 +1435,7 @@ async function publish() {
     state.cuts = index;
     state.playout = playout;
     state.cutNotice = '';
+    state.duplicateId = '';
     state.inFlight = false; state.busyLabel = '';
     shellSaveState(verified.failures.length ? 'error' : 'saved', verified.failures.length ? 'Saved — readback needs review' : `Published · revision ${fresh.revision}`);
     refresh();
@@ -1477,6 +1507,12 @@ function renderVersions(d) {
   const { cuts: index, cutError, cutNotice } = state;
   const busy = state.inFlight || state.newStation.inFlight;
   $('cutNotice').textContent = cutNotice;
+  if (state.duplicateId) {
+    const link = document.createElement('a');
+    link.href = `/produce.html?episodeId=${enc(state.duplicateId)}`;
+    link.textContent = 'Open draft in Producer';
+    $('cutNotice').append(' ', link);
+  }
   $('cutMode').disabled = busy;
   const host = $('cutStatus');
   const history = $('cutHistory');
@@ -1510,6 +1546,7 @@ function renderVersions(d) {
         ${d.station ? `<a class="rz-btn rz-btn-ghost rz-btn-sm" target="_blank" rel="noopener" href="/api/tv/storyboard.png?${esc(params)}">Preview storyboard</a>` : ''}
         ${action('rollback', 'Roll back publication', c, current)}
         ${action('restore', 'Restore working copy', c, draft || c.hash === index.workingHash)}
+        ${action('duplicate', 'Duplicate as draft', c)}
       </div></li>`;
   }).join('');
 }
