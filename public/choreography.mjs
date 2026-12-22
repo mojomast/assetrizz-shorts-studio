@@ -17,6 +17,37 @@ const hints = {
 };
 let network,source,preview,station,selected,start,line,animation,restart;
 
+// Additive shell context reporting (no-op when the shell is absent).
+let pendingShellContext = null;
+function reportContext(patch, force = false) {
+  try {
+    if (!window.RizzShell) { pendingShellContext = { patch, force }; return; }
+    pendingShellContext = null;
+    if (force) window.RizzShell.setContext?.(patch);
+    else window.RizzShell.setPageContext?.(patch);
+  } catch { /* shell may still be booting */ }
+}
+addEventListener('rz:shell-ready', () => {
+  const pending = pendingShellContext;
+  pendingShellContext = null;
+  if (!pending) return;
+  try {
+    if (pending.force) window.RizzShell?.setContext?.(pending.patch);
+    else window.RizzShell?.setPageContext?.(pending.patch);
+  } catch { /* non-blocking */ }
+}, { once: true });
+function reportChoreography(force = false) {
+  try {
+    if (!source || !line) return;
+    reportContext({
+      sceneId: line.sceneId || '',
+      selectedActors: Array.isArray(selected) ? [...selected] : [],
+      selectedTracks: ['motion'],
+      playhead: Math.max(0, Number(start) || 0),
+    }, force);
+  } catch { /* non-blocking */ }
+}
+
 function status(text,error=false) {
   $('status').textContent=text;
   $('status').classList.toggle('error',error);
@@ -79,7 +110,7 @@ function compile() {
   $('save').disabled=!preview;
   draw();
 }
-function configure() {
+function configure(force=false) {
   const index=+$('line').value, recipe=$('recipe').value;
   line=source.lines[index];
   start=source.lines.slice(0,index).reduce((sum,l)=>sum+l.duration,0);
@@ -104,11 +135,13 @@ function configure() {
       if (field.checked) selected.push(actor.id);
       else selected=selected.filter(id=>id!==actor.id);
       compile();
+      reportChoreography(true);
     };
     label.append(field,actor.name,document.createElement('span'));
     $('cast').append(label);
   }
   compile();
+  reportChoreography(force);
 }
 function openEpisode(id,index=0) {
   source=toStage(network.episodes.find(e=>e.id===id)||network.episodes[0]);
@@ -122,7 +155,7 @@ function openEpisode(id,index=0) {
   configure();
 }
 $('episode').onchange=()=>openEpisode($('episode').value);
-$('line').onchange=$('recipe').onchange=configure;
+$('line').onchange = $('recipe').onchange = () => configure(true);
 $('beat').oninput=$('intensity').oninput=$('prop').onchange=compile;
 $('save').onclick=async()=>{
   pause();

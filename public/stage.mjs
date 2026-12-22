@@ -29,6 +29,40 @@ const dirty = () => version !== saved;
 const frameTime = () => Math.min(time,length()-.000001);
 const stamp = t => `${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
 
+// Additive shell context reporting (no-op when the shell is absent).
+let pendingShellContext = null;
+function reportContext(patch, force = false) {
+  try {
+    if (!window.RizzShell) { pendingShellContext = { patch, force }; return; }
+    pendingShellContext = null;
+    if (force) window.RizzShell.setContext?.(patch);
+    else window.RizzShell.setPageContext?.(patch);
+  } catch { /* shell may still be booting */ }
+}
+addEventListener('rz:shell-ready', () => {
+  const pending = pendingShellContext;
+  pendingShellContext = null;
+  if (!pending) return;
+  try {
+    if (pending.force) window.RizzShell?.setContext?.(pending.patch);
+    else window.RizzShell?.setPageContext?.(pending.patch);
+  } catch { /* non-blocking */ }
+}, { once: true });
+function selectionContext() {
+  const patch = { selectedActors: [], selectedProps: [] };
+  try {
+    if (!episode) return patch;
+    if (selection && actors().some(a => a.id === selection)) patch.selectedActors = [selection];
+    else if (selection && scene()?.props.some(p => p.id === selection)) patch.selectedProps = [selection];
+    const id = scene()?.id;
+    if (id) patch.sceneId = id;
+  } catch { /* partial state while loading */ }
+  return patch;
+}
+function reportSelection() {
+  reportContext(selectionContext());
+}
+
 function options(id,values,current) {
   $(id).replaceChildren(...values.map(v => typeof v==='string' ? new Option(title(v),v) : new Option(v.name,v.id)));
   if (current!==undefined) $(id).value = current;
@@ -242,6 +276,7 @@ function render() {
   $('lighting').replaceChildren();
   for (const light of ['day','dusk','night']) button('lighting',title(light),(scene().lighting??'day')===light,()=>edit(()=>scene().lighting=light));
   script(); roster(); inspect(); draw();
+  reportSelection();
 }
 
 function pause() {
@@ -252,6 +287,7 @@ function pause() {
 }
 function seek(t) {
   pause(); time = t; render();
+  reportContext({ playhead: Math.max(0, Number(time) || 0) }, true);
 }
 $('seek').oninput = () => seek($('seek').valueAsNumber);
 $('play').onclick = () => {
@@ -287,6 +323,7 @@ overlay.onpointerdown = e => {
   drag = {id:e.pointerId,before:snapshot(),x,y,owner};
   overlay.setPointerCapture(e.pointerId);
   roster(); inspect(); guides();
+  reportSelection();
 };
 overlay.onpointermove = e => {
   if (drag?.id!==e.pointerId) return;
@@ -337,6 +374,7 @@ change('sceneName',v=>scene().name=required(v));
 function assignScene(id) {
   line().sceneId = id;
   if (line().focus) line().focus = line().focus.filter(id=>actors().some(a=>a.id===id));
+  reportContext({ sceneId: id }, true);
 }
 change('scene',assignScene);
 $('newScene').onclick = () => edit(()=>{

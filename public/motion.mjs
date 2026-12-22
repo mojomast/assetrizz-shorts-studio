@@ -14,6 +14,45 @@ const time = () => phase * clip.duration;
 const pose = () => currentKey() || sampleMotion(clip, time());
 let network, episode, audition, station, clip, phase = 0, animation, dirty = false, castErrors = [];
 
+// Additive shell context reporting (no-op when the shell is absent).
+let pendingShellContext = null;
+function reportContext(patch, force = false) {
+  try {
+    if (!window.RizzShell) { pendingShellContext = { patch, force }; return; }
+    pendingShellContext = null;
+    if (force) window.RizzShell.setContext?.(patch);
+    else window.RizzShell.setPageContext?.(patch);
+  } catch { /* shell may still be booting */ }
+}
+addEventListener('rz:shell-ready', () => {
+  const pending = pendingShellContext;
+  pendingShellContext = null;
+  if (!pending) return;
+  try {
+    if (pending.force) window.RizzShell?.setContext?.(pending.patch);
+    else window.RizzShell?.setPageContext?.(pending.patch);
+  } catch { /* non-blocking */ }
+}, { once: true });
+function motionContext() {
+  const patch = { selectedActors: [], selectedTracks: ['motion'], playhead: 0 };
+  try {
+    const seat = Number($('seat').value);
+    const actorId = Number.isInteger(seat) && seat >= 0
+      ? (episode?.stage?.actors?.[seat]?.id || episode?.cast?.[seat] || '') : '';
+    patch.selectedActors = actorId ? [actorId] : [];
+    const lineIndex = +$('line').value;
+    const line = episode?.lines?.[lineIndex];
+    const start = episode ? episode.lines.slice(0, lineIndex).reduce((sum, l) => sum + Number(l.duration || 0), 0) : 0;
+    const offset = Math.min(time(), line?.duration ?? 0);
+    patch.playhead = Math.max(0, start + (Number.isFinite(offset) ? offset : 0));
+  } catch { /* partial state while loading */ }
+  return patch;
+}
+function reportMotion(force = false) {
+  if (!episode) return;
+  reportContext(motionContext(), force);
+}
+
 function status(message, error = false) {
   $('status').textContent = message;
   $('status').classList.toggle('error', error);
@@ -164,7 +203,7 @@ function preview() {
   const start = episode.lines.slice(0,+$('line').value).reduce((sum,l) => sum+l.duration,0);
   drawFrame(context, audition, station, start + Math.min(time(),currentLine().duration-.00001));
 }
-$('seat').onchange = $('line').onchange = () => { target(); preview(); };
+$('seat').onchange = $('line').onchange = () => { target(); preview(); reportMotion(true); };
 $('apply').onclick = () => {
   const line = currentLine();
   line.clips ??= episode.cast.map(() => 'auto');
@@ -173,6 +212,7 @@ $('apply').onclick = () => {
   changed();
   target();
   status('Applied · Save changes to publish');
+  reportMotion(true);
 };
 
 function markers() {
@@ -181,7 +221,7 @@ function markers() {
     button.style.left = `${key.at*100}%`;
     button.title = `Key ${i+1} · ${(key.at*clip.duration).toFixed(3)} s`;
     button.setAttribute('aria-label', button.title);
-    button.onclick = () => seek(key.at);
+    button.onclick = () => { seek(key.at); reportMotion(true); };
     return button;
   }));
 }
@@ -243,12 +283,14 @@ function seek(at) {
   phase = at;
   paint();
 }
-$('prev').onclick = () => seek(clip.keys.findLast(k => k.at < phase)?.at ?? 0);
-$('next').onclick = () => seek(clip.keys.find(k => k.at > phase)?.at ?? 1);
+$('prev').onclick = () => { seek(clip.keys.findLast(k => k.at < phase)?.at ?? 0); reportMotion(true); };
+$('next').onclick = () => { seek(clip.keys.find(k => k.at > phase)?.at ?? 1); reportMotion(true); };
 $('seek').oninput = () => seek(+$('seek').value);
+$('seek').onchange = () => reportMotion(true);
 $('track').onclick = event => {
   if (event.target !== $('track')) return;
   seek(Math.min(1,Math.max(0,event.offsetX/$('track').clientWidth)));
+  reportMotion(true);
 };
 $('play').onclick = () => {
   if (animation != null) return pause();
@@ -277,8 +319,12 @@ function selectClip(item, create = false) {
   target();
   markers();
   seek(clip.keys[0].at);
+  reportMotion();
 }
-$('library').onchange = () => selectClip(episode.motions.find(m => m.id === $('library').value));
+$('library').onchange = () => {
+  selectClip(episode.motions.find(m => m.id === $('library').value));
+  reportMotion(true);
+};
 $('name').onchange = () => {
   clip.name = $('name').value.trim() || clip.name;
   $('name').value = clip.name;

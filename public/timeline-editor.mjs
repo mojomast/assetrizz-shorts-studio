@@ -23,6 +23,51 @@ function stamp(seconds) {
   return `${Math.floor(ticks/6000)}:${((ticks%6000)/100).toFixed(2).padStart(5,'0')}`;
 }
 
+// Additive shell context reporting (no-op when the shell is absent).
+let pendingShellContext = null;
+function reportContext(patch, force = false) {
+  try {
+    if (!window.RizzShell) { pendingShellContext = { patch, force }; return; }
+    pendingShellContext = null;
+    if (force) window.RizzShell.setContext?.(patch);
+    else window.RizzShell.setPageContext?.(patch);
+  } catch { /* shell may still be booting */ }
+}
+addEventListener('rz:shell-ready', () => {
+  const pending = pendingShellContext;
+  pendingShellContext = null;
+  if (!pending) return;
+  try {
+    if (pending.force) window.RizzShell?.setContext?.(pending.patch);
+    else window.RizzShell?.setPageContext?.(pending.patch);
+  } catch { /* non-blocking */ }
+}, { once: true });
+function timelineContext() {
+  const patch = { selectedTracks: [track], playhead: Math.max(0, Number(time) || 0) };
+  let item = null;
+  try {
+    item = track === 'lines' ? draft?.lines?.[index] : draft?.[track]?.[index];
+  } catch { item = null; }
+  if (track === 'lines' && item) {
+    if (item.sceneId) patch.sceneId = item.sceneId;
+  } else {
+    patch.sceneId = '';
+  }
+  if (item && track !== 'markers') {
+    const start = Number(track === 'lines' ? times?.[index] : (item.start ?? item.time));
+    const duration = Number(item.duration);
+    patch.timeRange = Number.isFinite(start) && start >= 0 && Number.isFinite(duration) && duration > 0
+      ? { start, end: start + duration } : null;
+  } else {
+    patch.timeRange = null;
+  }
+  return patch;
+}
+function reportTimeline(force = false) {
+  if (!draft) return;
+  reportContext(timelineContext(), force);
+}
+
 function reveal(seconds) {
   const x = seconds * scale, scroller = $('scroll');
   if (x < scroller.scrollLeft || x > scroller.scrollLeft + scroller.clientWidth - 8)
@@ -64,7 +109,8 @@ $('play').onclick = () => {
   tick();
 };
 $('seek').oninput = () => { pause(); preview($('seek').valueAsNumber,true); };
-$('home').onclick = () => { pause(); preview(0,true); };
+$('seek').onchange = () => reportTimeline(true);
+$('home').onclick = () => { pause(); preview(0,true); reportTimeline(true); };
 $('station').onchange = $('sound').onchange = () => preview();
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 
@@ -245,6 +291,7 @@ function choose(id) {
   inspect();
   preview(at(track,index));
   reveal(at(track,index));
+  reportTimeline(true);
 }
 $('clip').onchange = () => choose($('clip').value);
 $('jump').onclick = () => choose($('clip').value);
@@ -286,6 +333,7 @@ function commit(type,value,key = track) {
   preview(target);
   reveal(target);
   message(`${labels[key]} edited · local draft`);
+  reportTimeline(true);
 }
 
 function historyStep(from,to) {
@@ -296,6 +344,7 @@ function historyStep(from,to) {
   render();
   reveal(time);
   message(from === past ? 'Edit undone' : 'Edit restored');
+  reportTimeline(true);
 }
 $('undo').onclick = () => historyStep(past,future);
 $('redo').onclick = () => historyStep(future,past);
@@ -327,6 +376,7 @@ function addGraphicCues(cues, messageText) {
     preview(at('cues', previous));
     reveal(at('cues', previous));
     message(messageText);
+    reportTimeline(true);
   } catch (error) { message(error.message); }
 }
 $('addCue').onclick = () => addGraphicCues([defaultCue('lower-third', round(time))], 'Graphic added · edit title and detail in the inspector');
@@ -381,9 +431,9 @@ $('board').onpointerup = $('board').onpointercancel = $('board').onlostpointerca
   if (e.pointerId !== gesture?.id) return;
   const {type,value,moved} = gesture;
   gesture = null;
-  if (!moved) return;
+  if (!moved) { if (e.type === 'pointerup') reportTimeline(true); return; }
   if (e.type === 'pointerup' && value !== undefined) commit(type,value);
-  else render();
+  else { render(); reportTimeline(true); }
 };
 
 function zoom() {
@@ -424,6 +474,7 @@ function openEpisode() {
   $('scroll').scrollLeft = 0;
   zoom();
   message('Ready');
+  reportTimeline(false);
 }
 $('episode').onchange = () => {
   if (draft !== saved && !confirm('Discard unsaved timeline edits?')) $('episode').value = draft.id;
