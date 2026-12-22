@@ -741,9 +741,14 @@ async function main() {
     assert.equal(conceptReqs[1].responseMode, 'tool_calls');
     const nativeCalls = reqs2.filter(r => r.responseMode === 'tool_calls').length;
     assert.equal(nativeCalls, reqs2.length - 1, 'all but the malformed call returned native tool_calls');
-    assert.equal(p2.usage.byStage.concept.calls, 1, 'engine counts one complete() per stage (repair attempts folded into the adapter call)');
-    assert.ok(p2.usage.calls > 0 && p2.usage.inputTokens > 0 && p2.usage.outputTokens > 0);
+    assert.equal(p2.usage.byStage.concept.calls, 2, 'engine counts actual model requests (malformed call + repair)');
+    assert.equal(p2.usage.byStage.concept.repairs, 1, 'engine records adapter repair metadata');
+    assert.equal(p2.usage.repairs, 1);
+    assert.equal(p2.usage.attempts, reqs2.length, 'engine attempts match HTTP requests');
+    assert.equal(p2.usage.calls, reqs2.length, 'engine calls match HTTP requests');
+    assert.ok(p2.usage.inputTokens > 0 && p2.usage.outputTokens > 0);
     assert.equal(p2.usage.costUsd, 0);
+    assert.equal(p2.usage.costKnown, false, 'unpriced model marks cost unknown rather than silently known');
     assertNoSecrets(p2, 'tools-mode project');
     evidence.checks.toolsMode = {
       projectId: id2, provider: p2.provider, episodeId: p2.episodeId, status: p2.status,

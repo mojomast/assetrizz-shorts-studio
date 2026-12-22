@@ -1,11 +1,11 @@
 {
-  "startedAt": "2026-12-22T16:06:48.230Z",
+  "startedAt": "2026-12-22T16:08:48.109Z",
   "note": "LOCAL fake OpenAI-compatible endpoint — NOT real inference",
   "checks": {
     "settings": {
       "model": "custom-lab:fake-creative",
       "endpointId": "custom-lab",
-      "baseUrl": "http://127.0.0.1:11886/v1",
+      "baseUrl": "http://127.0.0.1:19574/v1",
       "providersSelected": "custom-lab:fake-creative",
       "customModelFeatures": {
         "structured": false,
@@ -30,16 +30,16 @@
       }
     },
     "customPath": {
-      "projectId": "cp-mxywciaw36eb648f",
+      "projectId": "cp-mxywf2smf7419c7d",
       "provider": {
         "kind": "model",
         "model": "custom-lab:fake-creative",
         "routing": {},
         "features": {
-          "structured": true,
+          "structured": false,
           "tools": false,
           "vision": false,
-          "contextTokens": 128000,
+          "contextTokens": 32000,
           "jsonMode": false,
           "wire": "cc"
         },
@@ -52,7 +52,7 @@
       },
       "brief": "A 10-second mystery with two scenes and two characters in a late-night radio studio.",
       "status": "completed",
-      "episodeId": "ce-mxywciaw36eb648f",
+      "episodeId": "ce-mxywf2smf7419c7d",
       "episodeTitle": "The Local Fake Signal",
       "scenes": 2,
       "cast": [
@@ -83,48 +83,75 @@
         "inputTokens": 16945,
         "outputTokens": 695,
         "costUsd": 0,
+        "costKnown": false,
+        "estimatedCalls": 0,
+        "reportedCalls": 0,
+        "unknownCostCalls": 9,
+        "repairs": 0,
+        "attempts": 9,
         "byStage": {
           "brief.interpret": {
             "calls": 1,
             "inputTokens": 445,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "concept": {
             "calls": 1,
             "inputTokens": 492,
             "outputTokens": 150,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "cast": {
             "calls": 1,
             "inputTokens": 795,
             "outputTokens": 125,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "visual": {
             "calls": 1,
             "inputTokens": 799,
             "outputTokens": 51,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "outline": {
             "calls": 1,
             "inputTokens": 2745,
             "outputTokens": 92,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "screenplay.write": {
             "calls": 2,
             "inputTokens": 6095,
             "outputTokens": 131,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 2,
+            "attempts": 2
           },
           "scenes.direction": {
             "calls": 2,
             "inputTokens": 5574,
             "outputTokens": 94,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 2,
+            "attempts": 2
           }
         },
         "model": "custom-lab:fake-creative"
@@ -219,7 +246,7 @@
       "lineTexts": "Fake local signal, take one. | It is getting closer now. | Tell me again why the clipboard is sitting in the middle of the street. | "
     },
     "revision": {
-      "projectId": "cp-mxywciaw36eb648f",
+      "projectId": "cp-mxywf2smf7419c7d",
       "request": "make it funnier",
       "status": "completed",
       "versionsBefore": 1,
@@ -245,55 +272,82 @@
           "calls": 1,
           "inputTokens": 445,
           "outputTokens": 52,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 1,
+          "attempts": 1
         },
         "concept": {
           "calls": 1,
           "inputTokens": 492,
           "outputTokens": 150,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 1,
+          "attempts": 1
         },
         "cast": {
           "calls": 1,
           "inputTokens": 795,
           "outputTokens": 125,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 1,
+          "attempts": 1
         },
         "visual": {
           "calls": 1,
           "inputTokens": 799,
           "outputTokens": 51,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 1,
+          "attempts": 1
         },
         "outline": {
           "calls": 1,
           "inputTokens": 2745,
           "outputTokens": 92,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 1,
+          "attempts": 1
         },
         "screenplay.write": {
           "calls": 2,
           "inputTokens": 6095,
           "outputTokens": 131,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 2,
+          "attempts": 2
         },
         "scenes.direction": {
           "calls": 2,
           "inputTokens": 5574,
           "outputTokens": 94,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 2,
+          "attempts": 2
         },
         "revision.plan": {
           "calls": 1,
           "inputTokens": 2554,
           "outputTokens": 52,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 1,
+          "attempts": 1
         },
         "revision.apply": {
           "calls": 2,
           "inputTokens": 6996,
           "outputTokens": 139,
-          "costUsd": 0
+          "costUsd": 0,
+          "repairs": 0,
+          "unknownCostCalls": 2,
+          "attempts": 2
         }
       },
       "modelRequests": {
@@ -336,14 +390,17 @@
       }
     },
     "assistantReply": {
-      "projectId": "cp-mxywciaw36eb648f",
+      "projectId": "cp-mxywf2smf7419c7d",
       "question": "What is the story about?",
       "reply": "Local fake director here: \"The Local Fake Signal\" follows a night-shift radio host who hears a signal that knows too much. This answer came from the local fake model endpoint (not real inference).",
       "usageByStage": {
         "calls": 1,
-        "inputTokens": 531,
+        "inputTokens": 536,
         "outputTokens": 53,
-        "costUsd": 0
+        "costUsd": 0,
+        "repairs": 0,
+        "unknownCostCalls": 1,
+        "attempts": 1
       },
       "modelRequests": {
         "total": 1,
@@ -365,7 +422,7 @@
       }
     },
     "toolsMode": {
-      "projectId": "cp-mxywcj8c2c46298f",
+      "projectId": "cp-mxywf562e0c8bb5d",
       "provider": {
         "kind": "model",
         "model": "openai:gpt-6-luna",
@@ -374,7 +431,7 @@
           "structured": true,
           "tools": true,
           "vision": true,
-          "contextTokens": 200000,
+          "contextTokens": 128000,
           "jsonMode": true,
           "wire": "cc"
         },
@@ -385,55 +442,82 @@
           "maxStageAttempts": 2
         }
       },
-      "episodeId": "ce-mxywcj8c2c46298f",
+      "episodeId": "ce-mxywf562e0c8bb5d",
       "status": "completed",
       "usage": {
-        "calls": 7,
+        "calls": 8,
         "inputTokens": 8731,
         "outputTokens": 485,
         "costUsd": 0,
+        "costKnown": false,
+        "estimatedCalls": 0,
+        "reportedCalls": 0,
+        "unknownCostCalls": 8,
+        "repairs": 1,
+        "attempts": 8,
         "byStage": {
           "brief.interpret": {
             "calls": 1,
             "inputTokens": 357,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "concept": {
-            "calls": 1,
+            "calls": 2,
             "inputTokens": 874,
             "outputTokens": 162,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 2,
+            "attempts": 2
           },
           "cast": {
             "calls": 1,
             "inputTokens": 711,
             "outputTokens": 64,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "visual": {
             "calls": 1,
             "inputTokens": 736,
             "outputTokens": 51,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "outline": {
             "calls": 1,
             "inputTokens": 1925,
             "outputTokens": 46,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "screenplay.write": {
             "calls": 1,
             "inputTokens": 2057,
             "outputTokens": 63,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "scenes.direction": {
             "calls": 1,
             "inputTokens": 2071,
             "outputTokens": 47,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           }
         },
         "model": "openai:gpt-6-luna"
@@ -556,12 +640,12 @@
         "retryable": true,
         "attempts": 2,
         "message": "Could not reach Dead local: fetch failed",
-        "port": 11948
+        "port": 19662
       },
       "note": "Script-level probe of server/conversation-llm.mjs (same fake HTTP endpoint) for accounting fields the engine does not persist."
     },
     "faultAndResume": {
-      "projectId": "cp-mxywcjn263177569",
+      "projectId": "cp-mxywf6qg8d7aa400",
       "provider": "openai:gpt-6-luna",
       "failedState": {
         "status": "failed",
@@ -569,7 +653,7 @@
           "stage": "visual",
           "message": "OpenAI is temporarily unavailable (HTTP 500). Provider said: Fake Local provider failure (test). Leaked key=[redacted] header=[redacted]",
           "code": "provider_error",
-          "at": 1797955610794,
+          "at": 1797955734334,
           "retryable": true
         },
         "errorCode": "provider_error",
@@ -723,7 +807,7 @@
       }
     },
     "toolRejectionFallback": {
-      "projectId": "cp-mxywckof992119cd",
+      "projectId": "cp-mxywf84s1ebc858f",
       "status": "completed",
       "episodeTitle": "The Local Fake Signal",
       "usage": {
@@ -731,48 +815,75 @@
         "inputTokens": 8858,
         "outputTokens": 473,
         "costUsd": 0,
+        "costKnown": false,
+        "estimatedCalls": 0,
+        "reportedCalls": 0,
+        "unknownCostCalls": 7,
+        "repairs": 7,
+        "attempts": 14,
         "byStage": {
           "brief.interpret": {
             "calls": 1,
             "inputTokens": 425,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "concept": {
             "calls": 1,
             "inputTokens": 480,
             "outputTokens": 150,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "cast": {
             "calls": 1,
             "inputTokens": 783,
             "outputTokens": 64,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "visual": {
             "calls": 1,
             "inputTokens": 787,
             "outputTokens": 51,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "outline": {
             "calls": 1,
             "inputTokens": 2038,
             "outputTokens": 46,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "screenplay.write": {
             "calls": 1,
             "inputTokens": 2214,
             "outputTokens": 63,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "scenes.direction": {
             "calls": 1,
             "inputTokens": 2131,
             "outputTokens": 47,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           }
         },
         "model": "openai:gpt-6-luna"
@@ -875,8 +986,8 @@
       "fallbackRequestsCarryResponseFormat": true
     },
     "preview": {
-      "status": "failed",
-      "url": null,
+      "status": "done",
+      "url": "/api/creative/projects/cp-mxywf2smf7419c7d/media/rr-mxywf4lw96b30304",
       "kind": "preview",
       "options": {
         "preset": "720p",
@@ -884,31 +995,31 @@
         "start": 0,
         "end": 4
       },
-      "error": "Cannot find package '@napi-rs/canvas' imported from C:\\Users\\kyle\\projects\\studio\\worktrees\\conv-model-e2e\\server\\render.mjs",
+      "error": null,
       "renders": [
         {
-          "id": "rr-mxywcins1e66e8e2",
+          "id": "rr-mxywf4an2e60d995",
           "kind": "preview",
-          "status": "failed",
+          "status": "done",
           "options": {
             "preset": "720p",
             "fps": 12,
             "start": 0,
             "end": 4
           },
-          "error": "Cannot find package '@napi-rs/canvas' imported from C:\\Users\\kyle\\projects\\studio\\worktrees\\conv-model-e2e\\server\\render.mjs"
+          "error": null
         },
         {
-          "id": "rr-mxywciy88148eb99",
+          "id": "rr-mxywf4lw96b30304",
           "kind": "preview",
-          "status": "failed",
+          "status": "done",
           "options": {
             "preset": "720p",
             "fps": 12,
             "start": 0,
             "end": 4
           },
-          "error": "Cannot find package '@napi-rs/canvas' imported from C:\\Users\\kyle\\projects\\studio\\worktrees\\conv-model-e2e\\server\\render.mjs"
+          "error": null
         }
       ],
       "note": "Auto preview rendered by the engine while the project used the fake model path."
@@ -1089,120 +1200,183 @@
     "overallUsage": {
       "p1": {
         "calls": 13,
-        "inputTokens": 27026,
+        "inputTokens": 27031,
         "outputTokens": 939,
         "costUsd": 0,
+        "costKnown": false,
+        "estimatedCalls": 0,
+        "reportedCalls": 0,
+        "unknownCostCalls": 13,
+        "repairs": 0,
+        "attempts": 13,
         "byStage": {
           "brief.interpret": {
             "calls": 1,
             "inputTokens": 445,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "concept": {
             "calls": 1,
             "inputTokens": 492,
             "outputTokens": 150,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "cast": {
             "calls": 1,
             "inputTokens": 795,
             "outputTokens": 125,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "visual": {
             "calls": 1,
             "inputTokens": 799,
             "outputTokens": 51,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "outline": {
             "calls": 1,
             "inputTokens": 2745,
             "outputTokens": 92,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "screenplay.write": {
             "calls": 2,
             "inputTokens": 6095,
             "outputTokens": 131,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 2,
+            "attempts": 2
           },
           "scenes.direction": {
             "calls": 2,
             "inputTokens": 5574,
             "outputTokens": 94,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 2,
+            "attempts": 2
           },
           "revision.plan": {
             "calls": 1,
             "inputTokens": 2554,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "revision.apply": {
             "calls": 2,
             "inputTokens": 6996,
             "outputTokens": 139,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 2,
+            "attempts": 2
           },
           "assistant.reply": {
             "calls": 1,
-            "inputTokens": 531,
+            "inputTokens": 536,
             "outputTokens": 53,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           }
         },
         "model": "custom-lab:fake-creative"
       },
       "p2": {
-        "calls": 7,
+        "calls": 8,
         "inputTokens": 8731,
         "outputTokens": 485,
         "costUsd": 0,
+        "costKnown": false,
+        "estimatedCalls": 0,
+        "reportedCalls": 0,
+        "unknownCostCalls": 8,
+        "repairs": 1,
+        "attempts": 8,
         "byStage": {
           "brief.interpret": {
             "calls": 1,
             "inputTokens": 357,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "concept": {
-            "calls": 1,
+            "calls": 2,
             "inputTokens": 874,
             "outputTokens": 162,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 2,
+            "attempts": 2
           },
           "cast": {
             "calls": 1,
             "inputTokens": 711,
             "outputTokens": 64,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "visual": {
             "calls": 1,
             "inputTokens": 736,
             "outputTokens": 51,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "outline": {
             "calls": 1,
             "inputTokens": 1925,
             "outputTokens": 46,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "screenplay.write": {
             "calls": 1,
             "inputTokens": 2057,
             "outputTokens": 63,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "scenes.direction": {
             "calls": 1,
             "inputTokens": 2071,
             "outputTokens": 47,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           }
         },
         "model": "openai:gpt-6-luna"
@@ -1212,48 +1386,75 @@
         "inputTokens": 8261,
         "outputTokens": 473,
         "costUsd": 0,
+        "costKnown": false,
+        "estimatedCalls": 0,
+        "reportedCalls": 0,
+        "unknownCostCalls": 7,
+        "repairs": 0,
+        "attempts": 7,
         "byStage": {
           "brief.interpret": {
             "calls": 1,
             "inputTokens": 357,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "concept": {
             "calls": 1,
             "inputTokens": 404,
             "outputTokens": 150,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "cast": {
             "calls": 1,
             "inputTokens": 711,
             "outputTokens": 64,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "visual": {
             "calls": 1,
             "inputTokens": 736,
             "outputTokens": 51,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "outline": {
             "calls": 1,
             "inputTokens": 1925,
             "outputTokens": 46,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "screenplay.write": {
             "calls": 1,
             "inputTokens": 2057,
             "outputTokens": 63,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           },
           "scenes.direction": {
             "calls": 1,
             "inputTokens": 2071,
             "outputTokens": 47,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 0,
+            "unknownCostCalls": 1,
+            "attempts": 1
           }
         },
         "model": "openai:gpt-6-luna"
@@ -1263,48 +1464,75 @@
         "inputTokens": 8858,
         "outputTokens": 473,
         "costUsd": 0,
+        "costKnown": false,
+        "estimatedCalls": 0,
+        "reportedCalls": 0,
+        "unknownCostCalls": 7,
+        "repairs": 7,
+        "attempts": 14,
         "byStage": {
           "brief.interpret": {
             "calls": 1,
             "inputTokens": 425,
             "outputTokens": 52,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "concept": {
             "calls": 1,
             "inputTokens": 480,
             "outputTokens": 150,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "cast": {
             "calls": 1,
             "inputTokens": 783,
             "outputTokens": 64,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "visual": {
             "calls": 1,
             "inputTokens": 787,
             "outputTokens": 51,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "outline": {
             "calls": 1,
             "inputTokens": 2038,
             "outputTokens": 46,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "screenplay.write": {
             "calls": 1,
             "inputTokens": 2214,
             "outputTokens": 63,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           },
           "scenes.direction": {
             "calls": 1,
             "inputTokens": 2131,
             "outputTokens": 47,
-            "costUsd": 0
+            "costUsd": 0,
+            "repairs": 1,
+            "unknownCostCalls": 1,
+            "attempts": 2
           }
         },
         "model": "openai:gpt-6-luna"
@@ -1314,90 +1542,126 @@
     },
     "modelFeaturesOverrideViaApi": {
       "beforeTools": false,
-      "afterTools": false,
-      "persistedInPutResponse": false,
-      "finding": "PUT /api/settings drops modelFeatures overrides (applySettingsPatch has no handler), so a custom endpoint cannot opt into tool mode through the settings API/UI even though docs describe settings.json modelFeatures."
+      "afterTools": true,
+      "persistedInPutResponse": true,
+      "finding": "modelFeatures override applied via PUT /api/settings."
     },
     "engineUsagePersistence": {
       "finding": "Project JSON persists usage.calls/inputTokens/outputTokens/costUsd/byStage only; provider costKnown/estimated/reported and resp.attempts/resp.repaired/resp.usage.calls are not persisted (recordUsage drops them).",
       "observed": {
         "p1Usage": {
           "calls": 13,
-          "inputTokens": 27026,
+          "inputTokens": 27031,
           "outputTokens": 939,
           "costUsd": 0,
+          "costKnown": false,
+          "estimatedCalls": 0,
+          "reportedCalls": 0,
+          "unknownCostCalls": 13,
+          "repairs": 0,
+          "attempts": 13,
           "byStage": {
             "brief.interpret": {
               "calls": 1,
               "inputTokens": 445,
               "outputTokens": 52,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 1,
+              "attempts": 1
             },
             "concept": {
               "calls": 1,
               "inputTokens": 492,
               "outputTokens": 150,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 1,
+              "attempts": 1
             },
             "cast": {
               "calls": 1,
               "inputTokens": 795,
               "outputTokens": 125,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 1,
+              "attempts": 1
             },
             "visual": {
               "calls": 1,
               "inputTokens": 799,
               "outputTokens": 51,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 1,
+              "attempts": 1
             },
             "outline": {
               "calls": 1,
               "inputTokens": 2745,
               "outputTokens": 92,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 1,
+              "attempts": 1
             },
             "screenplay.write": {
               "calls": 2,
               "inputTokens": 6095,
               "outputTokens": 131,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 2,
+              "attempts": 2
             },
             "scenes.direction": {
               "calls": 2,
               "inputTokens": 5574,
               "outputTokens": 94,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 2,
+              "attempts": 2
             },
             "revision.plan": {
               "calls": 1,
               "inputTokens": 2554,
               "outputTokens": 52,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 1,
+              "attempts": 1
             },
             "revision.apply": {
               "calls": 2,
               "inputTokens": 6996,
               "outputTokens": 139,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 2,
+              "attempts": 2
             },
             "assistant.reply": {
               "calls": 1,
-              "inputTokens": 531,
+              "inputTokens": 536,
               "outputTokens": 53,
-              "costUsd": 0
+              "costUsd": 0,
+              "repairs": 0,
+              "unknownCostCalls": 1,
+              "attempts": 1
             }
           },
           "model": "custom-lab:fake-creative"
         },
-        "p2ConceptCalls": 1,
+        "p2ConceptCalls": 2,
         "p2ConceptHttpAttempts": 2
       }
     }
   },
   "app": {
-    "port": 11887,
-    "viewerPort": 11888,
+    "port": 19575,
+    "viewerPort": 19576,
     "dataDirKind": "temp",
     "envKeys": [
       "APPDATA",
@@ -1420,10 +1684,10 @@
     ]
   },
   "fake": {
-    "baseUrl": "http://127.0.0.1:11886/v1",
+    "baseUrl": "http://127.0.0.1:19574/v1",
     "fakeEndpointOnly": true,
     "realInference": false
   },
   "ok": true,
-  "durationMs": 7463
+  "durationMs": 18862
 }

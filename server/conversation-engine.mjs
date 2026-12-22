@@ -1400,7 +1400,11 @@ export function createCreativeDirector(deps = {}) {
     bucket.costUsd = Math.round((bucket.costUsd + row.costUsd) * 1e6) / 1e6;
     if (unknownCost) bucket.unknownCostCalls = (bucket.unknownCostCalls || 0) + requests;
     if (resp?.repaired) bucket.repairs = (bucket.repairs || 0) + 1;
-    if (usage.attempts !== undefined) bucket.attempts = (bucket.attempts || 0) + Number(usage.attempts || 0);
+    if (usage.attempts !== undefined || resp?.attempts !== undefined) {
+      const n = Number(usage.attempts ?? resp?.attempts ?? 0) || 0;
+      bucket.attempts = (bucket.attempts || 0) + n;
+      project.usage.attempts += n;
+    }
     project.usage.byStage[stageId] = bucket;
   }
 

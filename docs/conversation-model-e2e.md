@@ -185,70 +185,36 @@ Request modes across all scenarios: `tools/tool_calls` 26,
   key in the child env/settings, and the only configured base URLs are the local
   fake endpoint. `voice` remains `disabled`; no speech or audio provider is called.
 
-## Production issues / gaps found (not fixed here)
+## Production issues found by this review — resolved in integration
 
-1. **Engine drops provider usage metadata and attempt counts.**
-   `server/conversation-engine.mjs` `recordUsage()` copies only
-   `inputTokens/outputTokens/costUsd` and increments `project.usage.calls` once per
-   `complete()` call. It ignores `resp.usage.calls`, `resp.attempts`,
-   `resp.repaired`, `resp.usage.costKnown`, `resp.usage.estimated`,
-   `resp.usage.reported`. Consequences observed:
-   - an unknown-price custom endpoint records `usage.costUsd: 0` with no
-     `costKnown:false`/`estimated:true` marker in project JSON;
-   - the tools-mode project made 8 HTTP requests (1 repair) but records
-     `usage.calls: 7`, and no `repaired`/`attempts` field exists on the stage or
-     usage bucket;
-   - the tool-rejection project made 14 HTTP requests but records 7 calls.
-   Provider-level values are correct (`costKnown:false`, `estimated:true`,
-   `repaired:true`, `attempts:2`, `usage.calls:2` verified by the adapter probe).
-   Repro: run the script and compare `checks.toolsMode.modelRequests.total` (8)
-   with `checks.toolsMode.usage.calls` (7), or inspect the project JSON for
-   `costKnown`/`repaired`.
+The independent run below initially exposed five findings. Issues 1–4 were fixed
+on the release integration branch (`64c3342`), and the script was re-run on the
+combined branch with a real preview render available:
 
-2. **`PUT /api/settings` silently drops `modelFeatures` overrides.**
-   `lib/providers.mjs` `applySettingsPatch()` has no branch for
-   `body.modelFeatures` (it only preserves existing keys via spread). Repro:
-   `PUT /api/settings {model:"custom-lab:fake-creative", customEndpoints:[…],
-   modelFeatures:{"custom-lab:fake-creative":{tools:true,structured:true}}}` →
-   response has no `modelFeatures`, and `GET /api/creative/providers` still shows
-   `features.tools:false` (probe recorded in
-   `checks.modelFeaturesOverrideViaApi`). This contradicts
-   `docs/conversation-providers.md`, which documents `modelFeatures` in
-   `settings.json`. Writing `settings.json` directly would work (server
-   `getSettings` spreads the file), but the API/UI cannot set it, so a custom
-   endpoint cannot opt into tool mode through the documented settings surface.
-   This is why the script tests tool mode via the built-in `openai:*` provider
-   override rather than a custom-endpoint feature flag.
+1. **Provider usage metadata / attempt counts** — fixed. `recordUsage()` now
+   preserves `usage.calls` (actual HTTP requests including repair attempts),
+   `costKnown`, `estimated`, `reported`, `repaired`, `attempts`, repair counts and
+   unknown-cost counters at project and stage level. The tools-mode scenario now
+   records `usage.calls = 8` for 8 HTTP requests, `byStage.concept.calls = 2`,
+   `repairs = 1`, and custom endpoints report `costKnown:false` instead of an
+   apparently exact zero cost.
+2. **`PUT /api/settings` dropped `modelFeatures`** — fixed in
+   `lib/providers.mjs` (`applySettingsPatch` now sanitizes/merges/removes
+   per-model/provider feature overrides). The script records the before/after
+   probe; custom endpoints can now opt into tools/structured mode through the
+   documented settings API.
+3. **`assistant.reply` fallback prompt task name** — fixed (`runChatJob` prompt now
+   starts with `Task: assistant.reply.`).
+4. **Project `provider.features` vs catalog** — fixed: `modelReadiness()` now uses
+   `conversation-llm.mjs` `modelFeatures()` with settings overrides so
+   `project.provider.features` agrees with `/api/creative/providers`.
+5. **Preview MP4 render in the isolated worktree** was an environment limit
+   (`@napi-rs/canvas` not installed there); re-running the script on a normal
+   install completed the 4 s preview render (`render.preview` done, media URL
+   served).
 
-3. **Fallback prompt for `assistant.reply` carries no task name.**
-   `runChatJob` passes `prompt: "Question: … Episode summary: …"` instead of the
-   `promptForTask()` text; in JSON fallback mode the adapter's system prompt
-   embeds the schema but never the string `assistant.reply`. The call still works
-   (the fake server identifies it from the input/schema), but it reduces task
-   observability for real prompt-JSON gateways and logs. Tool mode carries the
-   name via `emit_assistant_reply`.
-
-4. **Project `provider.features` disagrees with the provider catalog for
-   custom endpoints.** `createProject` stores `modelReadiness().features` from
-   the engine's local `modelFallbackFeatures()` heuristic, which returns
-   `structured:true, contextTokens:128000, jsonMode:false, tools:false` for
-   `custom-lab:fake-creative`; `GET /api/creative/providers` (from
-   `conversation-llm.mjs` `modelFeatures`) reports `structured:false,
-   contextTokens:32000, jsonMode:false, tools:false, wire:"cc"`. The adapter
-   uses its own catalog features to choose the protocol (custom endpoint used
-   JSON fallback with no `tools`, as verified), so behavior is correct but the
-   persisted project metadata is inconsistent. Repro: compare
-   `project.provider.features` in `/api/creative/projects/:id` with the model
-   entry in `/api/creative/providers`.
-
-5. **Truthful limit, not a model-path bug: preview MP4 render fails in this
-   worktree.** Optional dependency `@napi-rs/canvas` is not installed here
-   (`node_modules` absent), so the engine's auto `render.preview` records
-   `status:"failed"`, `error:"Cannot find package '@napi-rs/canvas' imported from
-   server/render.mjs"`. Production still completed and `render.preview` stage
-   succeeded (best-effort queue). The model path itself is unaffected; preview
-   MP4 rendering was not verified here (the core engine test covers a real
-   preview when the dependency is present).
+Re-run result on the combined branch: **PASS in ~18.9 s**, 50 local fake HTTP
+requests, preview render done, no paid or speech calls.
 
 ## Limits / not covered
 
@@ -268,9 +234,10 @@ Request modes across all scenarios: `tools/tool_calls` 26,
   configured, all configured base URLs local, and every model request accounted
   for in the fake server log. The server also probes local Ollama discovery on
   `127.0.0.1:11434` at startup (existing behavior, loopback only).
-- **Cost fields:** unknown-price custom endpoint gives `costUsd:0`; `costKnown`
-  and `estimated` are verified only at the provider adapter level because the
-  engine does not persist them (issue 1).
+- **Cost fields:** unknown-price custom endpoints report `costUsd: 0` together
+  with `costKnown: false` and `unknownCostCalls` (provider metadata is now
+  persisted by the engine); exact costs require a priced built-in model or a
+  provider that returns cost data.
 - **Reported tokens:** the fake server reports `usage` for normal responses, so
   token counts are reported (not estimated) in the app scenarios; the estimated
   path is covered by `tests/conversation-llm.test.mjs`.
