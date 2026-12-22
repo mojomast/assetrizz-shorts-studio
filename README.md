@@ -1,6 +1,6 @@
 # AssetRizz Studio & RizzTV
 
-**Write a scene, direct the cast, and run a local television station.** AssetRizz Studio is a collaborative 2D animation editor. RizzTV adds a screenplay workspace, repeatable show formats, scheduled channels and a separate viewer with audience voting. You can make and play an entire show without an AI account, a voice model or a streaming service.
+**Describe an episode, direct the cast, and run a local television station.** AssetRizz Studio is a collaborative 2D animation editor. Its conversational **Create with Director** workspace turns an ordinary-language brief into an original, editable, playable animated episode — cast, sets, screenplay, blocking, camera, graphics, sound, previews and MP4 export. RizzTV adds repeatable show formats, scheduled channels and a separate viewer with audience voting. You can make and play an entire show without an AI account, a voice model or a streaming service.
 
 [Quick start](#quick-start) · [First broadcast](#your-first-broadcast) · [Studio tour](#studio-tour) · [Casting and animation](#cast-and-animate-an-assetrizz-character) · [Automation](#automation-and-agents) · [Export](#export-and-playout) · [Operator guide](docs/network.md)
 
@@ -13,16 +13,37 @@
 Use **Node.js 22.13+** and npm for the full application, including the built-in SQLite creative library. Install [FFmpeg](https://ffmpeg.org/download.html) and `ffprobe` on your `PATH` for MP4 export and local HLS. Browser editing and playback work without them.
 
 ```sh
-git clone --branch studio/network-integration https://github.com/mojomast/assetrizz-shorts-studio.git
+git clone https://github.com/mojomast/assetrizz-shorts-studio.git
 cd assetrizz-shorts-studio
 npm ci
 npm start
 ```
 
-Open **[TV Producer](http://127.0.0.1:8795/produce.html)** to make a show or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed.
+Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an episode by chatting, **[TV Producer](http://127.0.0.1:8795/produce.html)** to edit a show visually, or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed for the built-in demo writer or the existing network.
+
+## Create an episode by chatting with the Director
+
+The primary product path is one screen: a conversation, a live production preview, and export.
+
+1. Start the app (`npm start`), open [http://127.0.0.1:8795/](http://127.0.0.1:8795/) and click **Create with Director** (also linked from TV Producer and the Control room), or open `/create.html` directly.
+2. Click **Configure model** and either:
+   - choose a supported model/provider (OpenAI, Anthropic, OpenRouter, Google Gemini, xAI, OpenCode Go, local Ollama or a custom OpenAI-compatible endpoint), paste the provider key/server URL in the setup dialog and click **Save & use this model**. Keys stay on the server and are never echoed back; real model requests are billed by your provider and start only when you send a brief; or
+   - click **Try with built-in demo writer (no AI model)** to explore offline with the deterministic mock writer. It is always labelled **mock** and is not a language model.
+3. Type an original brief, for example *"Make a five-minute animated comedy about two incompetent astronauts who accidentally sell Earth's moon to an intergalactic real estate agent. Give it a retro science-fiction aesthetic and dry humor."* Choose **Quick Create**, **Collaborative** (optional checkpoints) or **Full Control**, then send it. The Director asks no questionnaire by default; say "surprise me" or "you decide" for low-friction autonomy.
+4. Watch meaningful progress — cast cards, scenes, storyboard thumbnails, assets and stage statuses appear as they are created. The episode preview plays in the browser as soon as the first scenes are built. Use **Stop** to cancel and **Resume/Retry** to continue from the last successful stage.
+5. Keep talking: revise the episode ("make it funnier", "replace the second scene with a press conference", "make the villain more intimidating", "remove the background music", "preserve the original ending"), ask questions, say "undo that", or use **Undo/Redo**, named versions, **Duplicate**, and **Variation** (same cast/universe) or ask for a sequel.
+6. Click a character or scene card to attach it as context for the next message. To edit manually, choose **Open in advanced editor** (Producer) or Stage/Timeline; edits are saved to the network and the next conversational revision preserves unaffected work and locked/protected tracks. Return to **Create with Director** to continue chatting.
+7. Use **Preview clip** for a short MP4, **Render MP4** / Export for the full episode (720p default, 12 fps default), and download **Captions (SRT)** or the **Project package**. Scheduling to a station is optional. Close and reopen the browser or restart the server; the conversation, project, versions and renders are stored under `DATA_DIR/creative/projects`.
+
+**Optional better-looking cast:** Chat episodes work without the upstream artwork snapshot (built-in stage presenters and original procedural vector backdrops/props render). For AssetRizz rigs/wardrobe, run `node scripts/snapshot-rigs.mjs` (or point `ASSETRIZZ_ROOT` at a local snapshot) and restart with `ASSETRIZZ_ROOT=data/real-rigs`. Backdrops, sets, props and sound cues are generated automatically; voice synthesis stays disabled and sound is non-speech only.
+
+**Conversational release docs:** [contract](docs/conversational-release.md) · [ledger](docs/conversational-ledger.md) · [engine/API](docs/conversational-engine.md) · [providers](docs/conversation-providers.md) · [writing](docs/conversation-writing.md) · [casting/art/resources](docs/conversation-cast-art.md) · [scene/performance/sound](docs/conversation-scene.md) · [QA/revision](docs/conversation-revision.md) · [workspace](docs/conversation-workspace.md) · [acceptance](docs/conversation-acceptance.md) · [model-path end-to-end](docs/conversation-model-e2e.md) · [quality review](docs/conversation-quality-review.md).
+
+> Real-provider acceptance requires your own configured model/key and is not run by the automated test suite. Automated provider tests use a local fake endpoint and the engine tests use the explicit mock writer; neither is represented as real inference.
 
 | I want to… | Open locally | What happens there |
 | --- | --- | --- |
+| Create an episode by chatting | [Create with Director](http://127.0.0.1:8795/create.html) | Conversation + live preview + progress + revisions + export, with optional checkpoints and manual hand-off. |
 | Build a short from scratch | [Shorts Studio](http://127.0.0.1:8795/) | Stage actors and props, edit beats, collaborate in a room, optionally ask the Director. |
 | Make an episode | [TV Producer](http://127.0.0.1:8795/produce.html) | Start from a recipe, edit dialogue, preview shots and manage playlists. |
 | Block an ensemble | [Stage](http://127.0.0.1:8795/stage.html) | Drag performers and props, set entrances, keyframe movement and change locations. |
