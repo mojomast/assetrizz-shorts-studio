@@ -53,3 +53,18 @@ At `http://127.0.0.1:17896/`, revision 0, the accelerated check passed **311,700
 | Field Notes | 82 | 81 | 9 | 2 |
 
 All 239 within-station sample pairs had different pixels. The sampler catches up after delays, so the sample count does not imply even spacing. `maxStaticMs` includes the interval up to the next detected change, including time without observations. The gap neither confirms a freeze nor rules one out.
+
+## Fresh-machine Windows browser playout run ? 2026-12-22
+
+Candidate commit `54d6912` (browser playout code unchanged by the later HLS-only edits), Node 26.8.1, Windows 11, Chromium 161.0.8219.4 (workspace-local headless shell), isolated `DATA_DIR=data/soak-baseline`, operator port 18920 and viewer port 18921. No provider keys, no external stream.
+
+```powershell
+node scripts/soak.mjs http://127.0.0.1:18921/ 300
+```
+
+- Accelerated seven-day schedule sweep: **85,109 slots across 10 enabled stations**, plus **8,490 slots** on the separate 35-episode in-memory playlist.
+- Real browser playout: **300.220 s**, three stations (Harbor One ? Signal News ? Field Notes), two channel switches.
+- Continuity: `samplingOK: true`, `drawingOK: true`, max Node/page sample gap **560 ms**, worst-gap evaluation 2 ms, readback 1 ms (limit 2 s).
+- Playback: **6,007 successful draws**, 0 hidden periods, 0 context losses, max draw gap **64 ms**, max animation-frame gap **30 ms**.
+- Station segments: Harbor One 198 samples / 197 pixel changes / 21 dialogue changes / 2 progress wraps; Signal News 197 / 196 / 18 / 2; Field Notes 199 / 198 / 18 / 1. Maximum static interval 521 ms. Page exceptions / HTTP errors: **none**.
+- Scope: clocked browser playout only (not HLS transport, audio continuity or 24 hours). Other worktrees were running concurrently, but this run passed. This supersedes the older failing trials as current-machine evidence while historical failures remain documented above for context.
