@@ -16,6 +16,14 @@ Node 22.19, native canvas, FFmpeg/FFprobe, SQLite, local Playwright and Chromium
 
 Initial integrated parallel run: 448 passes, one 60-second timeout in conversation-engine HTTP test while browser/media suites were active. Serial rerun log `cache/workstation-serial.log`. Create UI fixture passed all checks in 30.8 seconds. Browser run logs `base-browser.log` (baseline worktree) and `cache/integrated.log` (integration). Use `RIZZ_ACCEPT_DIR=$PWD/cache/integrated` for `scripts/accept-unification.mjs` to avoid overwriting historical reports. Supply `CHROMIUM_PATH` and `PLAYWRIGHT_MODULE` for the host.
 
+## Follow-up verification
+
+- Baseline unified Chromium run on `dd0914b`: 192 pass, 5 fail, 1 partial, 3 info in 772.4 seconds. Failures included Stage overflow, two rail return checks, missing-project feedback, and an out-of-scope variable in the test's browser callback (`NEW_ID`). Test callback and hydration handling fixed without dropping assertions. The trophy request was partial.
+- Integrated serial rerun `node --test --test-concurrency=1 --test-force-exit tests/*.test.mjs`: **449 passed**, none skipped or cancelled, 176.96 s. This includes the HTTP vertical slice that timed out in the parallel run. The subsequent pinned-cache test also passed separately (`1a1b66b`).
+- `771f90a` adds explicit programming cut selection. `92d50b9` duplicates historical cuts to new drafts. `e645f5a` consolidates desktop project controls and prioritizes the completed canvas on mobile.
+- [Earlier Create](unification/screenshots/create-populated-1366.png) · [Updated desktop](workstation-captures/completed-1366x768.jpg) · [Updated phone](workstation-captures/completed-390x844.jpg) · [Network](workstation-captures/network-1366x768.jpg) · [Publish](workstation-captures/publish-1366x768.jpg). These are sampled captures from development, not pixel-identical fixtures across runs. The remaining 80 editor and 25 production captures are in the host caches above.
+- [Mock export review](workstation-media.md) · [Decoded frame sheet](workstation-captures/decoded.jpg). 16 s, 192 distinct frames, stereo AAC; brief adherence, duration and loudness issues remain.
+
 ## Remaining release gates
 
 Real-model brief and revision acceptance, comprehensive transfer/undo and manual-edit protection journeys, complete visual/keyboard pass, immutable external dependency packaging, and sustained broadcast verification remain open. Review the results after any changes to cut resolution, source hashes, or timing.
