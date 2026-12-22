@@ -2082,8 +2082,9 @@ function renderConfirm(d, plan) {
       const upNext = r.upNext?.length
         ? `<div class="pub-summary-block"><h4>Up next on ${esc(r.stationNumber)} ${esc(r.stationName)}</h4>${airingsListHtml({ airings: [], upNext: r.upNext }, r.zone, r.episodeId, r.previewAt, '', 4)}</div>`
         : '';
-      const guideHref = manualCtxHref('/control.html', { episodeId: r.episodeId, stationId: r.stationId }, 'programming');
-      const watchHref = manualCtxHref('/watch.html', { stationId: r.stationId, episodeId: r.episodeId });
+      const guideHref = `/watch.html?stationId=${encodeURIComponent(r.stationId)}&guide=1`;
+      const controlScheduleHref = manualCtxHref('/control.html', { episodeId: r.episodeId, stationId: r.stationId }, 'programming');
+      const watchHref = `/watch.html?stationId=${encodeURIComponent(r.stationId)}`;
       const networkHref = manualCtxHref('/network.html', { stationId: r.stationId, episodeId: r.episodeId }, 'programming');
       const universeHref = manualCtxHref('/universe.html', {});
       const createHref = manualCtxHref('/create.html', { project: state.project?.id || state.bootstrap.projectId || '', episodeId: r.episodeId });
@@ -2103,13 +2104,14 @@ function renderConfirm(d, plan) {
         ${upNext}
         <div class="pub-callout"><strong>What airs next</strong><p>The channel now points at live episode <code>${esc(r.episodeId)}</code> (currently “${esc(r.episodeTitle)}”). No cut is pinned: later edits to this episode on the network change future airings. Exports stay frozen files.</p></div>
         <div class="pub-result-actions">
-          <a class="rz-btn rz-btn-primary" href="${esc(guideHref)}" title="Opens Control room → Schedules for this episode; station picker applies when the episode is in the station playlist.">Open program guide at this placement</a>
-          <a class="rz-btn rz-btn-secondary" href="${esc(watchHref)}" title="Operator preview in Watch (uses your last tuned channel if Watch does not read the station from the URL)">View channel in Watch</a>
+          <a class="rz-btn rz-btn-primary" href="${esc(guideHref)}" title="Open Watch tuned to this station with the full program guide expanded.">Open program guide at this placement</a>
+          <a class="rz-btn rz-btn-secondary" href="${esc(watchHref)}">View channel in Watch</a>
+          <a class="rz-btn rz-btn-ghost" href="${esc(controlScheduleHref)}">Control room schedule editor</a>
           <a class="rz-btn rz-btn-ghost" href="${esc(networkHref)}">Network programming</a>
           <a class="rz-btn rz-btn-ghost" href="${esc(universeHref)}">Universe</a>
           <a class="rz-btn rz-btn-ghost" href="${esc(createHref)}">Open in Create with Director</a>
         </div>
-        <p class="pub-hint">Guide note: Control room → Schedules selects the station from the URL when it can; if another station also lists this episode first, choose “${esc(r.stationNumber)} · ${esc(r.stationName)}” there. Watch tunes the channel you last selected; pick “${esc(r.stationNumber)} · ${esc(r.stationName)}” if needed.</p>
+        <p class="pub-hint">Guide note: the Watch link opens tuned to ${esc(r.stationNumber)} ${esc(r.stationName)} with the full schedule grid expanded. Use the Control room schedule editor for weekly/override details, or Network programming for the station-wide view.</p>
       `;
     }
   }

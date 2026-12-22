@@ -78,7 +78,10 @@ import('/core/tv-frame.mjs').then(renderer => { drawFrame = renderer.drawFrame; 
 const saved = read('favorites', []);
 const favorites = new Set(Array.isArray(saved) ? saved : []);
 let favoriteOnly = false;
-let selected = read('station', null);
+// Deep link from Publish/Network/Guide can select a station explicitly.
+const queryParams = new URLSearchParams(location.search);
+const queryStation = queryParams.get('stationId');
+let selected = queryStation || read('station', null);
 let channels = [], active, revision, previous;
 let guideDue = 0, loaded = false;
 
@@ -212,6 +215,13 @@ function select(id) {
     const { station } = active;
     selected = station.id;
     save('station', selected);
+    // Keep station selection deep-linkable without reloading the viewer.
+    try {
+      if (location.search) {
+        const url = new URL(location.href);
+        if (url.searchParams.get('stationId') !== station.id) { url.searchParams.set('stationId', station.id); history.replaceState(null, '', url); }
+      }
+    } catch { /* URL update is optional for restricted viewers */ }
     brand($('info'), $('logo'), station);
     text($('station'), `${station.number} · ${station.name}`);
     document.title = `${station.name} · RizzTV Live`;
@@ -504,4 +514,14 @@ function resume() {
 canvas.addEventListener('contextrestored', resume);
 document.addEventListener('visibilitychange', resume);
 refresh();
+// Optional ?guide=1 (used by Publish "Open program guide") opens the full schedule once it is available.
+if (queryParams.get('guide') === '1') {
+  (async () => {
+    for (let i = 0; i < 50; i++) {
+      const details = document.querySelector('#gridGuide details');
+      if (details) { if (!details.open) toggleGuide(); break; }
+      await new Promise(resolve => setTimeout(resolve, 120));
+    }
+  })();
+}
 requestAnimationFrame(tick);

@@ -658,7 +658,7 @@ function renderOverviewStations() {
       </div>
       <div class="nw-station-meta">${pill(progBits, station.programming ? 'info' : 'muted')} ${Number.isFinite(station.takeUntil) && station.takeUntil > now ? pill('Take override active', 'warn') : ''}</div>
       <div class="nw-card-actions">
-        <a class="nw-text-link" href="/watch.html" title="Watch opens without a station parameter; choose this station in the channel list">Watch</a>
+        <a class="nw-text-link" href="/watch.html?stationId=${encodeURIComponent(station.id)}" title="Open Watch tuned to this station">Watch</a>
         <a class="nw-text-link" href="${produceHref}">Producer</a>
         <a class="nw-text-link" href="${publishHref}">Publish</a>
         <a class="nw-text-link" href="/control.html">Control</a>
