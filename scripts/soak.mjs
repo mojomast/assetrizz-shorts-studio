@@ -60,6 +60,12 @@ async function playout() {
     await page.goto(url.href);
     await page.waitForSelector('#info:not([hidden]) #live:not([hidden])');
     await page.waitForFunction(() => document.querySelector('#dialogue.sr')?.textContent);
+    // Reuse the readback buffer. Repeatedly allocating rendering contexts
+    // can exhaust shared memory and make the sampler itself stall.
+    await page.evaluate(()=>{
+      const tile=document.createElement('canvas');tile.width=160;tile.height=58;
+      window.sampleContext=tile.getContext('2d',{willReadFrequently:true});
+    });
     const started = performance.now();
     const segments = [];
     let last, maxGapMs = 0;
@@ -70,7 +76,7 @@ async function playout() {
       const sample = await page.evaluate(() => {
         const $ = id => document.getElementById(id);
         const canvas = document.querySelector('#screen canvas');
-        const ctx = document.createElement('canvas').getContext('2d');
+        const ctx = window.sampleContext;
         // Sample the scene above the subtitle strip, independently of DOM updates.
         ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height * .65, 0, 0, 160, 58);
         let hash = 2166136261;

@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {seed,transact,commands} from '../lib/network.mjs';
 import {pilots} from '../lib/pilots.mjs';
+import {stageRecipe} from '../lib/production-pack.mjs';
 import {episode as validateEpisode} from '../lib/network.mjs';
 import {xmltv,scheduledIds} from '../lib/schedule.mjs';
 import {normalizePresets} from '../lib/presets.mjs';
 import {createAutopilot} from './autopilot.mjs';
+import {createHls} from './hls.mjs';
 import {createAudience} from './audience.mjs';
 import {createUniverse} from './universe.mjs';
 import {createVoice} from './voice.mjs';
@@ -19,8 +21,9 @@ const permissions=['edit','schedule','render','editorial','moderate','continuity
 let recipes=pilots;
 try {
   const pack=await import('../lib/shows.mjs');
-  pack.recipes.forEach(validateEpisode);
-  recipes=[...pilots,...pack.recipes];
+  const staged=pack.recipes.map(stageRecipe);
+  staged.forEach(validateEpisode);
+  recipes=[...pilots,...staged];
 } catch (error) { console.warn('Optional show pack unavailable:',error.message); }
 // A single Node process owns the network. Never yield between CAS and rename.
 export function createNetwork(dir,{send,readBody}) {
@@ -64,6 +67,7 @@ export function createNetwork(dir,{send,readBody}) {
   });
   const voice=createVoice(dir);
   const renderer=createRenderer(dir);
+  const hls=createHls(dir,get,renderer);
   const factory=createFactory(dir,get,renderer,(stationId,episodeId)=>{
     const station=get().stations.find(s=>s.id===stationId);
     if(!station?.enabled) throw new Error('Station unavailable');
@@ -83,6 +87,7 @@ export function createNetwork(dir,{send,readBody}) {
       if(!post && req.method!=='GET') return reply({error:'Method not allowed'},405);
       if(post && !req.headers['content-type']?.startsWith('application/json')) return reply({error:'JSON required'},415);
       const body=post?await readBody(req):{};
+      if(p.startsWith('/api/hls/')) return await hls(req,res,url,body,operator||(!viewer&&scopes.includes('broadcast')));
       if(p.startsWith('/api/audience/')) {
         if(await audience(req,res,url,body,operator||(!viewer&&scopes.includes('moderate'))) || res.writableEnded) return;
         return reply({error:'Unknown audience route'},404);
@@ -125,13 +130,13 @@ export function createNetwork(dir,{send,readBody}) {
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);
       if(p==='/api/tv/commands') return reply({version:1,commands,scopes});
-      if(!post && ['/api/tv/storyboard.png','/api/tv/captions.srt'].includes(p)) {
+      if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();
         const episode=get().episodes.find(e=>e.id===url.searchParams.get('episodeId'));
         const station=get().stations.find(s=>s.id===url.searchParams.get('stationId'));
         if(!episode||!station) return reply({error:'Select episode and station'},400);
         if(p.endsWith('.srt')) return send(res,200,subtitles(episode),{'Content-Type':'application/x-subrip','Content-Disposition':'attachment; filename="captions.srt"'});
-        const image=await renderer.storyboard(episode,station);
+        const image=p.endsWith('/frame.png')?await renderer.frame(episode,station,Number(url.searchParams.get('t'))):await renderer.storyboard(episode,station);
         res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});
         return res.end(image);
       }
@@ -143,7 +148,7 @@ export function createNetwork(dir,{send,readBody}) {
         const station=get().stations.find(s=>s.id===body.stationId);
         if(!episode||!station) return reply({error:'Select episode and station'},400);
         if(!broadcastable(episode)) return reply({error:'Editorial review required'},400);
-        return reply(await renderer.submit(episode,station),202);
+        return reply(await renderer.submit(episode,station,body.options),202);
       }
       if(!post && p.startsWith('/api/tv/media/')) {
         if(!scopes.includes('render')) return denied();

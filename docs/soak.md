@@ -23,6 +23,8 @@ The script prints JSON summaries and exits nonzero on assertion failure. Sampled
 
 ## Local measurements
 
+The expanded 35-episode station pack passed a seven-day accelerated sweep (85,194 station slots and 8,495 mixed slots). An initial 90 s Chromium run ended in a page crash. After adaptive canvas sizing and sampler reuse, a 120 s request ended after 133.105 s with no observed HTTP or page errors but a 35.607 s sample gap. This also fails continuity. During troubleshooting `/tmp` was 100% allocated, swap nearly full and the runner experienced transport interruptions. Their causal contribution has not been isolated. Re-test on an uncongested host with measured frame timestamps before increasing the duration.
+
 Second integration trial (2026-12-22, Chromium 160.0.8195.19, port 17906): 240.508 s, 482 samples across three channels, 459 observed within-channel frame changes, 54 dialogue changes, 11 program wraps, two channel switches, no reported page or HTTP errors. **Continuity failed**: 26.660 s maximum sample gap, above the 2 s threshold. A gap can reflect a stalled renderer or an unscheduled host/test driver. The samples cannot disambiguate the two. Do not extrapolate a 24-hour uptime claim.
 
 At `http://127.0.0.1:17896/`, revision 0, the accelerated check passed **311,700 slots across 10 enabled stations** plus **30,546 slots** on the separate five-episode in-memory playlist. The served stations each had one episode on repeat.

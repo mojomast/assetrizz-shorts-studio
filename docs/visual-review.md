@@ -9,9 +9,11 @@ Run `node scripts/accept-ui.mjs` from the repository root with `PLAYWRIGHT_MODUL
 - **Control room:** All nine tabs displayed the saved episode or station in their selectors: Playout & export, Seasons, Camera, Graphics, Editorial, Automation, Audience, Continuity and Sound. This was a loading check only. Sound remained disabled.
 - **Layout:** No document-level horizontal overflow at 1366 × 768, 1920 × 1080 or 390 × 844 CSS pixels across Producer, Viewer with the schedule open and all nine control panels. No uncaught browser exceptions or HTTP error responses were observed.
 
-**Visual issue:** In the viewer masthead, “Live TV” runs directly into “Sound off”. Add spacing before the sound control and make its button boundary clearer.
+**Correction:** The viewer masthead had “Live TV” touching “Sound off”. Added a gap and visible border. Re-ran the browser journey with the four additional panels for schedules, autopilot, versions and presets; all 13 panels loaded the saved inventory and passed the viewport checks.
 
 ## 1366 × 768 captures
+
+The four additional README views use `node scripts/gallery.mjs` with the same environment variables. The gallery captured the timeline, camera, graphics and program guide in a fresh local installation. Later attempts at the combined browser journey after adding HLS and the conversion bridge timed out at the new episode and performance controls. The 15-panel pass is still outstanding. No complete final browser pass is implied by the gallery.
 
 ![Producer screenplay, preview and shot plan](producer.jpg)
 

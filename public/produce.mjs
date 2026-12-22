@@ -278,8 +278,8 @@ for (const key of ['title','kind','left','right']) {
   };
 }
 
-function createEpisode({ title, kind, cast, lines, cues, editorial, set }) {
-  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set });
+function createEpisode({ title, kind, cast, lines, cues, editorial, set, markers }) {
+  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set, markers });
   network.episodes.push(ep);
   change(ep);
   openEpisode(ep);

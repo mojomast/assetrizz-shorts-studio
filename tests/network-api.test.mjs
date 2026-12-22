@@ -38,6 +38,7 @@ test('private agent handoff → viewer branch → winning canon survives a proce
   await request(viewer,'/api/tv',{},403);
   await request(viewer,'/api/audience/control',null,403);
   const n=await bot('tv');
+  assert.equal(n.episodes.length,35);
   assert.ok(n.stations.filter(s=>current(n,s,Date.now())).length>=3);
   const stationId=n.stations[0].id;
   const episode={...n.episodes[0],id:'agent-pilot',title:'New program',lines:[{text:'Encore!',speaker:1,duration:1,shot:'right',acting:{action:'wave'}}]};
@@ -81,4 +82,16 @@ test('private agent handoff → viewer branch → winning canon survives a proce
   await stop();await start();
   assert.equal((await admin('tv')).stations[0].playlist[0],episode.id);
   assert.deepEqual((await admin('universe/knowledge?name='+encodeURIComponent(witness))).events.map(e=>e.summary),['Seen '+episode.id]);
+  const target={kind:'episode',id:episode.id};
+  const index=await admin('tv/revisions',{...target,revision:live.revision,action:'snapshot',name:'Premiere'});
+  const locked=await admin('tv/revisions',{...target,revision:index.revision,action:'lock',track:'dialogue'});
+  await bot('tv/revisions',{...target,revision:locked.revision,action:'unlock',track:'dialogue'},403);
+  const proposal={revision:locked.revision,operations:[{type:'episode.save',episode:revised}]};
+  revised.lines[0].text='Changed';
+  await bot('tv',proposal,409);
+  revised.lines[0].text='Encore!';revised.lines[0].shot='left';
+  await bot('tv',proposal);
+  const original=await admin('tv/revisions?key='+index.snapshots[0].key);
+  assert.equal(original.value.lines[0].shot,'wide');
+  assert.equal((await admin('tv')).episodes.find(e=>e.id===episode.id).lines[0].shot,'left');
 });

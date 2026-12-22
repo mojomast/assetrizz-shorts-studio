@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Episode timeline · Studio</title>
+<link rel="stylesheet" href="/timeline-editor.css">
+<script type="module" src="/timeline-editor.mjs"></script>
+<header><a href="/control.html">‹ Control room</a><h1>Episode timeline</h1><span id="status" role="status">Loading episodes…</span></header>
+<main inert>
+  <div class="bar project">
+    <label>Episode <select id="episode"></select></label>
+    <label>Preview station <select id="station"></select></label>
+    <span id="revision"></span><button id="save" class="primary">Save episode</button>
+  </div>
+  <div class="workspace">
+    <section aria-label="Program preview" class="monitor">
+      <canvas width="960" height="540" aria-label="Episode preview"></canvas>
+      <div class="bar transport"><button id="home" aria-label="Go to beginning">|◀</button><button id="play" class="primary">Play</button>
+        <input aria-label="Scrub episode" id="seek" type="range" min="0" step="0.001" value="0">
+        <span id="clock"></span><label><input type="checkbox" id="sound" checked> WAV</label></div>
+    </section>
+    <section class="inspector" aria-label="Clip inspector">
+      <h2>Inspector</h2><select id="clip" aria-label="Selected clip"></select>
+      <p id="description"></p>
+      <div class="bar"><label id="positionLabel">Position <input type="number" id="position" min="1" step="1"></label>
+        <label>Start (s) <input type="number" id="start" min="0" step="0.1"></label>
+        <label id="durationLabel">Duration (s) <input type="number" id="duration" step="0.1"></label>
+        <label id="nameLabel">Marker label <input id="name" maxlength="80"></label></div>
+      <div class="bar"><button id="jump">Go to start</button><button id="duplicate">Duplicate</button><button id="remove">Delete</button></div>
+      <p id="caption"></p>
+    </section>
+  </div>
+  <section aria-label="Timeline" class="panel">
+    <div class="bar tools"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
+      <button id="add">+ Marker</button><label><input type="checkbox" id="snap" checked> Snap</label>
+      <label><input type="checkbox" id="ripple" checked> Ripple graphics &amp; markers</label>
+      <label class="zoom">Zoom <input type="range" id="zoom" min="0" max="100" value="68"></label><button id="fit">Fit</button></div>
+    <div class="grid">
+      <div id="labels"><div>SECONDS</div>
+        <label><input type="checkbox" data-lock="markers"> Lock markers</label>
+        <label><input type="checkbox" data-lock="cues"> Lock graphics</label>
+        <label><input type="checkbox" data-lock="lines"> Lock dialogue</label>
+        <div>WAV · linked</div></div>
+      <div id="scroll" tabindex="0" aria-label="Scrollable tracks">
+        <div id="board"><div id="ruler"></div><div id="markers"></div><div id="cues"></div><div id="lines"></div><div id="audio"></div><i id="head"></i></div>
+      </div>
+    </div>
+    <footer>Drag the ruler to scrub, a clip to move, or its striped edge to trim. Use the inspector for precise edits. Space plays · M adds a marker · Ctrl/⌘ Z undoes.</footer>
+  </section>
+</main>
+</html>

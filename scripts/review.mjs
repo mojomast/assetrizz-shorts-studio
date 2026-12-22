@@ -6,7 +6,7 @@ import { drawFrame, shotPlan } from '../public/core/tv-frame.mjs';
 
 async function inventory(input, id) {
   const source = input ? JSON.parse(readFileSync(input === '-' ? 0 : input, 'utf8'))
-    : (await import('../lib/shows.mjs')).recipes;
+    : (await import('../lib/shows.mjs')).recipes.map((await import('../lib/production-pack.mjs')).stageRecipe);
   const data = source.network ?? source;
   const list = Array.isArray(data) ? data : data.episodes ?? [data];
   const selected = id === undefined ? list : list.filter(e => e.id === id);

@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,10 +8,10 @@ import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
-const fps = 24;
+const presets = { '720p': [1280, 720], '1080p': [1920, 1080], vertical: [1080, 1920], square: [1080, 1080] };
 const maxAttempts = 3;
 
-function frameCount(episode, station) {
+function plan(episode, station, options = {}) {
   const lines = episode?.lines;
   if (!station || !Array.isArray(episode?.cast) || !Array.isArray(lines) || !lines.length ||
       !lines.every(l => Number.isFinite(l?.duration) && l.duration > 0)) {
@@ -18,7 +19,15 @@ function frameCount(episode, station) {
   }
   const seconds = lines.reduce((sum, line) => sum + line.duration, 0);
   if (seconds > 3600) throw new Error('Episode exceeds one hour');
-  return Math.ceil(seconds * fps);
+  const { preset = '720p', fps = 24, start = 0, end = seconds } = options;
+  if (typeof preset !== 'string' || !Object.hasOwn(presets, preset)) throw new Error('Unknown export preset');
+  if (![24, 25, 30].includes(fps)) throw new Error('Expected fps of 24, 25 or 30');
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end > seconds + 1e-9 || end - start < 1 / 48000) {
+    throw new Error('Invalid export range: expected 0 <= start < end <= episode duration');
+  }
+  const [width, height] = presets[preset];
+  const frames = Math.ceil((end - start) * fps - 1e-9);
+  return { preset, fps, start, end, width, height, frames, duration: frames / fps };
 }
 
 function timeline(episode) {
@@ -30,12 +39,19 @@ function timeline(episode) {
   });
 }
 
-export function subtitles(episode) {
+function selected(episode, start, end) {
+  return timeline(episode).filter(cue => cue.start < end && cue.end > start).map(cue => ({
+    line: cue.line, start: Math.max(start, cue.start), end: Math.min(end, cue.end),
+  }));
+}
+
+export function subtitles(episode, { start = 0, end = Infinity } = {}) {
   const timestamp = t => new Date(Math.round(t * 1000)).toISOString().slice(11, 23).replace('.', ',');
-  return timeline(episode).map(({ line, start, end }, i) => {
+  return selected(episode, start, end).map((cue, i) => {
+    const { line } = cue;
     const name = episode.cast?.[line.speaker];
     const text = `${name ? name + ': ' : ''}${line.text}`.replace(/\s+/g, ' ').trim();
-    return `${i + 1}\n${timestamp(start)} --> ${timestamp(end)}\n${text}\n`;
+    return `${i + 1}\n${timestamp(cue.start - start)} --> ${timestamp(cue.end - start)}\n${text}\n`;
   }).join('\n');
 }
 
@@ -46,10 +62,58 @@ async function drawing() {
   return { createCanvas, drawFrame };
 }
 
-export async function storyboard(episode, station) {
-  frameCount(episode, station);
+async function surface(episode, station, { width, height, start, end }) {
   const { createCanvas, drawFrame } = await drawing();
-  const shots = timeline(episode);
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext('2d');
+  if (width > height) return { canvas, draw: t => drawFrame(ctx, episode, station, t) };
+
+  // Keep the whole 16:9 composition, including disclosures and lower thirds.
+  const stage = createCanvas(1280, 720);
+  const scene = stage.getContext('2d');
+  const h = Math.round(width * 9 / 16), y = (height - h) / 2;
+  const accent = /^#[\da-f]{6}$/i.test(station.accent) ? station.accent : '#56efdb';
+  const wash = ctx.createLinearGradient(0, 0, 0, height);
+  wash.addColorStop(0, '#080f20');
+  wash.addColorStop(0.5, accent);
+  wash.addColorStop(1, '#080f20');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#080f20cb';
+  ctx.fillRect(0, 0, width, height);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 36px sans-serif';
+  ctx.fillText(`${station.name}  /  ${episode.kind.toUpperCase()}`, width / 2, y - 135, width - 120);
+  ctx.font = 'bold 64px sans-serif';
+  ctx.fillText(episode.title, width / 2, y - 55, width - 120);
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, y - 6, width, 6);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 44px sans-serif';
+  ctx.fillText(episode.cast.join('   /   '), width / 2, y + h + 105, width - 120);
+  return { canvas, draw(t) {
+    drawFrame(scene, episode, station, t);
+    ctx.drawImage(stage, 0, y, width, h);
+    ctx.fillStyle = '#39425a';
+    ctx.fillRect(0, y + h, width, 8);
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, y + h, width * (t - start) / (end - start), 8);
+  } };
+}
+
+export async function frame(episode, station, t, options) {
+  const spec = plan(episode, station, options);
+  if (!Number.isFinite(t) || t < spec.start || t >= spec.end) throw new Error('Frame time outside export range');
+  const view = await surface(episode, station, spec);
+  view.draw(t);
+  return view.canvas.encode('png');
+}
+
+export async function storyboard(episode, station, options) {
+  const { start, end } = plan(episode, station, options);
+  const { createCanvas, drawFrame } = await drawing();
+  const shots = selected(episode, start, end);
   const columns = Math.ceil(Math.sqrt(shots.length));
   const sheet = createCanvas(columns * 320, Math.ceil(shots.length / columns) * 180);
   const ctx = sheet.getContext('2d');
@@ -77,7 +141,7 @@ function wav(audio) {
 }
 
 // Dialogue slots never overlap. Concatenate exact sample counts, including silent gaps.
-function audioArgs(episode, dir) {
+function audioArgs(episode, dir, { start, end }) {
   if (!dir) return ['-an'];
   const slots = timeline(episode);
   const clips = slots.filter(({ line }) => line.audio);
@@ -92,31 +156,33 @@ function audioArgs(episode, dir) {
     filters.push(`[${i + 1}:a]aresample=48000,aformat=channel_layouts=mono,atrim=end_sample=${length},asetpts=PTS-STARTPTS,apad=whole_len=${slot}[a${i}]`);
   }
   const inputs = clips.map((_, i) => `[a${i}]`).join('');
-  filters.push(`${inputs}concat=n=${clips.length}:v=0:a=1,adelay=${sample(clips[0].start)}S[mix]`);
+  filters.push(`${inputs}concat=n=${clips.length}:v=0:a=1,adelay=${sample(clips[0].start)}S,atrim=start_sample=${sample(start)}:end_sample=${sample(end)},asetpts=PTS-STARTPTS[mix]`);
   return [...args, '-filter_complex_threads', '1', '-filter_complex', filters.join(';'), '-map', '0:v', '-map', '[mix]', '-c:a', 'aac'];
 }
 
-export async function renderMp4(episode, station, output, signal) {
-  const count = frameCount(episode, station);
+export async function renderMp4(episode, station, output, signal, options, onProgress, onManifest) {
+  const spec = plan(episode, station, options);
   const dir = episode.lines.some(l => l.audio) ? mkdtempSync(join(tmpdir(), 'tv-wav-')) : null;
   try {
-    return await encode(episode, station, output, signal, count, audioArgs(episode, dir));
+    const result = await encode(episode, station, output, signal, spec, audioArgs(episode, dir, spec), onProgress);
+    onManifest?.(result.manifest);
+    onProgress?.(1);
+    return result.target;
   } finally {
     if (dir) rmSync(dir, { recursive: true, force: true });
   }
 }
 
 // The canvas owns its pixel buffer. Finish writing each frame before drawing the next.
-async function encode(episode, station, output, signal, count, audio) {
-  const { createCanvas, drawFrame } = await drawing();
+async function encode(episode, station, output, signal, spec, audio, onProgress) {
+  const { width, height, frames: count, fps, start } = spec;
+  const { canvas, draw } = await surface(episode, station, spec);
   signal?.throwIfAborted();
-  const canvas = createCanvas(1280, 720);
-  const ctx = canvas.getContext('2d');
   const target = resolve(output);
   mkdirSync(dirname(target), { recursive: true });
   const temp = `${target}.${randomUUID()}.part.mp4`;
   const child = spawn('ffmpeg', ['-v', 'error', '-nostdin', '-f', 'rawvideo', '-pixel_format', 'rgba',
-    '-video_size', '1280x720', '-framerate', String(fps), '-i', 'pipe:0', ...audio, '-c:v', 'libx264',
+    '-video_size', `${width}x${height}`, '-framerate', String(fps), '-i', 'pipe:0', ...audio, '-c:v', 'libx264',
     '-threads', '2', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', temp],
     { signal, stdio: ['pipe', 'ignore', 'pipe'] });
   const deadline = setTimeout(() => child.kill('SIGKILL'), 7200000).unref();
@@ -130,21 +196,27 @@ async function encode(episode, station, output, signal, count, audio) {
     for (let i = 0; i < count; i++) {
       signal?.throwIfAborted();
       if (failure) throw failure;
-      drawFrame(ctx, episode, station, i / fps);
+      draw(start + i / fps);
       await new Promise((ok, fail) => child.stdin.write(canvas.data(), err => err ? fail(err) : ok()));
+      onProgress?.((i + 1) / (count + 1));
     }
     child.stdin.end();
     if (await closed !== 0 || failure) throw failure || new Error('ffmpeg failed');
     const { stdout } = await run('ffprobe', ['-v', 'error',
-      '-show_entries', 'stream=codec_name,width,height,nb_frames', '-of', 'json', temp], { signal, timeout: 30000 });
+      '-show_entries', 'stream=codec_name,width,height,nb_frames,avg_frame_rate', '-of', 'json', temp], { signal, timeout: 30000 });
     const [video, sound] = JSON.parse(stdout).streams;
     if (episode.lines.some(l => l.audio) && sound?.codec_name !== 'aac') throw new Error('Missing AAC audio');
-    if (video?.codec_name !== 'h264' || video.width !== 1280 || video.height !== 720 || Number(video.nb_frames) !== count) {
+    if (video?.codec_name !== 'h264' || video.width !== width || video.height !== height ||
+        video.avg_frame_rate !== `${fps}/1` || Number(video.nb_frames) !== count) {
       throw new Error('Incomplete MP4');
     }
+    const hash = createHash('sha256');
+    for await (const chunk of createReadStream(temp, { signal })) hash.update(chunk);
+    const manifest = { episodeId: episode.id, stationId: station.id, ...spec, video: video.codec_name,
+      audio: sound?.codec_name ?? null, size: lstatSync(temp).size, sha256: hash.digest('hex') };
     signal?.throwIfAborted();
     renameSync(temp, target);
-    return target;
+    return { target, manifest };
   } catch (error) {
     child.kill('SIGKILL');
     await closed;
@@ -158,7 +230,7 @@ export function createRenderer(dataDir) {
   mkdirSync(dir, { recursive: true });
   const jobs = new Map();
   const output = id => join(dir, `${id}.mp4`);
-  const summary = ({ episode, station, ...job }) => job;
+  const summary = ({ episode, station, ...job }) => structuredClone(job);
   let active, timer;
 
   function save(job, patch) {
@@ -187,12 +259,14 @@ export function createRenderer(dataDir) {
   }
 
   async function work(job) {
-    save(job, { status: 'running', attempts: job.attempts + 1, error: null });
+    save(job, { status: 'running', attempts: job.attempts + 1, error: null, progress: 0 });
     active = new AbortController();
     try {
-      const path = await renderMp4(job.episode, job.station, output(job.id), active.signal);
+      let manifest;
+      const path = await renderMp4(job.episode, job.station, output(job.id), active.signal, job.options,
+        progress => { job.progress = progress; }, result => { manifest = result; });
       const { size, mtimeMs } = lstatSync(path);
-      save(job, { status: 'done', size, mtimeMs });
+      save(job, { status: 'done', size, mtimeMs, manifest, sha256: manifest.sha256, progress: 1 });
     } catch (err) {
       if (job.status !== 'cancelled') save(job, {
         status: job.attempts >= maxAttempts ? 'failed' : 'queued', error: err.message,
@@ -206,12 +280,17 @@ export function createRenderer(dataDir) {
 
   schedule();
   return {
+    frame,
     storyboard,
     subtitles,
-    submit(episode, station) {
-      frameCount(episode, station);
+    manifest(id) {
+      return structuredClone(jobs.get(id)?.manifest ?? null);
+    },
+    submit(episode, station, options) {
+      const { preset, fps, start, end, width, height, frames } = plan(episode, station, options);
       for (const line of episode.lines) if (line.audio) wav(line.audio);
       const job = { id: randomUUID(), episodeId: episode.id, stationId: station.id, title: episode.title,
+        options: { preset, fps, start, end }, preset, fps, start, end, width, height, frames, progress: 0,
         status: 'queued', createdAt: Date.now(), readyAt: Date.now(), attempts: 0,
         episode: structuredClone(episode), station: structuredClone(station) };
       save(job);

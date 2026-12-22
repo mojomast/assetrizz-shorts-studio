@@ -516,3 +516,123 @@ deliberately to fit station branding in `lib/network.mjs`:
 | 27. Station promo & 30. Experimental variety | `game` | High-energy marquee staging on Playhouse (05) and Quickfire (08) suits bright variety/promo spectacle. |
 
 ---
+
+## 5. Verification performed and reproducible commands
+
+All verification ran locally with Node ESM and no network providers, credentials or downloads.
+Scratch outputs and renders were written under gitignored `data/tmp/` (`TMPDIR=$PWD/data/tmp`).
+
+### Structural and contract checks (all passed)
+
+- `recipes.length === 30`, unique IDs matching `/^[a-zA-Z0-9_-]{1,96}$/`, unique titles.
+- Every recipe has exactly the keys `id,title,kind,guidance,beats,cast,lines`; every line has exactly `speaker,text,duration,shot`.
+- `kind` in `news|talk|comedy|game|documentary`; distribution: `news` 5, `talk` 7, `comedy` 6, `game` 6, `documentary` 6.
+- Every `cast` has exactly two names ≤ 48 chars from the ten-character ensemble; every `guidance` is a string (1,445–1,903 chars); every `beats` is a non-empty string array (5–6 items).
+- Every line: `speaker` is 0 or 1; `text` is trimmed, single-line and 4–90 characters; `duration` is 3–7s (within required 3–8s); `shot` is exactly `'auto'`.
+- Every recipe passes `episode()` from `lib/network.mjs` (the exact validator `server/network.mjs` runs on `recipes` at startup).
+- `seed([...pilots, ...recipes], 0)` produces 35 episodes and 10 enabled stations with non-empty playlists (6–8 items per station).
+- Max consecutive speaker run is ≤ 2 on all 30 recipes; every character speaks at least 5 lines per episode.
+- Zero duplicate normalized lines within an episode and zero across the entire 469-line pack.
+- Direct-address audit: no character addresses themselves by name except explicit broadcast self-introductions/sign-offs.
+- Scorecard math verified in dialogue: `trivia-show` 4 + 5 = 9; `competition-show` 4.5+2+2 = 8.5 vs 2.5+2+1.5 = 6.0.
+
+### Live server and visual/camera QA
+
+1. Instantiated `createNetwork(tempDir, ...)` from `server/network.mjs` and called its handler with a mock
+   `GET /api/recipes`: returned HTTP 200 with 35 recipes (5 pilots + 30 recipes), confirming the startup
+   `await import('../lib/shows.mjs')` + `forEach(validateEpisode)` path succeeds and does not fall back to pilots-only.
+2. Ran the project's official visual/camera/caption reviewer against `lib/shows.mjs`:
+
+```sh
+TMPDIR=$PWD/data/tmp node scripts/review.mjs --out data/tmp/review-shows --strict
+# Output: 30 episodes; 0 errors, 0 warnings.
+```
+
+   Zero `pace`, `repeat`, `hold`, `reaction`, `caption` or `camera` warnings across all 30 scripts.
+   We also rendered full 1280×720 frames with `@napi-rs/canvas` and visually inspected contact sheets
+   (`news-bulletin`, `sitcom`, plus a full-resolution single frame): captions fit two rows above the
+   lower-third bar, nameplates match `cast[speaker]`, `FICTION · SYNTHETIC` and station branding render
+   cleanly, and shots alternate between `wide`, `left` and `right`.
+
+To re-run checks yourself from the repository root:
+
+```sh
+node --input-type=module -e '
+import { recipes } from "./lib/shows.mjs";
+import { episode, seed } from "./lib/network.mjs";
+const kinds = new Set(["news","talk","comedy","game","documentary"]);
+if (recipes.length !== 30) throw new Error("want 30");
+const ids = new Set();
+for (const r of recipes) {
+  episode(r); // full network contract validation
+  if (!kinds.has(r.kind)) throw new Error("kind: " + r.id);
+  if (ids.has(r.id)) throw new Error("dup id: " + r.id);
+  ids.add(r.id);
+  if (typeof r.guidance !== "string" || !r.guidance.trim()) throw new Error("guidance: " + r.id);
+  if (!Array.isArray(r.beats) || !r.beats.every(b => typeof b === "string" && b.trim())) throw new Error("beats: " + r.id);
+  for (const l of r.lines) {
+    if (![0,1].includes(l.speaker)) throw new Error("speaker: " + r.id);
+    if (typeof l.text !== "string" || !l.text.trim() || l.text.length > 90) throw new Error("text: " + l.text);
+    if (l.duration < 3 || l.duration > 8) throw new Error("duration: " + r.id);
+    if (l.shot !== "auto") throw new Error("shot: " + l.shot);
+  }
+}
+const net = seed(recipes, 0);
+if (net.stations.some(s => !s.playlist.length)) throw new Error("empty station playlist");
+const secs = recipes.reduce((a, r) => a + r.lines.reduce((x, l) => x + l.duration, 0), 0);
+console.log("All recipe checks passed:", recipes.length, "recipes; runtime:", secs, "s");
+'
+TMPDIR=$PWD/data/tmp node scripts/review.mjs --out data/tmp/review-shows --strict
+```
+
+---
+
+## 6. Complete index of the 30 recipes
+
+Ordered exactly by the specification list (News bulletin through Experimental variety show).
+
+| # | Specification format | Recipe `id` | Episode `title` | `kind` | `cast` (speaker 0 / speaker 1) | Lines | Runtime |
+| ---: | --- | --- | --- | --- | --- | ---: | ---: |
+| 1 | News bulletin | `news-bulletin` | Chowder Geyser Erupts on Lantern Bay Pier | `news` | Verity Vane / Milo Calloway | 15 | 90s |
+| 2 | Extended news program | `extended-news` | Special Report: One Dollar for the Pier | `news` | Verity Vane / Chad Brine | 15 | 83s |
+| 3 | Weather report | `weather-report` | Nor'easter Nigel and the Chowder Barometer | `news` | Gideon Gull / Nana Saffron | 14 | 76s |
+| 4 | Documentary | `documentary` | Old Bessie: Thirty Years of Steam and Silence | `documentary` | Prudence Primm / Gideon Gull | 15 | 83s |
+| 5 | Mini-documentary | `mini-documentary` | The Hat That Became a Bowl | `documentary` | Toby Fizz / Lachlan Crumb | 15 | 70s |
+| 6 | Educational explainer | `educational-explainer` | Why Soup Explodes: Pressure, Starch, and Steam | `documentary` | Milo Calloway / Toby Fizz | 15 | 84s |
+| 7 | Late-night talk show | `late-night-talk` | After Hours: The Bisque Strikes Back | `talk` | Bix Rourke / Marnie Bell | 15 | 74s |
+| 8 | Interview | `interview` | The Woman Who Salted 1996 | `talk` | Verity Vane / Nana Saffron | 17 | 82s |
+| 9 | Roundtable debate | `roundtable-debate` | Resolved: Sell the Pier for One Dollar | `news` | Prudence Primm / Chad Brine | 15 | 78s |
+| 10 | Sitcom | `sitcom` | The Soup Also Rises | `comedy` | Marnie Bell / Milo Calloway | 16 | 86s |
+| 11 | Serialized drama | `serialized-drama` | The Envelope Postmarked Yesterday | `talk` | Marnie Bell / Gideon Gull | 16 | 84s |
+| 12 | Sketch comedy | `sketch-comedy` | The Beige Beverage Focus Group | `comedy` | Chad Brine / Gideon Gull | 16 | 73s |
+| 13 | Stand-up comedy | `stand-up-comedy` | Two Comics, One Ladle | `comedy` | Bix Rourke / Milo Calloway | 15 | 78s |
+| 14 | Game show | `game-show` | Cash or Chowder! | `game` | Chad Brine / Toby Fizz | 16 | 83s |
+| 15 | Trivia show | `trivia-show` | The Big Brine Quiz | `game` | Prudence Primm / Lachlan Crumb | 16 | 86s |
+| 16 | Cooking show | `cooking-show` | Clam Chowder Without Felony Charges | `talk` | Nana Saffron / Marnie Bell | 17 | 100s |
+| 17 | Product review | `product-review` | Three Gadgets, One Wooden Spoon | `talk` | Prudence Primm / Milo Calloway | 17 | 79s |
+| 18 | Fictional advertisement | `fictional-ad` | Barnaby's Fog-in-a-Jar! | `comedy` | Marnie Bell / Toby Fizz | 16 | 79s |
+| 19 | Children's educational show | `kids-educational` | Counting Clams with Nana | `documentary` | Nana Saffron / Toby Fizz | 16 | 87s |
+| 20 | Science fiction anthology | `sci-fi-anthology` | The Stockpot at the End of Tomorrow | `comedy` | Gideon Gull / Milo Calloway | 15 | 85s |
+| 21 | Mystery | `mystery` | Who Swiped the Half-Broth Note? | `documentary` | Lachlan Crumb / Nana Saffron | 17 | 89s |
+| 22 | Viewer-controlled adventure | `viewer-controlled-adventure` | You Choose the Last Bowl | `game` | Marnie Bell / Toby Fizz | 16 | 78s |
+| 23 | Competition show | `competition-show` | Harbor Clash: Mystery Basket Showdown | `game` | Marnie Bell / Chad Brine | 16 | 75s |
+| 24 | Podcast-style discussion | `podcast-discussion` | Two Mics and a Tide Chart | `talk` | Bix Rourke / Gideon Gull | 16 | 75s |
+| 25 | Daily recap | `daily-recap` | Lantern Bay Tonight: What You Missed | `news` | Verity Vane / Lachlan Crumb | 15 | 72s |
+| 26 | Behind-the-scenes program | `behind-the-scenes` | How We Faked the Geyser (We Didn't) | `documentary` | Bix Rourke / Chad Brine | 16 | 80s |
+| 27 | Station promo | `station-promo` | Ten Channels, One Pier | `game` | Verity Vane / Bix Rourke | 15 | 71s |
+| 28 | Short-form vertical video | `vertical-short` | Rating Soup While the Inspector Watches | `comedy` | Milo Calloway / Lachlan Crumb | 15 | 69s |
+| 29 | Public-access television | `public-access` | Cable Access 13: Soup and Tides | `talk` | Gideon Gull / Prudence Primm | 15 | 74s |
+| 30 | Experimental variety show | `experimental-variety` | Overture for Ladle, Foghorn and Time | `game` | Bix Rourke / Nana Saffron | 16 | 72s |
+
+Total across the 30 example scripts: **469 lines** and **2395 seconds** (39m 55s) of ready-to-render, offline dialogue.
+
+### Suggested daypart strips using the seeded stations
+
+Because `seed()` automatically fills every station's playlist by `kind`, all ten stations are
+immediately playable offline. For a themed program block, schedule these chains back-to-back:
+
+- **Harbor One / After Hours (talk, ch 01 & 09):** `late-night-talk` → `interview` → `serialized-drama` → `podcast-discussion` → `public-access` (plus `cooking-show` and `product-review` daytime strips).
+- **Signal News / Test Pattern (news, ch 02 & 10):** `news-bulletin` → `extended-news` → `roundtable-debate` → `daily-recap`, with `weather-report` between news items.
+- **Field Notes / Day School (documentary, ch 03 & 06):** `documentary` → `mini-documentary` → `educational-explainer` → `mystery` → `behind-the-scenes` (and `kids-educational` on Day School daytime).
+- **Punchline / Orbit (comedy, ch 04 & 07):** `sitcom` → `sketch-comedy` → `stand-up-comedy` → `fictional-ad` → `vertical-short` (Orbit block highlights `sci-fi-anthology`).
+- **Playhouse / Quickfire (game, ch 05 & 08):** `game-show` → `trivia-show` → `competition-show` → `viewer-adventure` (pair each interactive vote with a second prepared branch episode via `/control.html` audience controls).

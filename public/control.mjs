@@ -35,9 +35,14 @@ async function jobs(){
   el('jobs').replaceChildren(...list.map(job=>{
     const row=document.createElement('div');row.className='job';
     const state=job.status||job.state;
-    row.textContent=`${job.title||job.episodeId||job.id} · ${state} ${job.error||''}`;
+    const progress=state==='running'&&Number.isFinite(job.progress)?` ${Math.round(job.progress*100)}%`:'';
+    row.textContent=`${job.title||job.episodeId||job.id} · ${state}${progress} ${job.error||''}`;
     if(/ready|complete|done/i.test(state)){
       const link=document.createElement('a');link.href='/api/tv/media/'+encodeURIComponent(job.id);link.textContent='Download MP4';row.append(link);
+      if(job.manifest){
+        const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+        summary.textContent='Manifest';pre.textContent=JSON.stringify(job.manifest,null,2);details.append(summary,pre);row.append(details);
+      }
     }else if(/queue|render|running|pending/i.test(state)){
       const button=document.createElement('button');button.textContent='Cancel';button.onclick=()=>api('/jobs',{cancel:job.id}).then(jobs).catch(report);row.append(button);
     }
@@ -49,10 +54,17 @@ function downloads(){
   const query=new URLSearchParams(selection());
   el('storyboard').href='/api/tv/storyboard.png?'+query;
   el('captions').href='/api/tv/captions.srt?'+query;
+  query.set('t',el('rangeFrom').value||'0');
+  el('frame').href='/api/tv/frame.png?'+query;
 }
+el('rangeFrom').oninput=downloads;
 el('program').onchange=el('channel').onchange=downloads;
 el('refresh').onclick=()=>refresh().catch(report);
 el('take').onclick=()=>api('',{revision:network.revision,operations:[{type:'station.take',...selection()}]}).then(refresh).catch(report);
-el('export').onclick=()=>api('/jobs',selection()).then(jobs).catch(report);
+el('export').onclick=()=>{
+  const options={preset:el('exportSize').value,fps:+el('exportFps').value,start:+el('rangeFrom').value};
+  if(el('rangeTo').value) options.end=+el('rangeTo').value;
+  api('/jobs',{...selection(),options}).then(jobs).catch(report);
+};
 refresh().catch(report);jobs().catch(report);
 setInterval(()=>{if(!document.hidden&&!el('output').hidden) jobs().catch(report)},3000);

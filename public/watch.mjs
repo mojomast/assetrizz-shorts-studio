@@ -10,7 +10,17 @@ document.getElementById('audioToggle').onclick=event=>{
 };
 
 const $ = id => document.getElementById(id);
-const ctx = document.querySelector('canvas').getContext('2d');
+const canvas = document.querySelector('#screen canvas');
+const ctx = canvas.getContext('2d',{alpha:false});
+// Match the backing buffer to the screen instead of compositing a full HD
+// surface for even the smallest monitor. Keep the program clock independent.
+let lowPower=false;
+function fitScreen(){
+  const width=Math.max(320,Math.min(lowPower?640:1280,Math.ceil(canvas.clientWidth*devicePixelRatio/16)*16));
+  if(canvas.width!==width){canvas.width=width;canvas.height=width*9/16;}
+}
+new ResizeObserver(fitScreen).observe(canvas);
+fitScreen();
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let drawFrame;
@@ -209,10 +219,17 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') step(1);
 });
 
-let last = -Infinity;
+let last = -Infinity, slowFrames=0, stableFrames=0;
 function tick(time) {
   requestAnimationFrame(tick);
-  if (time - last < (reduced.matches ? 250 : 32)) return;
+  const interval=reduced.matches?250:lowPower?65:40;
+  if (time - last < interval) return;
+  if(!reduced.matches && !document.hidden){
+    if(time-last>interval+50){slowFrames++;stableFrames=0;}
+    else {stableFrames++;if(stableFrames>30)slowFrames=0;}
+    if(!lowPower && slowFrames>=5){lowPower=true;fitScreen();}
+    else if(lowPower && stableFrames>450){lowPower=false;fitScreen();}
+  }
   last = time;
   render(Date.now());
 }

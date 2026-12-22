@@ -1,0 +1,159 @@
+import {execFile} from 'node:child_process';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {isDeepStrictEqual, promisify} from 'node:util';
+import {current} from '../lib/schedule.mjs';
+import {broadcastable} from '../lib/editorial.mjs';
+import {drawFrame} from '../public/core/tv-frame.mjs';
+
+const run = promisify(execFile);
+const slate = {title:'RizzTV • Station break', kind:'talk', cast:['RizzTV','Studio'],
+  lines:[{speaker:0, text:'Stay tuned. More programming coming up.', shot:'wide', duration:4}]};
+
+async function fallback(station) {
+  const {createCanvas, Path2D} = await import('@napi-rs/canvas');
+  globalThis.Path2D ??= Path2D;
+  const canvas = createCanvas(640,360);
+  drawFrame(canvas.getContext('2d'), slate, station, 1);
+  return canvas.encode('png');
+}
+
+// Verify both the renderer-owned file and the snapshot: IDs survive script edits.
+async function inventory(dir, renderer, station, episode) {
+  if (!broadcastable(episode)) return null;
+  for (const job of renderer.list()) {
+    if (job.status !== 'done' || job.episodeId !== episode.id || job.stationId !== station.id ||
+        !/^[a-f0-9-]{36}$/.test(job.id)) continue;
+    const base = resolve(dir, 'renders', job.id);
+    try {
+      if (renderer.file(job.id) !== base+'.mp4') continue;
+      const saved = JSON.parse(await readFile(base+'.json', 'utf8'));
+      if (isDeepStrictEqual(saved.episode,episode) && ['id','name','logo','number','accent'].every(k => saved.station[k] === station[k])) {
+        return renderer.file(job.id) === base+'.mp4' ? base+'.mp4' : null;
+      }
+    } catch { /* Missing or unreadable inventory: try an older matching export. */ }
+  }
+  return null;
+}
+
+// A finite encoder per segment avoids long-lived processes on server exit. Only
+// fixed demuxers, local render paths and pipes; no caller-provided FFmpeg options.
+async function encode(signal, file, png, offset, seconds, audio) {
+  signal.throwIfAborted();
+  const input = file ? ['-protocol_whitelist','file','-ss',String(offset),'-f','mov','-i',file]
+    : ['-protocol_whitelist','pipe','-f','image2pipe','-framerate','24','-c:v','png','-i','pipe:0'];
+  if (!audio) input.push('-f','lavfi','-i','anullsrc=r=48000:cl=mono');
+  const task = run('ffmpeg',['-nostdin','-v','error','-xerror','-threads','2',...input,
+    '-map','0:v:0','-map',audio?'0:a:0':'1:a:0','-t',String(seconds),'-filter_threads','1',
+    '-vf','scale=640:360,tpad=stop_mode=clone:stop_duration=2','-r','24','-pix_fmt','yuv420p',
+    '-c:v','libx264','-threads','2','-preset','veryfast','-maxrate','2M','-bufsize','2M',
+    '-af','apad','-c:a','aac','-ar','48000','-ac','1','-f','mpegts','pipe:1'],
+    {signal, timeout:8000, killSignal:'SIGKILL', maxBuffer:1024*1024, encoding:'buffer'});
+  task.child.stdin.on('error',()=>{}).end(png);
+  const {stdout} = await task;
+  if (!stdout.length || stdout.length % 188) throw new Error('Incomplete segment');
+  return stdout;
+}
+
+function playlist(segments) {
+  const live = segments.slice(-8);
+  const first = live[0].seq;
+  return ['#EXTM3U','#EXT-X-VERSION:3','#EXT-X-TARGETDURATION:2',`#EXT-X-MEDIA-SEQUENCE:${first}`,
+    `#EXT-X-DISCONTINUITY-SEQUENCE:${first}`, '#EXT-X-INDEPENDENT-SEGMENTS',
+    live.map(s => `#EXT-X-PROGRAM-DATE-TIME:${new Date(s.at).toISOString()}\n#EXTINF:${s.seconds.toFixed(3)},\n${s.seq}.ts`)
+      .join('\n#EXT-X-DISCONTINUITY\n'),''].join('\n');
+}
+
+export function createHls(dataDir,getNetwork,renderer) {
+  const active = new Map();
+  const stationFor = id => getNetwork().stations.find(s => s.id === id && s.enabled);
+  function stop(id) {
+    const state = active.get(id);
+    if (!state) return;
+    active.delete(id);
+    clearTimeout(state.timer);
+    state.controller.abort();
+  }
+
+  async function tick(id,state) {
+    const {signal} = state.controller;
+    const station = stationFor(id);
+    if (!station) return stop(id);
+    let delay;
+    try {
+      const now = Date.now();
+      const at = Math.abs(now-state.next) < 500 ? state.next : now;
+      const slot = current(getNetwork(),station,at);
+      const seconds = Math.min(2, Math.max(.125, ((slot?.end ?? at+2000)-at)/1000));
+      const file = await inventory(dataDir, renderer, station, slot?.episode);
+      let bytes;
+      if (file) {
+        try {
+          bytes = await encode(signal,file,null,(at-slot.start)/1000,seconds,slot.episode.lines.some(l=>l.audio));
+        } catch {
+          if (signal.aborted) return;
+          state.restarts++;
+        }
+      }
+      const source = bytes ? 'render' : 'fallback';
+      if (!bytes) bytes = await encode(signal,null,await fallback(station),0,seconds,false);
+      if (signal.aborted) return;
+      if (!stationFor(id)) return stop(id);
+      state.segments.push({seq:state.seq++, at, seconds, bytes, source, episodeId:file && source==='render' ? slot.episode.id : null});
+      if (state.segments.length > 18) state.segments.shift();
+      state.error = null;
+      state.next = at + seconds*1000;
+      delay = Math.max(50,state.next-Date.now());
+    } catch {
+      state.error = 'Encoder unavailable. Check FFmpeg and canvas. Retrying…';
+      state.restarts++;
+      delay = 3000;
+    }
+    if (!signal.aborted) state.timer = setTimeout(()=>tick(id,state),delay).unref();
+  }
+
+  function status() {
+    return {stations:getNetwork().stations.filter(s=>s.enabled).map(({id,name})=>{
+      const state = active.get(id), last = state?.segments.at(-1);
+      return {stationId:id,name,running:!!state,source:last?.source,episodeId:last?.episodeId,
+        restarts:state?.restarts, error:state?.error, sequence:last?.seq, segmentAt:last?.at,
+        playlist:last ? `/api/hls/${id}/index.m3u8` : null};
+    })};
+  }
+
+  return async (req,res,url,body,operator)=>{
+    const path = url.pathname;
+    if (!path.startsWith('/api/hls/')) return false;
+    function send(code,data,type='application/json') {
+      res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+      res.end(type==='application/json'?JSON.stringify(data):data);
+      return true;
+    }
+    if (!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket?.remoteAddress) ||
+        req.headers?.forwarded || req.headers?.['x-forwarded-for']) return send(403,{error:'Loopback only'});
+    if (req.method==='POST' && ['/api/hls/start','/api/hls/stop'].includes(path)) {
+      if (!operator) return send(403,{error:'Operator required'});
+      const id = body?.stationId;
+      if (typeof id!=='string' || Object.keys(body).length!==1 || url.search) return send(400,{error:'Expected stationId only'});
+      if (path.endsWith('/stop')) stop(id);
+      else if (!stationFor(id)) return send(404,{error:'Unknown or disabled station'});
+      else if (!active.has(id)) {
+        if (active.size>=2) return send(409,{error:'Stop a station first (two encoder limit)'});
+        const state = {segments:[],seq:Date.now(),next:Date.now(),restarts:0,controller:new AbortController()};
+        active.set(id,state);
+        void tick(id,state);
+      }
+      return send(200,status());
+    }
+    if (req.method!=='GET') return send(405,{error:'Method not allowed'});
+    if (path==='/api/hls/status') return send(200,status());
+    const match = /^\/api\/hls\/([a-zA-Z0-9_-]{1,96})\/(index\.m3u8|\d+\.ts)$/.exec(path);
+    const segments = match && stationFor(match[1]) && active.get(match[1])?.segments;
+    if (segments?.length) {
+      if (match[2]==='index.m3u8') return send(200,playlist(segments),'application/vnd.apple.mpegurl');
+      const segment = segments.find(s=>`${s.seq}.ts`===match[2]);
+      if (segment) return send(200,segment.bytes,'video/mp2t');
+    }
+    return send(404,{error:'HLS media unavailable'});
+  };
+}

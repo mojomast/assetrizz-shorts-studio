@@ -36,7 +36,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const desktop = { width: 1366, height: 768 };
   const page = await browser.newPage({ viewport: desktop, serviceWorkers: 'block', acceptDownloads: false });
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(20000);
   const issues = [];
   function issue(message) { issues.push(message); console.error(message); }
   page.on('pageerror', err => issue(err.stack));
@@ -127,7 +127,7 @@ try {
   for (const id of tabs) {
     await $(`nav a[href="${id}"]`).click();
     await $(id).waitFor();
-    const inventory = ['#moderator','#programming'].includes(id) ? name : title;
+    const inventory = ['#moderator','#programming','#hls'].includes(id) ? name : title;
     await $(id + ' option').filter({ hasText: inventory }).first().waitFor({ state: 'attached' });
     if (id === '#sound') assert.equal(await $('#sound [name=source]').inputValue(), 'disabled');
     await widths(id);

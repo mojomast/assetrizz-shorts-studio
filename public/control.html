@@ -5,7 +5,9 @@
 </style>
 <link rel="stylesheet" href="/control.css">
 <header><strong>RizzTV / Control room</strong><a href="/produce.html">Production</a><a href="/watch.html">Watch</a><a href="/api/tv/guide.xml">XMLTV</a></header>
-<nav><a href="#output">Playout & export</a><a href="#programming">Schedules</a><a href="#season">Seasons</a><a href="#camera">Camera</a><a href="#cues">Graphics</a><a href="#editorial">Editorial</a><a href="#factory">Automation</a><a href="#autopilot">Autopilot</a><a href="#moderator">Audience</a><a href="#universe">Continuity</a><a href="#sound">Sound</a><a href="#versions">Versions</a><a href="#presets">Presets</a></nav>
+<nav><a href="#output">Playout & export</a><a href="#programming">Schedules</a><a href="#hls">Local HLS</a><a href="#season">Seasons</a><a href="#camera">Camera</a><a href="#cues">Graphics</a><a href="#editorial">Editorial</a><a href="#factory">Automation</a><a href="#autopilot">Autopilot</a><a href="#moderator">Audience</a><a href="#universe">Continuity</a><a href="#sound">Sound</a><a href="#versions">Versions</a><a href="#presets">Presets</a><a href="#bridge">Shorts bridge</a></nav>
+<section hidden id="hls"></section><section hidden id="bridge"></section>
+<script type="module" src="/hls.mjs"></script><script type="module" src="/bridge.mjs"></script>
 <section hidden id="autopilot"></section><section hidden id="programming"></section><section hidden id="presets"></section>
 <script type="module" src="/autopilot.mjs"></script><script type="module" src="/programming.mjs"></script><script type="module" src="/presets.mjs"></script>
 <section hidden id="versions"><h1>Versions & protection</h1>
@@ -18,6 +20,12 @@
 <script type="module" src="/camera.mjs"></script><script type="module" src="/cues.mjs"></script>
 <section id="output"><h1>Program output</h1><p>Take moves a saved episode to the front of the station loop and restarts its clock. Exports run independently.</p>
 <div class="controls"><label>Station<select id="channel"></select></label><label>Program<select id="program"></select></label></div>
+<details><summary>Export settings</summary><div class="controls">
+<label>Size<select id="exportSize"><option value="720p">1280 × 720</option><option value="1080p">1920 × 1080</option><option value="vertical">Vertical</option><option value="square">Square</option></select></label>
+<label>Frames / s<select id="exportFps"><option>24</option><option>25</option><option>30</option></select></label>
+<label>From (s)<input type="number" id="rangeFrom" min="0" step="0.1" value="0"></label>
+<label>Until (s)<input type="number" id="rangeTo" min="0" step="0.1" placeholder="End of episode"></label>
+<a id="frame" target="_blank" rel="noopener">Inspect start frame</a></div></details>
 <p><button id="take">Take now</button> <button id="export">Render MP4</button> <button id="refresh">Refresh inventory</button></p>
 <a id="storyboard" target="_blank" rel="noopener">View storyboard</a> · <a id="captions">Download captions</a>
 <output id="status" role="status"></output><div id="jobs"></div><details><summary>Recent network changes</summary><div id="history"></div></details></section>

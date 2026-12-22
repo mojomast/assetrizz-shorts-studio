@@ -1,0 +1,19 @@
+# Local RizzTV HLS playout
+
+Use the control room on the server computer via `127.0.0.1` or `::1`. Install the optional `@napi-rs/canvas` dependency and put FFmpeg (libx264, AAC, lavfi) and ffprobe on the local PATH. Start with an enabled station, schedule an episode and render its MP4 for that station. In **Local HLS playout**, select the station and click **Start**. Copy the **Local playlist** link into a local HLS player. The first segment takes a moment; players normally buffer several segments behind the clock.
+
+Playout starts off. Closing the control room leaves it running. **Stop** aborts encoding and clears that station's media. Server restarts clear all streams. At most two stations run concurrently. The API rejects non-loopback connections and forwarded requests with `Forwarded` or `X-Forwarded-For`; keep `/api/hls/` out of reverse proxies. There is no destination setting or outbound stream.
+
+## API
+
+- `POST /api/hls/start` or `/api/hls/stop` (operator only): JSON `{"stationId":"ch1"}`. Repeated requests are idempotent.
+- `GET /api/hls/status`: like both controls, returns `{stations: [...]}` for enabled stations. Each entry includes `stationId`, `name`, `running` and `playlist` (null until ready). Active rows include `restarts`, and after encoding, `sequence`, `segmentAt` (epoch ms), `source` (`render` or `fallback`) and `episodeId` (null on station breaks). Check `error` if the playlist stalls.
+- `GET /api/hls/ch1/index.m3u8` and its relative numeric `.ts` URLs: read-only, no-store, 404 before readiness or after stop. Media lives in memory; eight recent segments are advertised and up to eighteen retained per station.
+
+## How it follows the schedule
+
+Every segment uses the shared station clock, including overrides and takes. Playout seeks to the current offset, cutting at the next episode boundary or two seconds, whichever comes first (minimum 125 ms). Changes apply on subsequent segments. Only completed renderer files with matching size/mtime, episode snapshot, station branding and editorial eligibility are used. Re-render after editing. Missing or unusable inventory gets a silent station card drawn by the shared `drawFrame`. Future segments recheck inventory automatically.
+
+FFmpeg runs directly with fixed arguments, local MP4 or piped PNG input and bounded MPEG-TS output (640×360 H.264, mono AAC, silence when unvoiced). Each segment starts independently with a timestamp discontinuity between segments. The watchdog kills a stuck encoder after eight seconds. Failed render encoding switches to the card; if encoding still fails, playout retries after three seconds against the current clock. Check local dependencies and CPU capacity if restarts accumulate.
+
+Run `TMPDIR=$PWD/data/tmp node --test tests/hls.test.mjs` with that directory present. The media test requires local FFmpeg, ffprobe and canvas.
