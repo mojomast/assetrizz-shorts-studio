@@ -1,0 +1,3 @@
+# Publish integration
+
+Publish HTML loads `/series-editor.mjs` as a module (series worker owns this module) and contains a persistent `<section id="series-editor"></section>` outside `#workflow`. Import `{ onPublishContext }` from `/publish.mjs` and call `onPublishContext(({ episodeId, stationId, revision, episode, network, project }) => { ... })` for the initial context and changes of episode, station or revision. Treat data as read-only. Returns unsubscribe. Equivalent window event `publish:context` carries this object as `detail`. After writing network changes dispatch `window.dispatchEvent(new Event('publish:refresh'))` to refresh the page's network data.

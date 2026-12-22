@@ -317,6 +317,11 @@ const state = {
   titleDraft: '',
   titleBaseline: '',
   seriesLabel: '',
+  pinCut: true,
+  cuts: null,
+  cutError: '',
+  cutNotice: '',
+  playout: null,
   override: { date: '', time: '', minutes: '', replaceAck: false },
   recurring: { day: 1, start: '18:00', minutes: '', locked: false, replaceAck: false, lockedAck: false },
   takeAck: false,
@@ -336,6 +341,89 @@ const state = {
 };
 let lastShellSync = '';
 let mounted = false;
+
+let context;
+export function onPublishContext(listener) {
+  const receive = event => listener(event.detail);
+  window.addEventListener('publish:context', receive);
+  if (context) listener(context);
+  return () => window.removeEventListener('publish:context', receive);
+}
+window.addEventListener('publish:refresh', () => {
+  if (state.mode === 'workflow') reloadAll();
+});
+
+function syncContext(d) {
+  const { episodeId, network, project, liveEpisode: episode } = d;
+  const { stationId } = state;
+  if (context?.network !== network || context.stationId !== stationId || context.episodeId !== episodeId) {
+    context = { episodeId, stationId, network, project, episode, revision: network.revision };
+    window.dispatchEvent(new CustomEvent('publish:context', { detail: context }));
+  }
+  if (cutNetwork !== network) {
+    cutNetwork = network;
+    state.cuts = state.playout = null;
+    state.cutError = '';
+    if (episode) loadCuts(network, episodeId);
+  }
+}
+
+let cutNetwork;
+const cutsUrl = episodeId => `/api/tv/cuts?episodeId=${enc(episodeId)}`;
+const postCut = (episodeId, revision, action, cutId) => fetchJson('/api/tv/cuts', {
+  method: 'POST', body: JSON.stringify({ episodeId, revision, action, cutId }),
+});
+
+async function loadCuts(network, episodeId) {
+  try {
+    const [index, playout] = await Promise.all([fetchJson(cutsUrl(episodeId)), fetchJson('/api/tv?playout=1')]);
+    if (state.network !== network) return;
+    if (index.revision !== network.revision || playout.revision !== network.revision) throw new Error('Network changed. Reload before publishing.');
+    state.cuts = index;
+    state.playout = playout;
+  } catch (error) {
+    if (state.network !== network) return;
+    state.cutError = error.message;
+  }
+  refresh();
+}
+
+async function manageCut(action, cutId) {
+  const index = state.cuts;
+  if (!index || state.inFlight || state.newStation.inFlight) return;
+  const { episodeId, revision } = index;
+  const cut = index.cuts.find(c => c.id === cutId);
+  const messages = {
+    publish: 'Publish the saved working copy for all stations and existing schedules? This does not schedule a new airing.',
+    rollback: `Roll back all stations to “${cut?.title}” (revision ${cut?.revision})? The working copy will be kept.`,
+    restore: `Replace the saved working copy with “${cut?.title}” (revision ${cut?.revision})? Unpublished changes will be lost. The pinned cut stays on air.`,
+  };
+  if (!messages[action] || !window.confirm(messages[action])) return;
+  state.inFlight = true;
+  state.cutNotice = state.busyLabel = 'Updating episode versions…';
+  state.result = state.conflict = null;
+  state.error = '';
+  refresh();
+  let saved;
+  try {
+    saved = await postCut(episodeId, revision, action, cutId);
+    const fresh = await fetchJson('/api/tv');
+    applyNetworkRefresh(fresh, { adoptLiveTitle: action === 'restore' });
+    if (fresh.revision !== saved.revision) throw new Error('Network changed again. Review the current versions.');
+    state.cutNotice = action === 'restore' ? `Restored working copy from ${cutId}.` : `Published cut ${saved.publishedCutId} across all stations.`;
+    shellSaveState('saved', `Revision ${fresh.revision}`);
+  } catch (error) {
+    state.cutNotice = `${saved ? 'Saved, but readback needs review. ' : ''}${error.message}`;
+    if (error.status === 409) {
+      try { await reloadNetworkAndProject(); } catch (e) { state.cutNotice += ` ${e.message}`; }
+    }
+    shellSaveState('error', 'Check episode versions');
+  } finally {
+    state.inFlight = false;
+    state.busyLabel = '';
+    refresh();
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Fetch helpers
@@ -499,6 +587,9 @@ function computePlan(d) {
   plan.station = station || null;
   plan.stationId = station?.id || '';
   plan.episodeId = episodeId || '';
+  plan.pinCut = state.pinCut;
+  plan.previousCutId = state.cuts?.publishedCutId || null;
+  plan.zone = d.zone;
   const block = (code, text, section = 'confirm') => plan.blockers.push({ code, text, section });
   const warn = (text, code = 'warning') => plan.warnings.push({ code, text });
   if (!network) { block('no-network', 'The RizzTV network is not loaded.', 'source'); return plan; }
@@ -543,6 +634,11 @@ function computePlan(d) {
     block('episode-missing', `Episode “${episodeId}” is not on the RizzTV network and there is no matching creative-project episode copy to save.${other} Save it from Create or Producer first.`, 'readiness');
   }
 
+  if (liveEpisode && !state.cuts) block('cuts', state.cutError || 'Loading published cut information…', 'source');
+  if (!plan.pinCut && plan.previousCutId) {
+    effectiveEpisode = state.playout?.episodes.find(e => e.id === episodeId);
+    warn('Scheduling preserves the published cut. Any title changes here affect only the working copy.');
+  } else if (!plan.pinCut) warn('Legacy scheduling: later edits will change what airs until a cut is published.');
   // ---- broadcastability gate (never allow scheduling non-broadcastable episodes)
   const gate = broadcastStatus(effectiveEpisode);
   plan.gate = gate;
@@ -728,6 +824,7 @@ function computePlan(d) {
     plan.operations.push({ type: 'station.take', stationId: station.id, episodeId });
     plan.opLines.push({ kind: 'station.take', text: plan.takeText });
   }
+  if (plan.pinCut) plan.opLines.push({ kind: 'cut.publish', text: 'Pin the saved working copy, including title changes, for every station using this episode. Later edits stay private until published.' });
   if (!plan.blockers.length && !plan.operations.length) {
     block('nothing', station.playlist.includes(episodeId) && action === 'playlist'
       ? 'Nothing to save: the episode is already a playlist member of this station and no title change or new episode save is pending. Choose another action, or edit the title in Step 3.'
@@ -746,7 +843,7 @@ function computePlan(d) {
         ...(previewStation.programming ? { takeUntil: takeAt + durationMsOf(effectiveEpisode) } : {}),
       };
     }
-    const episodes = (network.episodes || []).map(e => (e.id === episodeId && effectiveEpisode ? effectiveEpisode : e));
+    const episodes = (state.playout || network).episodes.map(e => (e.id === episodeId && effectiveEpisode ? effectiveEpisode : e));
     if (effectiveEpisode && !episodes.some(e => e.id === episodeId)) episodes.push(effectiveEpisode);
     plan.previewNetwork = { ...network, episodes, stations: (network.stations || []).map(s => (s.id === station.id ? previewStation : s)) };
     plan.previewStation = previewStation;
@@ -1196,11 +1293,16 @@ function resetNewStationInputs() {
 }
 
 // ---- validate + publish
+function publishRequest(plan) {
+  return { revision: state.network.revision, operations: plan.operations,
+    ...(plan.pinCut ? { publishEpisodeId: plan.episodeId } : {}) };
+}
+
 async function validateOnly() {
   if (state.inFlight || state.newStation.inFlight) return;
   const plan = computePlan(derive());
   if (!plan.ok) { refresh(); return; }
-  const submitted = { revision: state.network.revision, operations: plan.operations, preview: true };
+  const submitted = { ...publishRequest(plan), preview: true };
   state.inFlight = true; state.busyLabel = 'Validating plan with the server (nothing is saved)…'; state.error = ''; state.conflict = null;
   refresh();
   try {
@@ -1225,7 +1327,7 @@ async function publish() {
   const d = derive();
   const plan = computePlan(d);
   if (!plan.ok) { refresh(); return; }
-  const submitted = { revision: state.network.revision, operations: plan.operations };
+  const submitted = publishRequest(plan);
   const before = clone(state.network);
   const submittedRevision = state.network.revision;
   state.inFlight = true; state.busyLabel = 'Publishing to RizzTV…'; state.error = ''; state.result = null; state.conflict = null; state.banner = null; state.notice = '';
@@ -1244,8 +1346,10 @@ async function publish() {
     return;
   }
   // Re-read the authoritative network before reporting anything.
-  let fresh = null, readError = '';
-  try { fresh = await fetchJson('/api/tv'); } catch (error) { readError = error.message; }
+  let fresh = null, index, playout, readError = '';
+  try {
+    [fresh, index, playout] = await Promise.all([fetchJson('/api/tv'), fetchJson(cutsUrl(plan.episodeId)), fetchJson('/api/tv?playout=1')]);
+  } catch (error) { readError = error.message; }
   if (!fresh) {
     state.inFlight = false; state.busyLabel = '';
     state.error = `The save was accepted by the server, but re-reading /api/tv failed (${readError}). Use “Reload network” to verify what is live before assuming it succeeded.`;
@@ -1260,15 +1364,21 @@ async function publish() {
   }
   try {
     const verified = verifyReadback(before, submitted, fresh, plan, posted);
+    const pinVerified = index.revision === fresh.revision && playout.revision === fresh.revision &&
+      (plan.pinCut ? !!index.publishedCutId && !index.dirty && fresh.revision === posted.revision : index.publishedCutId === plan.previousCutId);
+    const pinText = pinVerified ? (index.publishedCutId ? `Published cut verified: ${index.publishedCutId}` : 'Legacy schedule verified: no pinned cut.') : 'Could not verify the requested publication against the current network. Review episode versions.';
+    verified.checks.push({ ok: pinVerified, text: pinText });
+    if (!pinVerified) verified.failures.push(pinText);
     const stationAfter = fresh.stations.find(s => s.id === plan.station?.id) || null;
-    const epAfter = fresh.episodes.find(e => e.id === plan.episodeId) || null;
+    const epAfter = playout.episodes.find(e => e.id === plan.episodeId) || null;
     const airings = stationAfter && epAfter
-      ? nextAiringList(fresh, stationAfter, plan.episodeId, Date.now(), 5)
+      ? nextAiringList(playout, stationAfter, plan.episodeId, Date.now(), 5)
       : { offAir: 'Episode or station is missing after saving.', airings: [], upNext: [] };
     const zone = stationAfter?.programming?.timeZone || plan.schedule?.zone || state.zone;
     const playlistPos = stationAfter ? stationAfter.playlist.indexOf(plan.episodeId) : -1;
     state.result = {
       ok: verified.failures.length === 0,
+      cutId: index.publishedCutId,
       checks: verified.checks, failures: verified.failures, warnings: verified.warnings,
       action: plan.action, actionLabel: plan.actionLabel,
       stationId: plan.station?.id || '', stationName: stationAfter?.name || plan.station?.name || '', stationNumber: stationAfter?.number || plan.station?.number || '',
@@ -1287,7 +1397,10 @@ async function publish() {
     // Adopt authoritative state; keep the form entries (minus confirmations) for a follow-up action.
     state.replaceRef = null;
     applyNetworkRefresh(fresh, { adoptLiveTitle: true, project: freshProject });
-    state.network = fresh;
+    cutNetwork = fresh;
+    state.cuts = index;
+    state.playout = playout;
+    state.cutNotice = '';
     state.inFlight = false; state.busyLabel = '';
     shellSaveState(verified.failures.length ? 'error' : 'saved', verified.failures.length ? 'Saved — readback needs review' : `Published · revision ${fresh.revision}`);
     refresh();
@@ -1355,7 +1468,47 @@ function renderHeader() {
 }
 
 // ---- Step 1
+function renderVersions(d) {
+  const { cuts: index, cutError, cutNotice } = state;
+  const busy = state.inFlight || state.newStation.inFlight;
+  $('cutNotice').textContent = cutNotice;
+  $('cutMode').disabled = busy;
+  const host = $('cutStatus');
+  const history = $('cutHistory');
+  history.hidden = !index?.cuts.length;
+  if (!index) {
+    host.textContent = cutError || (d.liveEpisode ? 'Loading episode versions…' : 'Save an episode to start its publication history.');
+    return;
+  }
+  const active = index.cuts.find(c => c.id === index.publishedCutId);
+  const hash = value => `<code title="${esc(value)}">${esc(value.slice(0, 12))}</code>`;
+  const draft = state.titleDraft.trim() !== d.liveEpisode.title;
+  const action = (type, label, cut, disabled) => `<button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" data-cut-action="${type}" data-cut-id="${esc(cut?.id)}" ${busy || disabled ? 'disabled' : ''}>${label}</button>`;
+  host.innerHTML = `<h3>Episode versions</h3>
+    <dl class="pub-kv">
+      <dt>Saved working copy</dt><dd>${esc(d.liveEpisode.title)} · ${hash(index.workingHash)} ${pillHtml(!active ? 'Unpublished' : index.dirty ? 'Unpublished changes' : 'Matches published cut', index.dirty ? 'warning' : 'success')}</dd>
+      <dt>What airs now</dt><dd>${active ? `Published cut · ${esc(active.title)} · revision ${esc(active.revision)} · ${hash(active.hash)}<br><code>${esc(active.id)}</code>` : 'Legacy · schedules follow the working copy until the first publication.'}</dd>
+    </dl>
+    <p>Publishing pins this episode across all stations, including existing playlists, overrides and weekly slots. Future edits stay in the working copy. Rollback changes what airs; restore replaces only the working copy.</p>
+    ${action('publish', 'Publish working copy only', null, draft || !index.dirty || !broadcastable(d.liveEpisode))}
+    <span class="pub-hint">${draft ? 'Use Step 6 to include the title draft, or undo that edit first.' : 'Updates existing airings without adding a schedule.'}</span>`;
+  $('cutCount').textContent = `Published cut history (${index.cuts.length})`;
+  $('cutList').innerHTML = index.cuts.map(c => {
+    const current = c.id === active?.id;
+    const params = new URLSearchParams({ episodeId: index.episodeId, cutId: c.id, stationId: d.station?.id || '' });
+    return `<li><strong>${esc(c.title)}</strong> ${current ? pillHtml('Published', 'success') : ''}
+      <div>Revision ${esc(c.revision)} · ${esc(fmtBrowser(c.createdAt))} · ${esc(c.actor)}</div>
+      <div><code>${esc(c.id)}</code> · ${hash(c.hash)}</div>
+      <div class="rz-toolbar">
+        ${d.station ? `<a class="rz-btn rz-btn-ghost rz-btn-sm" target="_blank" rel="noopener" href="/api/tv/storyboard.png?${esc(params)}">Preview storyboard</a>` : ''}
+        ${action('rollback', 'Roll back publication', c, current)}
+        ${action('restore', 'Restore working copy', c, draft || c.hash === index.workingHash)}
+      </div></li>`;
+  }).join('');
+}
+
 function renderSource(d, plan) {
+  renderVersions(d);
   const host = $('sourceBody');
   if (!host) return;
   const { network, project, episodeId, liveEpisode, projectEpisode, baseEpisode } = d;
@@ -1406,7 +1559,7 @@ function renderSource(d, plan) {
     const epTitle = liveEpisode?.title || projectEpisode?.title || '';
     const parts = [
       `<div class="pub-fact"><span class="pub-fact-label">Episode ID</span><span class="pub-fact-value"><code>${esc(episodeId)}</code></span></div>`,
-      `<div class="pub-fact"><span class="pub-fact-label">Live network episode</span><span class="pub-fact-value">${livePill}${epTitle ? ` “${esc(epTitle)}”` : ''}</span></div>`,
+      `<div class="pub-fact"><span class="pub-fact-label">Network working copy</span><span class="pub-fact-value">${livePill}${epTitle ? ` “${esc(epTitle)}”` : ''}</span></div>`,
       `<div class="pub-fact"><span class="pub-fact-label">Network head</span><span class="pub-fact-value">revision ${esc(network.revision)} · ${esc(network.stations?.length || 0)} stations · ${esc(network.episodes?.length || 0)} episodes</span></div>`,
     ];
     if (d.projectEpisodeOther) parts.push(`<div class="pub-fact pub-fact-wide"><span class="pub-fact-label">Identity mismatch</span><span class="pub-fact-value">The URL asks for episode “${esc(episodeId)}” but the creative project's produced episode is “${esc(d.projectEpisodeOther.id)}”. The network episode id you opened is used; the project copy is not applied to it.</span></div>`);
@@ -1428,8 +1581,8 @@ function renderSource(d, plan) {
       if (d.savedAt === null) integrity.push({ tone: 'warning', html: 'The creative project has no recorded network save revision for this episode. The live network copy is the source of truth.' });
       else if (d.revisionFresh) integrity.push({ tone: 'success', html: `Project copy last saved at network revision <strong>${esc(d.savedAt)}</strong>, which is still the network head.` });
       else integrity.push({ tone: 'warning', html: `Project copy last saved at network revision <strong>${esc(d.savedAt)}</strong>; the network head is now <strong>${esc(network.revision)}</strong>. Other changes landed after the project's last save.` });
-      if (d.inSync === true) integrity.push({ tone: 'success', html: 'Project copy matches the live network episode (same fields and values).' });
-      else if (d.inSync === false) integrity.push({ tone: 'warning', html: 'Project copy <strong>differs</strong> from the live network episode. Publishing acts on the live network episode at head. To air the project’s draft copy, save or sync it from Create or Producer first.' });
+      if (d.inSync === true) integrity.push({ tone: 'success', html: 'Project copy matches the saved working copy.' });
+      else if (d.inSync === false) integrity.push({ tone: 'warning', html: 'Project copy <strong>differs</strong> from the saved working copy. To publish the project draft, save or sync it from Create or Producer first.' });
     } else if (projectEpisode) {
       integrity.push({ tone: 'info', html: 'This episode is not on RizzTV yet. The project’s produced episode will be saved first via <code>episode.save</code> in the publish batch.' });
     }
@@ -1443,7 +1596,7 @@ function renderSource(d, plan) {
     } else if (d.latestPreview) {
       integrity.push({ tone: 'info', html: `Only a preview render is done (${esc(d.latestPreview.options?.preset || '720p')}, ${esc(fmtSeconds((d.latestPreview.options?.end ?? 0) - (d.latestPreview.options?.start ?? 0)))}). No full export/final render exists in the project yet — exports are optional for browser playout.` });
     } else {
-      integrity.push({ tone: 'info', html: 'No completed render or export in this project yet. Exports are optional: RizzTV airs the live episode data without one.' });
+      integrity.push({ tone: 'info', html: 'No completed render or export in this project yet. Browser playout does not require one.' });
     }
     for (const r of d.activeRenders) integrity.push({ tone: 'info', html: `Render in progress: ${esc(r.kind)} · ${esc(r.status)}${Number.isFinite(r.progress) ? ` · ${Math.round(r.progress * 100)}%` : ''}.` });
     blocks.push(`<ul class="pub-list">${integrity.map(x => `<li data-tone="${x.tone}">${x.html}</li>`).join('')}</ul>`);
@@ -1451,7 +1604,6 @@ function renderSource(d, plan) {
     if (!liveEpisode && projectEpisode && tone === 'success') { tone = 'warning'; pill = 'Not on RizzTV yet'; }
   }
 
-  blocks.push(`<div class="pub-callout"><strong>Version truth — what airs is the live episode</strong><p>RizzTV schedules the live network episode id <code>${esc(episodeId || '—')}</code>; there is no pinned cut or revision in playlists, slots or overrides. If this episode changes later in Create, Producer or Control, the next airing plays the changed version. Renders and exports are snapshot files — they do not lock what airs. To freeze a version, keep the exported file and avoid editing the live episode.</p></div>`);
   if (state.projectMatchNote) blocks.unshift(`<div class="pub-note" data-tone="info">${esc(state.projectMatchNote)}</div>`);
   host.innerHTML = blocks.join('');
   if (tone === 'success' && d.inSync === null && project && !liveEpisode) { tone = 'warning'; pill = 'Not on RizzTV yet'; }
@@ -1579,17 +1731,19 @@ function setFrame(urls, alt) {
 }
 function frameCandidates(d) {
   const list = [];
-  const title = d.baseEpisode?.title || 'episode';
+  const cutId = !state.pinCut && state.cuts?.publishedCutId;
+  const preview = cutId ? state.playout.episodes.find(e => e.id === d.episodeId) : d.baseEpisode;
+  const title = preview?.title || 'episode';
   if (!(d.frameT > 0) || !d.episodeId) return list;
   const stationAlt = d.station ? ` on ${d.station.number} ${d.station.name}` : '';
   if (d.liveEpisode && d.station) {
     list.push({
-      url: `/api/tv/frame.png?episodeId=${enc(d.episodeId)}&stationId=${enc(d.station.id)}&t=${d.frameT}`,
-      caption: `Broadcast frame preview rendered by RizzTV at t=${d.frameT}s for “${title}”${stationAlt}.`,
+      url: `/api/tv/frame.png?episodeId=${enc(d.episodeId)}&stationId=${enc(d.station.id)}&t=${d.frameT}&revision=${d.network.revision}${cutId ? `&cutId=${enc(cutId)}` : ''}`,
+      caption: `${cutId ? 'Published cut' : 'Saved working copy'} at t=${d.frameT}s for “${title}”${stationAlt}.`,
       alt: `Broadcast frame preview of ${title}${stationAlt}`,
     });
   }
-  if (d.project && d.projectEpisode) {
+  if (!cutId && d.project && d.projectEpisode) {
     list.push({
       url: `/api/creative/projects/${enc(d.project.id)}/frame.png?t=${d.frameT}`,
       caption: `Creative-project frame preview at t=${d.frameT}s for “${title}”${d.liveEpisode && d.station ? ' (RizzTV broadcast frame unavailable).' : '.'}`,
@@ -1712,7 +1866,7 @@ function readinessData(d, plan) {
   else add('info', 'Creative production', 'No creative project is linked to this network episode. Source facts come from the live network episode only.');
   // 2 episode on network
   if (!episodeId) add('block', 'Episode on RizzTV', 'No episode is selected.');
-  else if (liveEpisode) add('ok', 'Episode on RizzTV', `“${liveEpisode.title}” is on the network as ${episodeId}. Publishing targets this live episode at head.`);
+  else if (liveEpisode) add('ok', 'Episode on RizzTV', `“${liveEpisode.title}” is the saved working copy of ${episodeId}.`);
   else if (projectEpisode) {
     const shapeError = clientEpisodeShapeError({ ...projectEpisode, id: episodeId });
     if (shapeError) add('block', 'Episode on RizzTV', `Not on the network, and the project copy fails the network shape check: ${shapeError}. Save it from Create or Producer first.`);
@@ -1732,10 +1886,10 @@ function readinessData(d, plan) {
     if (d.latestExport) add('ok', 'Render / export status', `${d.latestExport.kind === 'final' ? 'Final render' : 'Export'} ready (${d.latestExport.options?.preset || '720p'}, ${d.latestExport.options?.fps ?? 12} fps, ${fmtSeconds((d.latestExport.options?.end ?? 0) - (d.latestExport.options?.start ?? 0))}). It is a downloadable snapshot, not pinned to the channel.`);
     else if (d.activeRenders.length) add('warn', 'Render / export status', `Render in progress (${d.activeRenders.map(r => `${r.kind} ${r.status}${Number.isFinite(r.progress) ? ` ${Math.round(r.progress * 100)}%` : ''}`).join(', ')}). No completed export yet; browser playout does not require one.`);
     else if (d.latestPreview) add('warn', 'Render / export status', 'Only a preview render is done; there is no full export or final render. Exports are optional for browser playout, but recommended as a version snapshot.');
-    else add('warn', 'Render / export status', 'No completed render or export in this project. Browser playout airs the live episode without one; export a snapshot from Create if you need a frozen copy.');
+    else add('warn', 'Render / export status', 'No completed render or export in this project. Browser playout does not require one.');
   } else add('info', 'Render / export status', 'Unavailable without a linked creative project.');
   // 6 version advisory
-  if (project && liveEpisode && d.inSync === false) add('warn', 'Version in sync', 'The creative project copy differs from the live network episode. Publishing schedules the live network episode, not the project draft.');
+  if (project && liveEpisode && d.inSync === false) add('warn', 'Version in sync', 'The project draft differs from the saved working copy. Save the draft in Create first if you want to publish it.');
   else if (project && !liveEpisode && projectEpisode) add('info', 'Version in sync', 'The project copy is not on the network yet and will be saved first.');
   else if (project && liveEpisode && d.inSync === true) add('ok', 'Version in sync', `Project copy matches the live episode${d.revisionFresh ? ' and is saved at the current network head' : ` (project last saved at revision ${d.savedAt}; head is ${network.revision})`}.`);
   // 7 plan blockers summary
@@ -2012,6 +2166,7 @@ function renderConfirm(d, plan) {
     const rows = [];
     rows.push(`<div class="pub-summary-block"><h3>Transaction</h3><dl class="pub-kv">
       <dt>Action</dt><dd>${esc(plan.actionLabel)}</dd>
+      <dt>Publication</dt><dd>${plan.pinCut ? 'Pin working copy for all stations' : plan.previousCutId ? `Keep cut ${esc(plan.previousCutId)}` : 'Legacy · follow working copy'}</dd>
       <dt>Station</dt><dd>${station ? `${esc(station.number)} · ${esc(station.name)} ${station.enabled ? '' : '<span class="rz-status-pill" data-tone="warning">Disabled · off air</span>'}` : '<span class="pub-err">None selected</span>'}</dd>
       <dt>Episode</dt><dd>${episodeId ? `“${esc(plan.episodeTitle || d.baseEpisode?.title || episodeId)}” <code>${esc(episodeId)}</code>` : '<span class="pub-err">None</span>'}</dd>
       <dt>Network revision</dt><dd>${network ? `${esc(network.revision)} → ${esc(network.revision + 1)}` : '—'} <span class="pub-hint">(one atomic batch; 409 if the head moved)</span></dd>
@@ -2041,7 +2196,7 @@ function renderConfirm(d, plan) {
 
   if (publishBtn) {
     publishBtn.disabled = busy || busyOther || !plan.ok;
-    publishBtn.textContent = busy ? (state.busyLabel || 'Working…') : 'Publish to RizzTV';
+    publishBtn.textContent = busy ? (state.busyLabel || 'Working…') : plan.pinCut ? 'Publish to RizzTV' : 'Save without publishing a cut';
     publishBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
   }
   if (validateBtn) validateBtn.disabled = busy || busyOther || !plan.ok;
@@ -2102,7 +2257,7 @@ function renderConfirm(d, plan) {
         ${facts.length ? `<ul class="pub-list">${facts.map(f => `<li data-tone="ok">${esc(f)}</li>`).join('')}</ul>` : ''}
         <div class="pub-summary-block"><h4>Next airings of “${esc(r.episodeTitle)}” on ${esc(r.stationNumber)} ${esc(r.stationName)}</h4>${mine}<p class="pub-hint">Times in ${esc(safeZone(r.zone))}. Read back from the live network after saving.</p></div>
         ${upNext}
-        <div class="pub-callout"><strong>What airs next</strong><p>The channel now points at live episode <code>${esc(r.episodeId)}</code> (currently “${esc(r.episodeTitle)}”). No cut is pinned: later edits to this episode on the network change future airings. Exports stay frozen files.</p></div>
+        <div class="pub-callout"><strong>What airs next</strong><p>“${esc(r.episodeTitle)}” · ${r.cutId ? `Published cut <code>${esc(r.cutId)}</code>. Later edits stay in the working copy until published.` : 'Legacy schedule. Changes to the working copy affect future airings.'}</p></div>
         <div class="pub-result-actions">
           <a class="rz-btn rz-btn-primary" href="${esc(guideHref)}" title="Open Watch tuned to this station with the full program guide expanded.">Open program guide at this placement</a>
           <a class="rz-btn rz-btn-secondary" href="${esc(watchHref)}">View channel in Watch</a>
@@ -2205,6 +2360,17 @@ function mountWorkflow() {
             <div><h2 id="h-source">Source &amp; version</h2><p class="pub-step-sub">What will be published, and whether it matches the live network copy.</p></div>
             <span class="rz-status-pill" id="pill-source" data-tone="neutral">Loading</span>
           </header>
+          <div id="episodeVersions" class="pub-step-body">
+            <div id="cutStatus" class="pub-callout"></div>
+            <div id="cutNotice" role="status"></div>
+            <details id="cutHistory" hidden><summary id="cutCount"></summary><ol id="cutList"></ol></details>
+            <label class="rz-field pub-field"><span class="pub-label">Version for Step 6</span>
+              <select id="cutMode" class="rz-select">
+                <option value="pin">Publish and pin working copy (default)</option>
+                <option value="legacy">Schedule only · keep existing cut or legacy working copy</option>
+              </select>
+            </label>
+          </div>
           <div id="sourceBody" class="pub-step-body"></div>
         </section>
 
@@ -2259,7 +2425,7 @@ function mountWorkflow() {
                 </span>
               </label>
               <div id="seriesStatus" class="pub-hint" role="status" aria-live="polite"></div>
-              <p class="pub-hint">Series grouping isn’t stored separately yet: network episodes have no series field (and the server drops unknown fields), and stations have no series entity. Use the episode title or station programming blocks (weekly slots) to group episodes. The label above is never persisted by itself; the button only edits the episode title draft in Step 3.</p>
+              <p class="pub-hint">This shortcut only edits the title draft. <a href="#series-editor">Edit series metadata separately</a>.</p>
             </div>
           </div>
         </section>
@@ -2300,7 +2466,7 @@ function mountWorkflow() {
                 <a class="rz-btn rz-btn-ghost" id="producerLink" href="/produce.html">Open in Producer (full metadata)</a>
                 <a class="rz-btn rz-btn-ghost" id="createLink" href="/create.html">Open creative project</a>
               </div>
-              <p class="pub-hint">The title is the only episode text field stored on the network. Renaming submits the full live episode object with the new title, preserving cast, lines, stage, cues, editorial and every other field. Cast, kind, editorial mode and structure are edited in Producer; they are never changed here.</p>
+              <p class="pub-hint">Renaming updates the working copy and preserves all other fields. Choose “Publish and pin” in Step 1 to include the new title in the cut that airs.</p>
             </div>
           </div>
         </section>
@@ -2441,6 +2607,16 @@ function syncInitialInputs() {
 }
 
 function bindWorkflowEvents() {
+  $('cutMode').addEventListener('change', event => {
+    state.pinCut = event.target.value === 'pin';
+    clearAcks();
+    state.takeAck = false;
+    refresh();
+  });
+  $('episodeVersions').addEventListener('click', event => {
+    const button = event.target.closest('[data-cut-action]');
+    if (button) manageCut(button.dataset.cutAction, button.dataset.cutId || undefined);
+  });
   const stationSelect = $('stationSelect');
   stationSelect?.addEventListener('change', () => { if (stationSelect.value) onStationChange(stationSelect.value); });
 
@@ -2597,6 +2773,7 @@ function refresh() {
   renderHeader();
   syncShellContext();
   const d = derive();
+  syncContext(d);
   const plan = computePlan(d);
   state.plan = plan;
   renderStationOptions();
