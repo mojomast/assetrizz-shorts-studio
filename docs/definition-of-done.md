@@ -49,4 +49,4 @@ $env:TV_VERIFY_EXPORT='1'
 npm test
 ```
 
-Wave 2 owner branches and acceptance details are in `docs/program-ledger.md` section "Wave 2 live work queue". Do not weaken criteria to obtain passing results; report failures and remaining limitations in the ledger.
+Wave 2 owner branches, detached soak details and acceptance details are in [`docs/wave2-ledger.md`](wave2-ledger.md) and the historical Wave 1 ledger [`docs/program-ledger.md`](program-ledger.md). Do not weaken criteria to obtain passing results; report failures and remaining limitations in the ledger.
