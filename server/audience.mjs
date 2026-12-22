@@ -31,6 +31,7 @@ function newDecisionPoll({ episode, decision, episodes, openedAt, expiresAt, slo
       id: option.id,
       label: option.label,
       episodeId: option.episodeId,
+      offset: option.offset ?? 0,
       title: episodes.find(e => e.id === option.episodeId)?.title ?? option.episodeId,
       count: 0
     })),
@@ -124,7 +125,8 @@ export function createAudience(dataDir, getNetwork, commitWinner, options = {}) 
       const episodes = network.episodes || [];
       const resolved = resolveDecisionOutcome(poll, episodes);
       const option = resolved.effective ? poll.options.find(o => o.id === resolved.effective) : null;
-      const play = resolved.episodeId ? branchEpisode(episodes, { episodeId: resolved.episodeId }) : null;
+      const offsetMs = Math.round((option?.offset ?? 0) * 1000);
+      const play = resolved.episodeId ? branchEpisode(episodes, { episodeId: resolved.episodeId, offsetMs }) : null;
       outcome = {
         winner: resolved.winner ?? null,
         effective: play ? resolved.effective : null,
@@ -134,6 +136,7 @@ export function createAudience(dataDir, getNetwork, commitWinner, options = {}) 
         episodeId: play ? resolved.episodeId : null,
         episodeTitle: play ? play.episode.title : null,
         label: play ? option?.label ?? null : null,
+        branchOffsetMs: play ? play.offsetMs : null,
         branchStart: play ? closeAt : null,
         branchEnd: play ? closeAt + play.length : null
       };
@@ -160,10 +163,14 @@ export function createAudience(dataDir, getNetwork, commitWinner, options = {}) 
       const result = commitDecision({
         stationId: room.stationId, pollId: poll.id, decisionId: poll.decisionId,
         parentEpisodeId: poll.parentEpisodeId, optionId: outcome.optionId, label: outcome.label,
-        episodeId: outcome.episodeId, start: outcome.branchStart, end: outcome.branchEnd
+        episodeId: outcome.episodeId,
+        ...(outcome.branchOffsetMs ? { offsetMs: outcome.branchOffsetMs } : {}),
+        start: outcome.branchStart, end: outcome.branchEnd
       });
+      const branchOffsetMs = result?.offsetMs ?? outcome.branchOffsetMs ?? 0;
       const branch = {
         episodeId: result?.episodeId ?? outcome.episodeId,
+        ...(branchOffsetMs ? { offsetMs: branchOffsetMs } : {}),
         start: result?.start ?? outcome.branchStart,
         end: result?.end ?? outcome.branchEnd
       };

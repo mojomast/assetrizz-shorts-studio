@@ -90,19 +90,22 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   // The branch window and the canon receipt are both idempotent by poll ID.
   function commitDecision(outcome) {
     const {stationId,pollId,episodeId,decisionId,parentEpisodeId,optionId,label,start,end}=outcome;
+    const offsetMs=Number.isSafeInteger(outcome.offsetMs)&&outcome.offsetMs>=0?outcome.offsetMs:0;
     const existingWinner=state.winners.find(w=>w.pollId===pollId);
     const existingBranch=(state.network.branches||[]).find(b=>b.pollId===pollId);
     if(existingWinner&&existingBranch){
       if(!existingWinner.published) publish(existingWinner);
-      return {episodeId:existingBranch.episodeId,start:existingBranch.start,end:existingBranch.end};
+      return {episodeId:existingBranch.episodeId,...(existingBranch.offsetMs?{offsetMs:existingBranch.offsetMs}:{}),start:existingBranch.start,end:existingBranch.end};
     }
     let network=state.network;
     let branch=existingBranch;
     if(!branch){
       const draft=structuredClone(state.network);
       const episode=draft.episodes.find(e=>e.id===episodeId);
-      if(!episode||!episodeDurationMs(episode)||!broadcastable(episode))throw Error('Winning branch episode is unavailable');
-      branch={stationId,pollId,decisionId,parentEpisodeId,optionId,label,episodeId,start,end};
+      const full=episodeDurationMs(episode);
+      if(!episode||!full||!broadcastable(episode))throw Error('Winning branch episode is unavailable');
+      if(offsetMs>=full)throw Error('Winning branch offset is outside the episode');
+      branch={stationId,pollId,decisionId,parentEpisodeId,optionId,label,episodeId,...(offsetMs?{offsetMs}:{}),start,end};
       const kept=(draft.branches||[]).filter(b=>b.pollId!==pollId);
       const station=kept.filter(b=>b.stationId===stationId).sort((a,b)=>a.start-b.start);
       const dropped=new Set(station.slice(0,Math.max(0,station.length-19)).map(b=>b.pollId));
@@ -117,7 +120,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       winners:existingWinner?state.winners:[...state.winners,winner]});
     const pending=state.winners.find(w=>w.pollId===pollId);
     if(pending&&!pending.published) publish(pending);
-    return {episodeId:branch.episodeId,start:branch.start,end:branch.end};
+    return {episodeId:branch.episodeId,...(branch.offsetMs?{offsetMs:branch.offsetMs}:{}),start:branch.start,end:branch.end};
   }
   const audience=createAudience(dir,get,(stationId,episodeId,pollId)=>{
     const previous=state.winners.find(w=>w.pollId===pollId);

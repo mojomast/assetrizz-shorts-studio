@@ -1105,3 +1105,28 @@ test("real server: viewer allowlist, agent arm/vote/close, branch airing, canon 
   assert.equal(pollRestart.winner, "x");
   assert.equal(pollRestart.branch.episodeId, "path-shore");
 });
+
+test('branch option offsets start at a shared-prefix divergence and resume the parent on time', () => {
+  const choice = { id: 'skip', label: 'Skip the shared intro', episodeId: 'branch', offset: 10 };
+  const parent = episode({ ...makeEpisode('parent', [20]), decisions: [{ id: 'fork', at: { line: 0, offset: 5 }, openSeconds: 10,
+    options: [choice, { id: 'other', label: 'Other', episodeId: 'branch2', offset: 0 }] }] });
+  assert.equal(parent.decisions[0].options[0].offset, 10);
+  const branch = episode(makeEpisode('branch', [20])), branch2 = episode(makeEpisode('branch2', [20]));
+  const outcome = resolveDecisionOutcome({ default: null, options: [{ ...choice, count: 3 }, { id: 'other', label: 'Other', episodeId: 'branch2', offset: 0, count: 1 }] }, [parent, branch, branch2]);
+  assert.equal(outcome.episodeId, 'branch'); assert.equal(outcome.effective, 'skip');
+  const station = { id: 'one', enabled: true, start: T0, playlist: ['parent'] };
+  const network = { version: 1, episodes: [parent, branch, branch2], stations: [station],
+    branches: [{ stationId: 'one', pollId: 'p', decisionId: 'fork', optionId: 'skip', label: 'Skip', episodeId: 'branch',
+      offsetMs: 10000, start: T0 + 15000, end: T0 + 25000 }] };
+  const at = schedule(network, station);
+  const hit = at(T0 + 15000);
+  assert.equal(hit.episode.id, 'branch');
+  assert.equal(hit.start, T0 + 5000);
+  assert.equal(hit.end, T0 + 25000);
+  assert.equal((T0 + 15000 - hit.start) / 1000, 10, 'local episode time begins at the divergence offset');
+  assert.equal(at(T0 + 24999).episode.id, 'branch');
+  assert.equal(at(T0 + 25000).episode.id, 'parent', 'parent resumes at the wall-clock loop position');
+  assert.equal(at(T0 + 25000).start, T0 + 20000);
+  assert.throws(() => episode({ ...makeEpisode('bad', [5]), decisions: [{ id: 'd', at: { line: 0 }, openSeconds: 5,
+    options: [{ id: 'a', label: 'A', episodeId: 'x', offset: -1 }, { id: 'b', label: 'B', episodeId: 'y' }] }] }), /offset/);
+});
