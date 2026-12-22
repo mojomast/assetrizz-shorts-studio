@@ -957,11 +957,14 @@ async function runRender(dirArg, {worker}) {
     };
     pump();
   });
-  const episodes = ids.filter(id => fs.existsSync(path.join(dir, `${id}.manifest.json`))).map(id => readJson(path.join(dir, `${id}.manifest.json`)));
-  const summary = {generatedAt: new Date().toISOString(), dir, fps, preset, requested: ids, rendered: done.map(d => d.id), failed, episodes};
+  // Aggregate every rendered manifest in the directory so incremental retries keep one complete summary.
+  const episodes = fs.readdirSync(dir).filter(name => name.endsWith('.manifest.json')).sort()
+    .map(name => readJson(path.join(dir, name))).sort((a, b) => a.episodeId.localeCompare(b.episodeId));
+  const summary = {generatedAt: new Date().toISOString(), dir, fps, preset, requested: ids, renderedThisRun: done.map(d => d.id), failed,
+    rendered: episodes.map(e => e.episodeId), episodes};
   writeJson(path.join(dir, 'render-summary.json'), summary);
   if (failed.length) throw new Error(`Render failures: ${failed.map(f => f.id).join(', ')}`);
-  console.log(JSON.stringify({dir, rendered: summary.rendered.length, totalFrames: episodes.reduce((s, e) => s + e.frames, 0), fps, preset}, null, 2));
+  console.log(JSON.stringify({dir, renderedThisRun: done.length, renderedTotal: episodes.length, totalFrames: episodes.reduce((s, e) => s + e.frames, 0), fps, preset}, null, 2));
 }
 
 async function runVerifyMedia(dirArg) {
