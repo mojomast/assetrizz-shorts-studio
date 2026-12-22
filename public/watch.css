@@ -7,6 +7,8 @@ body, h1, h2, p { margin: 0 }
 .mast { border-bottom: 1px solid var(--line) }
 .mast .wrap, h1, .stationbar, .meta, .railhead, .row, .tune, #upcoming, label { display: flex; align-items: center }
 .mast .wrap { height: 78px }
+#audioToggle { margin-inline: 14px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; white-space: nowrap }
+#audioToggle[aria-pressed=true] { color: var(--lime) }
 h1 { font-size: 28px; letter-spacing: -1.6px; font-weight: 900 }
 h1 span, h1 svg, .section { color: var(--lime) }
 h1 svg { width: 36px; margin-right: 10px }

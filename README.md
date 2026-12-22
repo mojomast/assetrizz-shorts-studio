@@ -4,15 +4,29 @@ A modular, plugin-extensible, collaborative 2D animated-shorts playground. It st
 
 The studio listens on port **8795** and stores runtime state in its own `DATA_DIR`.
 
+## RizzTV — local television production
+
+Use Node 22, run `npm ci` for headless graphics, then `npm start`. FFmpeg and FFprobe on PATH enable MP4 export. The editor, viewer and silent programming need no AI accounts, speech models or AssetRizz checkout.
+
+1. Open [TV Producer](http://127.0.0.1:8795/produce.html). Select **New episode**, choose a recipe, edit the cast and dialogue, expand Performance, and scrub the shot plan. Save before switching workspaces.
+2. Use **Stations & playlists** to select a station or create one. Choose a logo, name and color; add saved shows, order the loop and save. Enabled stations run on the local clock.
+3. Open the [Control room](http://127.0.0.1:8795/control.html). Choose an episode and station to export a storyboard, SRT or MP4. **Take now** restarts that station with the selected episode first. Camera, Graphics, Sound and Editorial edit saved programs. Refresh inventory after working in another tab.
+4. [Watch locally](http://127.0.0.1:8795/watch.html). For a separate viewer-only listener start with `VIEWER_PORT=8796 npm start`, then open `http://127.0.0.1:8796/`. The original operator port is a trusted private workspace; never forward it to viewers. No public output starts.
+5. Under **Continuity**, propose events for two different episodes. In **Audience** open a poll with those episodes. Vote from Watch. Close the poll and refresh Continuity to see the winning events.
+
+The TV producer uses an original, two-performer canvas format; the original [Shorts Studio](http://127.0.0.1:8795/) remains available for free staging and AssetRizz rigs. See [operator and agent API](docs/network.md), [program ledger](docs/program.md), [visual checks](docs/visual-review.md), [soak results](docs/soak.md), [production automation](docs/factory.md), [season templates](docs/season.md), [audio](docs/audio.md) and [rendering](docs/render.md).
+
+![TV Producer editing an episode](docs/producer.jpg)
+
 ## Quickstart
 
-Requires Node 20+ (developed on Node 22). The server is zero-dependency.
+Requires Node 20+ (developed on Node 22). The core server has no mandatory npm dependencies.
 
 ```bash
 git clone <repo-url> assetrizz-shorts
 cd assetrizz-shorts
 cp .env.example .env
-# edit .env and add at least one provider key, or point Ollama at a local server
+# optional: configure a provider for the Director
 PORT=8795 HOSTS=127.0.0.1 node server.mjs
 ```
 

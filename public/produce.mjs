@@ -1,6 +1,7 @@
 import { drawFrame, shotPlan } from '/core/tv-frame.mjs';
 import { syncAudio } from '/core/tv-audio.mjs';
 import { actingPresets,normalizeActing } from '/lib/acting.mjs';
+import { sets } from '/lib/sets.mjs';
 
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
@@ -253,6 +254,7 @@ function openEpisode(ep, t = 0) {
   selectors();
   $('title').value = ep.title;
   $('kind').value = ep.kind;
+  options($('backdrop'),[['','Format default'],...sets.map(s=>[s.id,s.title])],ep.set||'');
   $('left').value = ep.cast[0];
   $('right').value = ep.cast[1];
   script();
@@ -260,6 +262,10 @@ function openEpisode(ep, t = 0) {
 }
 
 $('episode').onchange = () => openEpisode(lookup(network.episodes, $('episode').value));
+$('backdrop').onchange=()=>{
+  if($('backdrop').value) episode.set=$('backdrop').value;else delete episode.set;
+  change(episode);paint();
+};
 for (const key of ['title','kind','left','right']) {
   $(key).oninput = () => {
     change(episode);
@@ -272,8 +278,8 @@ for (const key of ['title','kind','left','right']) {
   };
 }
 
-function createEpisode({ title, kind, cast, lines, cues, editorial }) {
-  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial });
+function createEpisode({ title, kind, cast, lines, cues, editorial, set }) {
+  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set });
   network.episodes.push(ep);
   change(ep);
   openEpisode(ep);

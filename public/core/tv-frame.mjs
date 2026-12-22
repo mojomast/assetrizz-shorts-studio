@@ -1,4 +1,5 @@
 import { drawSet, drawCast } from "./tv-art.mjs";
+import { drawBackdrop } from './tv-sets.mjs';
 import { applyCamera } from './tv-camera.mjs';
 import { drawCues } from './tv-cues.mjs';
 import { disclosure } from '../../lib/editorial.mjs';
@@ -198,7 +199,8 @@ export function drawFrame(ctx, episode, station, t) {
   ctx.save();
   if(current.line?.camera) applyCamera(ctx,current.line,current.progress);
   else camera(ctx, episode.kind, current.shot, current.elapsed);
-  drawSet(ctx, episode.kind, current.t);
+  if(episode.set) drawBackdrop(ctx,episode.set,current.t);
+  else drawSet(ctx, episode.kind, current.t);
   drawCast(ctx, episode.kind, speaker, current.t, episode.cast, current.line, current.progress);
   ctx.restore();
   ctx.textAlign = "left";

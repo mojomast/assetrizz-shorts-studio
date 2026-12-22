@@ -23,6 +23,8 @@ The script prints JSON summaries and exits nonzero on assertion failure. Sampled
 
 ## Local measurements
 
+Second integration trial (2026-12-22, Chromium 160.0.8195.19, port 17906): 240.508 s, 482 samples across three channels, 459 observed within-channel frame changes, 54 dialogue changes, 11 program wraps, two channel switches, no reported page or HTTP errors. **Continuity failed**: 26.660 s maximum sample gap, above the 2 s threshold. A gap can reflect a stalled renderer or an unscheduled host/test driver. The samples cannot disambiguate the two. Do not extrapolate a 24-hour uptime claim.
+
 At `http://127.0.0.1:17896/`, revision 0, the accelerated check passed **311,700 slots across 10 enabled stations** plus **30,546 slots** on the separate five-episode in-memory playlist. The served stations each had one episode on repeat.
 
 **Browser continuity check failed.** The first attempt logged a 21.286 s sample gap around a runner restart. On a fresh run, Chromium 160.0.8195.19 stayed on the page for 120.456 s between first and last samples. Both Next clicks worked, with no observed page exceptions or HTTP errors. The largest gap was 5.003 s on Signal News, exceeding the 2 s limit. The command exited 1.

@@ -1,14 +1,15 @@
 # Visual review
 
-Chromium headless via Playwright, CSS pixels, default scale. Loaded the running editor at `127.0.0.1:17895/produce.html`, its `control.html` output tab, and the viewer at `127.0.0.1:17896/`. Inspected viewport captures before and after styling. The control room test loaded `public/control.css` with Playwright after the inline styles, pending the HTML link.
+Run `node scripts/accept-ui.mjs` from the repository root with `PLAYWRIGHT_MODULE` pointing to Playwright Core and `CHROMIUM_PATH` pointing to the Chromium headless shell. The script replaces the two captures below. It starts a temporary server with separate loopback editor and viewer ports, then stops it and deletes its data. All edits go through the browser UI.
 
-| Viewport | Producer | Viewer | Control room |
-| --- | --- | --- | --- |
-| 1366 × 768 | Less empty space above preview; all six shot buttons visible | Six complete listings instead of a cut-off fifth; Up next now visible | Station and program controls share a row |
-| 1920 × 1080 | Screenplay and preview side by side | Eight complete listings in the scrolling guide | Output actions fit on one line |
-| 390 × 844 | Preview above script; scrolled down to verify two rows of controls per line | Fullscreen button clear of captions; chat submission separated from empty state; all ten guide rows in page flow | Header links grouped; two-column tabs; refresh separated from Take and Render |
+## Acceptance results
 
-The document scroll width matched the viewport in all nine checks. At both desktop sizes the last fully visible guide row ended 4 CSS pixels above the scroll container edge. The fullscreen control previously covered the right end of the caption band. Producer’s fullwidth plus signs rendered as missing glyphs on this host; use ASCII `+` in the HTML labels.
+- **Producer:** Created a news episode from a recipe, edited the first line and set a nine-second wide shot. Set the speaker to point and the listener to surprised, adjusted intensity, and created channel 42, Harbor Live. After saving and reloading, the dialogue, timing, shot, acting settings, station name, number, logo and accent persisted. Preview advanced and paused with all four shot buttons visible.
+- **Viewer:** Tuned to Harbor Live from the guide, switched away and back, advanced the schedule by two minutes, opened the episode details and selected Watch channel live. Six listings, captions and Up next fit in the desktop capture. The single-episode playlist repeats the same title.
+- **Control room:** All nine tabs displayed the saved episode or station in their selectors: Playout & export, Seasons, Camera, Graphics, Editorial, Automation, Audience, Continuity and Sound. This was a loading check only. Sound remained disabled.
+- **Layout:** No document-level horizontal overflow at 1366 × 768, 1920 × 1080 or 390 × 844 CSS pixels across Producer, Viewer with the schedule open and all nine control panels. No uncaught browser exceptions or HTTP error responses were observed.
+
+**Visual issue:** In the viewer masthead, “Live TV” runs directly into “Sound off”. Add spacing before the sound control and make its button boundary clearer.
 
 ## 1366 × 768 captures
 

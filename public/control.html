@@ -5,7 +5,15 @@
 </style>
 <link rel="stylesheet" href="/control.css">
 <header><strong>RizzTV / Control room</strong><a href="/produce.html">Production</a><a href="/watch.html">Watch</a><a href="/api/tv/guide.xml">XMLTV</a></header>
-<nav><a href="#output">Playout & export</a><a href="#season">Seasons</a><a href="#camera">Camera</a><a href="#cues">Graphics</a><a href="#editorial">Editorial</a><a href="#factory">Automation</a><a href="#moderator">Audience</a><a href="#universe">Continuity</a><a href="#sound">Sound</a></nav>
+<nav><a href="#output">Playout & export</a><a href="#programming">Schedules</a><a href="#season">Seasons</a><a href="#camera">Camera</a><a href="#cues">Graphics</a><a href="#editorial">Editorial</a><a href="#factory">Automation</a><a href="#autopilot">Autopilot</a><a href="#moderator">Audience</a><a href="#universe">Continuity</a><a href="#sound">Sound</a><a href="#versions">Versions</a><a href="#presets">Presets</a></nav>
+<section hidden id="autopilot"></section><section hidden id="programming"></section><section hidden id="presets"></section>
+<script type="module" src="/autopilot.mjs"></script><script type="module" src="/programming.mjs"></script><script type="module" src="/presets.mjs"></script>
+<section hidden id="versions"><h1>Versions & protection</h1>
+<div class="controls"><label>Object<select id="versionObject"></select></label><button id="reloadVersions">Reload</button></div>
+<p>Protect a track against edits from any workspace or agent. Unlock it here to allow changes.</p><div class="controls" id="locks"></div>
+<h2>Named snapshots</h2><div class="controls"><input id="snapshotName" placeholder="Version name" aria-label="Version name" maxlength="80"><button id="snapshot">Save version</button></div>
+<output id="versionStatus" role="status"></output><div id="snapshots"></div><div id="compare"></div></section>
+<script type="module" src="/versions.mjs"></script>
 <section hidden id="camera"></section><section hidden id="cues"></section>
 <script type="module" src="/camera.mjs"></script><script type="module" src="/cues.mjs"></script>
 <section id="output"><h1>Program output</h1><p>Take moves a saved episode to the front of the station loop and restarts its clock. Exports run independently.</p>

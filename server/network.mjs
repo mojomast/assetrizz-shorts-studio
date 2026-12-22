@@ -3,13 +3,17 @@ import path from 'node:path';
 import {seed,transact,commands} from '../lib/network.mjs';
 import {pilots} from '../lib/pilots.mjs';
 import {episode as validateEpisode} from '../lib/network.mjs';
-import {xmltv} from '../lib/schedule.mjs';
+import {xmltv,scheduledIds} from '../lib/schedule.mjs';
+import {normalizePresets} from '../lib/presets.mjs';
+import {createAutopilot} from './autopilot.mjs';
 import {createAudience} from './audience.mjs';
 import {createUniverse} from './universe.mjs';
 import {createVoice} from './voice.mjs';
 import {createRenderer,subtitles} from './render.mjs';
 import {broadcastable} from '../lib/editorial.mjs';
 import {createFactory} from './factory.mjs';
+import {enforceLocks,revise,revisionIndex} from './revisions.mjs';
+import {expandSeason} from '../lib/season.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -38,9 +42,10 @@ export function createNetwork(dir,{send,readBody}) {
       }
     }
     const network=transact(get(),request,scopes);
+    enforceLocks(state,network);
     if(request.preview===true) return network;
     const record={revision:network.revision,actor,at:Date.now(),operations:request.operations.map(o=>({type:o.type,id:o.station?.id??o.episode?.id??o.stationId}))};
-    persist({network,history:[record,...state.history].slice(0,200),winners:winner?[...state.winners,winner]:state.winners});
+    persist({...state,network,history:[record,...state.history].slice(0,200),winners:winner?[...state.winners,winner]:state.winners});
     return network;
   }
   const universe=createUniverse(dir,get);
@@ -65,6 +70,7 @@ export function createNetwork(dir,{send,readBody}) {
     if(station.playlist.includes(episodeId)) return;
     change({revision:get().revision,operations:[{type:'station.save',station:{...station,playlist:[...station.playlist,episodeId]}}]},['schedule'],'factory');
   });
+  const autopilot=createAutopilot(dir,get,request=>change(request,['edit'],'autopilot'),factory.queue,factory.status,factory.cancel);
   return async function route(req,res,url,viewer=false) {
     const p=url.pathname, post=req.method==='POST';
     const reply=(data,status=200)=>send(res,status,data);
@@ -85,7 +91,7 @@ export function createNetwork(dir,{send,readBody}) {
         if(url.searchParams.get('since')===String(get().revision)) return reply({revision:get().revision});
         if(!viewer) return reply(get());
         const stations=get().stations.filter(s=>s.enabled);
-        const ids=new Set(stations.flatMap(s=>s.playlist));
+        const ids=new Set(stations.flatMap(s=>[...s.playlist,...scheduledIds(s)]));
         const episodes=get().episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).map(e=>e.editorial?{...e,editorial:{mode:e.editorial.mode}}:e);
         return reply({...get(),stations,episodes});
       }
@@ -94,6 +100,27 @@ export function createNetwork(dir,{send,readBody}) {
         return send(res,200,xmltv(get(),now,now+3600000),{'Content-Type':'application/xml; charset=utf-8'});
       }
       if(viewer) return denied();
+      if(p==='/api/tv/presets'){
+        const presets=state.presets||{revision:0,items:[]};
+        if(!post) return reply(presets);
+        if(!scopes.includes('edit')) return denied();
+        if(body.revision!==presets.revision) return reply({error:'Preset library changed. Reload first.'},409);
+        const updated={revision:presets.revision+1,items:normalizePresets(body.items)};
+        persist({...state,presets:updated});return reply(updated);
+      }
+      if(p.startsWith('/api/autopilot/') && ['edit','render','schedule'].every(s=>scopes.includes(s))) return await autopilot(req,res,url,body);
+      if(p==='/api/tv/revisions') {
+        if(post) persist(revise(state,body,scopes,agent?'agent':'operator'));
+        const key=url.searchParams.get('key');
+        if(!key) return reply(revisionIndex(state));
+        const snapshot=state.snapshots?.find(s=>s.key===key);
+        return snapshot?reply(snapshot):reply({error:'Unknown snapshot'},404);
+      }
+      if(p==='/api/tv/season' && post) {
+        const template=get().episodes.find(e=>e.id===body.episodeId);
+        if(!template) return reply({error:'Unknown episode'},404);
+        return reply(expandSeason(template,body.plan,get().episodes));
+      }
       if(p==='/api/tv' && post) return reply(change(body,scopes,agent?'agent':'operator'));
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);

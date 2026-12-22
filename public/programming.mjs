@@ -1,0 +1,131 @@
+import { normalizeProgramming, schedule } from '/lib/schedule.mjs';
+
+const panel = document.getElementById('programming');
+if (panel) mount(panel);
+
+function mount(root) {
+  root.innerHTML = `<h1>Station programming</h1>
+    <div class="controls"><label>Station<select></select></label><button>Reload inventory</button></div>
+    <form hidden>
+      <p>Each block repeats its episode until the block ends. Gaps restart the station playlist. Take now interrupts even locked slots.</p>
+      <label>Station time zone<input name="zone" required list="station-zones" placeholder="America/New_York"></label>
+      <datalist id="station-zones"></datalist>
+      <h2>Weekly slots</h2><p>Station local time · Lock to protect a slot from one-time overrides.</p>
+      <div data-list="slots"></div><button type="button" data-add="slots">+ Weekly slot</button>
+      <h2>One-time overrides</h2><p>Enter dates and times in UTC. Overlapping entries in the same list cannot be saved.</p>
+      <div data-list="overrides"></div><button type="button" data-add="overrides">+ Override</button>
+      <p>Remove all entries and save to return to a simple loop.</p>
+      <div class="controls"><label>Preview from (UTC)<input type="datetime-local" name="from"></label>
+      <button type="button" data-preview>Preview guide</button><button type="submit">Save programming</button></div>
+      <pre></pre>
+    </form><output role="status"></output>`;
+  const find = selector => root.querySelector(selector);
+  const station = find('select'), form = find('form'), status = find('output'), preview = find('pre');
+  const zone = form.elements.zone, from = form.elements.from;
+  const utc = ms => new Date(ms).toISOString().slice(0, -1);
+  const list = key => find(`[data-list=${key}]`);
+  let network, selected;
+  find('datalist').append(...['UTC', ...Intl.supportedValuesOf?.('timeZone') ?? []].map(name => new Option(name, name)));
+
+  function add(key, row = {}) {
+    const weekly = key === 'slots';
+    const item = document.createElement('div');
+    item.className = 'job';
+    function field(label, type, value) {
+      const wrap = document.createElement('label');
+      wrap.textContent = label;
+      const control = document.createElement(type === 'select' ? 'select' : 'input');
+      if (type !== 'select') control.type = type;
+      control.required = type !== 'checkbox';
+      if (value !== undefined) control.value = value;
+      wrap.append(control);
+      item.append(wrap);
+      return control;
+    }
+    const weekday = weekly && field('Day', 'select');
+    if (weekly) {
+      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach((name, i) => weekday.add(new Option(name, i)));
+      weekday.value = row.day ?? 1;
+    }
+    const start = weekly ? field('Local start', 'time', row.start ?? '18:00')
+      : field('UTC start', 'datetime-local', utc(row.start ?? Math.ceil(Date.now()/60000)*60000));
+    if (!weekly) start.step = '0.001';
+    const minutes = field('Minutes', 'number', row.minutes ?? 30);
+    minutes.min = 1;
+    minutes.max = 1440;
+    const episode = field('Episode', 'select');
+    for (const ep of network.episodes) episode.add(new Option(ep.title, ep.id));
+    if (row.episodeId) episode.value = row.episodeId;
+    const locked = weekly && field('Locked', 'checkbox');
+    if (weekly) locked.checked = row.locked ?? false;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.onclick = () => { item.remove(); preview.textContent = ''; };
+    item.append(remove);
+    item.read = () => ({ episodeId: episode.value, minutes: minutes.valueAsNumber,
+      ...(weekly ? {day: Number(weekday.value), start: start.value, locked: locked.checked} : {start: Date.parse(start.value+'Z')}) });
+    list(key).append(item);
+  }
+
+  function render() {
+    selected = network.stations.find(s => s.id === station.value);
+    form.hidden = !selected;
+    if (!selected) { status.textContent = 'No stations available.'; return; }
+    zone.value = selected.programming?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+    for (const key of ['slots', 'overrides']) {
+      list(key).replaceChildren();
+      for (const row of selected.programming?.[key] ?? []) add(key, row);
+    }
+    from.value = '';
+    preview.textContent = '';
+    status.textContent = `Revision ${network.revision} · ${selected.enabled ? 'Enabled' : 'Disabled'} · ${selected.playlist.length} in loop`;
+  }
+  function draft() {
+    const rows = key => Array.from(list(key).children, item => item.read());
+    const slots = rows('slots'), overrides = rows('overrides');
+    const programming = slots.length || overrides.length ? normalizeProgramming({timeZone: zone.value.trim(), slots, overrides}) : undefined;
+    return {...selected, programming};
+  }
+  async function sync(save = false) {
+    root.inert = true;
+    try {
+      const res = await fetch('/api/tv', save ? {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({revision: network.revision, operations: [{type: 'station.save', station: draft()}]})
+      } : {});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      network = data;
+      station.replaceChildren(...data.stations.map(s => new Option(`${s.number} · ${s.name}`, s.id, false, s.id === selected?.id)));
+      render();
+      if (save) status.textContent = 'Saved · ' + status.textContent;
+    } catch (err) { status.textContent = err.message; }
+    finally { root.inert = false; }
+  }
+  station.onchange = render;
+  find('button').onclick = () => sync();
+  for (const button of root.querySelectorAll('[data-add]')) button.onclick = () => {
+    add(button.dataset.add);
+    preview.textContent = '';
+  };
+  form.oninput = () => { preview.textContent = ''; };
+  form.onsubmit = event => { event.preventDefault(); sync(true); };
+  find('[data-preview]').onclick = () => {
+    if (!form.reportValidity()) return;
+    try {
+      const at = schedule(network, draft());
+      let cursor = from.value ? Date.parse(from.value+'Z') : Date.now();
+      const lines = [];
+      for (let i = 0; i < 10; i++) {
+        const slot = at(cursor);
+        if (!slot) { lines.push('Off air'); break; }
+        lines.push(`${utc(slot.start)} – ${utc(slot.end)} UTC · ${slot.episode.title}`);
+        cursor = slot.end;
+      }
+      preview.textContent = lines.join('\n');
+      status.textContent = `Draft preview · revision ${network.revision}`;
+    } catch (err) { status.textContent = err.message; }
+  };
+  sync();
+}

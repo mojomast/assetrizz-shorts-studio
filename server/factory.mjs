@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { broadcastable } from '../lib/editorial.mjs';
 
 const fingerprint = episode => createHash('sha256').update(JSON.stringify(episode)).digest('hex');
 const active = job => ['rendering', 'publishing'].includes(job.status);
@@ -73,35 +74,47 @@ export function createFactory(dataDir, getNetwork, renderer, append) {
   }
   schedule();
 
-  return async function route(req, res, url, body) {
+  function status(){
+    const renders = new Map(renderer.list().map(r => [r.id, r]));
+    return jobs.map(job => ({ ...job, render: renders.get(job.id) }));
+  }
+  function cancel(id){
+    const job=jobs.find(j=>j.id===id);
+    if(!job||!active(job)) return null;
+    const cancelled=save(job,{status:'cancelled',retryAt:null,error:null});
+    renderer.cancel(id);
+    return cancelled;
+  }
+  async function route(req, res, url, body) {
     function reply(status, data) {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(data));
     }
     const action = `${req.method} ${url.pathname}`;
     if (action === 'GET /api/factory/status') {
-      const renders = new Map(renderer.list().map(r => [r.id, r]));
-      return reply(200, jobs.map(job => ({ ...job, render: renders.get(job.id) })));
+      return reply(200, status());
     }
     if (action === 'POST /api/factory/cancel') {
-      const job = jobs.find(j => j.id === body?.id);
-      if (!job || !active(job)) return reply(409, { error: 'Job is not active' });
-      // Persist the publication veto even if the render already completed.
-      const cancelled = save(job, { status: 'cancelled', retryAt: null, error: null });
-      renderer.cancel(job.id);
-      return reply(200, cancelled);
+      const cancelled=cancel(body?.id);
+      return cancelled?reply(200,cancelled):reply(409,{error:'Job is not active'});
     }
     if (action !== 'POST /api/factory/queue') return reply(404, { error: 'Unknown factory route' });
+    try { return reply(202, queue(body?.stationId,body?.episodeId)); }
+    catch(error){ if(!error.status) throw error;return reply(error.status,{error:error.message}); }
+  }
+  function queue(stationId, episodeId) {
+    function fail(status,message){throw Object.assign(new Error(message),{status})}
     const { stations, episodes } = getNetwork();
-    const station = stations.find(s => s.id === body?.stationId && s.enabled);
-    const episode = episodes.find(e => e.id === body?.episodeId);
-    if (!station || !episode) return reply(400, { error: 'Select an enabled station and saved episode' });
+    const station = stations.find(s => s.id === stationId && s.enabled);
+    const episode = episodes.find(e => e.id === episodeId);
+    if (!station || !episode) fail(400,'Select an enabled station and saved episode');
+    if (!broadcastable(episode)) fail(400,'Editorial review required');
     const pending = jobs.filter(j => active(j) && j.stationId === station.id);
     if (station.playlist.includes(episode.id) || pending.some(j => j.episodeId === episode.id)) {
-      return reply(409, { error: 'Episode already queued or in loop' });
+      fail(409,'Episode already queued or in loop');
     }
     if (station.playlist.length + pending.length >= 500 || jobs.filter(active).length >= 100) {
-      return reply(409, { error: 'Loop or queue full' });
+      fail(409,'Loop or queue full');
     }
     const render = renderer.submit(episode, station);
     let job;
@@ -113,6 +126,7 @@ export function createFactory(dataDir, getNetwork, renderer, append) {
       throw err;
     }
     schedule();
-    reply(202, job);
-  };
+    return job;
+  }
+  return Object.assign(route,{queue,status,cancel});
 }
