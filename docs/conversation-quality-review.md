@@ -129,3 +129,18 @@ The harness starts its own server(s), cleans its DATA_DIRs, uses `provider.kind=
 - Audio was verified as present, non-silent and voice-free by stream probe/`volumedetect` and sound-cue metadata; I did not audition it or spectrally isolate the removed music.
 - The rig snapshot available locally has six rigs, three human; distinctness results with a larger catalog could differ.
 - The branch advanced mid-review (`b8bbcb9` → `a9ce3bd`). The base failure is documented from the pre-fix server session, not re-run in a separate `b8bbcb9` checkout; all final artifacts and checks are from fresh servers at `a9ce3bd`. If the branch advances again, rerun the harness.
+
+## Coordinator resolution (after independent review)
+
+Fixed on the release integration branch (latest `b853a13`):
+
+- **P0 silent-action schema failure:** fixed in `a9ce3bd` (the scene.write task schema now allows `speaker: null` for silent action beats and carries action/emotion/gesture/prop hints). Added a permanent regression test in `tests/conversation-engine.test.mjs` using the real mock writer: a 300 s sci-fi production completes with silent beats, role-aware cast (two astronauts + real estate agent = 3), 8 scenes, valid episode and passing QA.
+- **P1 Test D character revision visibility:** deterministic planning now matches `suspect`/`antagonist`/`rival`/`mastermind` to the "villain" role; character appearance text is limited to the relevant clause (no whole-request pollution); revision re-resolves casting for changed characters, preferring a different free rig base or otherwise re-selecting wardrobe/accessories for the existing unique base and varying pose/scale plus emotion/acting. With only three locally available human rigs and three cast members there is no free base, so the character keeps a distinct base and changes pose/wardrobe/acting/emotion rather than colliding with another cast member.
+- **P1 scene replacement / recycled lines:** mock scene rewrites now run in revision mode and, for very short scenes with a fixed bank, switch beat mix so a repeated "funnier" request genuinely changes dialogue; replacement scenes get a proper title ("Press Conference") and the press-room backdrop/props.
+- **P1 sci-fi location/backdrop mismatch:** `lib/conv-art.mjs` now lets an explicit non-studio stage location win over genre keywords (apartment, classroom, library, restaurant, cafe, kitchen, banquet, street/park), so sci-fi scenes no longer all collapse to the moon backdrop; studio scenes still use press/courtroom/spaceship/moon detection from their description.
+- **P2 messaging:** revision replies now show readable change/preservation summaries (not `[object Object]`) and report lock/protected tracks by name.
+
+Remaining known limitations (honest):
+
+- Camera plan metadata vs decoded framing, prop label mirroring/clipping, oversized props and limited local rig/wardrobe variety remain engine/asset-pool limitations. Real model writing should improve premise fidelity; the deterministic mock writer remains generic by design and is always labelled mock.
+- The committed contact sheets and `final/review-results.json` remain the independent baseline captured on `a9ce3bd`; the coordinator fixes above were verified with targeted tests and API smoke after the review.

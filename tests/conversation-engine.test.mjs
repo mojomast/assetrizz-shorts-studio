@@ -573,3 +573,22 @@ test('cancel, resume, budgets, provider guidance, storage reconcile and locked t
   // Missing project / invalid routes.
   assert.equal(dir2.getProject('cp-missing'), null);
 });
+
+test('regression: real mock writer completes a 300 s production with silent action beats and role-aware cast', { timeout: 20000 }, async t => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'conv-core-longwriter-'));
+  t.after(() => rmSync(dataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 120 }));
+  const dir = createCreativeDirector({ dataDir, renderer: stubRenderer(), ...emptyCatalogDeps() });
+  const p = await dir.createProject({
+    provider: { kind: 'mock' },
+    brief: 'Make a five-minute animated comedy about two incompetent astronauts who accidentally sell Earth\'s moon to an intergalactic real estate agent. Give it a retro science-fiction aesthetic and dry humor.',
+  });
+  const done = await dir.whenIdle(p.id, 15000);
+  assert.equal(done.status, 'completed', JSON.stringify(done.lastError));
+  const duration = done.episode.lines.reduce((sum, line) => sum + line.duration, 0);
+  assert.ok(duration >= 270 && duration <= 330, `duration ${duration}`);
+  assert.ok(done.episode.lines.some(line => line.silent || !line.text), 'silent/action beat preserved');
+  assert.ok(done.episode.cast.length >= 3, `expected role-aware cast >= 3, got ${done.episode.cast.join(', ')}`);
+  assert.ok(done.episode.stage.scenes.length >= 5);
+  assert.doesNotThrow(() => validateEpisode(done.episode));
+  assert.equal(done.creative.qa.review.ok, true);
+});
