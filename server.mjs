@@ -853,6 +853,10 @@ async function handle(req, res, viewer = false) {
       const file = path.join(PLUGINS, path.normalize(p.slice(9)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(PLUGINS) && serveFile(res, file)) return;
     }
+    if (p.startsWith("/public/")) {
+      const file = path.join(PUBLIC, path.normalize(p.slice(8)).replace(/^(\.\.[/\\])+/, ""));
+      if (file.startsWith(PUBLIC) && serveFile(res, file)) return;
+    }
     let fp = p === "/" ? "/index.html" : p;
     fp = path.normalize(fp).replace(/^(\.\.[/\\])+/, "");
     const file = path.join(PUBLIC, fp);
