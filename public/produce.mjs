@@ -208,7 +208,9 @@ function lineCard(line, i) {
   row.append(button('', `Preview ${label}`, () => seek(starts[i])), speaker, shot, seconds, node('span', 's'),
     ...orderControls(episode.lines, i, label, editOrder));
   const acting=node('details');
-  acting.append(node('summary', 'Performance'+(line.camera?' · Custom camera':'')));
+  const performance=node('summary', 'Performance'+(line.camera?' · Custom camera':''));
+  performance.setAttribute('aria-label', `Performance options for ${label}`+(line.camera?' (custom camera)':''));
+  acting.append(performance);
   const choices=node('div');choices.className='row';
   const params=normalizeActing(line.acting||{});
   function previewAction(){
@@ -299,6 +301,8 @@ function openEpisode(ep, t = 0) {
     $(page+'Link').href=`/${page}.html?episodeId=${encodeURIComponent(ep.id)}`;
   }
   $('scheduleLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#programming`;
+  $('renderLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#output`;
+  $('soundLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#sound`;
   $('castingBtn').disabled = !ep.cast.length;
   castStatus(ep);
   selectors();

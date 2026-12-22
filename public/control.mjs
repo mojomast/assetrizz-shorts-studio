@@ -1,12 +1,48 @@
 const el=id=>document.getElementById(id);
-function show(){
-  const links=[...document.querySelectorAll('nav a')];
-  const active=links.find(a=>a.hash===location.hash)||links[0];
-  for(const link of links){
-    link.toggleAttribute('aria-current',link===active);
-    el(link.hash.slice(1)).hidden=link!==active;
+const nav=document.querySelector('nav');
+const tabs=[...document.querySelectorAll('nav a[href^="#"]')];
+nav.setAttribute('role','tablist');
+nav.setAttribute('aria-label','Control room sections');
+for(const link of tabs){
+  const id=link.hash.slice(1),panel=el(id);
+  link.id=link.id||('tab-'+id);
+  link.setAttribute('role','tab');
+  link.setAttribute('aria-controls',id);
+  link.setAttribute('aria-selected','false');
+  link.tabIndex=-1;
+  if(panel){
+    panel.setAttribute('role','tabpanel');
+    panel.setAttribute('aria-labelledby',link.id);
+    panel.tabIndex=0;
   }
 }
+function show(){
+  const active=tabs.find(a=>a.hash===location.hash)||tabs[0];
+  for(const link of tabs){
+    const selected=link===active;
+    link.toggleAttribute('aria-current',selected);
+    link.setAttribute('aria-selected',String(selected));
+    link.tabIndex=selected?0:-1;
+    const panel=el(link.hash.slice(1));
+    if(panel) panel.hidden=!selected;
+  }
+}
+nav.addEventListener('keydown',event=>{
+  const current=tabs.indexOf(document.activeElement);
+  if(current<0) return;
+  let next=null;
+  if(event.key==='ArrowRight'||event.key==='ArrowDown') next=tabs[(current+1)%tabs.length];
+  else if(event.key==='ArrowLeft'||event.key==='ArrowUp') next=tabs[(current-1+tabs.length)%tabs.length];
+  else if(event.key==='Home') next=tabs[0];
+  else if(event.key==='End') next=tabs[tabs.length-1];
+  else if(event.key===' '){event.preventDefault();tabs[current].click();return;}
+  else return;
+  event.preventDefault();
+  next.focus();
+  // Update the hash without fragment navigation so keyboard focus stays on the tab.
+  if(location.hash!==next.hash) history.pushState(null,'',next.hash);
+  show();
+});
 window.addEventListener('hashchange',show);show();
 let network;
 async function api(path='',body){

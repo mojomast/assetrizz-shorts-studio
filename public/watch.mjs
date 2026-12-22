@@ -80,7 +80,12 @@ function brand(container, badge, station) {
 
 function channel(network, station) {
   const row = element('div', 'row');
+  row.dataset.station = station.id;
+  row.setAttribute('role', 'listitem');
   const tune = element('button', 'tune');
+  tune.type = 'button';
+  tune.dataset.station = station.id;
+  tune.setAttribute('aria-label', `Watch channel ${station.number} ${station.name} live`);
   const logo = element('span', 'badge');
   brand(row, logo, station);
   const listing = element('span', 'listing');
@@ -110,6 +115,7 @@ function guide(ms = Date.now()) {
     const following = at(current?.end ?? station.start);
     text(now, current?.episode.title ?? 'Off air');
     text(next, following ? `Next · ${following.episode.title}` : 'No upcoming shows');
+    tune.setAttribute('aria-label', `Watch channel ${station.number} ${station.name} live: ${current?.episode.title ?? 'Off air'}`);
     const favorite = favorites.has(station.id);
     text(star, favorite ? '★' : '☆');
     star.setAttribute('aria-pressed', String(favorite));

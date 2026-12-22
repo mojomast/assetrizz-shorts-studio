@@ -187,8 +187,11 @@ $('play').onclick = () => $('play').setAttribute('aria-pressed',playing = !playi
 function card(item, source = false) {
   const meta = source ? 'Capture from episode' : `v${item.version} · ${title(item.status)} · ${(item.tags || []).join(' · ')}`.replace(/ · $/,'');
   const view = button('',() => source ? edit(item) : inspect(item),'card');
+  view.setAttribute('aria-haspopup','dialog');
   view.append(preview(item),el('b',item.type),el('strong',item.name),el('small',meta));
   const article = el('article',view);
+  if (!source) article.dataset.itemId = item.id;
+  article.dataset.version = item.version;
   if (!source) {
     const star = button(item.favorite ? '★' : '☆',() => run(() => change('favorite',pin(item))),item.favorite ? 'gold' : '');
     star.setAttribute('aria-label',`Favorite ${item.name}`);
@@ -312,6 +315,7 @@ function inspect(item) {
   const {status,type} = item;
   const versions = library.items.filter(i => i.id === item.id);
   const version = select(versions.map(i => [i.version,`v${i.version} · ${i.status}`]),item.version);
+  version.setAttribute('aria-label', `Version for ${item.name}`);
   version.onchange = () => inspect(versions.find(i => i.version === version.value));
   const actions = row();
   function action(text,command) {

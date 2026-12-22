@@ -17,6 +17,7 @@
   color: inherit;
 }
 #gridGuide summary { padding: 17px; cursor: pointer; font-size: 17px; font-weight: 700; border-radius: 14px }
+#gridGuide details:not([open]) > :not(summary) { display: none !important }
 #gridGuide summary::marker { color: var(--eg-green) }
 #gridGuide summary:hover { background: #202128 }
 #gridGuide button {
