@@ -102,3 +102,10 @@ Started 09:01 local from candidate `49ede05`/`a541e80` on isolated `DATA_DIR=dat
 errors after the viewer allowlist fix. Earlier `data/soak-24h-1` attempt failed at startup due to missing
 viewer modules and is not evidence. Do not claim 24h completion until the client finishes and the log is
 inspected; do not disturb ports 18960/18961.
+
+### Integration update (09:48 local)
+
+- **Ops experiments integrated** (`52dd0e0..7125975`): 9/9 recovery experiments, 116/116 checks, 180 s enhanced soak + interrupt/resume evidence, 12/12 ops tests, docs/ops-experiments.md.
+- **UX fixes integrated** (`7a978d3..3be06b5`): Studio demo artwork 0 broken images/404s, timeline/mobile containment, Producer render/sound links + all 12 acting presets, Control 15 tab semantics/keyboard, Watch guide/search/channel accessibility, Library scoped inspector; `scripts/accept-ux-fixes.mjs` passes all checks; docs/ux-fixes.md.
+- **Full suite after these merges:** 296 passed, 0 failed, 0 skipped.
+- **24h soak:** still running on ports 18960/18961 (PIDs 77972/78392), no errors reported.
