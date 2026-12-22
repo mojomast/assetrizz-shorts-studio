@@ -172,6 +172,9 @@ function startRun(project, run) {
 }
 function tick(project, run) {
   if (project.status !== 'running') return;
+  // The cancellation journey holds the simulated writer mid-production until
+  // Stop arrives, independent of Chromium scheduling and host load.
+  if (mock.holdForStop && run.conceptResolved && run.step >= run.checkpointAt + 2) return;
   if (run.kind === 'produce' && !run.conceptResolved && run.checkpointAt != null && run.step === run.checkpointAt && project.mode !== 'quick') {
     stopRun(project);
     project.status = 'awaiting_checkpoint';
@@ -812,19 +815,17 @@ try {
   await waitText('#messages', /sharper twist/);
   assert.equal(await $('#checkpointBox').isVisible(), true);
   // Cancel keeps the checkpoint pending; Resume brings it back.
-  await $('#checkpointApprove').click();
-  await page.waitForSelector('#stageList .stageRow[data-status=running]', { timeout: 6000 }).catch(() => {});
-  await waitText('#checkpointBox', /Concept/, 4000).catch(() => {});
-  // Stop mid-run, then resume via the recovery controls.
-  if (await $('#stopBtn').isVisible()) {
+  mock.holdForStop = true;
+  try {
+    await $('#checkpointApprove').click();
+    await $('#checkpointBox').waitFor({state:'hidden',timeout:6000});
+    await $('#stopBtn').waitFor({state:'visible',timeout:6000});
     await $('#stopBtn').click();
     await waitStatus('Cancelled');
-    await $('#errorBox').waitFor({ state: 'visible', timeout: 6000 });
-    assert.equal(await $('#errorBox').getByRole('button', { name: /Resume/i }).isVisible(), true);
-    await $('#errorBox').getByRole('button', { name: /Resume/i }).click();
-  } else {
-    await waitStatus('Completed');
-  }
+  } finally { mock.holdForStop = false; }
+  await $('#errorBox').waitFor({ state: 'visible', timeout: 6000 });
+  assert.equal(await $('#errorBox').getByRole('button', { name: /Resume/i }).isVisible(), true);
+  await $('#errorBox').getByRole('button', { name: /Resume/i }).click();
   await waitStatus('Completed');
   await waitText('#previewTitle', /Surprise Me/);
   assert.equal(await $('#checkpointBox').isVisible(), false);
