@@ -83,17 +83,17 @@ later changes.
 | R01 | Preserve existing functionality; no AI/voice requirement | INTEGRATED | 178 tests pass, voice off by default, optional providers |
 | R02 | Canonical editable stage model for 0..N actors | IN PROGRESS | `lib/stage.mjs` v1 stage exists; legacy two-seat desk path remains; concurrent dialogue limited |
 | R03 | Real AssetRizz rig art/animation compatibility | AUTOMATICALLY VERIFIED (pinned sample) | 6 rigs, 207 files, offline snapshot + export tests; whole-catalog wardrobe not calibrated |
-| R04 | Professional character animation (breathing, gaze, IK, interactions) | IN PROGRESS | idle/walk/clips, 5 choreography recipes; no per-limb masks/live IK constraints |
-| R05 | Persistent creative library (SQLite, versions, dependencies, packs, search) | INTEGRATED | `server/library.mjs`, 41 starter publications + harvested drafts; paging/search scale unmeasured |
-| R06 | Expanded reviewed creative inventory | IN PROGRESS | 26 motions / 10 props / 5 cameras / 6 locations / 30 recipes / 5 pilots (baseline); see inventory audit |
+| R04 | Professional character animation (breathing, gaze, IK, interactions) | IN PROGRESS | idle/walk/clips, 8 choreography recipes (handshake, high-five, hug added), 14 generated gestures mapped distinctly onto rigs; no per-limb masks/live IK constraints |
+| R05 | Persistent creative library (SQLite, versions, dependencies, packs, search) | INTEGRATED | `server/library.mjs`, 99 starter publications (47 motions, 23 props, 13 cameras, 8 characters, 4 scenes, 4 graphics) + additive upgrade migration; 20k-item benchmark: search ~30-40 ms, last-page browse ~53 ms |
+| R06 | Expanded reviewed creative inventory | IN PROGRESS | 99 starter publications; 10 locations, 23 prop kinds, 8 interaction recipes, 13 cue types, 30 recipes, 5 pilots; visual review of new props/sets done for kitchen/banquet/props sheet |
 | R07 | Autonomous missing-asset request → generation → review → publish | IN PROGRESS | requests queue exists; generation/review automation incomplete |
-| R08 | Human editor without JSON for common workflows | IN PROGRESS | Stage/library/motion/timeline/produce UIs exist; gaps to be confirmed by audit |
+| R08 | Human editor without JSON for common workflows | IN PROGRESS | Timeline now adds graphic cues + opening sequences and edits title/detail; Schedule shortcut preselects episode and drafts a weekly slot; Studio project switcher/drawers/acting being implemented in worktree `studio/shorts-usability` |
 | R09 | Agent API parity and collaboration safety | INTEGRATED (partial) | checked transactions, locks, preview, snapshots; parity matrix incomplete |
 | R10 | Persistent characters, relationships, knowledge, canon isolation | INTEGRATED (partial) | universe store + witness/knowledge tests; deeper arcs/possessions/history missing |
 | R11 | Autonomous episode/series production | IN PROGRESS | season/factory/autopilot queue exists; asset generation + visual repair loop incomplete |
 | R12 | Multiple stations, guide, schedules, XMLTV | INTEGRATED | 10 seeded stations, weekly schedule, guide tests; browser polish |
 | R13 | Audience participation and mid-episode branching | IN PROGRESS | polls/ballots/canon tests; on-screen poll activation pending |
-| R14 | Reliable continuous playout / local HLS | IN PROGRESS | clocked browser playout + loopback HLS; 24h soak unverified, historical gaps |
+| R14 | Reliable continuous playout / local HLS | IN PROGRESS | HLS persisted start intent + supervisor (watchdog timer recovery, 12s stall abort, auto-resume on restart) tested; 5-minute browser soak started on isolated `data/soak-baseline`; 24h soak unverified |
 | R15 | Flagship productions A–E | MISSING at baseline | only Dizzy Clam + Field Notes exist; must add new independent demonstrations |
 | R16 | Cross-production asset reuse demonstration | MISSING as controlled evidence | shared-source designs exist; no fresh-context library retrieval demo |
 | R17 | Performance benchmark and optimization | UNASSESSED on this machine | Linux baseline 71 ms/frame at 32 actors; script is Linux-only |
@@ -171,6 +171,9 @@ disjoint files or work in isolated `git worktree` checkouts and report before in
 | Date | Commit | Change | Verification |
 | --- | --- | --- | --- |
 | 2026-12-22 | `7b54258` | Baseline `main` cloned, branch created | 178 pass/1 skip; snapshot digest |
+| 2026-12-22 | `89be5f1` | 10 locations / 23 props / 99 published starter items, additive library seeding, shared vocabulary, pin/cold-start and command-discovery fixes | 182 pass; fresh browser accept-ui + accept-stage passed |
+| 2026-12-22 | `275956c` | 3 new interaction recipes (8 total), 7 distinct acting gestures, durable HLS intent + supervisor, timeline graphic cue creation/opening sequence, schedule shortcut, library benchmark | 187 pass; accept-timeline passed; review 30 eps strict clean |
+| 2026-12-22 | `b81ed68` | Cold-start autopilot pin regression test; Playwright path resolver for Windows acceptance scripts | targeted 5 pass |
 
 Decisions:
 - D001: Use `data/real-rigs` pinned snapshot for real-asset compatibility; keep upstream checkout
