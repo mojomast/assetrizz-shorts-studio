@@ -82,6 +82,18 @@ DATA_DIR="$PWD/data/clam-network" npm start
 
 Open `data/dizzy/` for the silent MP4s, subtitles, storyboards and editable operations. In another terminal at the repository root, run `node scripts/produce-dizzy.mjs --install http://127.0.0.1:8795` to install both shows on **81 · Lantern Bay Local**. The installer refuses to overwrite an existing show or station. Open Watch and select channel 81. The sample library resolves the six selected rigs; other catalog entries need their own files.
 
+### Reproduce the five Lantern Bay flagships
+
+`lib/flagships.mjs` builds five silent, editable programmes set around The Gilded Spoon on channel 82 — *The Dishwasher Incident*, *Behind the Kitchen Door*, *After Hours at the Gilded Spoon*, *Signal News at Seven* and the interactive *The Missing Topper*. The offline producer writes scripts, storyboards, library drafts, channel operations and (with `--render`) MP4s; the installer refuses to overwrite existing shows or channel 82. [Flagship guide](docs/flagships.md) · [Cross-production reuse proof](docs/reuse-demo.md) · [Program ledger](docs/program-ledger.md)
+
+```sh
+export TMPDIR="$PWD/data/tmp" ASSETRIZZ_ROOT="$PWD/data/real-rigs"
+node scripts/produce-flagships.mjs --out data/flagships --render --fps 12
+node scripts/produce-flagships.mjs --install http://127.0.0.1:8795 --out data/flagships
+node scripts/accept-flagships-install.mjs
+node scripts/demo-flagship-interactive.mjs
+```
+
 ### Cast and animate an AssetRizz character
 
 Studio loads the catalog and selected assets on demand. To use an existing local library instead, start with `ASSETRIZZ_ROOT=/path/to/gallery npm start`. Point it at the directory containing `data/catalog.json` and `assets/`. See [library setup](docs/rigs.md#library) for the expected layout.

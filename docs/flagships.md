@@ -265,3 +265,79 @@ Artifacts written under `--out` (git-ignored): `operations.json`, `flagships.jso
   - The `street` backdrop is literally the Dizzy Clam storefront, so the fiction places The Gilded Spoon next door/upstairs on Pier 9; location cues read “Pier 9 • outside the Dizzy Clam & The Gilded Spoon”. D’s “map” is text-based (`location` + `explainer` + `chart`); no map-drawing cue exists in the core 13 templates.
   - `ending-gideon` (1:00) and `stinger-nana` (0:20) are short standalone tag episodes; they only make full sense as branch target episodes, though both validate and render alone. Branch episodes duplicate the shared prefix (0:00–1:00 and the aligned ending/stinger) so each stays playable without a branching server.
   - No MP4/audio export was run in this worktree; stills and contact sheets cover picture only, motion timing is untested in video playback. The on-screen polls/prompts are graphics, not wired to `/api/audience`.
+
+## Integration and live-server evidence (coordinator, 2026-12-22)
+
+- **Automated tests:** `tests/flagships.test.mjs` passes 12/12 with `ASSETRIZZ_ROOT`; the integrated
+  repository suite passes **240 tests** (including branching, forge, Studio UX and performance).
+- **Fresh-server install:** `node scripts/accept-flagships-install.mjs` boots a disposable server,
+  runs `produce-flagships.mjs --install`, and verifies station 82 *Gilded Spoon TV* with playlist
+  A ? B ? C ? D ? interactive, nine saved episodes with non-empty resource pins, viewer visibility,
+  guide XML containing the channel and sitcom, and refusal of a second install.
+- **Interactive Production E on a real server:** `node scripts/demo-flagship-interactive.mjs`
+  installs the nine flagship documents plus a `flagships-interactive-hold` copy (used only as the
+  "Hold the doors" branch), attaches the key `topper` decision at entry time 0:48 with
+  `openSeconds: 12` and three aligned options (`hold`, `open`, `nana`, each `offset: 60`), and
+  puts channel 82 on air 47 seconds into the entry episode. Results from the passing run:
+  - the scheduled poll opened automatically **0.98 s later** (no `/arm` call; entry offset 0:48);
+  - three fresh viewer cookies voted **open 2, nana 1, hold 0**; after 12 s the poll auto-closed
+    with winner/effective `open`, basis `votes`;
+  - the branch window was `flagships-interactive-open` with `offsetMs: 60000`, window length
+    **120 s** (episode local 1:00?3:00);
+  - at branch start + 1 s, `schedule()` returned episode `flagships-interactive-open` with local
+    time **61 s**; no sample during the window returned the losing `nana` or `hold` branches;
+  - 1 s after the window ended, playback resumed on `flagships-dishwasher-incident` at the exact
+    parent slot start (`station.start + 180000 ms`), with no time swallowed;
+  - canon: only the winning branch's proposed event published (`open: published`,
+    `nana: proposed`, `hold: proposed`); witness knowledge for Marnie Bell contained the winner
+    and neither loser;
+  - guide XML contained both the winning branch title and the resumed sitcom;
+  - a 672,904-byte frame from the open-kitchen branch was decoded and inspected
+    (`cache/flagship-interactive/open-branch-frame.png`).
+  The later `toast` and `last-slice` manifest decisions remain prepared in
+  `interactive-manifest.json` and `resolveInteractive` (all 12 combinations align to 180 s);
+  the single-overlay server currently wires the key three-way `topper` decision. Wiring those two
+  later decisions would need sequential overlay chaining beyond this release.
+- **Aligned-branch schema extension:** options now accept an optional local `offset` (seconds);
+  `schedule()` shifts the returned slot start back by that offset so viewers and HLS read local
+  episode time from the divergence point while the wall-clock overlay still ends on time. See
+  `docs/branching.md`.
+- **Rendering/export:** see the verification table appended after `scripts/verify-flagships.mjs`
+  runs; MP4s/manifests live under git-ignored `data/flagships/`.
+
+### Exported MP4 verification ? 12 fps 720p
+
+All nine flagship documents were exported with `scripts/render-flagships-parallel.mjs --fps 12 --concurrency 4`
+(shared `server/render.mjs` pipeline, 1280?720 H.264, silent, 4 concurrent processes, total wall time
+124.1 s). Artifacts are under git-ignored `data/flagships/` with manifests and
+`render-summary-12fps.json`. `node scripts/verify-flagships.mjs data/flagships` independently checked
+every file: size, SHA-256, ffprobe H.264 1280?720, exact planned/decoded frame count, 12 fps, a decoded
+mid-program RGB frame with non-blank luminance variation, and non-empty SRT cues for spoken episodes.
+All 9 passed.
+
+| Episode | Planned duration | Frames | MP4 size | SHA-256 | Decoded luma std |
+| --- | ---: | ---: | ---: | --- | ---: |
+| `flagships-dishwasher-incident` | 386.0 s | 4632 | 21.5 MB | `5cd23bfad21aae10bca6fe172971dc4670f228c69c5de64277274cd3d8b6ee83` | 79.5 |
+| `flagships-behind-kitchen-door` | 187.0 s | 2244 | 6.5 MB | `b0a870fea9aef76cf9fba28a2e001d9e55197bf5851c36dc5d71759d214cf9a4` | 84.4 |
+| `flagships-after-hours` | 183.9 s | 2207 | 10.7 MB | `3fd99799b35696194ce13096d4b06476c141d15c6035746a9c2e0da6c26b47a2` | 74.8 |
+| `flagships-signal-news` | 141.1 s | 1694 | 4.9 MB | `640c531a889a38bf1f21bd59b0c1fac10f94f4ef7e90bc0113a41756410c0585` | 93.3 |
+| `flagships-interactive` | 180.0 s | 2160 | 9.2 MB | `ccc0f1e6359c192bc80baa4821c826fa25dba4f378d70d27e82696b109491842` | 76 |
+| `flagships-interactive-open` | 180.0 s | 2160 | 8.9 MB | `85d05525dc71414baeb835fa6ecb0316c50b01da56fa037f890e115e428c4a0c` | 68.6 |
+| `flagships-interactive-nana` | 180.0 s | 2160 | 9.2 MB | `2ade884ef1bf464928974d08948c242fdd45d69c1b1d7f5cc1a6452d8440de9d` | 78.3 |
+| `flagships-interactive-ending-gideon` | 60.0 s | 720 | 3.3 MB | `e3626255c019b253cba6654f3c6654b6a8931e7ec7dad5233e7d47561bcaad2d` | 81 |
+| `flagships-interactive-stinger-nana` | 20.0 s | 240 | 1.0 MB | `68141b8f7265becd630c02b5c9d21fc0930a3829a6a8a178691465a5f3a6ef58` | 75.3 |
+
+Decoded MP4 frames were extracted from each programme and inspected at representative moments
+(`cache/flagship-review/`): the A cold open, kitchen carton beat, suds tableau, park commercial and
+street queue; B's night reconstruction and seated library interview; C's guest/poll sequence and
+countdown; D's desk and remote; E's vote, open-kitchen branch, Nana branch and Gideon ending. Titles,
+captions, lower thirds, tickers, charts, countdowns, credits and channel bug render legibly without
+clipping. Honest picture limits: upstream rig sleeve textures stretch into long cloth arcs on wide
+gestures in several poses; dense eight-person wides overlap foreground guests and the caption bar hides
+lower legs/prop bases; some seated guests (C) look theatrical rather than natural. These are visual
+quality limitations, not export or validation failures, and motion timing is only reviewed through
+sampled decoded frames, not full real-time playback.
+
+- **Video files:** A 21.5 MB (4632 frames, 6:26), B 6.5 MB (2244 frames, 3:07), C 10.7 MB (2207 frames,
+  3:04), D 4.9 MB (1694 frames, 2:21), E entry 9.2 MB (2160 frames, 3:00), E-open 8.9 MB, E-nana 9.2 MB,
+  E-ending-gideon 3.3 MB (720 frames, 1:00), E-stinger-nana 1.0 MB (240 frames, 0:20).
