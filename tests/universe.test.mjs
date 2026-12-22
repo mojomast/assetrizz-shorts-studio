@@ -234,3 +234,28 @@ test('agent context and analysis expose continuity without publishing drafts or 
   assert.ok(report.publishedWithoutConsequence.some(e => e.id === proposed.id));
   call('context?names=Nobody', undefined, 400);
 });
+
+
+test('world tags isolate independent fictional universes while preserving shared-cast queries', t => {
+  const { call, publish, restart } = fixture(t);
+  call('characters', { name: 'May', bio: 'Harbor pilot', world: 'lantern-bay' });
+  call('characters', { name: 'Jo', bio: 'Moose Crossing mayor', world: 'moose-crossing' });
+  call('relationships', { from: 'May', to: 'Jo', label: 'old friends', world: 'lantern-bay' });
+  const lbEvent = call('events', { episodeId: 'a', witnesses: ['May'], summary: 'Ferry launches', world: 'lantern-bay' });
+  const mcEvent = call('events', { episodeId: 'b', witnesses: ['Jo'], summary: 'Casino vote called', world: 'moose-crossing' });
+  assert.equal(lbEvent.world, 'lantern-bay');
+  assert.equal(mcEvent.world, 'moose-crossing');
+  const moose = call('state?world=moose-crossing');
+  assert.deepEqual(moose.characters.map(c => c.name), ['Jo']);
+  assert.equal(moose.events.length, 1);
+  assert.equal(moose.events[0].summary, 'Casino vote called');
+  assert.deepEqual(moose.relationships, []);
+  assert.deepEqual(moose.worlds.sort(), ['lantern-bay', 'moose-crossing']);
+  assert.equal(call('context?world=moose-crossing&names=Jo').knownEvents.Jo.length, 0);
+  publish('b', 'moose-poll');
+  restart();
+  assert.equal(call('state?world=moose-crossing').events[0].status, 'published');
+  assert.equal(call('state?world=lantern-bay').events[0].status, 'proposed');
+  call('world' in { world: 1 } ? 'characters' : 'characters', { name: 'Jo', world: 'Bad World', bio: 'x' }, 400);
+  call('context?world=bad%20world', undefined, 400);
+});

@@ -13,6 +13,19 @@ function text(value, field, max = 128) {
   return value.trim();
 }
 
+function worldOf(value) {
+  if (value === undefined || value === null || value === '') return undefined;
+  const world = text(value, 'World', 64).toLowerCase();
+  if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(world)) {
+    throw new InputError('World must contain lowercase letters, numbers, hyphens or underscores.');
+  }
+  return world;
+}
+
+function inWorld(world) {
+  return row => !world || row?.world === world;
+}
+
 function upsert(rows, matches, record) {
   const existing = rows.find(matches);
   if (existing) Object.assign(existing, record);
@@ -40,7 +53,7 @@ function notes(input, fields) {
   return out;
 }
 
-function performance(profile, events) {
+function performance(profile, events, world) {
   const current = { ...profile };
   const sources = {};
   for (const { reaction, id } of events) {
@@ -62,7 +75,7 @@ function performance(profile, events) {
   const intensity = restrained ? 0.4 : energetic ? 0.95 : 0.8;
   const motion = generateMotion({ id: `story-${gesture}-${intensity * 10}`, name: `Story ${gesture}`, gesture, intensity });
   return {
-    name: profile.name, current, sources, events,
+    name: profile.name, ...(world || profile.world ? { world: world || profile.world } : {}), current, sources, events,
     suggestion: {
       gesture, intensity, motion,
       pace: restrained ? 'measured' : energetic ? 'brisk' : 'natural',
@@ -156,7 +169,9 @@ export function createUniverse(dataDir, getNetwork) {
       count++;
       if (event.relationship) {
         const { from, to, label } = event.relationship;
-        upsert(relationships, r => r.from === from && r.to === to, { from, to, label, eventId: event.id });
+        const world = event.world ?? '';
+        upsert(relationships, r => r.from === from && r.to === to && (r.world ?? '') === world,
+          { ...(world ? { world } : {}), from, to, label, eventId: event.id });
       }
       return { ...event, status: 'published', ...receipt };
     });
@@ -165,9 +180,9 @@ export function createUniverse(dataDir, getNetwork) {
     return count;
   }
 
-  function knownFor(name) {
+  function knownFor(name, world) {
     const order = new Map(db.publications.map((p, index) => [p.pollId, index]));
-    const known = db.events.filter(e => e.status === 'published' && e.witnesses.includes(name));
+    const known = db.events.filter(e => e.status === 'published' && e.witnesses.includes(name) && (!world || e.world === world));
     const ids = new Set(known.map(e => e.id));
     return known.sort((a, b) => order.get(a.pollId) - order.get(b.pollId)).map(event => {
       const copy = { ...event };
@@ -177,17 +192,20 @@ export function createUniverse(dataDir, getNetwork) {
     });
   }
 
-  function analysis() {
+  function analysis(world) {
     const currentBy = new Map();
-    for (const profile of db.characters) currentBy.set(profile.name, performance(profile, knownFor(profile.name)).current);
+    for (const profile of db.characters.filter(inWorld(world))) {
+      currentBy.set(profile.name, performance(profile, knownFor(profile.name, world), world).current);
+    }
     const unresolved = [];
     for (const [name, current] of currentBy) {
       const fields = ['arcs', 'conflicts', 'ambitions', 'secrets', 'goals', 'motivations']
         .filter(key => typeof current[key] === 'string' && current[key].trim());
       if (fields.length) unresolved.push({ name, fields: Object.fromEntries(fields.map(key => [key, current[key]])) });
     }
-    const proposed = db.events.filter(event => event.status === 'proposed');
-    const usedCauses = new Set(db.events.map(event => event.causeId).filter(Boolean));
+    const visibleEvents = db.events.filter(inWorld(world));
+    const proposed = visibleEvents.filter(event => event.status === 'proposed');
+    const usedCauses = new Set(visibleEvents.map(event => event.causeId).filter(Boolean));
     const contradictions = [];
     if (proposed.some(event => event.witnesses.length === 0)) {
       contradictions.push('Some proposed events have no witnesses; nobody can know them if published.');
@@ -231,9 +249,14 @@ export function createUniverse(dataDir, getNetwork) {
         return name;
       }
       if (req.method === 'GET' && route === 'state') {
+        const world = worldOf(url.searchParams.get('world'));
+        const worlds = [...new Set([...db.characters, ...db.relationships, ...db.events].map(row => row.world).filter(Boolean))];
         return reply(200, {
           revision: db.revision || 0,
-          characters: [...people.values()], relationships: db.relationships, events: db.events,
+          ...(world ? { world } : {}), worlds,
+          characters: [...people.values()].filter(inWorld(world)),
+          relationships: db.relationships.filter(inWorld(world)),
+          events: db.events.filter(inWorld(world)),
           episodes: episodes.map(({ id, title, cast }) => ({ id, title, cast }))
         });
       }
@@ -243,37 +266,44 @@ export function createUniverse(dataDir, getNetwork) {
           history: history.map(({ revision, at, action }) => ({ revision, at, action }))
         });
       }
-      if (req.method === 'GET' && route === 'analysis') return reply(200, analysis());
+      if (req.method === 'GET' && route === 'analysis') return reply(200, analysis(worldOf(url.searchParams.get('world'))));
       if (req.method === 'GET' && route === 'context') {
+        const world = worldOf(url.searchParams.get('world'));
         const requested = (url.searchParams.get('names') || '').split(',').map(s => s.trim()).filter(Boolean);
         const names = requested.length ? requested.map(person) : [...people.keys()];
         const limit = Math.max(1, Math.min(200, Number(url.searchParams.get('limit')) || 50));
         const characters = names.map(name => {
-          const profile = people.get(name);
-          const known = knownFor(name);
-          return { ...performance(profile, known), knownEventCount: known.length };
+          const profile = (world && db.characters.find(c => c.name === name && c.world === world)) || people.get(name);
+          const known = knownFor(name, world);
+          return { ...performance(profile, known, world), knownEventCount: known.length };
         });
         const reduced = rows => rows.slice(-limit).map(event => ({ id: event.id, episodeId: event.episodeId, episodeTitle: event.episodeTitle,
           witnesses: event.witnesses, summary: event.summary, status: event.status, causeId: event.causeId,
-          reaction: event.reaction, relationship: event.relationship }));
+          reaction: event.reaction, relationship: event.relationship, ...(event.world ? { world: event.world } : {}) }));
+        const visibleEvents = db.events.filter(inWorld(world));
         return reply(200, {
-          revision: db.revision || 0, characters,
-          relationships: requested.length ? db.relationships.filter(r => names.includes(r.from) || names.includes(r.to)) : db.relationships,
-          knownEvents: Object.fromEntries(names.map(name => [name, knownFor(name)])),
-          publishedEvents: reduced(db.events.filter(e => e.status === 'published')), proposedEvents: reduced(db.events.filter(e => e.status === 'proposed'))
+          revision: db.revision || 0, ...(world ? { world } : {}), characters,
+          relationships: (requested.length ? db.relationships.filter(r => names.includes(r.from) || names.includes(r.to)) : db.relationships).filter(inWorld(world)),
+          knownEvents: Object.fromEntries(names.map(name => [name, knownFor(name, world)])),
+          publishedEvents: reduced(visibleEvents.filter(e => e.status === 'published')), proposedEvents: reduced(visibleEvents.filter(e => e.status === 'proposed'))
         });
       }
       if (req.method === 'GET' && ['knowledge', 'performance'].includes(route)) {
         const name = person(url.searchParams.get('name'));
-        const events = knownFor(name);
-        if (route === 'performance') return reply(200, performance(people.get(name), events));
-        return reply(200, { name, events });
+        const world = worldOf(url.searchParams.get('world'));
+        const events = knownFor(name, world);
+        if (route === 'performance') {
+          const profile = (world && db.characters.find(c => c.name === name && c.world === world)) || people.get(name);
+          return reply(200, performance(profile, events, world));
+        }
+        return reply(200, { name, ...(world ? { world } : {}), events });
       }
       if (req.method !== 'POST' || !['characters', 'relationships', 'events', 'undo'].includes(route)) {
         return reply(404, { error: 'Unknown universe route.' });
       }
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new InputError('Expected a JSON object.');
       checkRevision(body);
+      const world = worldOf(body.world);
       if (route === 'undo') {
         const steps = body.steps === undefined ? 1 : body.steps;
         if (!Number.isSafeInteger(steps) || steps < 1 || steps > 20) throw new InputError('Undo steps must be 1–20.');
@@ -287,9 +317,12 @@ export function createUniverse(dataDir, getNetwork) {
         return reply(200, { revision: db.revision, undone: steps });
       }
       const next = structuredClone(db);
+      const sameWorld = row => (row.world ?? '') === (world ?? '');
       function remember(raw) {
         const name = person(raw);
-        if (!next.characters.some(c => c.name === name)) next.characters.push(people.get(name));
+        if (!next.characters.some(c => c.name === name)) {
+          next.characters.push({ ...(people.get(name) || { bio: '' }), name, ...(world ? { world } : {}) });
+        }
         return name;
       }
       let result;
@@ -300,14 +333,18 @@ export function createUniverse(dataDir, getNetwork) {
           if (body.gesture !== '' && !gestures.includes(body.gesture)) throw new InputError('Unknown gesture.');
           fields.gesture = body.gesture;
         }
-        result = upsert(next.characters, c => c.name === name, { bio: '', ...people.get(name), name, ...fields });
+        const current = next.characters.find(c => c.name === name && sameWorld(c));
+        const base = current ?? (!world ? people.get(name) : null) ?? { bio: '' };
+        result = upsert(next.characters, c => c.name === name && sameWorld(c),
+          { ...base, ...(world ? { world } : {}), name, ...fields });
         save(next, { action: 'character.save' });
       } else if (route === 'relationships') {
         const from = remember(body.from);
         const to = remember(body.to);
         if (from === to) throw new InputError('Choose two different characters.');
         const label = text(body.label, 'Relationship', 500);
-        result = upsert(next.relationships, r => r.from === from && r.to === to, { from, to, label });
+        result = upsert(next.relationships, r => r.from === from && r.to === to && sameWorld(r),
+          { from, to, label, ...(world ? { world } : {}) });
         save(next, { action: 'relationship.save' });
       } else {
         const episodeId = text(body.episodeId, 'Episode ID');
@@ -317,11 +354,14 @@ export function createUniverse(dataDir, getNetwork) {
         const witnesses = [...new Set(body.witnesses.map(remember))];
         result = {
           id: randomUUID(), episodeId, episodeTitle: episode.title, witnesses,
+          ...(world ? { world } : {}),
           summary: text(body.summary, 'Event', 2000), status: 'proposed', createdAt: new Date().toISOString()
         };
         if (body.causeId !== undefined) {
           const id = text(body.causeId, 'Cause ID');
-          if (!db.events.some(e => e.id === id && e.status === 'published')) throw new InputError('Choose a published cause.');
+          if (!db.events.some(e => e.id === id && e.status === 'published' && (!world || (e.world ?? '') === world))) {
+            throw new InputError('Choose a published cause.');
+          }
           result.causeId = id;
         }
         if (body.relationship !== undefined) {
