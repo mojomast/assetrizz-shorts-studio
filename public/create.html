@@ -95,7 +95,7 @@
     <section class="panel chat" id="chatPanel" aria-labelledby="chatHeading">
       <header class="panelHead">
         <div class="panelHeadText">
-          <h2 id="chatHeading">Director chat</h2>
+          <div class="chatTitle"><h2 id="chatHeading">Director chat</h2><button type="button" id="clearDirectorChat" class="ghost">Clear chat</button></div>
           <p class="muted small" id="modelSummary">Checking model…</p>
         </div>
         <span class="statusPill" id="chatStatusPill">Idle</span>
@@ -175,6 +175,7 @@
         <div class="previewMeta">
           <span class="statusPill" id="projectStatus" role="status">No project</span>
           <h1 id="previewTitle">No episode yet</h1>
+          <button type="button" id="sceneCastBtn" hidden>Scene cast</button>
           <p class="muted small" id="previewSub">Your live preview, storyboard and timeline appear here as the Director works.</p>
         </div>
       </div>

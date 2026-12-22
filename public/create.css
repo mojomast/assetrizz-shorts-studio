@@ -459,6 +459,25 @@ dialog#setupDialog::backdrop { background: rgba(3, 5, 10, .72); backdrop-filter:
 .layoutRange input { width: 100%; accent-color: var(--accent); }
 .previewMeta { flex-wrap: nowrap; }
 .previewMeta > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chatTitle {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#clearDirectorChat {padding:3px 6px;font-size:12px}
+#sceneCastBtn {flex:none; padding:4px 8px; color:var(--rz-accent)}
+dialog.sceneCast {width:min(860px,96vw);max-height:92dvh;overflow:auto;background:var(--rz-surface);color:var(--rz-text);border:1px solid var(--rz-border);border-radius:12px;padding:18px}
+.sceneCast::backdrop {background:#050609bf}
+.sceneCast header,.rosterRow {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.sceneCast h3 {font-size:14px;margin:14px 0 8px;color:var(--rz-text-secondary)}
+.sceneCast form,.castLayout > * {min-width:0}
+.sceneCast :is(input,select) {display:block;margin:6px 0 10px;width:100%}
+.sceneCast input {border:1px solid var(--rz-border-strong);border-radius:6px;background:var(--rz-bg-raised);color:var(--rz-text);padding:8px 10px}
+.sceneCast p {margin:8px 0 12px}
+.castLayout {display:grid;grid-template-columns: minmax(220px, 1fr) minmax(0,1.55fr);gap:20px}
+.rosterRow button:first-child {flex:1;overflow-wrap:anywhere;text-align:left}
+.sceneCast [aria-pressed=true] {border-color:var(--rz-accent);color:var(--rz-accent);background:var(--rz-accent-soft)}
+.stockChoices {display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:6px;max-height:36dvh;overflow:auto}
+.stockChoices button {display:block;overflow-wrap:anywhere;white-space:normal;font-size:13px}
+.stockChoices img {display:block;width:100%;height:88px;object-fit:contain}
+.sceneCast output {display:block;margin-top:10px;color:var(--rz-accent)}
+@media(max-width:650px){.castLayout{grid-template-columns:1fr}.sceneCast output{position:sticky;bottom:0;background:var(--rz-surface)}}
 .previewMeta h1 { flex: 0 1 auto; min-width: 0; max-width: 70%; font-size: var(--rz-fs-14); }
 .previewMeta p { flex: 1 2 auto; }
 #projectStatus { text-transform: none; }
