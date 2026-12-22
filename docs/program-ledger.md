@@ -90,14 +90,14 @@ later changes.
 | R08 | Human editor without JSON for common workflows | IN PROGRESS | Studio project switcher/deep links/conflict rebase/drawers/acting/camera/a11y browser-verified; timeline graphics/opening/schedule shortcut verified; timeline trim still pointer-only |
 | R09 | Agent API parity and collaboration safety | INTEGRATED (partial) | checked transactions, locks, preview, snapshots, forge/branching discovery, rebase-retry; full operation parity matrix still open |
 | R10 | Persistent characters, relationships, knowledge, canon isolation | INTEGRATED (partial) | universe store + witness/knowledge tests + branch-winner-only canon receipts; deeper arcs/possessions/history missing |
-| R11 | Autonomous episode/series production | IN PROGRESS | season/factory/autopilot + forge; factory/autopilot cold-start pins fixed; LLM brief?script and visual repair loop remain manual/template-driven |
+| R11 | Autonomous episode/series production | IN PROGRESS | season/factory/autopilot + forge + flagship offline producer; no free-form LLM brief?script loop or automatic visual repair yet |
 | R12 | Multiple stations, guide, schedules, XMLTV | INTEGRATED | seeded stations, branch-overlay schedule + guide tests, programming UI with draft slot shortcut |
 | R13 | Audience participation and mid-episode branching | AUTOMATICALLY VERIFIED (tests + browser) | 16 branching tests incl. real HTTP/restart; poll activation at line offset, tie/zero/default/fallback, bounded branch playout, viewer/control flows |
 | R14 | Reliable continuous playout / local HLS | IN PROGRESS | 300.22 s browser soak passed (6,007 draws, max draw gap 64 ms, 0 errors); HLS persisted intent + supervisor + real-process restart acceptance; 24h unverified |
-| R15 | Flagship productions A?E | IN PROGRESS | flagships worktree implements five programs; export/visual verification status recorded below and in docs/flagships.md |
+| R15 | Flagship productions A?E | AUTOMATICALLY VERIFIED + VISUALLY VERIFIED (sampled video frames) | 9 validated episodes + channel 82; 9 MP4s exported and media-verified (18,217 frames total, 0 hash/ffprobe/decode failures); Production E key 3-way vote verified on live server; decoded frames inspected; full real-time motion review remains open |
 | R16 | Cross-production asset reuse demonstration | AUTOMATICALLY VERIFIED (fresh process) | `scripts/demo-reuse.mjs`: 2 missing assets generated/published then reused by a separate agent process via library search with identical IDs/versions/hashes, 0 Phase-B forge calls, 0 new items |
 | R17 | Performance benchmark and optimization | AUTOMATICALLY VERIFIED | Windows 0?32 actor baseline: 5.41?3.58 ms empty, 29.56?25.57 ms at 32; 354-frame parity 0 changes, 570 cache parity checks; rig drawing is residual bottleneck |
-| R18 | Independent acceptance A?Z with visual/media evidence | IN PROGRESS | browser journeys pass (Producer 15 panels, Stage/Library, Studio UX, timeline, HLS restart); see section 6 and flagship evidence |
+| R18 | Independent acceptance A?Z with visual/media evidence | IN PROGRESS | A?L, P, R?V, Y?Z have automated/browser/media evidence; H is partial visual review; M/N/O/X/W have flagship/browser evidence but extended operational/runtime gaps; see section 6 and `docs/flagships.md` |
 
 ## 5. Ownership and workstreams
 
@@ -126,23 +126,23 @@ disjoint files or work in isolated `git worktree` checkouts and report before in
 | E | Voice-disabled operation | AUTOMATICALLY VERIFIED | default off, mock/provider tests, every browser acceptance run has no keys and voice disabled |
 | F | Arbitrary character counts | AUTOMATICALLY VERIFIED | Windows 0?32 benchmark, 0/1/2/many stage + bridge tests |
 | G | Real AssetRizz compatibility | AUTOMATICALLY VERIFIED (pinned sample) | 207-file snapshot digest, real-rig export tests, Stage/Library browser journey |
-| H | Editable custom animation | IN PROGRESS | motion editor tests, sampled clip tests, generated gesture poses distinct; full human visual timing review pending |
-| I | Multi-character interactions | IN PROGRESS | 8 recipes, contact math tests, hug/handshake distances; flagship choreography visual review pending |
+| H | Editable custom animation | IN PROGRESS | motion editor/unit tests, 14 generated gestures, 8 choreography recipes; sampled frames reviewed in flagships; full real-time animation quality review open |
+| I | Multi-character interactions | AUTOMATICALLY VERIFIED (tests) + VISUALLY SAMPLED | 8 recipes + contact math tests; flagship handshake/hug/cup-pass motion frames inspected; sleeve deformation remains an art limitation |
 | J | Reusable asset creation/retrieval | AUTOMATICALLY VERIFIED | library 14+ tests, forge 14 tests, HTTP tests, reuse demo; `docs/reuse-demo.md` |
 | K | Cross-production reuse | AUTOMATICALLY VERIFIED | fresh-process demo: identical IDs/versions/hashes, 0 new items/forge calls in Phase B |
 | L | Missing asset generation/repair | AUTOMATICALLY VERIFIED (controlled) | Asset Forge lifecycle: request?validate?review?publish?fulfill; invalid specs zero writes; bounded retries/cancel/recovery |
-| M | Character development across episodes | IN PROGRESS | universe + branch canon tests; flagship continuity demonstration pending |
-| N | Professional camera coverage | IN PROGRESS | 4 coverage strategies tested; storyboard pin editor; flagship coverage/visual review pending |
-| O | Broadcast graphic customization | IN PROGRESS | 13 cue types, 4 graphics packages, openingSequence/defaultCue, timeline title/detail editing; flagship graphics pending |
-| P | Complete media export | AUTOMATICALLY VERIFIED (baseline + real rigs) | FFmpeg export tests + real-rig media; flagship MP4 exports pending |
+| M | Character development across episodes | AUTOMATICALLY VERIFIED (tests + flagships) | universe/witness/branch canon tests; flagship A?B?C?D?E continuity + Production E winner-only canon on real server |
+| N | Professional camera coverage | AUTOMATICALLY VERIFIED (tests) + VISUALLY SAMPLED | 4 coverage strategies + pin editor; flagships use focus/zoom singles, two-shots, inserts, wides; decoded frames reviewed; no occlusion-aware planner |
+| O | Broadcast graphic customization | AUTOMATICALLY VERIFIED (tests) + VISUALLY SAMPLED | 13 cue types, 4 packages, opening/default cue APIs; flagship lower thirds/ticker/chart/countdown/credits/bumpers seen in decoded MP4 frames |
+| P | Complete media export | AUTOMATICALLY VERIFIED | FFmpeg tests + real-rig media + nine flagship MP4s verified by size/SHA-256/ffprobe/exact frame count/decoded RGB frames; silent exports by design |
 | Q | Multiple stations | INTEGRATED | seeded stations, station creation via Producer, schedule/branch overlays |
 | R | Television guide | AUTOMATICALLY VERIFIED (tests + browser) | accept-ui guide window/details; schedule/XMLTV branch tests; flagship guide listing pending |
-| S | Audience participation | AUTOMATICALLY VERIFIED (branching) | 16 branching tests + browser vote/close/air; flagship live poll pending |
+| S | Audience participation | AUTOMATICALLY VERIFIED (live-server flagship poll) | 3 viewer cookies voted on channel 82, timed poll auto-closed, winner aired, loser proposal stayed proposed; chat moderation tests |
 | T | Mid-episode branching | AUTOMATICALLY VERIFIED | episode `decisions` schema, timed activation, bounded window, parent resume, viewer/control UI, HTTP/restart tests |
 | U | Canonical consequence isolation | AUTOMATICALLY VERIFIED | universe tests + branching integration: only effective winner publishes canon; losers never air/publish |
 | V | Restart recovery | AUTOMATICALLY VERIFIED | network/creative/factory/branching restart tests; `accept-hls.mjs` real-process HLS auto-resume |
-| W | Provider failure recovery | IN PROGRESS | HLS watchdog/retry tests, factory retry, provider mock failure tests; no adversarial long provider outage run |
-| X | Extended continuous playback | IN PROGRESS | 300.22 s Chromium soak passed with draw/sampling checks; 24h soak not yet run |
+| W | Provider failure recovery | IN PROGRESS | HLS watchdog/retry, factory retry, provider mock failure tests; no adversarial long outage or real voice provider test (voice intentionally disabled) |
+| X | Extended continuous playback | IN PROGRESS | passing 300.22 s browser soak (10 stations, 6,007 draws, max draw gap 64 ms, 0 errors) + real-process HLS restart; no 24 h run and no multi-hour HLS soak |
 | Y | Existing project migration | AUTOMATICALLY VERIFIED (tests) | copy-on-migrate, pin validation, additive starter upgrade, legacy bridge tests |
 | Z | Full integrated regression suite | AUTOMATICALLY VERIFIED (current) | `TV_VERIFY_EXPORT=1 npm test`: 228 pass / 0 fail / 0 skip at `996cfdc`; rerun final commit |
 
@@ -151,6 +151,24 @@ disjoint files or work in isolated `git worktree` checkouts and report before in
 ### Baseline tests
 - `npm test` on `7b54258`: 178 pass, 0 fail, 1 skip, 8.2 s.
 - Real-rig targeted run with `TV_VERIFY_EXPORT=1`: 9 pass, 0 skipped, 2.1 s.
+
+### Final integrated verification (branch studio/completion-program)
+
+- `TV_VERIFY_EXPORT=1 npm test` with `ASSETRIZZ_ROOT=data/real-rigs`: **241 pass, 0 fail, 0 skip** at
+  commit `effffa0` (after fixing a random-port flake in `tests/creative-api.test.mjs`).
+- `accept-ui.mjs`: Producer edit/save/reload/preview, live viewer switching/guide, all 15 control panels.
+- `accept-stage.mjs`: six real rigs, Stage round trip, Library round trip, Dizzy draws, guide/live playback.
+- `accept-studio.mjs`: project switcher/deep links, 3-actor acting/camera, conflict rebase, drawers at
+  1366?768/1024?768/390?844, dialogs, focus, keyboard canvas (981 optional upstream image requests
+  unavailable locally were recorded and ignored; no local API/page failures).
+- `accept-timeline.mjs`: opening sequence, cue creation, title/detail edit, save, schedule shortcut.
+- `accept-hls.mjs`: real process auto-resumed channel 1 without POST; valid 47,188-byte TS segment.
+- `demo-reuse.mjs`: fresh-process asset generation/reuse proof (see `docs/reuse-demo.md`).
+- `accept-flagships-install.mjs`: channel 82 install, viewer + guide visibility, repeat refusal.
+- `demo-flagship-interactive.mjs`: scheduled 3-way poll, aligned 2:00 branch, parent resume, winner canon.
+- `verify-flagships.mjs`: 9/9 MP4s verified (H.264 1280?720@12, 18,217 total frames, hashes, decoded frames).
+- `scripts/review.mjs --strict`: 30 recipes, 0 errors, 0 warnings.
+- Isolated browser playout soak: 300.22 s passed (6,007 draws; max draw gap 64 ms; 0 errors).
 
 ### Baseline renders/screenshots
 - Existing tracked baseline screenshots: `docs/producer.jpg`, `docs/viewer.jpg`,
@@ -189,6 +207,38 @@ Decisions:
 ## 9. Research sources to consult (and decisions)
 
 Mandatory best-practice research topics are covered in [`docs/research.md`](research.md): 8 topics, 30 verified primary links (skeletal animation/IK, broadcast graphics/WCAG, XMLTV/HLS, DAM, human-agent collaboration, declarative generation, persistent worlds/branching, continuous playout/loudness). Research already applied: corrected RFC 8216 ?6.2.1 deadline citation and extended the live HLS playlist window to meet the ?6.2.2 3? target-duration minimum; shared declarative stage/library contracts and optimistic concurrency. Open findings recorded in the brief: no automated WCAG contrast checks in cue rendering, no XMLTV DTD validation, no loudness/true-peak normalization, in-memory room undo history, and no revision/undo protection for `universe.json`.
+
+## 11. Remaining limitations and next priorities
+
+State labels above distinguish tested code from operational proof. Known gaps after this program:
+
+- **Runtime proof:** only 300.22 s of browser playout and a short real-process HLS restart were measured;
+  no 24 h continuous run, multi-hour HLS soak, or multi-viewer capacity test exists yet. Start a 24 h
+  isolated soak from this commit before making a 24/7 reliability claim.
+- **Autonomy:** Asset Forge and the flagship producer are deterministic declarative workflows, not a
+  general LLM brief?script?review?render?repair loop. Autopilot expands saved templates; research/editorial
+  verification for factual programming is still manual.
+- **Animation quality:** no IK, foot planting, gaze targets, per-limb masks or additive layers; upstream
+  AssetRizz sleeves stretch on wide gestures; dense eight-person wides overlap and captions hide lower legs.
+  Real-time motion review of full flagship episodes is still a human/QA task.
+- **Interactive coverage:** Production E's key three-way `topper` decision is wired on the live server;
+  the later `toast` and `last-slice` manifest decisions remain prepared but require sequential overlay
+  chaining. Production C's and A's on-screen poll prompts are staged graphics, not auto-armed polls.
+- **Editors and bridge:** Studio timeline trim/ruler drag is pointer-only; TV?Studio bridge still reports
+  and drops some scenery, props, camera paths and audio; legacy two-seat desk episodes remain a separate
+  rendering branch. Timeline editing does not yet expose every camera/blocking/audio track.
+- **Library/content:** 99 starter publications and flagship harvested drafts are far below the long-term
+  inventory targets; rights metadata is optional, search is substring scan (benchmarked to 20k rows), and
+  `uses` counts require explicit `use` actions. No automatic expiry/retention policy for MP4 renders.
+- **Operations/security:** trust boundary is loopback operator + signed viewer cookie + scoped agent token;
+  no multi-tenant identity. Windows `writeJson` retries transient sharing violations. HLS remains loopback,
+  in-memory segments, two encoders, fallback stubs until matching renders exist.
+- **Research findings still open:** automated WCAG contrast checks for cue palettes, XMLTV DTD validation,
+  loudness/true-peak normalization (exports are intentionally silent; no speech synthesis tested), durable
+  room undo history, revision/undo protection for `universe.json`.
+- **Test harness note:** `accept-studio.mjs` records but ignores unavailable optional upstream artwork
+  requests when running against a local rig-only `ASSETRIZZ_ROOT`; local API, page and script failures
+  still fail the run. `creative-api.test.mjs` now uses OS-assigned ports to remove a startup race.
 
 ## 10. Resume instructions
 
