@@ -694,11 +694,12 @@ function bowl({oval,rect,path,t,text},color='#f2e4c2',label){
 }
 
 // Retro desk phone with a coiled cord for newsroom tips and late-night call-ins.
-function phone({oval,rect,path,t},color='#5f7f8f'){
+function phone({oval,rect,path,text,t},color='#5f7f8f',label){
   oval(0,-5,72,9,shade); path('M-46 -22H37L52 -55H-42Z',color,ink,6); rect(-51,-38,98,19,color,8,ink,5)
   path('M-36 -78Q-5 -96 30 -78L35 -59Q-4 -70 -40 -58Z',color,ink,6)
   oval(-37,-69,15,20,color,ink,5); oval(32,-69,15,20,color,ink,5)
-  for(const [x,c] of [[-25,'#ffd166'],[0,'#ff8a7a'],[25,'#7fe0c0']]) oval(x,-31,15,8,c,ink,3)
+  if(label){ rect(-37,-37,74,15,cream,4,ink,2); text(label,0,-29,10,ink,64) }
+  else for(const [x,c] of [[-25,'#ffd166'],[0,'#ff8a7a'],[25,'#7fe0c0']]) oval(x,-31,15,8,c,ink,3)
   path('M-46 -25Q-74 -4 -46 8Q-92 25 -66 42Q-98 58 -72 69',null,ink,5)
 }
 
