@@ -438,12 +438,19 @@ body.nw-no-ds .nw-page a:not(.rz-btn):not(.nw-tool-link):not(.nw-quick-link):not
 /* ---------------------------------------------------------- stats + logo */
 .nw-stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rz-border);
+  border: 1px solid var(--rz-border);
+  border-radius: var(--rz-r3);
+  overflow: hidden;
   min-width: 0;
 }
-.nw-stat-grid > .nw-loading, .nw-stat-grid > .nw-empty { grid-column: 1 / -1; padding: 10px 0; }
-.nw-stat { padding: 13px 15px; gap: 4px; }
+.nw-stat-grid > .nw-loading, .nw-stat-grid > .nw-empty { grid-column: 1 / -1; padding: 12px; background: var(--rz-bg-raised); }
+.nw-stat-grid .nw-stat { padding: 13px 14px; gap: 5px; border: 0; border-radius: 0; background: var(--rz-bg-raised); }
+@media (max-width: 1300px) {
+  .nw-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .nw-stat-label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; line-height: 1.35; color: var(--rz-text-muted, #8792a0); }
 .nw-stat-value { font-size: 23px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; color: var(--rz-text, #eef2f6); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .nw-stat-sub { font-size: 12px; line-height: 1.45; color: var(--rz-text-secondary, #b8c1cd); overflow-wrap: anywhere; }
@@ -470,6 +477,27 @@ body.nw-no-ds .nw-page a:not(.rz-btn):not(.nw-tool-link):not(.nw-quick-link):not
 .nw-logo-lg { width: 46px; height: 46px; border-radius: 10px; font-size: 14px; }
 
 /* ------------------------------------------------------- overview: cards */
+.nw-monitor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: 100%;
+}
+.nw-monitor-tools :is(input,select) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+  min-height: 36px;
+  background: var(--rz-bg-raised);
+  border: 1px solid var(--rz-border-strong);
+  border-radius: var(--rz-r2);
+  font: 13px var(--rz-font-sans);
+  color: var(--rz-text);
+}
+.nw-monitor-tools input { flex: 1 1 220px; }
+.nw-monitor-tools input::placeholder { color: var(--rz-text-muted); }
+#nw-match-count { font: 12px var(--rz-font-mono); color: var(--rz-text-secondary); }
 .nw-station-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
@@ -483,6 +511,17 @@ body.nw-no-ds .nw-page a:not(.rz-btn):not(.nw-tool-link):not(.nw-quick-link):not
   border-top: 2px solid var(--nw-accent, var(--rz-accent, #f5b942));
 }
 .nw-station-card.is-disabled { opacity: .84; }
+.nw-station-card .nw-card-actions {
+  border-top: 1px solid var(--rz-divider);
+  background: var(--rz-bg-raised);
+  padding: 6px 16px;
+  gap: 2px 14px;
+}
+.nw-station-card .nw-card-actions a { display: inline-flex; align-items: center; min-height: 34px; }
+.nw-station-card .nw-card-actions a:first-child { color: var(--rz-accent); }
+.nw-station-card .nw-progress > span { background: var(--nw-accent); }
+.nw-station-card .nw-station-meta { padding-bottom: 12px; }
+.nw-station-card .nw-until { font-variant-numeric: tabular-nums; }
 .nw-station-card-head { display: flex; align-items: flex-start; gap: 11px; padding: 14px 16px 12px; min-width: 0; }
 .nw-station-card-title { flex: 1 1 auto; min-width: 0; }
 .nw-station-card-title h3 { margin: 1px 0 0; font-size: 16px; line-height: 1.25; }
@@ -1006,8 +1045,15 @@ body.nw-no-ds .rz-empty-state { display: flex; flex-direction: column; align-ite
   .nw-card.nw-station-card { padding: 0; }
   .nw-card.nw-quick-links { padding: 10px; }
   .nw-form-grid, .nw-form-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .nw-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .nw-stat { padding: 11px 12px; }
+  .nw-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nw-stat-grid .nw-stat { padding: 8px 10px; gap: 2px; }
+  .nw-stat-grid .nw-stat-sub { display: none; }
+  .nw-stat-grid .nw-stat-label { letter-spacing: .03em; }
+  .nw-monitor-tools { width: 100%; margin-top: 6px; gap: 8px; }
+  .nw-monitor-tools :is(input,select) { min-height: var(--rz-hit-touch, 40px); font-size: 16px; }
+  .nw-monitor-tools input { flex-basis: 100%; }
+  .nw-monitor-tools a { margin-left: auto; }
+  .nw-station-card .nw-card-actions a { min-height: var(--rz-hit-touch, 40px); }
   .nw-stat-value { font-size: 20px; }
   .nw-toolbar { padding: 9px 10px; gap: 8px; }
   .nw-toolbar .nw-field-inline { flex: 1 1 100%; max-width: 100%; }

@@ -169,7 +169,21 @@ function untilSpan(until, mode = 'left') {
 
 function tickClocks() {
   const now = Date.now();
-  for (const el of document.querySelectorAll('[data-nw-until]')) {
+  const panel = $(`nw-panel-${state.area}`);
+  if (!panel) return;
+  if (state.area === 'overview' && now >= nextBoundary && !state.refreshing) {
+    renderOverviewStations();
+    renderOverviewStats();
+  }
+  if (state.area === 'live' && now >= liveBoundary && !state.refreshing) renderLiveOutput();
+  for (const bar of panel.querySelectorAll('[data-slot-start] .nw-progress')) {
+    const {slotStart, slotEnd} = bar.closest('[data-slot-start]').dataset;
+    const pct = Math.round(slotPct({start:+slotStart, end:+slotEnd}, now));
+    if (bar.getAttribute('aria-valuenow') === String(pct)) continue;
+    bar.setAttribute('aria-valuenow', String(pct));
+    bar.firstElementChild.style.width = `${pct}%`;
+  }
+  for (const el of panel.querySelectorAll('[data-nw-until]')) {
     const until = Number(el.dataset.nwUntil);
     if (!Number.isFinite(until)) continue;
     const diff = until - now, mode = el.dataset.nwMode || 'left';
@@ -555,9 +569,9 @@ function renderHeader() {
   revText.textContent = text;
   revPill.className = `rz-status-pill nw-pill nw-pill--${tone}` + (state.refreshing ? ' is-busy' : '');
   revPill.setAttribute('data-tone', PILL_TONES[tone] || 'info');
-  let sync = 'Fetching authoritative state…';
+  let sync = 'Connecting…';
   if (state.refreshing) sync = 'Refreshing…';
-  else if (state.lastAttemptAt) sync = state.errors.tv ? `Last attempt ${fmtClock(state.lastAttemptAt, { seconds: true })} failed` : `Synced ${fmtClock(state.lastAttemptAt, { seconds: true })}${net ? ` · revision ${net.revision}` : ''}`;
+  else if (state.lastAttemptAt) sync = state.errors.tv ? `Last attempt ${fmtClock(state.lastAttemptAt, { seconds: true })} failed` : `Synced ${fmtClock(state.lastAttemptAt, { seconds: true })}`;
   syncText.textContent = sync;
   syncText.title = state.lastAttemptAt ? new Date(state.lastAttemptAt).toLocaleString() : '';
   refreshBtn.disabled = state.refreshing;
@@ -607,18 +621,40 @@ function renderOverviewStats() {
   const activeFactory = (state.factory || []).filter(job => job && ACTIVE_FACTORY.has(job.status)).length;
   const activeCreative = activeCreativeProjects().length;
   wrap.innerHTML = [
-    statCard('Enabled stations', `${enabled} / ${inv.stations.length}`, `${airing} airing a program now`),
+    statCard('Enabled', `${enabled} / ${inv.stations.length}`, `${airing} airing a program now`),
     statCard('Episodes', inv.episodes.length, `${inv.broadcastableCount} broadcastable · ${inv.hasEditorial ? `${inv.editorialCount} with editorial policy` : 'no editorial policies set'}`),
-    statCard('In station playlists', inv.inPlaylist, inv.playlistMissing ? `${inv.playlistMissing} missing reference(s)` : `${inv.playlistRefs} playlist entr${inv.playlistRefs === 1 ? 'y' : 'ies'} · all resolve`),
-    statCard('Scheduled', inv.inSchedule, `${inv.weeklySlots} weekly slot(s) · ${inv.overrides} override(s)`),
-    statCard('Unreferenced episodes', inv.unreferenced, inv.unreferenced ? 'Not in any playlist or schedule' : 'Every episode is referenced'),
-    statCard('Active production', activeRender + activeFactory, `${activeRender} render · ${activeFactory} factory · ${activeCreative} creative active`),
-    statCard('Network revision', `#${state.network.revision}`, state.errors.tv ? pill('Refresh failed — snapshot may be stale', 'warn') : `Synced ${esc(fmtClock(state.lastSyncedAt || state.lastAttemptAt, { seconds: true }))}`),
+    statCard('In playlists', inv.inPlaylist, inv.playlistMissing ? `${inv.playlistMissing} missing references` : `${inv.playlistRefs} playlist entr${inv.playlistRefs === 1 ? 'y' : 'ies'} · all resolve`),
+    statCard('Scheduled', inv.inSchedule, `Weekly slots: ${inv.weeklySlots} · Overrides: ${inv.overrides}`),
+    statCard('Unused', inv.unreferenced, inv.unreferenced ? 'Not in any playlist or schedule' : 'Every episode is referenced'),
+    statCard('Active jobs', activeRender + activeFactory, `${activeRender} render · ${activeFactory} factory · ${activeCreative} creative active`),
   ].join('');
   wrap.setAttribute('aria-busy', 'false');
 }
 
+let nextBoundary = Infinity;
+function filterStations() {
+  const query = $('nw-find').value.trim().toLowerCase(), status = $('nw-air-filter').value;
+  const cards = $('nw-overview-stations').querySelectorAll('[data-air]');
+  let matches = 0;
+  for (const card of cards) {
+    card.hidden = Boolean((status && status !== card.dataset.air) || !card.dataset.search.includes(query));
+    if (!card.hidden) matches++;
+  }
+  $('nw-match-count').textContent = cards.length ? `${matches} / ${cards.length}` : '';
+  $('nw-no-match').hidden = !cards.length || matches > 0;
+}
+$('nw-find').addEventListener('input', filterStations);
+$('nw-air-filter').addEventListener('change', filterStations);
+$('nw-clear').onclick = () => {
+  $('nw-find').value = $('nw-air-filter').value = '';
+  filterStations();
+  $('nw-find').focus();
+};
+
 function renderOverviewStations() {
+  nextBoundary = Infinity;
+  $('nw-no-match').hidden = true;
+  $('nw-match-count').textContent = '';
   const wrap = $('nw-overview-stations');
   if (!wrap) return;
   if (!state.network) { wrap.innerHTML = offlineMarkup(); return; }
@@ -631,7 +667,10 @@ function renderOverviewStations() {
     let slot = null, next = null;
     try { slot = at(now); next = nextProgram(station, at, slot, now); } catch { slot = null; next = null; }
     const playlist = station.playlist ?? [];
-    const firstEp = playlist.find(id => episodeById(id));
+    const firstEp = slot?.episode.id || playlist.find(id => episodeById(id));
+    const search = [station.name, station.number, station.id, slot?.episode.title, next?.episode.title].join(' ').toLowerCase();
+    const boundary = slot?.end ?? next?.start;
+    if (station.enabled && Number.isFinite(boundary) && boundary > now) nextBoundary = Math.min(nextBoundary, boundary);
     const nowHtml = !station.enabled
       ? '<p class="nw-empty-inline">Station disabled — off air.</p>'
       : slot
@@ -642,7 +681,7 @@ function renderOverviewStations() {
       : 'Playlist loop';
     const publishHref = `/publish.html?stationId=${encodeURIComponent(station.id)}${firstEp ? `&episodeId=${encodeURIComponent(firstEp)}` : ''}`;
     const produceHref = firstEp ? `/produce.html?episodeId=${encodeURIComponent(firstEp)}` : '/produce.html';
-    return `<article class="rz-card nw-card nw-station-card ${station.enabled ? '' : 'is-disabled'}" style="--nw-accent:${accent};--nw-ink:${ink}">
+    return `<article class="rz-card nw-card nw-station-card ${station.enabled ? '' : 'is-disabled'}" data-air="${!station.enabled ? 'disabled' : slot ? 'air' : 'idle'}" data-search="${esc(search)}" style="--nw-accent:${accent};--nw-ink:${ink}">
       <div class="nw-station-card-head">
         <span class="nw-logo nw-logo-lg">${esc(station.logo || station.number)}</span>
         <div class="nw-station-card-title">
@@ -651,7 +690,7 @@ function renderOverviewStations() {
         </div>
         ${pill(!station.enabled ? 'Disabled' : slot ? 'On air' : 'Off air', !station.enabled ? 'muted' : slot ? 'ok' : 'warn')}
       </div>
-      <div class="nw-station-now">${nowHtml}</div>
+      <div class="nw-station-now" ${slot ? `data-slot-start="${Number(slot.start)}" data-slot-end="${Number(slot.end)}"` : ''}>${nowHtml}</div>
       <div class="nw-station-next">
         <span class="nw-now-label">Up next</span>
         ${station.enabled && next ? `<p>${esc(next.episode.title)} <span class="nw-muted">· ${esc(fmtClock(next.start))}</span></p>` : `<p class="nw-muted">${station.enabled ? 'No upcoming program.' : 'Station disabled.'}</p>`}
@@ -661,11 +700,12 @@ function renderOverviewStations() {
         <a class="nw-text-link" href="/watch.html?stationId=${encodeURIComponent(station.id)}" title="Open Watch tuned to this station">Watch</a>
         <a class="nw-text-link" href="${produceHref}">Producer</a>
         <a class="nw-text-link" href="${publishHref}">Publish</a>
-        <a class="nw-text-link" href="/control.html">Control</a>
+        <a class="nw-text-link" href="${publishHref.replace('/publish.html', '/control.html')}#output">Control</a>
         <a class="nw-text-link" href="#stations" data-nw-open-station="${esc(station.id)}">Manage</a>
       </div>
     </article>`;
   }).join('');
+  filterStations();
 }
 
 function renderOverviewReadiness() {
@@ -1537,7 +1577,9 @@ function currentOutput(station) {
   try { return scheduleAt(station)(Date.now()); } catch { return null; }
 }
 
+let liveBoundary = Infinity;
 function renderLiveOutput() {
+  liveBoundary = Infinity;
   const wrap = $('nw-live-output');
   if (!wrap) return;
   if (!state.network) { wrap.innerHTML = offlineMarkup(); return; }
@@ -1551,6 +1593,9 @@ function renderLiveOutput() {
   const firstId = playlist.find(id => episodeById(id));
   const zone = stationZone(station);
   const overridden = Number.isFinite(station.takeUntil) && station.takeUntil > now;
+  const boundary = slot?.end ?? next?.start;
+  if (Number.isFinite(boundary) && boundary > now) liveBoundary = boundary;
+  if (overridden) liveBoundary = Math.min(liveBoundary, station.takeUntil);
   const parts = [];
   parts.push(`<div class="nw-entity-head">
     <span class="nw-logo" style="--nw-accent:${accent};--nw-ink:${ink}">${esc(station.logo || station.number)}</span>
@@ -1560,7 +1605,7 @@ function renderLiveOutput() {
   if (!station.enabled) {
     parts.push('<div class="nw-now-card nw-now-card--off"><p class="nw-now-title">Off air</p><p class="nw-hint">This station is disabled. Enable it in Stations before taking a program to air.</p></div>');
   } else if (slot) {
-    parts.push(`<div class="nw-now-card">
+    parts.push(`<div class="nw-now-card" data-slot-start="${Number(slot.start)}" data-slot-end="${Number(slot.end)}">
       <div class="nw-now-top"><span class="nw-eyebrow">Currently playing</span>${pill('Live', 'ok')}</div>
       <h4 class="nw-now-title">${esc(slot.episode.title)}</h4>
       <p class="nw-now-meta">${esc(kindLabel(slot.episode.kind))}${slot.episode.cast?.length ? ` · ${esc(slot.episode.cast.slice(0, 3).join(', '))}` : ''} · ${esc(fmtDuration(durMs(slot.episode) / 1000))}</p>
