@@ -27,6 +27,7 @@ import {applyItem} from '../lib/apply-item.mjs';
 import {harvest} from '../lib/harvest.mjs';
 import {createLibrary} from './library.mjs';
 import {createForge} from './asset-forge.mjs';
+import {createOps} from './inventory.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -143,6 +144,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
     change({revision:get().revision,operations:[{type:'station.save',station:{...station,playlist:[...station.playlist,episodeId]}}]},['schedule'],'factory');
   });
   const autopilot=createAutopilot(dir,get,request=>change(request,['edit'],'autopilot'),factory.queue,factory.status,factory.cancel);
+  const ops=createOps(dir,get,renderer,factory);
   async function route(req,res,url,viewer=false) {
     const p=url.pathname, post=req.method==='POST';
     const reply=(data,status=200)=>send(res,status,data);
@@ -176,6 +178,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
         try{const hit=await assets.fetchCached(rel);if(serveFile(res,hit.file,'private, max-age=3600'))return;}catch{}
         return reply({error:'Rig resource unavailable'},404);
       }
+      if(p.startsWith('/api/ops/')) return await ops(req,res,url,body,operator);
       if(p.startsWith('/api/hls/')) return await hls(req,res,url,body,operator||(!viewer&&scopes.includes('broadcast')));
       if(p.startsWith('/api/audience/')) {
         if(await audience(req,res,url,body,operator||(!viewer&&scopes.includes('moderate'))) || res.writableEnded) return;
