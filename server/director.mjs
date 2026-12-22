@@ -9,6 +9,7 @@ import {
   episodeLocks, trackValue, changedTracks,
 } from '../lib/director.mjs';
 import { episode as validateEpisode } from '../lib/network.mjs';
+import { localReviewer } from './director-local.mjs';
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const clone = v => v === undefined ? undefined : structuredClone(v);
@@ -20,6 +21,7 @@ const MAX_PROPOSALS = 40;
 const MAX_UNDO = 40;
 
 export function createDirector(dataDir, getNetwork, change, deps = {}) {
+  const review = localReviewer(deps.localModel ?? process.env.DIRECTOR_LOCAL_MODEL, deps.localFetch);
   const file = path.join(dataDir, 'director.json');
   let store;
   if (fs.existsSync(file)) {
@@ -128,6 +130,9 @@ export function createDirector(dataDir, getNetwork, change, deps = {}) {
         throw httpError(503, `Creative library unavailable: ${libraryError.message}`, 'library_unavailable');
       }
       throw error;
+    }
+    if (body.options?.localReview === true && result.intent?.id === 'suggest.analysis' && auth.operator && !auth.agent) {
+      result.localReview = await review(result);
     }
     const wantsFrames = body.frames === true || (body.frames !== false && mode === 'preview' && result.validation?.ok && result.operations?.some(o => o.type === 'episode.save'));
     if (wantsFrames && result.validation?.ok) await attachFrames(result, network);
@@ -471,6 +476,7 @@ export function createDirector(dataDir, getNetwork, change, deps = {}) {
       const p = url.pathname, method = req.method;
       const auth = {
         actor: context.agent ? 'agent' : 'operator',
+        operator: !!context.operator,
         agent: !!context.agent,
         scopes: Array.isArray(context.scopes) ? context.scopes : [],
       };

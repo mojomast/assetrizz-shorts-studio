@@ -19,6 +19,7 @@ import { loadServerPlugins, matchRoute } from "./server/plugins.mjs";
 import { createRoomHub } from "./server/rooms.mjs";
 import { handleUpgrade } from "./server/ws.mjs";
 import { createNetwork } from './server/network.mjs';
+import { createSeries } from './server/series.mjs';
 import { capabilities, nativeTools } from './lib/capabilities.mjs';
 import {
   applySettingsPatch,
@@ -435,6 +436,7 @@ async function handle(req, res, viewer = false) {
   }
   if (req.headers.authorization?.startsWith('Bearer ') && process.env.TV_AGENT_TOKEN && req.headers.authorization === `Bearer ${process.env.TV_AGENT_TOKEN}`) return send(res,403,{error:'TV only'});
 
+  if (/^\/api\/series(\/|$)/.test(p)) return series(req,res,u);
   const pluginHit = matchRoute(registry.routes, method, p);
   if (method === 'GET' && p === '/api/capabilities') return send(res,200,{capabilities,tools:nativeTools()});
   if (pluginHit) return pluginHit.route.handler(req, res, { send, readBody, assets, registry });
@@ -888,6 +890,7 @@ async function handle(req, res, viewer = false) {
 
 await ensureData();
 const tv=createNetwork(DATA,{send,readBody,assets,serveFile,settings:{getSettings,getCatalog:currentCatalog}});
+const series=createSeries(DATA,{send,readBody,writeJson});
 const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
 viewerFiles.set('/',path.join(PUBLIC,'watch.html'));
 viewerFiles.set('/lib/schedule.mjs',path.join(LIB,'schedule.mjs'));

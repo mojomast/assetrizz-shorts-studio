@@ -1,0 +1,221 @@
+/* Advanced editors retain their layout, canvas geometry and track colours.
+   Map their local names here, never on :root (the viewer shares some CSS). */
+body.rz-workstation {
+  --bg: var(--rz-bg);
+  --bg2: var(--rz-bg-raised);
+  --bg3: var(--rz-surface-2);
+  --panel: var(--rz-surface);
+  --panel-2: var(--rz-surface-2);
+  --line: var(--rz-border);
+  --border: var(--rz-border);
+  --border-2: var(--rz-border-strong);
+  --edge: var(--rz-border);
+  --rule: var(--rz-border);
+  --text: var(--rz-text);
+  --muted: var(--rz-text-secondary);
+  --dim: var(--rz-text-secondary);
+  --accent: var(--rz-accent);
+  --accent-ink: var(--rz-accent-ink);
+  --accent2: var(--rz-info);
+  --gold: var(--rz-accent);
+  --mint: var(--rz-accent);
+  --user: var(--rz-selection);
+  --bot: var(--rz-surface);
+  --danger: var(--rz-error);
+  --ok: var(--rz-success);
+  --red: var(--rz-error);
+  --green: var(--rz-success);
+  --blue: var(--rz-info);
+  background: var(--rz-bg);
+  color: var(--rz-text);
+  font: var(--rz-fs-14)/var(--rz-lh-base) var(--rz-font-sans);
+  accent-color: var(--rz-accent);
+}
+
+/* Local toolbars sit below the global operator bar. */
+.rz-workstation > header:not(.rz-shell),
+.rz-workstation > main > header {
+  background: var(--rz-bg-raised);
+  border-color: var(--rz-border);
+  padding-block: var(--rz-s3);
+  gap: var(--rz-s3) var(--rz-s4);
+  & h1 {
+    font-size: var(--rz-fs-20);
+    line-height: var(--rz-lh-tight);
+    letter-spacing: -.02em;
+    color: var(--rz-text);
+  }
+  & nav { flex-wrap: wrap; gap: var(--rz-s2) var(--rz-s3); }
+  & a {
+    color: var(--rz-text-secondary);
+    text-decoration: none;
+    font-size: var(--rz-fs-13);
+    font-weight: var(--rz-fw-medium);
+  }
+  & a:hover { color: var(--rz-accent); text-decoration: underline; }
+  & #createLink {
+    color: var(--rz-accent);
+    white-space: nowrap;
+    font-weight: var(--rz-fw-semibold);
+  }
+}
+.rz-workstation > header.topbar { padding-block: var(--rz-s2); gap: var(--rz-s2); }
+.rz-workstation > main > header { padding-inline: var(--rz-s3); }
+
+/* Coverage and Timeline used to constrain the body, including the shell.
+   Keep their reading width on the content instead, centred at wide sizes. */
+body.rz-workstation:has(> main > :is(#controls, .bar.project)) {
+  max-width: none;
+  padding: 0 0 var(--rz-s7);
+  & > main, & > #status {
+    width: min(94%, 1560px);
+    margin-inline: auto;
+  }
+  & > header:not(.rz-shell) { padding-inline: max(3%, (100% - 1560px) / 2); }
+}
+
+/* Limit form rules to editor content. The shell owns its own dialogs, buttons
+   and focus treatment. Control room mounts Sound and Graphics as sections;
+   #cues inside the timeline is a clip lane, not the Graphics form. */
+.rz-workstation > :is(main, header:not(.rz-shell), .studio, dialog:not([class^="rz-"])),
+.cr > section:is(#sound, #cues) {
+  & :is(select, textarea, input:not([type="range"], [type="color"], [type="checkbox"], [type="radio"])) {
+    background-color: var(--rz-bg-raised);
+    color: var(--rz-text);
+    border-color: var(--rz-border-strong);
+    border-radius: var(--rz-r2);
+    max-width: 100%;
+    min-width: 0;
+  }
+  & :is(select, textarea, input):hover:enabled { border-color: var(--rz-text-muted); }
+  & :is(input, textarea)::placeholder { color: var(--rz-text-muted); }
+  & button:not(:where(#board *, #markers *, #shots *, .tabs *, article *, .ghost, .card, .tlClip)) {
+    background-color: var(--rz-surface-2);
+    border-color: var(--rz-border-strong);
+    border-radius: var(--rz-r2);
+    font-weight: var(--rz-fw-semibold);
+    &:hover:enabled { background-color: var(--rz-surface-3); filter: none; }
+    &[aria-pressed="true"] {
+      color: var(--rz-accent);
+      border-color: var(--rz-accent-border);
+      background-color: var(--rz-accent-soft);
+    }
+    &:is(.primary, #save, [name="save"], [name="take"]) {
+      color: var(--rz-accent-ink);
+      background: var(--rz-accent);
+      border-color: transparent;
+      &:hover:enabled { background: var(--rz-accent-hover); }
+      &:active:enabled { background: var(--rz-accent-press); }
+    }
+  }
+  & :is(button, input, select, textarea):disabled { cursor: not-allowed; opacity: .55; }
+  & :focus-visible { outline: 2px solid var(--rz-focus); outline-offset: 2px; }
+  & :is(#clock, #revision, [data-clock], code) {
+    font-family: var(--rz-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rz-workstation > main > section:not(.source),
+.rz-workstation > main :is(.panel, .workspace > section, article),
+.rz-workstation > dialog:not(.welcome, .modal, [class^="rz-"]),
+.cr > section:is(#sound, #cues) {
+  background: var(--rz-surface);
+  border-color: var(--rz-border);
+  border-radius: var(--rz-r3);
+  box-shadow: none;
+}
+
+/* Producer and Shorts: keep the selected line/scene identifiable while
+   scrolling; leave enough space below the sticky shell for the monitor. */
+.rz-workstation #monitor { top: calc(var(--rz-shell-h) + var(--rz-s3)); }
+.rz-workstation > main article.active,
+.rz-workstation .studio :is(.sceneChip, .beat).active {
+  background: var(--rz-accent-soft);
+  border-color: var(--rz-accent);
+}
+.rz-workstation .studio .stagepane { background: var(--rz-bg); }
+.rz-workstation .studio #stage { box-shadow: none; }
+.rz-workstation :is(.modalBox, .welcomeCard) { border-radius: var(--rz-r3); }
+
+/* Director: neutral working surfaces, semantic review states. */
+#director-main :is(.mode-card, .mode-help, .teach-steps li, .diff-change, .sb-card,
+                  .frame-card, .suggestion, .rec, .kv div, .meta-details details, .proposal-item) {
+  background: var(--rz-bg-raised);
+  border-radius: var(--rz-r2);
+}
+#director-main :is(.mode-card:has(input:checked), .handoff) {
+  background: var(--rz-accent-soft);
+  border-color: var(--rz-accent);
+}
+#director-main .chips label { background: var(--rz-surface-2); border-radius: var(--rz-r2); }
+#director-status { background: var(--rz-bg-raised); color: var(--rz-text-secondary); }
+#director-status[data-tone="error"], #director-main .validation-errors {
+  background: var(--rz-error-soft); color: var(--rz-error); border-color: var(--rz-error-border);
+}
+#director-status[data-tone="ok"], #director-main .applied-box {
+  background: var(--rz-success-soft); color: var(--rz-success); border-color: var(--rz-success-border);
+}
+#director-status[data-tone="warn"], #director-main .validation-warnings {
+  background: var(--rz-warning-soft); color: var(--rz-warning); border-color: var(--rz-warning-border);
+}
+
+/* Stage, Motion, Timeline and Library */
+.rz-workstation > main > #status:not(:empty) {
+  background: var(--rz-bg-raised);
+  color: var(--rz-text-secondary);
+}
+.rz-workstation #scroll { background: var(--rz-bg); }
+.rz-workstation #board #ruler { background: var(--rz-surface-2); }
+.rz-workstation #board > div, .rz-workstation #labels > * { border-color: var(--rz-border); }
+.rz-workstation #ruler span { font-family: var(--rz-font-mono); }
+.rz-workstation #track #markers .active { background: var(--rz-accent); }
+.rz-workstation article .card { border-radius: var(--rz-r3); }
+.rz-workstation article .card:hover { border-color: var(--rz-accent); }
+.rz-workstation article .card canvas { background: var(--rz-bg-raised); }
+.rz-workstation #types button { border-radius: var(--rz-r2); }
+.rz-workstation :is(#types button, #stars)[aria-pressed="true"] {
+  color: var(--rz-accent); background: var(--rz-accent-soft); border-color: var(--rz-accent-border);
+}
+
+/* The Universe module already uses shared tokens in both of its hosts. */
+.uz-page .uz-hero h1 { font-size: var(--rz-fs-24); line-height: var(--rz-lh-tight); }
+.uz-page .uz-stat strong { font-family: var(--rz-font-mono); }
+.cr > section:is(#sound, #cues) {
+  color: var(--rz-text);
+  accent-color: var(--rz-accent);
+  & :is(h1, h3) { font-size: var(--rz-fs-20); margin: 0 0 var(--rz-s3); }
+  & :is(p, label) { color: var(--rz-text-secondary); }
+  & a { color: var(--rz-accent); }
+  & [role="status"] { color: var(--rz-warning); overflow-wrap: anywhere; }
+}
+.cr > #sound label { margin-block: var(--rz-s3); min-width: 0; }
+.cr > #sound hr { border: 0; border-top: 1px solid var(--rz-border); margin-block: var(--rz-s5); }
+.cr > #sound > button { margin-block: var(--rz-s1); }
+.cr > #cues .desk > div { min-width: 0; }
+
+@media (min-width: 741px) and (max-width: 1536px) {
+  .rz-workstation > main > header {
+    & nav { order: 1; flex-basis: 100%; padding: 0; }
+    & #create { margin-right: auto; }
+  }
+}
+
+@media (max-width: 1100px) {
+  .rz-workstation.rz-has-shell .studio :is(.chatpane, .rightpane) { top: var(--rz-shell-h); }
+}
+@media (max-width: 640px) {
+  /* Wrapped Shorts toolbars and the populated scene strip can otherwise
+     squeeze the canvas to a few pixels. Let the page grow past the fold. */
+  body.rz-workstation:has(> .studio) { height: auto; overflow-y: auto; }
+  body.rz-workstation > .studio { flex: none; height: auto; grid-template-rows: auto; }
+  .rz-workstation .studio .stagepane { height: auto; }
+  .rz-workstation .studio .stageWrap { flex: none; height: max(200px, 56vw); }
+  .rz-workstation .studio .timeline { height: 300px; }
+  .rz-workstation > header:not(.rz-shell), .rz-workstation > main > header {
+    gap: var(--rz-s2);
+    & nav { max-width: 100%; padding-inline: 0; }
+    & h1 { font-size: var(--rz-fs-16); }
+  }
+  .cr > #cues .pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

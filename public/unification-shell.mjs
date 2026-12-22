@@ -4,7 +4,7 @@
 
 import {
   NAV_REGISTRY, WORKSPACE_RAIL, navItemForPath, readContextFromUrl,
-  normalizeContext, createContextStore, browserStorage, readStoredContext,
+  normalizeContext, createContextStore, browserStorage, readStoredContext, restoreCursor,
   readLayoutPreference, writeLayoutPreference, buildContextUrl, buildContextQuery,
   workspaceTarget, resolveProjectForContext, resolveWorkspaceTarget, STORAGE_KEY,
 } from './unification-context.mjs';
@@ -86,9 +86,9 @@ function initShell() {
   const hasExplicitIdentity = urlContext.explicit.some(k => ['creativeProjectId', 'episodeId', 'stationId', 'universeWorld'].includes(k));
   const stored = hasExplicitIdentity ? {} : readStoredContext(storage);
   const initial = normalizeContext({
-    ...stored, ...urlContext.patch,
+    ...stored, ...restoreCursor(storage, { ...stored, ...urlContext.patch }), ...urlContext.patch,
     page: info.page,
-    workspace: urlContext.patch.workspace || (hasExplicitIdentity ? '' : stored.workspace) || defaultWorkspace(location.pathname),
+    workspace: defaultWorkspace(location.pathname) || urlContext.patch.workspace || stored.workspace,
   });
   const layout = readLayoutPreference(storage, { directorWidth: 420 });
 
@@ -534,6 +534,8 @@ function initShell() {
     }
     if (ctx.sceneId) { out.sceneId = ctx.sceneId; out.scenes = [ctx.sceneId]; }
     if (ctx.selectedProps?.length) out.assets = [...ctx.selectedProps];
+    if (ctx.motionId) out.motionId = ctx.motionId;
+    if (ctx.selectedTracks?.length) out.tracks = [...ctx.selectedTracks];
     if (ctx.timeRange) { out.start = ctx.timeRange.start; out.end = ctx.timeRange.end; }
     return out;
   }
@@ -829,9 +831,10 @@ function initShell() {
   window.addEventListener('popstate', async () => {
     const parsed = readContextFromUrl(location.search);
     store.setUrl({
+      ...restoreCursor(storage, parsed.patch), ...parsed.patch,
       creativeProjectId: parsed.patch.creativeProjectId || '', episodeId: parsed.patch.episodeId || '',
       stationId: parsed.patch.stationId || '', universeWorld: parsed.patch.universeWorld || '',
-      sceneId: parsed.patch.sceneId || '', workspace: parsed.patch.workspace || '',
+      workspace: parsed.patch.workspace || '',
       returnTo: parsed.patch.returnTo || '',
     });
     updateShellContext();

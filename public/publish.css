@@ -320,6 +320,12 @@ body {
   color: var(--pub-text-2);
 }
 .pub-callout strong { color: var(--pub-text); }
+#episodeVersions { margin-bottom: 16px; overflow-wrap: anywhere; }
+#cutCount { cursor: pointer; font-weight: 600; }
+#cutList { list-style: none; padding: 0; margin: 0; }
+#cutList li { padding: 12px 0; border-bottom: 1px solid var(--pub-border, #444); font-size: 13px; }
+#cutList .rz-toolbar { margin-top: 8px; flex-wrap: wrap; }
+#cutNotice:empty { display: none; }
 .pub-callout code { background: rgba(13, 15, 18, .5); }
 
 .pub-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }

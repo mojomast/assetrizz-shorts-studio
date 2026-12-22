@@ -4,10 +4,12 @@ import { join } from 'node:path';
 import { broadcastable } from '../lib/editorial.mjs';
 
 const fingerprint = episode => createHash('sha256').update(JSON.stringify(episode)).digest('hex');
+const stationDigest = ({id,name,logo,number,accent,artDirection,sound}) =>
+  fingerprint({id,name,logo,number,accent,artDirection,sound});
 const active = job => ['rendering', 'publishing'].includes(job.status);
 const limit = 3;
 
-export function createFactory(dataDir, getNetwork, renderer, append) {
+export function createFactory(dataDir, getNetwork, renderer, append, publishedId = () => null) {
   const path = join(dataDir, 'factory.json');
   let jobs = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [];
   let timer;
@@ -40,6 +42,10 @@ export function createFactory(dataDir, getNetwork, renderer, append) {
     const station = stations.find(s => s.id === job.stationId);
     const episode = episodes.find(e => e.id === job.episodeId);
     if (!episode || fingerprint(episode) !== job.digest) return finish('failed', 'Saved episode changed');
+    if (!station || (job.stationDigest && job.stationDigest !== stationDigest(station)) ||
+        (renderer.matches && !renderer.matches(job.id, station, episode))) {
+      return finish('failed', 'Station branding, sound or render source changed');
+    }
     // A crash after network commit but before factory commit must not append twice.
     if (station?.playlist.includes(job.episodeId)) return finish('done');
     if (!station?.enabled) return finish('failed', 'Station unavailable');
@@ -116,10 +122,12 @@ export function createFactory(dataDir, getNetwork, renderer, append) {
     if (station.playlist.length + pending.length >= 500 || jobs.filter(active).length >= 100) {
       fail(409,'Loop or queue full');
     }
-    const render = renderer.submit(episode, station);
+    const cutId = publishedId(episode.id) ?? null;
+    const render = renderer.submit(episode, station, undefined, cutId);
     let job;
     try {
       job = save({ id: render.id, stationId: station.id, episodeId: episode.id, title: episode.title,
+        cutId, episodeHash: render.episodeHash, stationDigest: stationDigest(station),
         digest: fingerprint(episode), attempts: 0, createdAt: Date.now() }, { status: 'rendering' });
     } catch (err) {
       renderer.cancel(render.id);

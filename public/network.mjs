@@ -21,7 +21,7 @@ const EXPORT_FPS = ['24', '25', '30', '12'];
 const ERROR_LABELS = {
   tv: '/api/tv', jobs: '/api/tv/jobs', factory: '/api/factory/status', autopilot: '/api/autopilot/status',
   projects: '/api/creative/projects', hls: '/api/hls/status', ops: '/api/ops/inventory',
-  history: '/api/tv/history', audience: '/api/audience/*',
+  history: '/api/tv/history', audience: '/api/audience/*', series: '/api/series', playout: '/api/tv?playout=1',
 };
 const NOTICE_ELS = {
   station: 'nw-station-status', playlist: 'nw-playlist-status', prog: 'nw-prog-status',
@@ -39,6 +39,8 @@ const listOf = value => (Array.isArray(value) ? value : []);
 const state = {
   area: 'overview',
   network: null,
+  playout: null,
+  metadata: new Map(),
   jobs: [], factory: [], autopilot: null, projects: [],
   hls: null,
   ops: null,
@@ -169,7 +171,21 @@ function untilSpan(until, mode = 'left') {
 
 function tickClocks() {
   const now = Date.now();
-  for (const el of document.querySelectorAll('[data-nw-until]')) {
+  const panel = $(`nw-panel-${state.area}`);
+  if (!panel) return;
+  if (state.area === 'overview' && now >= nextBoundary && !state.refreshing) {
+    renderOverviewStations();
+    renderOverviewStats();
+  }
+  if (state.area === 'live' && now >= liveBoundary && !state.refreshing) renderLiveOutput();
+  for (const bar of panel.querySelectorAll('[data-slot-start] .nw-progress')) {
+    const {slotStart, slotEnd} = bar.closest('[data-slot-start]').dataset;
+    const pct = Math.round(slotPct({start:+slotStart, end:+slotEnd}, now));
+    if (bar.getAttribute('aria-valuenow') === String(pct)) continue;
+    bar.setAttribute('aria-valuenow', String(pct));
+    bar.firstElementChild.style.width = `${pct}%`;
+  }
+  for (const el of panel.querySelectorAll('[data-nw-until]')) {
     const until = Number(el.dataset.nwUntil);
     if (!Number.isFinite(until)) continue;
     const diff = until - now, mode = el.dataset.nwMode || 'left';
@@ -289,10 +305,42 @@ function confirmAction({ title, message, details = [], confirmLabel = 'Confirm',
 // ---------------------------------------------------------------------------
 function stationById(id) { return (state.network?.stations ?? []).find(station => station.id === id) || null; }
 function episodeById(id) { return (state.network?.episodes ?? []).find(episode => episode.id === id) || null; }
+function liveEpisodeById(id) { return state.playout?.episodes.find(episode => episode.id === id); }
+
+function indexMetadata(catalog) {
+  const titles = new Map(listOf(catalog?.series).map(s => [s.id, s.title]));
+  return new Map(listOf(catalog?.episodes).map(row => {
+    const series = titles.get(row.seriesId);
+    const label = series ? `${series} · S${row.seasonNumber} E${row.episodeNumber}` : '';
+    return [row.episodeId, { label, description: row.description, tags: listOf(row.tags) }];
+  }));
+}
+
+function episodeLabel(episode) {
+  const label = state.metadata.get(episode?.id)?.label;
+  return label ? `${label} · ${episode.title}` : episode?.title;
+}
+
+// Keep published cuts out of station edits and working-copy inventory.
+async function readNetwork() {
+  const [working, live] = await Promise.allSettled([api('/api/tv'), api('/api/tv?playout=1')]);
+  if (working.status === 'rejected') throw working.reason;
+  return { network: working.value, live };
+}
+
+function applyNetwork({ network, live }) {
+  state.network = network;
+  state.errors.tv = '';
+  state.lastSyncedAt = Date.now();
+  state.playout = live.value?.revision === network.revision ? live.value : null;
+  state.errors.playout = live.status === 'rejected' ? errorMessage(live.reason)
+    : state.playout ? '' : 'Playout revision changed. Refresh to verify live output.';
+  return network;
+}
 
 function scheduleAt(station) {
-  if (!station || !state.network) return () => null;
-  try { return schedule(state.network, station); } catch { return () => null; }
+  if (!station || !state.playout) return () => null;
+  try { return schedule(state.playout, station); } catch { return () => null; }
 }
 
 function nextAfter(at, station, from, now = Date.now()) {
@@ -481,12 +529,15 @@ async function refreshAll({ initial = false, auto = false } = {}) {
   renderHeader();
   try {
     const results = await Promise.allSettled([
-      api('/api/tv'), readJobs(), api('/api/factory/status'), api('/api/autopilot/status'),
+      readNetwork(), readJobs(), api('/api/factory/status'), api('/api/autopilot/status'),
       api('/api/creative/projects'), api('/api/hls/status'), api('/api/ops/inventory'), api('/api/tv/history'),
+      api('/api/series'),
     ]);
-    const [tvR, jobsR, factoryR, autopilotR, projectsR, hlsR, opsR, historyR] = results;
+    const [tvR, jobsR, factoryR, autopilotR, projectsR, hlsR, opsR, historyR, seriesR] = results;
+    state.metadata = indexMetadata(seriesR.value);
+    state.errors.series = seriesR.status === 'rejected' ? errorMessage(seriesR.reason) : '';
     if (tvR.status === 'fulfilled') {
-      state.network = tvR.value; state.errors.tv = ''; state.lastSyncedAt = Date.now();
+      applyNetwork(tvR.value);
       ensureSelections();
     } else state.errors.tv = errorMessage(tvR.reason);
 
@@ -555,9 +606,9 @@ function renderHeader() {
   revText.textContent = text;
   revPill.className = `rz-status-pill nw-pill nw-pill--${tone}` + (state.refreshing ? ' is-busy' : '');
   revPill.setAttribute('data-tone', PILL_TONES[tone] || 'info');
-  let sync = 'Fetching authoritative state…';
+  let sync = 'Connecting…';
   if (state.refreshing) sync = 'Refreshing…';
-  else if (state.lastAttemptAt) sync = state.errors.tv ? `Last attempt ${fmtClock(state.lastAttemptAt, { seconds: true })} failed` : `Synced ${fmtClock(state.lastAttemptAt, { seconds: true })}${net ? ` · revision ${net.revision}` : ''}`;
+  else if (state.lastAttemptAt) sync = state.errors.tv ? `Last attempt ${fmtClock(state.lastAttemptAt, { seconds: true })} failed` : `Synced ${fmtClock(state.lastAttemptAt, { seconds: true })}`;
   syncText.textContent = sync;
   syncText.title = state.lastAttemptAt ? new Date(state.lastAttemptAt).toLocaleString() : '';
   refreshBtn.disabled = state.refreshing;
@@ -607,18 +658,40 @@ function renderOverviewStats() {
   const activeFactory = (state.factory || []).filter(job => job && ACTIVE_FACTORY.has(job.status)).length;
   const activeCreative = activeCreativeProjects().length;
   wrap.innerHTML = [
-    statCard('Enabled stations', `${enabled} / ${inv.stations.length}`, `${airing} airing a program now`),
+    statCard('Enabled stations', `${enabled} / ${inv.stations.length}`, state.playout ? `${airing} airing a program now` : 'Playout unavailable'),
     statCard('Episodes', inv.episodes.length, `${inv.broadcastableCount} broadcastable · ${inv.hasEditorial ? `${inv.editorialCount} with editorial policy` : 'no editorial policies set'}`),
-    statCard('In station playlists', inv.inPlaylist, inv.playlistMissing ? `${inv.playlistMissing} missing reference(s)` : `${inv.playlistRefs} playlist entr${inv.playlistRefs === 1 ? 'y' : 'ies'} · all resolve`),
-    statCard('Scheduled', inv.inSchedule, `${inv.weeklySlots} weekly slot(s) · ${inv.overrides} override(s)`),
-    statCard('Unreferenced episodes', inv.unreferenced, inv.unreferenced ? 'Not in any playlist or schedule' : 'Every episode is referenced'),
-    statCard('Active production', activeRender + activeFactory, `${activeRender} render · ${activeFactory} factory · ${activeCreative} creative active`),
-    statCard('Network revision', `#${state.network.revision}`, state.errors.tv ? pill('Refresh failed — snapshot may be stale', 'warn') : `Synced ${esc(fmtClock(state.lastSyncedAt || state.lastAttemptAt, { seconds: true }))}`),
+    statCard('In playlists', inv.inPlaylist, inv.playlistMissing ? `${inv.playlistMissing} missing references` : `${inv.playlistRefs} playlist entr${inv.playlistRefs === 1 ? 'y' : 'ies'} · all resolve`),
+    statCard('Scheduled', inv.inSchedule, `Weekly slots: ${inv.weeklySlots} · Overrides: ${inv.overrides}`),
+    statCard('Unused', inv.unreferenced, inv.unreferenced ? 'Not in any playlist or schedule' : 'Every episode is referenced'),
+    statCard('Active jobs', activeRender + activeFactory, `${activeRender} render · ${activeFactory} factory · ${activeCreative} creative active`),
   ].join('');
   wrap.setAttribute('aria-busy', 'false');
 }
 
+let nextBoundary = Infinity;
+function filterStations() {
+  const query = $('nw-find').value.trim().toLowerCase(), status = $('nw-air-filter').value;
+  const cards = $('nw-overview-stations').querySelectorAll('[data-air]');
+  let matches = 0;
+  for (const card of cards) {
+    card.hidden = Boolean((status && status !== card.dataset.air) || !card.dataset.search.includes(query));
+    if (!card.hidden) matches++;
+  }
+  $('nw-match-count').textContent = cards.length ? `${matches} / ${cards.length}` : '';
+  $('nw-no-match').hidden = !cards.length || matches > 0;
+}
+$('nw-find').addEventListener('input', filterStations);
+$('nw-air-filter').addEventListener('change', filterStations);
+$('nw-clear').onclick = () => {
+  $('nw-find').value = $('nw-air-filter').value = '';
+  filterStations();
+  $('nw-find').focus();
+};
+
 function renderOverviewStations() {
+  nextBoundary = Infinity;
+  $('nw-no-match').hidden = true;
+  $('nw-match-count').textContent = '';
   const wrap = $('nw-overview-stations');
   if (!wrap) return;
   if (!state.network) { wrap.innerHTML = offlineMarkup(); return; }
@@ -631,18 +704,22 @@ function renderOverviewStations() {
     let slot = null, next = null;
     try { slot = at(now); next = nextProgram(station, at, slot, now); } catch { slot = null; next = null; }
     const playlist = station.playlist ?? [];
-    const firstEp = playlist.find(id => episodeById(id));
+    const firstEp = slot?.episode.id || playlist.find(id => episodeById(id));
+    const search = [station.name, station.number, station.id, episodeLabel(slot?.episode), episodeLabel(next?.episode)].join(' ').toLowerCase();
+    const boundary = slot?.end ?? next?.start;
+    if (station.enabled && Number.isFinite(boundary) && boundary > now) nextBoundary = Math.min(nextBoundary, boundary);
     const nowHtml = !station.enabled
       ? '<p class="nw-empty-inline">Station disabled — off air.</p>'
+      : !state.playout ? '<p class="nw-empty-inline">Playout unavailable. Refresh to retry.</p>'
       : slot
-        ? `<p class="nw-now-label">Now playing</p><p class="nw-now-title">${esc(slot.episode.title)}</p><p class="nw-hint">${esc(kindLabel(slot.episode.kind))} · ${Number.isFinite(slot.end) ? `ends ${esc(fmtClock(slot.end))} (${untilSpan(slot.end, 'left')} left)` : 'open-ended block'}${slot.branch ? ` · branch: ${esc(slot.branch.label || slot.branch.optionId || 'winner')}` : ''}</p>${progressBar(slotPct(slot, now), 'Current program progress')}`
+        ? `<p class="nw-now-label">Now playing</p><p class="nw-now-title">${esc(episodeLabel(slot.episode))}</p><p class="nw-hint">${esc(kindLabel(slot.episode.kind))} · ${Number.isFinite(slot.end) ? `ends ${esc(fmtClock(slot.end))} (${untilSpan(slot.end, 'left')} left)` : 'open-ended block'}${slot.branch ? ` · branch: ${esc(slot.branch.label || slot.branch.optionId || 'winner')}` : ''}</p>${progressBar(slotPct(slot, now), 'Current program progress')}`
         : `<p class="nw-empty-inline">Off air — ${playlist.length ? 'nothing playable is scheduled right now' : 'playlist is empty'}.</p>`;
     const progBits = station.programming
       ? `${station.programming.slots?.length ?? 0} slot(s) · ${station.programming.overrides?.length ?? 0} override(s) · ${station.programming.timeZone}`
       : 'Playlist loop';
     const publishHref = `/publish.html?stationId=${encodeURIComponent(station.id)}${firstEp ? `&episodeId=${encodeURIComponent(firstEp)}` : ''}`;
     const produceHref = firstEp ? `/produce.html?episodeId=${encodeURIComponent(firstEp)}` : '/produce.html';
-    return `<article class="rz-card nw-card nw-station-card ${station.enabled ? '' : 'is-disabled'}" style="--nw-accent:${accent};--nw-ink:${ink}">
+    return `<article class="rz-card nw-card nw-station-card ${station.enabled ? '' : 'is-disabled'}" data-air="${!station.enabled ? 'disabled' : slot ? 'air' : 'idle'}" data-search="${esc(search)}" style="--nw-accent:${accent};--nw-ink:${ink}">
       <div class="nw-station-card-head">
         <span class="nw-logo nw-logo-lg">${esc(station.logo || station.number)}</span>
         <div class="nw-station-card-title">
@@ -651,21 +728,22 @@ function renderOverviewStations() {
         </div>
         ${pill(!station.enabled ? 'Disabled' : slot ? 'On air' : 'Off air', !station.enabled ? 'muted' : slot ? 'ok' : 'warn')}
       </div>
-      <div class="nw-station-now">${nowHtml}</div>
+      <div class="nw-station-now" ${slot ? `data-slot-start="${Number(slot.start)}" data-slot-end="${Number(slot.end)}"` : ''}>${nowHtml}</div>
       <div class="nw-station-next">
         <span class="nw-now-label">Up next</span>
-        ${station.enabled && next ? `<p>${esc(next.episode.title)} <span class="nw-muted">· ${esc(fmtClock(next.start))}</span></p>` : `<p class="nw-muted">${station.enabled ? 'No upcoming program.' : 'Station disabled.'}</p>`}
+        ${station.enabled && next ? `<p>${esc(episodeLabel(next.episode))} <span class="nw-muted">· ${esc(fmtClock(next.start))}</span></p>` : `<p class="nw-muted">${station.enabled ? 'No upcoming program.' : 'Station disabled.'}</p>`}
       </div>
       <div class="nw-station-meta">${pill(progBits, station.programming ? 'info' : 'muted')} ${Number.isFinite(station.takeUntil) && station.takeUntil > now ? pill('Take override active', 'warn') : ''}</div>
       <div class="nw-card-actions">
         <a class="nw-text-link" href="/watch.html?stationId=${encodeURIComponent(station.id)}" title="Open Watch tuned to this station">Watch</a>
         <a class="nw-text-link" href="${produceHref}">Producer</a>
         <a class="nw-text-link" href="${publishHref}">Publish</a>
-        <a class="nw-text-link" href="/control.html">Control</a>
+        <a class="nw-text-link" href="${publishHref.replace('/publish.html', '/control.html')}#output">Control</a>
         <a class="nw-text-link" href="#stations" data-nw-open-station="${esc(station.id)}">Manage</a>
       </div>
     </article>`;
   }).join('');
+  filterStations();
 }
 
 function renderOverviewReadiness() {
@@ -883,7 +961,7 @@ function renderPlaylist() {
   const availableIds = addable.map(episode => episode.id);
   if (!availableIds.includes(state.ui.playlistAdd)) state.ui.playlistAdd = availableIds[0] || '';
   setOptions(addSel, addable.length
-    ? addable.map(episode => ({ value: episode.id, label: `${episode.title} (${kindLabel(episode.kind)}, ${fmtDuration(durMs(episode) / 1000)})` }))
+    ? addable.map(episode => ({ value: episode.id, label: `${episodeLabel(episode)} (${kindLabel(episode.kind)}, ${fmtDuration(durMs(episode) / 1000)})` }))
     : [{ value: '', label: 'No addable episodes', disabled: true }], state.ui.playlistAdd);
   if (sub) sub.textContent = `${station.number} · ${station.name} · ${playlist.length} of 500 item(s)${station.enabled ? ' · station live' : ' · station disabled'}. Playback starts with the first item when the station clock restarts.`;
   const firstExisting = playlist.find(id => episodeById(id));
@@ -897,7 +975,7 @@ function renderPlaylist() {
   wrap.innerHTML = `<ol class="nw-playlist-list">${playlist.map((id, index) => {
     const episode = episodeById(id);
     const isCurrent = Boolean(episode && current && current.episode?.id === id && index === playlist.indexOf(id));
-    const title = episode ? episode.title : id;
+    const title = episode ? episodeLabel(episode) : id;
     const meta = episode ? `${esc(kindLabel(episode.kind))} · ${fmtDuration(durMs(episode) / 1000)} · ` : '';
     return `<li class="nw-playlist-item ${episode ? '' : 'is-missing'} ${isCurrent ? 'is-current' : ''}" data-episode-id="${esc(id)}">
       <span class="nw-playlist-index" aria-hidden="true">${index + 1}</span>
@@ -974,8 +1052,7 @@ async function saveStation() {
   setNotice('station', isNew ? 'Creating station…' : 'Saving station…', 'info');
   try {
     await api('/api/tv', { body: { revision: state.network.revision, operations: [{ type: 'station.save', station }] } });
-    const fresh = await api('/api/tv'); // authoritative readback
-    state.network = fresh; state.errors.tv = ''; state.lastSyncedAt = Date.now();
+    const fresh = applyNetwork(await readNetwork());
     state.ui.stationSelectedId = station.id; state.ui.stationNew = false; state.ui.stationDirty = false;
     state.ui.playlistAdd = '';
     ensureSelections();
@@ -1002,8 +1079,7 @@ async function saveStation() {
 
 async function recoverConflict() {
   try {
-    const fresh = await api('/api/tv');
-    state.network = fresh; state.errors.tv = ''; state.lastSyncedAt = Date.now();
+    const fresh = applyNetwork(await readNetwork());
     state.ui.stationDirty = false;
     ensureSelections();
     populateStationForm({ force: true });
@@ -1029,8 +1105,7 @@ async function mutatePlaylist(stationId, nextPlaylist, successBase) {
     // artDirection and the start clock are all preserved.
     const station = { ...base, playlist: nextPlaylist };
     await api('/api/tv', { body: { revision: state.network.revision, operations: [{ type: 'station.save', station }] } });
-    const fresh = await api('/api/tv'); // authoritative readback
-    state.network = fresh; state.errors.tv = ''; state.lastSyncedAt = Date.now();
+    const fresh = applyNetwork(await readNetwork());
     ensureSelections();
     setBusy('playlist', false);
     renderAll();
@@ -1124,7 +1199,7 @@ async function movePlaylist(index, delta) {
 function episodeLink(id) {
   const episode = episodeById(id);
   return episode
-    ? `<a href="/produce.html?episodeId=${encodeURIComponent(id)}">${esc(episode.title)}</a>`
+    ? `<a href="/produce.html?episodeId=${encodeURIComponent(id)}">${esc(episodeLabel(episode))}</a>`
     : `<span class="nw-warn-text">${esc(id)} (missing episode)</span>`;
 }
 
@@ -1160,7 +1235,7 @@ function renderProgrammingSummary(station) {
     parts.push('<p class="nw-hint">No weekly slots or overrides exist for this station. Add them in the Control room schedule editor (opened above).</p>');
   }
   parts.push(`<div class="nw-program-block"><h4>Station queue <span class="nw-muted">· ${playlist.length} in playlist</span></h4>${playlist.length
-    ? `<ol class="nw-queue-list">${playlist.map(id => { const episode = episodeById(id); const isNow = Boolean(episode && current && current.episode?.id === id); return `<li class="${episode ? '' : 'is-missing'}"><span class="nw-queue-main">${episode ? `<a href="/produce.html?episodeId=${encodeURIComponent(id)}">${esc(episode.title)}</a>` : esc(id)} ${isNow ? pill('On air now', 'ok') : ''} ${episode ? `<span class="nw-muted">· ${esc(kindLabel(episode.kind))} · ${esc(fmtDuration(durMs(episode) / 1000))}</span>` : pill('Missing episode', 'err')}</span></li>`; }).join('')}</ol>`
+    ? `<ol class="nw-queue-list">${playlist.map(id => { const episode = episodeById(id); const isNow = Boolean(episode && current && current.episode?.id === id); return `<li class="${episode ? '' : 'is-missing'}"><span class="nw-queue-main">${episode ? `<a href="/produce.html?episodeId=${encodeURIComponent(id)}">${esc(episodeLabel(episode))}</a>` : esc(id)} ${isNow ? pill('On air now', 'ok') : ''} ${episode ? `<span class="nw-muted">· ${esc(kindLabel(episode.kind))} · ${esc(fmtDuration(durMs(episode) / 1000))}</span>` : pill('Missing episode', 'err')}</span></li>`; }).join('')}</ol>`
     : '<p class="nw-empty-inline">The queue is empty. Add episodes in Stations or Publish.</p>'}</div>`);
   const outside = [];
   for (const key of ['slots', 'overrides']) for (const row of prog?.[key] ?? []) if (row?.episodeId && !playlist.includes(row.episodeId) && !outside.includes(row.episodeId)) outside.push(row.episodeId);
@@ -1174,6 +1249,7 @@ function renderProgrammingAirings(station) {
   const now = Date.now(), zone = stationZone(station);
   zoneEl.textContent = station.programming?.timeZone ? `Zone: ${zone}` : `Zone: ${zone} (browser local)`;
   if (!station.enabled) { wrap.innerHTML = '<p class="nw-empty">Station is disabled — off air. Enable it in Stations to resume playout.</p>'; return; }
+  if (!state.playout) { wrap.innerHTML = '<p class="nw-empty">Playout unavailable. Refresh to retry.</p>'; return; }
   let at, slots;
   try { at = scheduleAt(station); slots = airingsFrom(station, at, now, 8); }
   catch (error) { wrap.innerHTML = `<p class="nw-empty">Could not compile the schedule: ${esc(error.message)}</p>`; return; }
@@ -1185,7 +1261,7 @@ function renderProgrammingAirings(station) {
     const endLabel = sameDay ? fmtZone(slot.end, zone) : fmtZone(slot.end, zone, { weekday: true, date: true });
     return `<li class="nw-airing ${isNow ? 'is-now' : ''}">
       <div class="nw-airing-time"><strong>${esc(isNow ? 'Now' : startLabel)}</strong><span>${esc(isNow ? `until ${fmtZone(slot.end, zone, { date: !sameDay })}` : `→ ${endLabel}`)}</span></div>
-      <div class="nw-airing-main"><span class="nw-airing-title">${esc(slot.episode.title)}</span><span class="nw-airing-meta">${esc(kindLabel(slot.episode.kind))} · ${esc(fmtDuration(durMs(slot.episode) / 1000))}${slot.branch ? ` · audience branch: ${esc(slot.branch.label || slot.branch.optionId || 'winner')}` : ''}${!isNow && slot.start > now ? ` · ${untilSpan(slot.start, 'in')}` : ''}</span></div>
+      <div class="nw-airing-main"><span class="nw-airing-title">${esc(episodeLabel(slot.episode))}</span><span class="nw-airing-meta">${esc(kindLabel(slot.episode.kind))} · ${esc(fmtDuration(durMs(slot.episode) / 1000))}${slot.branch ? ` · audience branch: ${esc(slot.branch.label || slot.branch.optionId || 'winner')}` : ''}${!isNow && slot.start > now ? ` · ${untilSpan(slot.start, 'in')}` : ''}</span></div>
     </li>`;
   }).join('')}</ol>
   <p class="nw-hint">Compiled with the shared scheduler from the current network snapshot; times are in ${esc(zone)}${station.programming?.timeZone ? '' : ' (browser local zone — the station has no time zone set)'}. Airings repeat inside longer slots; off-air gaps are skipped.</p>`;
@@ -1205,8 +1281,9 @@ function renderEpisodeTable() {
     const used = usage.has(episode.id);
     if (used) usedCount++;
     if (usedOnly && !used) continue;
+    const { label, description, tags = [] } = state.metadata.get(episode.id) ?? {};
     if (query) {
-      const hay = [episode.title, episode.id, episode.kind, ...(episode.cast ?? [])].filter(Boolean).join(' ').toLowerCase();
+      const hay = [episode.title, episode.id, episode.kind, ...(episode.cast ?? []), label, description, ...tags].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(query)) continue;
     }
     shown++;
@@ -1215,12 +1292,23 @@ function renderEpisodeTable() {
       ? `<div class="nw-chip-row">${refs.map(ref => `<a class="nw-chip ${ref.station.enabled ? '' : 'is-disabled'}" href="#programming" data-nw-jump-station="${esc(ref.station.id)}" data-nw-jump-episode="${esc(episode.id)}" title="Show channel ${esc(ref.station.number)} ${esc(ref.station.name)} in Programming">${esc(ref.station.number)} ${esc(ref.station.name)} · ${esc(Array.from(ref.kinds).join(' + '))}</a>`).join('')}</div>`
       : '<span class="nw-muted">Unreferenced</span>';
     rows.push(`<tr class="${state.ui.progHighlightEpisode === episode.id ? 'is-highlight' : ''}" data-episode-id="${esc(episode.id)}">
-      <td><div class="nw-ep-title"><strong>${esc(episode.title)}</strong>${broadcastable(episode) ? '' : pill('Needs editorial review', 'warn')}</div><small class="nw-mono">${esc(episode.id)}</small></td>
+      <td><div class="nw-ep-details">
+        ${label ? `<strong>${esc(label)}</strong>` : ''}
+        <div class="nw-ep-title"><strong>${esc(episode.title)}</strong>${broadcastable(episode) ? '' : pill('Needs editorial review', 'warn')}</div>
+        <small class="nw-mono">${esc(episode.id)}</small>
+        ${description ? `<p>${esc(description)}</p>` : ''}
+        ${tags.length ? `<div class="nw-chip-row">${tags.map(tag => pill(tag)).join('')}</div>` : ''}
+      </div></td>
       <td>${pill(kindLabel(episode.kind), 'info')}</td>
       <td>${esc((episode.cast ?? []).filter(Boolean).join(', ') || '—')}</td>
       <td class="nw-nowrap">${esc(fmtDuration(durMs(episode) / 1000))}</td>
       <td>${usageHtml}</td>
-      <td><div class="nw-row-links"><a href="/produce.html?episodeId=${encodeURIComponent(episode.id)}">Open in Producer</a><a href="/publish.html?episodeId=${encodeURIComponent(episode.id)}&stationId=${encodeURIComponent(state.ui.progStationId)}">Publish</a><a href="/control.html?episodeId=${encodeURIComponent(episode.id)}#programming">Schedule</a></div></td>
+      <td><div class="nw-row-links">
+        <a href="/produce.html?episodeId=${encodeURIComponent(episode.id)}">Open in Producer</a>
+        <a href="/publish.html?episodeId=${encodeURIComponent(episode.id)}#series-editor">Edit series &amp; metadata</a>
+        <a href="/publish.html?episodeId=${encodeURIComponent(episode.id)}&stationId=${encodeURIComponent(state.ui.progStationId)}">Publish</a>
+        <a href="/control.html?episodeId=${encodeURIComponent(episode.id)}#programming">Schedule</a>
+      </div></td>
     </tr>`);
   }
   if (!episodes.length) {
@@ -1322,7 +1410,7 @@ function renderProductionForm() {
   const episodes = state.network?.episodes ?? [], stations = state.network?.stations ?? [];
   if (!episodes.some(episode => episode.id === state.ui.exportEpisodeId)) state.ui.exportEpisodeId = episodes.find(episode => broadcastable(episode))?.id || episodes[0]?.id || '';
   if (!stations.some(station => station.id === state.ui.exportStationId)) state.ui.exportStationId = stations.find(station => station.enabled)?.id || stations[0]?.id || '';
-  setOptions(epSel, episodes.map(episode => ({ value: episode.id, label: `${episode.title}${episode.kind ? ` (${kindLabel(episode.kind)})` : ''}${broadcastable(episode) ? '' : ' — needs editorial review'}` })), state.ui.exportEpisodeId);
+  setOptions(epSel, episodes.map(episode => ({ value: episode.id, label: `${episodeLabel(episode)}${episode.kind ? ` (${kindLabel(episode.kind)})` : ''}${broadcastable(episode) ? '' : ' — needs editorial review'}` })), state.ui.exportEpisodeId);
   setOptions(stSel, stations.map(station => ({ value: station.id, label: `${station.number} · ${station.name}${station.enabled ? '' : ' (disabled)'}` })), state.ui.exportStationId);
   presetSel.value = state.ui.exportPreset; fpsSel.value = state.ui.exportFps;
   const isBusy = busy('export-queue');
@@ -1537,11 +1625,14 @@ function currentOutput(station) {
   try { return scheduleAt(station)(Date.now()); } catch { return null; }
 }
 
+let liveBoundary = Infinity;
 function renderLiveOutput() {
+  liveBoundary = Infinity;
   const wrap = $('nw-live-output');
   if (!wrap) return;
   if (!state.network) { wrap.innerHTML = offlineMarkup(); return; }
   const station = stationById(state.ui.liveStationId);
+  if (!state.playout) { wrap.innerHTML = '<p class="nw-empty">Playout unavailable. Refresh to retry.</p>'; return; }
   if (!station) { wrap.innerHTML = '<p class="nw-empty">No stations exist yet. Create one in the Stations area first.</p>'; return; }
   const now = Date.now(), at = station.enabled ? scheduleAt(station) : () => null;
   let slot = null, next = null;
@@ -1551,6 +1642,9 @@ function renderLiveOutput() {
   const firstId = playlist.find(id => episodeById(id));
   const zone = stationZone(station);
   const overridden = Number.isFinite(station.takeUntil) && station.takeUntil > now;
+  const boundary = slot?.end ?? next?.start;
+  if (Number.isFinite(boundary) && boundary > now) liveBoundary = boundary;
+  if (overridden) liveBoundary = Math.min(liveBoundary, station.takeUntil);
   const parts = [];
   parts.push(`<div class="nw-entity-head">
     <span class="nw-logo" style="--nw-accent:${accent};--nw-ink:${ink}">${esc(station.logo || station.number)}</span>
@@ -1560,9 +1654,9 @@ function renderLiveOutput() {
   if (!station.enabled) {
     parts.push('<div class="nw-now-card nw-now-card--off"><p class="nw-now-title">Off air</p><p class="nw-hint">This station is disabled. Enable it in Stations before taking a program to air.</p></div>');
   } else if (slot) {
-    parts.push(`<div class="nw-now-card">
+    parts.push(`<div class="nw-now-card" data-slot-start="${Number(slot.start)}" data-slot-end="${Number(slot.end)}">
       <div class="nw-now-top"><span class="nw-eyebrow">Currently playing</span>${pill('Live', 'ok')}</div>
-      <h4 class="nw-now-title">${esc(slot.episode.title)}</h4>
+      <h4 class="nw-now-title">${esc(episodeLabel(slot.episode))}</h4>
       <p class="nw-now-meta">${esc(kindLabel(slot.episode.kind))}${slot.episode.cast?.length ? ` · ${esc(slot.episode.cast.slice(0, 3).join(', '))}` : ''} · ${esc(fmtDuration(durMs(slot.episode) / 1000))}</p>
       ${slot.branch ? `<p class="nw-hint">Audience branch: <strong>${esc(slot.branch.label || slot.branch.optionId || 'winner')}</strong>${slot.branch.parentEpisodeId ? ` · parent ${esc(episodeById(slot.branch.parentEpisodeId)?.title || slot.branch.parentEpisodeId)}` : ''}</p>` : ''}
       ${progressBar(slotPct(slot, now), 'Current program progress')}
@@ -1572,9 +1666,9 @@ function renderLiveOutput() {
     parts.push('<div class="nw-now-card nw-now-card--off"><p class="nw-now-title">Off air</p><p class="nw-hint">No program is airing right now. Check the playlist and weekly schedule below.</p></div>');
   }
   parts.push(`<dl class="nw-dl">
-    <div><dt>Up next</dt><dd>${station.enabled && next ? `${esc(next.episode.title)} <span class="nw-muted">· starts ${esc(fmtClock(next.start))} (${untilSpan(next.start, 'in')})</span>` : '<span class="nw-muted">No upcoming program is scheduled.</span>'}</dd></div>
+    <div><dt>Up next</dt><dd>${station.enabled && next ? `${esc(episodeLabel(next.episode))} <span class="nw-muted">· starts ${esc(fmtClock(next.start))} (${untilSpan(next.start, 'in')})</span>` : '<span class="nw-muted">No upcoming program is scheduled.</span>'}</dd></div>
     <div><dt>Take override</dt><dd>${overridden ? `Active until ${esc(fmtDateTime(station.takeUntil))} (${untilSpan(station.takeUntil, 'left')} left) — weekly slots and overrides resume then` : Number.isFinite(station.takeUntil) ? `Expired ${esc(fmtDateTime(station.takeUntil))}` : 'None'}</dd></div>
-    <div><dt>Playlist</dt><dd>${playlist.length} item(s)${playlist.length ? ` · first “${esc(episodeById(playlist[0])?.title ?? playlist[0])}”` : ' · empty'}</dd></div>
+    <div><dt>Playlist</dt><dd>${playlist.length} item(s)${playlist.length ? ` · first “${esc(episodeLabel(liveEpisodeById(playlist[0])) ?? playlist[0])}”` : ' · empty'}</dd></div>
     <div><dt>Clock anchor</dt><dd>${esc(new Date(station.start).toLocaleString())}</dd></div>
   </dl>
   <p class="nw-hint">Output is computed with the shared scheduler at ${esc(fmtClock(now, { seconds: true }))}. <a class="nw-text-link" href="/produce.html${firstId ? `?episodeId=${encodeURIComponent(firstId)}` : ''}">Open Producer</a> · <a class="nw-text-link" href="/publish.html?stationId=${encodeURIComponent(station.id)}${firstId ? `&episodeId=${encodeURIComponent(firstId)}` : ''}">Publish to this station</a></p>`);
@@ -1588,6 +1682,7 @@ function syncTakeForm() {
   const station = stationById(state.ui.liveStationId), episode = episodeById(state.ui.liveEpisodeId);
   let reason = '';
   if (!state.network) reason = 'Waiting for network state.';
+  else if (!state.playout) reason = 'Playout unavailable. Refresh before taking a program live.';
   else if (!station) reason = 'Create a station in the Stations area first.';
   else if (!episode) reason = 'No episodes exist yet. Create one in Producer or with the Director.';
   else if (!station.enabled) reason = `${station.number} ${station.name} is disabled. Enable it in Stations before taking a program to air.`;
@@ -1602,7 +1697,7 @@ function syncTakeForm() {
   const now = Date.now(), at = scheduleAt(station);
   let current = null, following = null;
   try { current = at(now); following = nextAfter(at, station, current?.end ?? station.start, now); } catch { /* hint only */ }
-  hint.textContent = `Put “${episode.title}” (${fmtDuration(durMs(episode) / 1000)}) on air now, interrupting ${current ? `“${current.episode.title}”` : 'off-air time'} on ${station.number} ${station.name}.${station.programming ? ' A take override keeps it on air until it ends, then weekly programming resumes.' : ' The playlist loop restarts from this episode.'}${following && current ? ` Scheduled next afterwards: “${following.episode.title}”.` : ''}`;
+  hint.textContent = `Put “${episode.title}” (${fmtDuration(durMs(episode) / 1000)}) on air now, interrupting ${current ? `“${episodeLabel(current.episode)}”` : 'off-air time'} on ${station.number} ${station.name}.${station.programming ? ' A take override keeps it on air until it ends, then weekly programming resumes.' : ' The playlist loop restarts from this episode.'}${following && current ? ` Scheduled next afterwards: “${episodeLabel(following.episode)}”.` : ''}`;
 }
 
 function renderLive() {
@@ -1617,7 +1712,7 @@ function renderLive() {
   }
   const stations = state.network.stations ?? [], episodes = state.network.episodes ?? [];
   setOptions(stationSel, stations.map(station => ({ value: station.id, label: `${station.number} · ${station.name}${station.enabled ? '' : ' (disabled)'}` })), state.ui.liveStationId);
-  setOptions(epSel, episodes.map(episode => ({ value: episode.id, label: `${episode.title}${episode.kind ? ` (${kindLabel(episode.kind)})` : ''}${broadcastable(episode) ? '' : ' — needs editorial review'}` })), state.ui.liveEpisodeId);
+  setOptions(epSel, episodes.map(episode => ({ value: episode.id, label: `${episodeLabel(episode)}${episode.kind ? ` (${kindLabel(episode.kind)})` : ''}${broadcastable(episode) ? '' : ' — needs editorial review'}` })), state.ui.liveEpisodeId);
   const selected = stationById(state.ui.liveStationId);
   const preview = $('nw-live-preview');
   if (preview) preview.title = selected ? `Opens Watch; choose channel ${selected.number} ${selected.name} in the channel list (Watch has no station URL parameter)` : 'Open Watch';
@@ -1650,11 +1745,11 @@ function renderLiveHls() {
   const displayRows = runningRows.length ? rows.filter(row => row.running || row.stationId === state.ui.liveStationId) : (selectedRow ? [selectedRow] : []);
   const stoppedCount = Math.max(0, rows.length - runningRows.length);
   const items = displayRows.map(row => {
-    const station = stationById(row.stationId), episode = episodeById(row.episodeId);
+    const station = stationById(row.stationId), episode = liveEpisodeById(row.episodeId);
     const status = row.running ? (row.stale ? ['Stale', 'warn'] : row.error ? ['Error', 'err'] : ['Running', 'ok']) : ['Stopped', 'muted'];
     const source = row.source === 'render' ? 'Encoded render' : row.source === 'fallback' ? 'Station-break card' : row.source ? String(row.source) : '';
     const detail = row.running
-      ? `${source}${episode ? ` · “${episode.title}”` : row.episodeId ? ` · ${row.episodeId}` : ''} · restarts ${row.restarts ?? 0}${row.error ? ` · ${row.error}` : ''}`
+      ? `${source}${episode ? ` · “${episodeLabel(episode)}”` : row.episodeId ? ` · ${row.episodeId}` : ''} · restarts ${row.restarts ?? 0}${row.error ? ` · ${row.error}` : ''}`
       : 'Not encoding';
     return `<li class="nw-hls-row ${row.stationId === state.ui.liveStationId ? 'is-selected' : ''}">
       <span class="nw-logo" style="--nw-accent:${safeAccent(station?.accent)};--nw-ink:${inkFor(station?.accent)}">${esc(station?.logo || station?.number || '')}</span>
@@ -1686,10 +1781,10 @@ async function takeNow() {
     title: 'Take now — interrupt live output?',
     message: `Put “${episode.title}” on air on ${station.number} ${station.name} immediately?`,
     details: [
-      `Current output: ${current ? `“${current.episode.title}” (ends ${fmtClock(current.end)})` : 'off air'}.`,
+      `Current output: ${current ? `“${episodeLabel(current.episode)}” (ends ${fmtClock(current.end)})` : 'off air'}.`,
       'Take moves the episode to the front of the playlist and resets the station clock.',
       station.programming ? `Take override: “${episode.title}” plays until it ends (${fmtDuration(durMs(episode) / 1000)}), then weekly programming resumes.` : 'No weekly programming: the playlist loop restarts from this episode.',
-      next ? `The next scheduled program afterwards is “${next.episode.title}”.` : 'No following program is scheduled.',
+      next ? `The next scheduled program afterwards is “${episodeLabel(next.episode)}”.` : 'No following program is scheduled.',
       `Playlist length stays ${station.playlist.length} (no duplicates; limit 500).`,
     ],
     confirmLabel: 'Take now', tone: 'danger',
@@ -1699,8 +1794,7 @@ async function takeNow() {
   shellSave('saving', 'Taking program live…');
   try {
     await api('/api/tv', { body: { revision: state.network.revision, operations: [{ type: 'station.take', stationId: station.id, episodeId: episode.id }] } });
-    const fresh = await api('/api/tv'); // authoritative readback, never assume the request alone
-    state.network = fresh; state.errors.tv = ''; state.lastSyncedAt = Date.now();
+    const fresh = applyNetwork(await readNetwork());
     ensureSelections();
     setBusy('take', false);
     renderAll();
@@ -1708,9 +1802,11 @@ async function takeNow() {
     let result = null; try { result = freshAt(Date.now()); } catch { result = null; }
     const effective = Boolean(result && result.episode?.id === episode.id);
     const firstId = freshStation?.playlist?.[0];
-    const firstTitle = episodeById(firstId)?.title ?? firstId ?? '—';
-    if (effective) {
-      setNotice('live', `Authoritative readback (revision ${fresh.revision}): on air now “${result.episode.title}” on ${freshStation.number} ${freshStation.name} until ${fmtClock(result.end)}. Playlist first item: “${firstTitle}”.`, 'ok');
+    const firstTitle = episodeLabel(liveEpisodeById(firstId)) ?? firstId ?? '—';
+    if (!state.playout) {
+      setNotice('live', `Saved at revision ${fresh.revision}, but playout could not be verified. Refresh to retry.`, 'warn');
+    } else if (effective) {
+      setNotice('live', `Authoritative readback (revision ${fresh.revision}): on air now “${episodeLabel(result.episode)}” on ${freshStation.number} ${freshStation.name} until ${fmtClock(result.end)}. Playlist first item: “${firstTitle}”.`, 'ok');
     } else {
       setNotice('live', `Saved at revision ${fresh.revision} and read back, but the resulting current output is “${result?.episode?.title ?? 'off air'}” while the playlist starts with “${firstTitle}”. Check the station clock or schedule in Control.`, 'warn');
     }
@@ -1735,7 +1831,7 @@ async function takeNow() {
 function currentOutputTitle() {
   const station = stationById(state.ui.liveStationId);
   const slot = currentOutput(station);
-  return slot?.episode?.title || 'off air';
+  return episodeLabel(slot?.episode) || 'off air';
 }
 
 // ---------------------------------------------------------------------------

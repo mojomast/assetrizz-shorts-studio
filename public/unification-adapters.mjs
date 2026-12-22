@@ -228,6 +228,10 @@ function deriveSaveState(page) {
   if (errorClass || ERROR_TEXT_RE.test(statusText) || ERROR_TEXT_RE.test(extraText)) {
     return { state: 'error', label: concise(statusText || extraText, 'Save failed') };
   }
+  // Stage owns a revision marker; explanatory conversion copy isn't an edit.
+  if (page === 'stage' && /\bSaved\b/i.test(extraText) && !BUSY_TEXT_RE.test(statusText)) {
+    return { state: 'saved', label: 'Episode saved' };
+  }
   // Dirty status text wins over words like "Saving converts this desk episode…".
   if (DIRTY_TEXT_RE.test(statusText)) {
     return { state: 'dirty', label: concise(statusText, 'Draft changes') };

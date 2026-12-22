@@ -1,11 +1,18 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control room · RizzTV</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1180px;background:#101318;color:#edf3f6;color-scheme:dark;font:15px/1.5 system-ui;padding:2vw}header,nav,.controls,.job{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #3a4049;padding-bottom:18px}header strong{font-size:20px;margin-right:auto}a{color:#89edd1}nav{margin:22px 0}nav a{padding:8px 14px;text-decoration:none;border-radius:6px}nav a[aria-current]{background:#aaf4dd;color:#0e2420}section{padding:clamp(12px,3vw,34px);border:1px solid #343d46;border-radius:12px;background:#191e25}h1,h2{margin-top:0}select,input,textarea,button{max-width:100%;padding:9px;border:1px solid #495360;border-radius:6px;background:#101318;color:inherit;font:inherit}button{cursor:pointer;background:#27313c}button:hover{border-color:#aaf4dd}#export{background:#aaf4dd;color:#0e2420;font-weight:bold}.job{border-top:1px solid #343d46;padding:12px 0}small,p{color:#b7c3d1}output{display:block;color:#fed290;margin:12px 0}summary{cursor:pointer;padding:12px 0}label{display:grid;gap:5px;max-width:100%}#jobs{margin-top:18px}#history{font-variant-numeric:tabular-nums}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-</style>
-<link rel="stylesheet" href="/control.css"><link rel="stylesheet" href="/unification.css">
-<header><strong>RizzTV / Control room</strong><a href="/produce.html">Production</a><a href="/create.html" title="Create an episode by chatting with the Director">Create with Director</a><a id="directorLink" href="/director.html">Director</a><a href="/watch.html">Watch</a><a href="/api/tv/guide.xml">XMLTV</a></header>
-<nav><a href="#output">Playout & export</a><a href="#programming">Schedules</a><a href="#hls">Local HLS</a><a href="#season">Seasons</a><a href="#camera">Camera</a><a href="#cues">Graphics</a><a href="#editorial">Editorial</a><a href="#factory">Automation</a><a href="#autopilot">Autopilot</a><a href="#moderator">Audience</a><a href="#universe">Continuity</a><a href="#sound">Sound</a><a href="#versions">Versions</a><a href="#presets">Presets</a><a href="#bridge">Shorts bridge</a></nav>
+<link rel="stylesheet" href="/unification.css"><link rel="stylesheet" href="/control.css">
+<body class="cr-body">
+<main id="rz-main-target" class="cr">
+<header><div><small>RizzTV operations</small><strong>Control room</strong></div><a href="/network.html">Network</a><a href="/produce.html">Production</a><a href="/create.html" title="Create an episode by chatting with the Director">Create</a><a id="directorLink" href="/director.html">Director</a><a href="/watch.html">Watch</a><a href="/api/tv/guide.xml">XMLTV</a></header>
+<select id="cr-jump" aria-label="Control room section"></select>
+<nav id="cr-tabs" aria-orientation="vertical">
+  <small aria-hidden="true">Broadcast</small>
+  <a href="#output">Playout & export</a><a href="#programming">Schedules</a><a href="#hls">Local HLS</a><a href="#season">Seasons</a>
+  <small aria-hidden="true">Production</small>
+  <a href="#camera">Camera</a><a href="#cues">Graphics</a><a href="#sound">Sound</a><a href="#editorial">Editorial</a><a href="#universe">Continuity</a>
+  <small aria-hidden="true">Operations</small>
+  <a href="#factory">Automation</a><a href="#autopilot">Autopilot</a><a href="#moderator">Audience</a><a href="#versions">Versions</a><a href="#presets">Presets</a><a href="#bridge">Shorts bridge</a>
+</nav>
 <section hidden id="hls"></section><section hidden id="bridge"></section>
 <script type="module" src="/hls.mjs"></script><script type="module" src="/bridge.mjs"></script>
 <section hidden id="autopilot"></section><section hidden id="programming"></section><section hidden id="presets"></section>
@@ -18,19 +25,24 @@
 <script type="module" src="/versions.mjs"></script>
 <section hidden id="camera"></section><section hidden id="cues"></section>
 <script type="module" src="/camera.mjs"></script><script type="module" src="/cues.mjs"></script>
-<section id="output"><h1>Program output</h1><p>Take moves a saved episode to the front of the station loop and restarts its clock. Exports run independently.</p>
+<section id="output">
+<div class="cr-line"><h1>Program output</h1><button id="refresh">Refresh inventory</button></div>
+<output id="status" role="status">Loading inventory…</output>
 <div class="controls"><label>Station<select id="channel"></select></label><label>Program<select id="program"></select></label></div>
-<details><summary>Export settings</summary><div class="controls">
+<div class="cr-line cr-take"><p>Take moves the selected program to the front of the station loop and restarts its clock.</p><button id="take" disabled>Take now</button></div>
+<h2>MP4 export</h2>
+<details id="cr-settings"><summary>Export settings <span id="cr-format"></span></summary><div class="controls">
 <label>Size<select id="exportSize"><option value="720p">1280 × 720</option><option value="1080p">1920 × 1080</option><option value="vertical">Vertical</option><option value="square">Square</option></select></label>
 <label>Frames / s<select id="exportFps"><option>24</option><option>25</option><option>30</option><option>12</option></select></label>
 <label>From (s)<input type="number" id="rangeFrom" min="0" step="0.1" value="0"></label>
 <label>Until (s)<input type="number" id="rangeTo" min="0" step="0.1" placeholder="End of episode"></label>
-<a id="frame" target="_blank" rel="noopener" aria-label="Inspect start frame">Inspect start frame</a></div></details>
-<p><button id="take">Take now</button> <button id="export">Render MP4</button> <button id="refresh">Refresh inventory</button></p>
-<a id="storyboard" target="_blank" rel="noopener">View storyboard</a> · <a id="captions">Download captions</a>
-<output id="status" role="status"></output><div id="jobs"></div><details><summary>Recent network changes</summary><div id="history"></div></details></section>
+</div></details>
+<div class="cr-line cr-export"><button id="export" disabled>Render MP4</button><a id="frame" target="_blank" rel="noopener">Inspect start frame</a><a id="storyboard" target="_blank" rel="noopener">View storyboard</a><a id="captions">Download captions</a></div>
+<div class="cr-line"><h2>Render queue</h2><select id="cr-filter" aria-label="Filter render jobs"><option value="all">All jobs</option><option value="active">In progress</option><option value="done">Downloads</option><option value="other">Failed or cancelled</option></select></div>
+<div id="jobs"></div><p id="cr-empty" hidden></p><details id="cr-history"><summary>Recent network changes</summary><div id="history"></div></details></section>
 <section hidden id="editorial"></section><script type="module" src="/editorial.mjs"></script>
 <section hidden id="moderator"></section><section hidden id="universe"></section><section hidden id="sound"></section>
 <section hidden id="season"></section><section hidden id="factory"></section>
+</main>
 <script type="module" src="/season.mjs"></script><script type="module" src="/factory.mjs"></script>
 <script type="module" src="/control.mjs"></script><script type="module" src="/audience.mjs"></script><script type="module" src="/universe.mjs"></script><script type="module" src="/sound.mjs"></script><script type="module" src="/coach.mjs"></script><script type="module" src="/unification-shell.mjs"></script><script type="module" src="/unification-adapters.mjs"></script></html>

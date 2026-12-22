@@ -56,17 +56,17 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
 
   function upstreamUrl(rel) {
     const pin = pinSha ? String(pinSha) : "";
+    // Pinned libraries must not accidentally fetch moving Pages versions of
+    // the catalogue, wardrobe or character layers.
+    if (pin) return "https://raw.githubusercontent.com/mojomast/assetrizz/" + encodeURIComponent(pin) + "/" + rel;
     if (PAGE_PREFIXES.some((p) => rel === p.slice(0, -1) || rel.startsWith(p))) {
       return PAGES + rel;
-    }
-    if (pin && rel.startsWith("assets/")) {
-      return "https://raw.githubusercontent.com/mojomast/assetrizz/" + pin + "/" + rel;
     }
     return RAW + rel;
   }
 
   function cachePath(rel) {
-    const hash = crypto.createHash("sha1").update(rel).digest("hex").slice(0, 10);
+    const hash = crypto.createHash("sha1").update(pinSha ? upstreamUrl(rel) : rel).digest("hex").slice(0, 10);
     return path.join(cacheDir, hash + "-" + rel.replace(/[^\w./-]+/g, "_"));
   }
 

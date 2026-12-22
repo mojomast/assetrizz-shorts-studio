@@ -35,6 +35,7 @@ function mount(root) {
   const utc = ms => new Date(ms).toISOString().slice(0, -1);
   const list = key => find(`[data-list=${key}]`);
   let network, selected;
+  let snapshots = {};
   find('datalist').append(...['UTC', ...Intl.supportedValuesOf?.('timeZone') ?? []].map(name => new Option(name, name)));
 
   function add(key, row = {}) {
@@ -66,14 +67,74 @@ function mount(root) {
     const episode = field('Episode', 'select');
     for (const ep of network.episodes) episode.add(new Option(ep.title, ep.id));
     if (row.episodeId) episode.value = row.episodeId;
+    const cut = field('Published cut', 'select');
+    cut.required = false;
+    const load = document.createElement('button');
+    load.type = 'button';
+    load.textContent = 'Load cuts';
+    const note = document.createElement('span');
+    note.setAttribute('role', 'status');
+    item.append(load);
+    const pins = new Map([[row.episodeId, row.cutId]]);
+    function choices(cuts = [], current) {
+      const pin = pins.get(episode.value);
+      const options = [new Option('Follow episode (unpinned)', '')];
+      for (const c of cuts) {
+        const label = `${c.id === current ? 'Current' : 'Published'} · r${c.revision} · ${c.id.slice(0,8)} · ${c.title}`;
+        options.push(new Option(label, c.id));
+      }
+      if (pin && !cuts.some(c => c.id === pin)) options.push(new Option(`Pinned · ${pin.slice(0,8)}`, pin));
+      cut.replaceChildren(...options);
+      cut.value = pin || '';
+      note.textContent = '';
+    }
+    choices();
+    episode.onchange = () => choices();
+    async function lookup(id) {
+      const episodeId = episode.value;
+      const params = new URLSearchParams({episodeId});
+      if (id) params.set('cutId', id);
+      episode.disabled = cut.disabled = load.disabled = true;
+      note.textContent = 'Loading…';
+      try {
+        const res = await fetch(`/api/tv/cuts?${params}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Cut lookup failed');
+        if (data.episodeId !== episodeId || !Array.isArray(data.cuts) ||
+            (id && (data.episode?.id !== episodeId || !data.cuts.some(c => c.id === id)))) {
+          throw new Error('Publication unavailable');
+        }
+        if (!item.isConnected) return;
+        if (id) {
+          snapshots[id] = data.episode;
+          selectCut(id);
+        } else {
+          choices(data.cuts, data.publishedCutId);
+          if (!data.cuts.length) note.textContent = 'No published cuts';
+        }
+      } catch (err) {
+        cut.value = pins.get(episodeId) || '';
+        note.textContent = `${err.message} · Selection unchanged`;
+      } finally {
+        episode.disabled = cut.disabled = load.disabled = false;
+      }
+    }
+    function selectCut(id) {
+      pins.set(episode.value, id);
+      note.textContent = id ? `Pinned · ${id.slice(0,8)}` : 'Unpinned';
+      changed();
+    }
+    load.onclick = () => lookup();
+    cut.onchange = () => cut.value ? lookup(cut.value) : selectCut('');
     const locked = weekly && field('Locked', 'checkbox');
     if (weekly) locked.checked = row.locked ?? false;
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Remove';
-    remove.onclick = () => { item.remove(); preview.textContent = ''; };
-    item.append(remove);
+    remove.onclick = () => { item.remove(); changed(); };
+    item.append(remove, note);
     item.read = () => ({ episodeId: episode.value, minutes: minutes.valueAsNumber,
+      ...(pins.get(episode.value) ? {cutId: pins.get(episode.value)} : {}),
       ...(weekly ? {day: Number(weekday.value), start: start.value, locked: locked.checked} : {start: Date.parse(start.value+'Z')}) });
     list(key).append(item);
   }
@@ -92,6 +153,7 @@ function mount(root) {
     status.textContent = `Revision ${network.revision} · ${selected.enabled ? 'Enabled' : 'Disabled'} · ${selected.playlist.length} in loop`;
   }
   function draft() {
+    if (form.querySelector('select:disabled')) throw new Error('Wait for cuts to finish loading.');
     const rows = key => Array.from(list(key).children, item => item.read());
     const slots = rows('slots'), overrides = rows('overrides');
     const programming = slots.length || overrides.length ? normalizeProgramming({timeZone: zone.value.trim(), slots, overrides}) : undefined;
@@ -99,6 +161,7 @@ function mount(root) {
   }
   async function sync(save = false) {
     root.inert = true;
+    status.textContent = save ? 'Saving programming…' : 'Loading inventory…';
     try {
       const res = await fetch('/api/tv', save ? {
         method: 'POST', headers: {'Content-Type':'application/json'},
@@ -107,6 +170,7 @@ function mount(root) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       network = data;
+      snapshots = save ? {...snapshots, ...data.scheduledCuts} : {...data.scheduledCuts};
       station.replaceChildren(...data.stations.map(s => new Option(`${s.number} · ${s.name}`, s.id, false, s.id === selected?.id)));
       render();
       if (save) status.textContent = 'Saved · ' + status.textContent;
@@ -115,22 +179,30 @@ function mount(root) {
   }
   station.onchange = () => { render(); rzSet({stationId: station.value}); };
   find('button').onclick = () => sync();
+  function changed() {
+    preview.textContent = '';
+    status.textContent = 'Draft changed · Save programming to apply';
+  }
   for (const button of root.querySelectorAll('[data-add]')) button.onclick = () => {
     add(button.dataset.add);
-    preview.textContent = '';
+    changed();
   };
-  form.oninput = () => { preview.textContent = ''; };
+  form.oninput = event => {
+    if (event.target === from) preview.textContent = '';
+    else changed();
+  };
   form.onsubmit = event => { event.preventDefault(); sync(true); };
   find('[data-preview]').onclick = () => {
     if (!form.reportValidity()) return;
     try {
-      const at = schedule(network, draft());
+      const at = schedule({...network, scheduledCuts: snapshots}, draft());
       let cursor = from.value ? Date.parse(from.value+'Z') : Date.now();
       const lines = [];
       for (let i = 0; i < 10; i++) {
         const slot = at(cursor);
         if (!slot) { lines.push('Off air'); break; }
-        lines.push(`${utc(slot.start)} – ${utc(slot.end)} UTC · ${slot.episode.title}`);
+        const pin = slot.cutId ? ` · Pinned ${slot.cutId.slice(0,8)}` : '';
+        lines.push(`${utc(slot.start)} – ${utc(slot.end)} UTC · ${slot.episode.title}${pin}`);
         cursor = slot.end;
       }
       preview.textContent = lines.join('\n');
@@ -138,6 +210,7 @@ function mount(root) {
     } catch (err) { status.textContent = err.message; }
   };
   sync().then(() => {
+    if (!network) return;
     const wanted = rzPref('episodeId');
     const requestedStation = network.stations.find(s => s.id === rzPref('stationId'));
     if (!wanted || !network.episodes.some(e => e.id === wanted)) {

@@ -16,7 +16,6 @@
     <div class="nw-page-title">
       <p class="nw-eyebrow">RizzTV operations</p>
       <h1>RizzTV Network</h1>
-      <p class="nw-subline">Stations, schedules, production, live playout, audience and operations in one workspace over the existing network APIs. Advanced controls open in the Control room and Ops console.</p>
     </div>
     <div class="nw-page-meta">
       <div class="nw-rev-block">
@@ -55,7 +54,6 @@
         <div class="nw-panel-head">
           <div>
             <h2>Network overview</h2>
-            <p class="nw-panel-sub">Authoritative state from the live network. Use Refresh network to re-read every source.</p>
           </div>
         </div>
         <div class="rz-error-state nw-error-state" id="nw-overview-error" role="alert" hidden></div>
@@ -69,9 +67,15 @@
         <section class="nw-section" aria-labelledby="nw-overview-stations-title">
           <div class="nw-section-head">
             <h3 id="nw-overview-stations-title">Stations now</h3>
-            <a class="nw-text-link" href="#stations">Manage stations</a>
+            <div class="nw-monitor-tools">
+              <input type="search" id="nw-find" aria-label="Find stations by name, channel or program" placeholder="Station, channel or program">
+              <select id="nw-air-filter" aria-label="Filter by broadcast status"><option value="">All stations</option><option value="air">On air</option><option value="idle">Off air</option><option value="disabled">Disabled</option></select>
+              <span id="nw-match-count" role="status"></span>
+              <a class="nw-text-link" href="#stations">Manage stations</a>
+            </div>
           </div>
           <div class="nw-station-grid" id="nw-overview-stations"><p class="nw-loading">Loading stations…</p></div>
+          <p id="nw-no-match" hidden>No matching stations. <button class="rz-btn rz-btn-secondary" type="button" id="nw-clear">Clear filters</button></p>
         </section>
 
         <div class="nw-split">
@@ -235,7 +239,7 @@
             <div class="nw-inventory-filters">
               <label class="nw-field nw-field-inline" for="nw-prog-search">
                 <span class="nw-sr-only">Search episodes</span>
-                <input type="search" id="nw-prog-search" class="rz-input nw-control" placeholder="Search title, ID, kind or cast" autocomplete="off">
+                <input type="search" id="nw-prog-search" class="rz-input nw-control" placeholder="Search episodes, series or tags" autocomplete="off">
               </label>
               <label class="nw-check nw-check-inline" for="nw-prog-used-only">
                 <input type="checkbox" id="nw-prog-used-only">

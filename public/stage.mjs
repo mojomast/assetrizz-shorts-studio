@@ -481,10 +481,17 @@ function open(source,isNew=false) {
   time = 0;
   // Jump to a requested scene/line when arriving from Create or a shared deep link.
   try {
-    const requestedScene = new URLSearchParams(location.search).get('sceneId') || window.RizzShell?.getContext?.().sceneId || '';
+    const cursor = window.RizzShell?.getContext?.();
+    const sameEpisode = cursor?.episodeId === episode.id;
+    const requestedScene = sameEpisode ? cursor.sceneId : new URLSearchParams(location.search).get('sceneId');
     if (requestedScene && episode.stage?.scenes?.some(s=>s.id===requestedScene)) {
       const lineIdx = episode.lines.findIndex(l=>l.sceneId===requestedScene);
       if (lineIdx > 0) time = episode.lines.slice(0,lineIdx).reduce((sum,l)=>sum+(Number(l.duration)||0),0);
+    }
+    if (sameEpisode) {
+      const duration = episode.lines.reduce((sum,l)=>sum+Number(l.duration),0);
+      if (cursor.playhead >= time && cursor.playhead < duration) time = cursor.playhead;
+      selection = cursor.selectedProps[0] || actors().find(a=>cursor.selectedActors.includes(a.id))?.id;
     }
   } catch { /* optional deep-link jump */ }
   setSound(false);

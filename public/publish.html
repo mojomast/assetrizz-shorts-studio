@@ -16,7 +16,7 @@
     <div class="pub-header-copy">
       <p class="pub-eyebrow">RizzTV distribution</p>
       <h1>Publish to RizzTV</h1>
-      <p class="pub-lede">Review a completed production, choose a destination station, check readiness, then add it to rotation, play it next, or schedule a timed broadcast. Nothing is saved until you confirm in Step 6.</p>
+      <p class="pub-lede">Review a production, choose a station and confirm your schedule in Step 6. You can also publish, roll back or restore a version directly in Step 1.</p>
     </div>
     <div class="rz-toolbar pub-header-actions" role="group" aria-label="Related workspaces">
       <a id="returnLink" class="rz-btn rz-btn-secondary" href="/create.html">← Back to Create</a>
@@ -37,6 +37,7 @@
 
   <div id="chooser" class="pub-chooser" hidden></div>
   <div id="workflow" hidden></div>
+  <section id="series-editor"></section>
 
   <footer class="pub-footer">
     <p>Publishing uses the real RizzTV API: <code>GET /api/tv</code>, <code>POST /api/tv</code> with atomic <code>episode.save</code>, <code>station.save</code> and <code>station.take</code> operations, followed by an authoritative readback.</p>
@@ -54,5 +55,6 @@
 </noscript>
 <script type="module" src="/unification-shell.mjs"></script>
 <script type="module" src="/publish.mjs"></script>
+<script type="module" src="/series-editor.mjs"></script>
 </body>
 </html>

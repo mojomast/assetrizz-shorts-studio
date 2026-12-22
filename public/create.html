@@ -13,33 +13,33 @@
 <body>
 <a class="skipLink" href="#composerInput">Skip to composer</a>
 <div class="app">
+  <div class="workspaceBars">
   <header class="topbar">
     <div class="brand">
       <span class="brandMark" aria-hidden="true">RZ</span>
       <div class="brandText">
         <span class="eyebrow">AssetRizz <span aria-hidden="true">·</span> RizzTV Studio</span>
-        <h1>Create with Director</h1>
+        <strong>Create with Director</strong>
       </div>
     </div>
-    <div class="modeSwitch" role="radiogroup" aria-label="Creation mode" id="modeSwitch">
+    <div class="modeSwitch" role="radiogroup" aria-label="Creation mode" id="modeSwitch" aria-describedby="modeHelp">
       <button type="button" role="radio" aria-checked="true" data-mode="quick" id="mode-quick" tabindex="0">Quick Create</button>
       <button type="button" role="radio" aria-checked="false" data-mode="collaborative" id="mode-collaborative" tabindex="-1">Collaborative</button>
       <button type="button" role="radio" aria-checked="false" data-mode="full_control" id="mode-full_control" tabindex="-1">Full Control</button>
     </div>
+    <select id="compactMode" aria-label="Creation mode" aria-describedby="modeHelp"></select>
     <div class="projectBar">
       <label class="srOnly" for="projectPick">Project</label>
       <select id="projectPick" aria-label="Choose project" title="Choose project"></select>
       <button type="button" id="newProjectBtn" class="ghost">+ New project</button>
-      <button type="button" id="openSetupBtn" class="ghost modelBtn" title="Configure the AI model or demo writer"><span class="dot" id="setupDot" aria-hidden="true"></span><span>Configure model</span></button>
+      <button type="button" id="openSetupBtn" class="ghost modelBtn" title="Configure the AI model or demo writer"><span class="dot" id="setupDot" aria-hidden="true"></span><span>Writer</span></button>
     </div>
   </header>
-  <div class="subbar">
+  <div class="srOnly">
     <p class="modeHelp" id="modeHelp" aria-live="polite">Quick Create — zero checkpoints. The Director produces the whole episode autonomously.</p>
-    <a class="topLink" href="/">Studio</a>
-    <a class="topLink" href="/produce.html">Producer</a>
-    <a class="topLink" href="/watch.html">Watch</a>
   </div>
   <nav class="create-workspace-rail" id="createWorkspaceRail" aria-label="Creative workspace tools">
+    <div class="railLinks">
     <a class="create-workspace-link active" data-workspace="story" href="/create.html" aria-current="page">Story</a>
     <a class="create-workspace-link" data-workspace="stage" href="/stage.html">Stage</a>
     <a class="create-workspace-link" data-workspace="animate" href="/motion.html">Animate</a>
@@ -49,25 +49,44 @@
     <a class="create-workspace-link" data-workspace="timeline" href="/timeline.html">Timeline</a>
     <a class="create-workspace-link" data-workspace="preview" href="#previewTitle">Preview</a>
     <a class="create-workspace-link" data-workspace="publish" href="/publish.html">Publish</a>
+    </div>
     <span class="railTools">
+      <button type="button" id="toggleChatPane" aria-controls="chatPanel" aria-expanded="true" title="Toggle Director chat (Shift+D)">Chat</button>
+      <button type="button" id="toggleDockPane" aria-controls="storyDock" aria-expanded="true" title="Toggle storyboard and timeline (Shift+T)">Board</button>
+      <button type="button" id="toggleSidePane" aria-controls="sidePanel" aria-expanded="true" title="Toggle production and export (Shift+I)">Inspector</button>
+      <button type="button" id="focusBtn" aria-pressed="false" title="Focus preview (F)" aria-keyshortcuts="F">Focus</button>
       <button type="button" id="layoutBtn" class="ghost" aria-expanded="false" aria-controls="layoutPopover">Layout</button>
-      <button type="button" id="resetLayoutBtn" class="ghost" title="Reset the workspace layout">Reset layout</button>
     </span>
   </nav>
+  </div>
   <div class="layoutPopover" id="layoutPopover" role="dialog" aria-label="Workspace layout" hidden>
     <div class="row">
-      <button type="button" id="toggleChatPane" class="ghost">Hide Director chat</button>
-      <button type="button" id="toggleSidePane" class="ghost">Hide side panel</button>
+      <strong>Workspace layout</strong>
+      <button type="button" id="resetLayoutBtn" class="ghost" title="Restore the default Director layout">Reset layout</button>
     </div>
-    <label class="layoutRange">Director chat width <input id="chatWidth" type="range" min="260" max="480" step="4" value="356"></label>
-    <label class="layoutRange">Side panel width <input id="sideWidth" type="range" min="260" max="460" step="4" value="340"></label>
-    <p class="small muted">Panels collapse automatically on narrow screens. Layout preferences are saved in this browser.</p>
+    <label class="layoutRange">Layout preset
+      <select id="layoutPreset">
+        <option value="director">Director</option>
+        <option value="screenwriting">Screenwriting</option>
+        <option value="animation">Animation</option>
+        <option value="cinematography">Cinematography</option>
+        <option value="timeline">Timeline</option>
+        <option value="sound">Sound</option>
+        <option value="review">Review</option>
+        <option value="custom" disabled>Custom</option>
+      </select>
+    </label>
+    <label class="layoutRange">Director chat width <input id="chatWidth" type="range" min="260" max="480" step="4" value="316"></label>
+    <label class="layoutRange">Side panel width <input id="sideWidth" type="range" min="260" max="460" step="4" value="288"></label>
+    <label class="layoutRange">Board height <input id="dockHeight" type="range" min="100" max="420" step="4" value="132"></label>
+    <p class="small muted">Drag a divider or use its arrow keys. Sizes are saved here and adapt to the screen. Panels stack on smaller screens.</p>
+    <p class="small">F focus · Esc restore · Space play/pause · ← → scenes<br>Shift + D chat · T board · I inspector</p>
   </div>
   <div class="setupBanner" id="setupBanner" role="status" hidden>
     <p id="setupBannerText"></p>
     <div class="row bannerActions">
       <button type="button" id="bannerSetupBtn" class="primary">Configure model</button>
-      <button type="button" id="bannerMockBtn">Try with built-in demo writer (no AI model)</button>
+      <button type="button" id="bannerMockBtn">Try demo writer (mock)</button>
     </div>
   </div>
 
@@ -84,7 +103,7 @@
       <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation with Director" tabindex="0">
         <div class="welcome" id="welcome">
           <h3>What should we make?</h3>
-          <p>Describe an original episode in your own words. The Director writes it, casts it, draws the scenes and produces a playable episode — then you can chat to revise it.</p>
+          <p>Pitch an episode or try a prompt. Chat to revise the first cut.</p>
           <div class="chips" id="exampleChips" role="group" aria-label="Example prompts">
             <button type="button" class="chip exampleChip" data-prompt="Sci-fi comedy: two astronauts discover the Moon is for sale — and the homeowners association fees are due by Friday.">Sci-fi comedy: astronauts find the Moon for sale</button>
             <button type="button" class="chip exampleChip" data-prompt="Cozy library mystery: a librarian finds a book that keeps returning itself to the shelf with a new clue inside.">Library mystery: the book that returns itself</button>
@@ -92,7 +111,7 @@
             <button type="button" class="chip exampleChip" data-prompt="Surprise me — you decide the genre, cast and story. Keep it funny and about 45 seconds.">Surprise me — you decide</button>
             <button type="button" class="chip exampleChip" data-prompt="Mockumentary: the secret inner life of an office break-room fridge, told by the leftovers who live inside it.">Mockumentary: the break-room fridge</button>
           </div>
-          <p class="muted small">Tip: click a character, asset or storyboard card later to attach it as context for your next message.</p>
+
         </div>
       </div>
       <div class="contextBar" id="contextBar" hidden>
@@ -114,7 +133,7 @@
         <label class="srOnly" for="composerInput">Message to Director</label>
         <textarea id="composerInput" rows="3" maxlength="4000" placeholder="Describe an episode or ask for a change… e.g. “make the ending funnier”"></textarea>
         <div class="composerRow">
-          <span class="hint small muted" id="composerHint">Enter or Ctrl+Enter sends · Shift+Enter adds a line</span>
+          <span class="hint small muted" id="composerHint">Enter sends · Shift+Enter for a new line</span>
           <button type="button" id="stopBtn" class="danger" hidden>■ Stop</button>
           <button type="button" id="sendBtn" class="primary">Send ➤</button>
         </div>
@@ -128,9 +147,11 @@
       </div>
     </section>
 
+    <div class="splitter" id="chatSplit" role="separator" tabindex="0" aria-label="Director chat width" aria-orientation="vertical" aria-controls="chatPanel"></div>
     <!-- Stage: preview, storyboard, timeline, scene + cast -->
     <section class="panel stage" id="stagePanel" aria-label="Production preview, storyboard and timeline">
-      <div class="screenWrap">
+      <div class="screenWrap" id="previewPlayer">
+        <div class="screenBadges" aria-hidden="true"><span class="badge live" id="previewBadge">PREVIEW</span><span class="badge mockBadge" id="mockBadge" hidden>DEMO WRITER · MOCK</span></div>
         <div class="screen" id="screen">
           <canvas id="previewCanvas" width="1280" height="720" role="img" aria-label="Live animated preview of the current episode"></canvas>
           <img id="frameFallback" alt="Rendered frame of the current episode" hidden>
@@ -139,25 +160,27 @@
             <strong>Your preview stage</strong>
             <span>Send a prompt and the episode is drawn here live, frame by frame.</span>
           </div>
-          <div class="screenBadges" aria-hidden="true"><span class="badge live" id="previewBadge">PREVIEW</span><span class="badge mockBadge" id="mockBadge" hidden>DEMO WRITER · MOCK</span></div>
           <p class="srOnly" id="dialogueLive" aria-live="off"></p>
         </div>
         <div class="transport" role="group" aria-label="Preview playback">
           <button type="button" id="playBtn" class="primary iconBtn" aria-label="Play preview" title="Play" disabled>▶</button>
-          <button type="button" id="prevSceneBtn" aria-label="Previous scene" title="Previous scene" disabled>⏮</button>
-          <button type="button" id="nextSceneBtn" aria-label="Next scene" title="Next scene" disabled>⏭</button>
+          <button type="button" id="prevSceneBtn" aria-label="Previous scene" title="Previous scene" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 2h2v12H2zM14 2 5 8l9 6z"/></svg></button>
+          <button type="button" id="nextSceneBtn" aria-label="Next scene" title="Next scene" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M12 2h2v12h-2zM2 2l9 6-9 6z"/></svg></button>
           <span class="time" id="timeLabel">0:00 / 0:00</span>
           <label class="srOnly" for="scrub">Scrub preview</label>
           <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Scrub preview" disabled>
           <button type="button" id="soundBtn" aria-pressed="false" title="Play non-speech sound cues only. Voice synthesis stays off.">Sound off</button>
-          <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" title="Fullscreen">⛶</button>
+          <button type="button" id="fullscreenBtn" aria-label="Toggle fullscreen preview" aria-pressed="false" title="Fullscreen preview"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
         </div>
         <div class="previewMeta">
-          <h2 id="previewTitle">No episode yet</h2>
+          <span class="statusPill" id="projectStatus" role="status">No project</span>
+          <h1 id="previewTitle">No episode yet</h1>
           <p class="muted small" id="previewSub">Your live preview, storyboard and timeline appear here as the Director works.</p>
         </div>
       </div>
 
+      <div class="splitter" id="dockSplit" role="separator" tabindex="0" aria-label="Board height" aria-orientation="horizontal" aria-controls="storyDock"></div>
+      <div id="storyDock" tabindex="0" role="region" aria-label="Storyboard, timeline and details">
       <section class="block" aria-labelledby="storyboardHeading">
         <div class="blockHead"><h3 id="storyboardHeading">Storyboard</h3><span class="muted small" id="storyboardHint">Click a scene card to preview it and attach it as context</span></div>
         <div class="storyboard" id="storyboardStrip" role="list" aria-label="Storyboard scenes"></div>
@@ -184,14 +207,15 @@
           <p class="empty small muted" id="castEmpty">Characters are cast during production. Click a card to attach it as context.</p>
         </section>
       </div>
+      </div>
     </section>
 
+    <div class="splitter" id="sideSplit" role="separator" tabindex="0" aria-label="Inspector width" aria-orientation="vertical" aria-controls="sidePanel"></div>
     <!-- Side: progress, export, versions, assets, advanced -->
     <aside class="side" id="sidePanel" aria-label="Progress, export, versions and assets">
       <section class="sideCard" aria-labelledby="progressHeading">
-        <div class="blockHead"><h3 id="progressHeading">Production progress</h3><span class="statusPill" id="projectStatus">No project</span></div>
+        <div class="blockHead"><h3 id="progressHeading">Production progress</h3></div>
         <p class="latest" id="latestMessage" aria-live="polite">Nothing in production yet.</p>
-        <div class="stageList" id="stageList" role="list" aria-label="Production stages"></div>
         <div class="errorBox" id="errorBox" role="alert" hidden>
           <p id="errorText"></p>
           <div class="row">
@@ -199,6 +223,10 @@
             <button type="button" id="resumeBtn">Resume production</button>
           </div>
         </div>
+        <details class="activityDetails" id="stageDetails" open>
+          <summary>Production stages</summary>
+          <div class="stageList" id="stageList" role="list" aria-label="Production stages"></div>
+        </details>
         <p class="pollNote small muted" id="pollNote" hidden></p>
         <details class="activityDetails" id="activityDetails" open>
           <summary>Activity feed <span class="muted small" id="activityCount"></span></summary>
@@ -239,7 +267,7 @@
         </div>
         <div class="scheduleRow" id="scheduleRow" hidden>
           <label>Station <select id="scheduleStation"></select></label>
-          <button type="button" id="scheduleAddBtn">Add to schedule</button>
+          <button type="button" id="scheduleAddBtn" title="Add to station rotation. Use Publish for a fixed broadcast time.">Add to rotation</button>
         </div>
       </section>
 
@@ -284,7 +312,7 @@
       <h2 id="setupTitle">Set up your Director model</h2>
       <button type="button" id="setupClose" aria-label="Close setup">✕</button>
     </header>
-    <p class="muted">Pick an AI model and paste a key (stored masked on the server), add a custom OpenAI-compatible endpoint, or use the built-in demo writer. Keys are never shown again.</p>
+    <p class="muted">Choose a configured writer for this project and new projects in this browser. Manage <a href="/settings.html#models">global models</a>, <a href="/settings.html#providers">keys and endpoints</a> in Settings.</p>
     <p class="setupStatus" id="setupStatus" role="status">Checking model status…</p>
     <section class="modalSection demo">
       <h3>No AI model? Use the demo writer</h3>
@@ -298,13 +326,10 @@
         <label>Model <select id="setupModel"></select></label>
       </div>
       <p class="small muted" id="setupModelInfo">Select a model to see configuration status, price and capabilities.</p>
+      <p class="small muted">Optional provider changes apply globally. Leave blank to keep current settings.</p>
       <div class="fieldGrid">
-        <label>API key (optional if already configured)
-          <input id="setupKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste provider key — stored on the server, never displayed">
-        </label>
-        <label>Base URL override (optional)
-          <input id="setupBaseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
-        </label>
+        <label>API key<input id="setupKey" type="password" autocomplete="off" spellcheck="false"></label>
+        <label>Base URL override<input id="setupBaseUrl" type="url" autocomplete="off" spellcheck="false"></label>
       </div>
       <div class="row">
         <button type="button" id="setupTestBtn">Test readiness</button>
@@ -312,14 +337,14 @@
       </div>
     </section>
     <section class="modalSection">
-      <h3>Add a custom OpenAI-compatible endpoint</h3>
+      <h3>Add a global OpenAI-compatible endpoint</h3>
       <div class="fieldGrid">
-        <label>Name <input id="customName" type="text" maxlength="80" placeholder="My local gateway"></label>
-        <label>Base URL <input id="customBaseUrl" type="url" placeholder="http://127.0.0.1:8000/v1"></label>
-        <label>Model IDs (comma separated) <input id="customModels" type="text" placeholder="my-model, my-model-fast"></label>
-        <label>API key (optional) <input id="customKey" type="password" autocomplete="off" placeholder="Optional for local endpoints"></label>
+        <label>Name<input id="customName" type="text" maxlength="80"></label>
+        <label>Base URL<input id="customBaseUrl" type="url"></label>
+        <label>Model IDs (comma separated)<input id="customModels" type="text"></label>
+        <label>API key (optional)<input id="customKey" type="password" autocomplete="off" spellcheck="false"></label>
       </div>
-      <button type="button" id="customSaveBtn">Add endpoint &amp; use it</button>
+      <button type="button" id="customSaveBtn">Add endpoint</button>
     </section>
     <p class="small setupMsg" id="setupMessage" role="status" aria-live="polite"></p>
   </div>

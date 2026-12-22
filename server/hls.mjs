@@ -3,6 +3,7 @@ import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'no
 import {readFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {isDeepStrictEqual, promisify} from 'node:util';
+import {renderSnapshotMatches} from '../lib/render-source.mjs';
 import {current} from '../lib/schedule.mjs';
 import {broadcastable} from '../lib/editorial.mjs';
 import {drawFrame} from '../public/core/tv-frame.mjs';
@@ -41,11 +42,12 @@ async function inventory(dir, renderer, station, episode) {
         !/^[a-f0-9-]{36}$/.test(job.id)) continue;
     const base = resolve(dir, 'renders', job.id);
     try {
-      if (renderer.file(job.id) !== base+'.mp4') continue;
       const saved = JSON.parse(await readFile(base+'.json', 'utf8'));
-      if (isDeepStrictEqual(saved.episode,episode) && ['id','name','logo','number','accent'].every(k => saved.station[k] === station[k])) {
-        return renderer.file(job.id) === base+'.mp4' ? base+'.mp4' : null;
-      }
+      const manifest = job.manifest;
+      if (!manifest || manifest.episodeId !== episode.id || manifest.stationId !== station.id ||
+          !isDeepStrictEqual(saved.manifest,manifest) || !renderSnapshotMatches(saved,station,episode)) continue;
+      const file = renderer.file(job.id);
+      if (file === base+'.mp4') return {id:job.id, file, audio:manifest.audio === 'aac'};
     } catch { /* Missing or unreadable inventory: try an older matching export. */ }
   }
   return null;
@@ -161,21 +163,22 @@ export function createHls(dataDir,getNetwork,renderer) {
     const {signal} = state.controller;
     let delay;
     try {
-      const station = stationFor(id);
+      const network = getNetwork();
+      const station = structuredClone(network.stations.find(s => s.id === id && s.enabled));
       if (!station) { stop(id,false); return; }
       const now = Date.now();
       const at = Math.abs(now-state.next) < 500 ? state.next : now;
       if (state.lastAt != null && at <= state.lastAt) state.timestampAnomalies++;
-      const slot = current(getNetwork(),station,at);
+      const slot = structuredClone(current(network,station,at));
       const seconds = Math.min(2, Math.max(.125, ((slot?.end ?? at+2000)-at)/1000));
-      let file;
-      try { file = await inventory(dataDir, renderer, station, slot?.episode); }
+      let master;
+      try { master = await inventory(dataDir, renderer, station, slot?.episode); }
       catch { state.restarts++; state.consecutiveFailures++; } // Inventory failure must not interrupt the station break.
       if (signal.aborted) return;
       let bytes;
-      if (file) {
+      if (master) {
         try {
-          bytes = await encode(signal,file,null,(at-slot.start)/1000,seconds,slot.episode.lines.some(l=>l.audio));
+          bytes = await encode(signal,master.file,null,(at-slot.start)/1000,seconds,master.audio);
         } catch {
           if (signal.aborted) return;
           state.restarts++;
@@ -184,10 +187,19 @@ export function createHls(dataDir,getNetwork,renderer) {
       }
       const source = bytes ? 'render' : 'fallback';
       if (!bytes) bytes = await encode(signal,null,await fallback(station),0,seconds,false);
-      if (signal.aborted) return;
-      if (!stationFor(id)) { stop(id,false); return; }
+      if (signal.aborted || active.get(id)!==state || token!==state.run) return;
+      // Resolve the same program timestamp after the async inventory/encode.
+      // A take, repin or source edit may have invalidated the in-flight bytes.
+      const latest = getNetwork();
+      const enabled = latest.stations.find(s => s.id === id && s.enabled);
+      if (!enabled) { stop(id,false); return; }
+      if (!isDeepStrictEqual(station,enabled) || !isDeepStrictEqual(slot,current(latest,enabled,at)) ||
+          (source==='render' && renderer.file(master.id)!==master.file)) {
+        delay = 50;
+        return;
+      }
       const segment = {seq:state.seq++, at, seconds, bytes, source,
-        episodeId:file && source==='render' ? slot.episode.id : null, publishedAt:Date.now()};
+        episodeId:source==='render' ? slot.episode.id : null, publishedAt:Date.now()};
       state.segments.push(segment);
       state.retainedBytes += bytes.length;
       while (state.segments.length > RETAIN_SEGMENTS ||

@@ -172,6 +172,9 @@ function startRun(project, run) {
 }
 function tick(project, run) {
   if (project.status !== 'running') return;
+  // The cancellation journey holds the simulated writer mid-production until
+  // Stop arrives, independent of Chromium scheduling and host load.
+  if (mock.holdForStop && run.conceptResolved && run.step >= run.checkpointAt + 2) return;
   if (run.kind === 'produce' && !run.conceptResolved && run.checkpointAt != null && run.step === run.checkpointAt && project.mode !== 'quick') {
     stopRun(project);
     project.status = 'awaiting_checkpoint';
@@ -346,6 +349,7 @@ async function handleApi(req, res, p, url) {
       return sendJson(res, 200, publicSettings());
     }
   }
+  if (p === '/api/tv/jobs' && method === 'GET') return sendJson(res, 200, {jobs:[]});
   if (p === '/api/tv' && method === 'GET') {
     return sendJson(res, 200, { revision: 1, episodes: [], stations: [{ id: 'ch1', name: 'Harbor One', number: '01', logo: 'H1', accent: '#36dbc4', enabled: true, start: now(), playlist: [] }, { id: 'ch2', name: 'Punchline', number: '02', logo: 'HA', accent: '#ff86b9', enabled: true, start: now(), playlist: [] }] });
   }
@@ -768,7 +772,7 @@ try {
   assert.equal(await $('#scheduleRow').isVisible(), true);
   await $('#scheduleStation').selectOption('ch1');
   await $('#scheduleAddBtn').click();
-  await page.waitForFunction(() => /Added to Harbor One schedule/.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
+  await page.waitForFunction(() => /Added to Harbor One rotation\. Use Publish to schedule a specific time\./.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
   check('export panel, preview + MP4 renders, verification summary, media link, downloads, schedule');
 
   // ---------- 7. Reload persistence ----------
@@ -790,7 +794,8 @@ try {
 
   // ---------- 8. Mode switch + checkpoint controls + cancel/resume ----------
   console.log('8. Mode switch, checkpoints, stop/resume');
-  await page.locator('#mode-collaborative').click();
+  if (await $('#compactMode').isVisible()) await $('#compactMode').selectOption('collaborative');
+  else await page.locator('#mode-collaborative').click();
   await page.waitForFunction(() => document.getElementById('mode-collaborative').getAttribute('aria-checked') === 'true');
   assert.match(await text('#modeHelp'), /checkpoint/i);
   await page.waitForFunction(() => /Mode switched to Collaborative/.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
@@ -810,24 +815,23 @@ try {
   await waitText('#messages', /sharper twist/);
   assert.equal(await $('#checkpointBox').isVisible(), true);
   // Cancel keeps the checkpoint pending; Resume brings it back.
-  await $('#checkpointApprove').click();
-  await page.waitForSelector('#stageList .stageRow[data-status=running]', { timeout: 6000 }).catch(() => {});
-  await waitText('#checkpointBox', /Concept/, 4000).catch(() => {});
-  // Stop mid-run, then resume via the recovery controls.
-  if (await $('#stopBtn').isVisible()) {
+  mock.holdForStop = true;
+  try {
+    await $('#checkpointApprove').click();
+    await $('#checkpointBox').waitFor({state:'hidden',timeout:6000});
+    await $('#stopBtn').waitFor({state:'visible',timeout:6000});
     await $('#stopBtn').click();
     await waitStatus('Cancelled');
-    await $('#errorBox').waitFor({ state: 'visible', timeout: 6000 });
-    assert.equal(await $('#errorBox').getByRole('button', { name: /Resume/i }).isVisible(), true);
-    await $('#errorBox').getByRole('button', { name: /Resume/i }).click();
-  } else {
-    await waitStatus('Completed');
-  }
+  } finally { mock.holdForStop = false; }
+  await $('#errorBox').waitFor({ state: 'visible', timeout: 6000 });
+  assert.equal(await $('#errorBox').getByRole('button', { name: /Resume/i }).isVisible(), true);
+  await $('#errorBox').getByRole('button', { name: /Resume/i }).click();
   await waitStatus('Completed');
   await waitText('#previewTitle', /Surprise Me/);
   assert.equal(await $('#checkpointBox').isVisible(), false);
   // Full Control -> new project pauses again; switching to Quick Create auto-continues.
-  await page.locator('#mode-full_control').click();
+  if (await $('#compactMode').isVisible()) await $('#compactMode').selectOption('full_control');
+  else await page.locator('#mode-full_control').click();
   await page.waitForFunction(() => document.getElementById('mode-full_control').getAttribute('aria-checked') === 'true');
   await page.waitForFunction(() => /Mode switched to Full Control/.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 6000 });
   await $('#newProjectBtn').click();
@@ -837,6 +841,7 @@ try {
   await $('#checkpointBox').waitFor({ state: 'visible', timeout: 10000 });
   await waitStatus('Checkpoint');
   // Keyboard mode switch (roving tabindex radiogroup) to Quick Create.
+  if (await $('#compactMode').isVisible()) await page.setViewportSize({width:1024,height:768});
   await $('#mode-full_control').focus();
   await page.keyboard.press('ArrowLeft'); // -> collaborative
   await page.waitForFunction(() => document.getElementById('mode-collaborative').getAttribute('aria-checked') === 'true');
@@ -844,12 +849,15 @@ try {
   await page.waitForFunction(() => document.getElementById('mode-quick').getAttribute('aria-checked') === 'true');
   await waitStatus('Completed', 15000);
   assert.equal(await $('#checkpointBox').isVisible(), false, 'quick mode auto-approved the pending checkpoint');
+  if (!await $('#activityFeed').isVisible()) await $('#activityDetails summary').click();
   assert.match(await text('#activityDetails'), /Checkpoint concept approved/i);
   check('mode switching (click + keyboard), checkpoint approve/change, cancel+resume, quick auto-continue');
 
   // ---------- 9. Setup modal: save API key/model, never echo secret ----------
   console.log('9. Setup modal -> save model configuration');
-  assert.equal(await $('#setupBanner').isVisible(), true, 'mock project keeps the mock banner');
+  assert.equal(await $('#mockBadge').isVisible(), true, 'completed preview identifies the mock writer');
+  assert.match(await text('#mockBadge'), /mock/i);
+  assert.equal(await $('#setupBanner').isVisible(), false, 'completed project does not duplicate writer configuration');
   await $('#openSetupBtn').click();
   await $('#setupDialog').waitFor({ state: 'visible' });
   assert.match(await text('#setupStatus'), /mock|no ready AI model/i);
@@ -907,9 +915,15 @@ try {
   await delay(120);
   await shot('04-workspace-1024');
   await noOverflow('mobile workspace', { width: 390, height: 844 });
-  const stacked = await page.evaluate(() => { const c = document.getElementById('chatPanel').getBoundingClientRect(), s = document.getElementById('stagePanel').getBoundingClientRect(), d = document.getElementById('sidePanel').getBoundingClientRect(); return c.bottom <= s.top + 2 && s.bottom <= d.top + 2 && c.width > 300; });
-  assert.equal(stacked, true, 'mobile layout stacks chat -> stage -> side');
   await page.evaluate(() => window.scrollTo(0, 0));
+  const stacked = await page.evaluate(() => {
+    const [stage, chat, side] = ['stagePanel', 'chatPanel', 'sidePanel'].map(id => document.getElementById(id).getBoundingClientRect());
+    const canvas = document.querySelector('#stagePanel canvas').getBoundingClientRect();
+    return [stage, chat, side].every(rect => rect.width > 300 && rect.height > 0) &&
+      stage.bottom <= chat.top + 2 && chat.bottom <= side.top + 2 &&
+      canvas.top >= 0 && canvas.bottom <= innerHeight && canvas.width > 300;
+  });
+  assert.equal(stacked, true, 'completed mobile project shows the canvas in the first viewport, followed by chat and inspector');
   await delay(120);
   await shot('05-mobile-390');
   await noOverflow('desktop again', { width: 1366, height: 768 });
