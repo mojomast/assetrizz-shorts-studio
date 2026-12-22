@@ -94,7 +94,7 @@ function chooseEpisode() {
   episode = network.episodes.find(e => e.id === $('episode').value);
   const query = episode ? '?' + new URLSearchParams({episodeId:episode.id}) : '';
   history.replaceState(null,'',location.pathname + query);
-  for (const page of ['motion','stage']) $(page).href = `/${page}.html${query}`;
+  for (const page of ['motion','stage','director']) $(page).href = `/${page}.html${query}`;
   $('capture').disabled = !episode;
   render();
 }

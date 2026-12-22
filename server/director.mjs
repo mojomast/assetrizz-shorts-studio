@@ -164,9 +164,11 @@ export function createDirector(dataDir, getNetwork, change, deps = {}) {
   function sanitizeShowrunnerPolicy(policy) {
     if (!isObj(policy)) throw httpError(400, 'Missing showrunner policy.', 'invalid_plan');
     const clonePolicy = clone(policy);
-    // The Director handoff is mock-only and never schedules or spends money.
+    // The Director handoff is mock-only and never schedules on a station or spends money.
+    // showrunner saves the episode only when schedule is true; removing stationId keeps it unscheduled.
     clonePolicy.provider = { kind: 'mock' };
-    clonePolicy.schedule = false;
+    clonePolicy.schedule = true;
+    delete clonePolicy.stationId;
     clonePolicy.continuity = 'none';
     clonePolicy.harvest = false;
     clonePolicy.budgets = { ...(clonePolicy.budgets || {}), maxCostUsd: 0, maxProviderCalls: Math.max(1, Math.min(500, Number(clonePolicy.budgets?.maxProviderCalls) || 30)) };
@@ -338,7 +340,9 @@ export function createDirector(dataDir, getNetwork, change, deps = {}) {
           result: {
             productionId: prod.id, status: prod.status, episodeId: createdId ?? null, episodeTitle: prod.episode?.title ?? null,
             stages: (prod.stages || []).map(s => ({ id: s.id, status: s.status })), usage: prod.usage,
-            provider: prod.policy?.provider?.kind || 'mock', scheduled: !!(prod.artifacts?.['publish.schedule']?.scheduled),
+            provider: prod.policy?.provider?.kind || 'mock',
+            saved: !!prod.artifacts?.['publish.schedule']?.episode?.saved,
+            scheduled: !!prod.artifacts?.['publish.schedule']?.station?.scheduled,
           },
           message: `Showrunner handoff finished (${prod.status}) at revision ${networkAfter.revision}: episode ${createdId ?? '(none)'} created with the mock provider, $0 cost. Undo removes the new episode.`,
         };

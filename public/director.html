@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Director · RizzTV</title>
+  <link rel="stylesheet" href="/director.css">
+  <script type="module" src="/director.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#director-main">Skip to Director</a>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">◆</span>
+    <h1>Director</h1>
+    <span class="sub">Guided human + agent direction</span>
+  </div>
+  <nav aria-label="Studio pages">
+    <a id="nav-produce" href="/produce.html">Producer</a>
+    <a id="nav-stage" href="/stage.html">Stage</a>
+    <a id="nav-timeline" href="/timeline.html">Timeline</a>
+    <a id="nav-coverage" href="/coverage.html">Coverage</a>
+    <a id="nav-library" href="/library.html">Library</a>
+    <a id="nav-control" href="/control.html">Control room</a>
+    <a href="/watch.html">Watch</a>
+  </nav>
+  <div class="top-status">
+    <span id="revision-pill" class="pill">Revision –</span>
+    <button type="button" id="director-refresh">Reload network</button>
+  </div>
+</header>
+<p id="director-status" class="status" role="status" aria-live="polite">Loading Director…</p>
+
+<main id="director-main" tabindex="-1">
+  <section class="panel setup" aria-labelledby="setup-heading">
+    <h2 id="setup-heading" class="sr-only">Mode, context and request</h2>
+    <fieldset class="modes" id="mode-fieldset">
+      <legend>Mode</legend>
+      <div id="mode-options" class="mode-grid" role="presentation"></div>
+    </fieldset>
+    <p id="mode-help" class="mode-help" data-testid="mode-help" aria-live="polite"></p>
+
+    <div class="context-grid">
+      <label class="field">Episode
+        <select id="director-episode" data-testid="episode"></select>
+      </label>
+      <label class="field">Scope
+        <select id="director-scope" data-testid="scope"></select>
+      </label>
+      <label class="field" id="scene-field" hidden>Scene
+        <select id="director-scene" data-testid="scope-scene"></select>
+      </label>
+      <label class="field" id="actor-field" hidden>Actor
+        <select id="director-actor" data-testid="scope-actor"></select>
+      </label>
+      <label class="field" id="lines-field" hidden>Lines
+        <input id="director-lines" data-testid="scope-lines" placeholder="e.g. 1,3-4" inputmode="numeric" aria-describedby="lines-hint">
+      </label>
+    </div>
+    <p id="lines-hint" class="hint" hidden>One-based line numbers or ranges, e.g. 1,3-4. Leave blank to include every line.</p>
+    <fieldset id="tracks-field" class="tracks" hidden>
+      <legend>Tracks in scope</legend>
+      <div id="tracks-options" class="chips"></div>
+    </fieldset>
+    <p id="context-facts" class="facts"></p>
+    <div id="context-locks" class="locks-line" hidden></div>
+
+    <label class="field intent-field" for="director-intent">Direction request
+      <textarea id="director-intent" data-testid="intent" rows="2" maxlength="4000" placeholder="Describe what you want. Example: Make this character look more impatient"></textarea>
+    </label>
+    <div class="examples" id="examples" role="group" aria-label="Example requests"></div>
+    <div class="actions">
+      <button type="button" id="director-plan" class="primary" data-testid="plan">Plan</button>
+      <button type="button" id="director-analyze" class="ghost" data-testid="analyze">Analyze episode</button>
+      <button type="button" id="director-undo" data-testid="undo" disabled>Undo last apply</button>
+      <span id="undo-hint" class="hint"></span>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <section class="panel result" id="plan-panel" aria-labelledby="plan-heading" tabindex="-1">
+      <div class="result-head">
+        <h2 id="plan-heading">Proposal</h2>
+        <span id="plan-mode-badge" class="pill" data-testid="plan-mode-badge"></span>
+      </div>
+      <div id="plan-result" data-testid="plan-result">
+        <p class="empty">Choose a mode and scope, then describe a direction request or pick one of the examples. Nothing is written until you review a proposal and press Apply.</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel guide" id="guide-panel" aria-labelledby="guide-heading">
+        <div class="result-head">
+          <h2 id="guide-heading">Teach-me guide</h2>
+          <span id="guide-progress-label" class="pill" data-testid="guide-progress-label">0/0</span>
+        </div>
+        <label class="field">Walkthrough
+          <select id="guide-select" data-testid="guide-select"></select>
+        </label>
+        <progress id="guide-progress" value="0" max="1" aria-label="Guide progress"></progress>
+        <div id="guide-dismissed" class="dismissed" hidden>
+          <p>Guide dismissed. Progress is saved in this browser.</p>
+        </div>
+        <div id="guide-step" data-testid="guide-step" aria-live="polite"></div>
+        <div class="actions guide-actions">
+          <button type="button" id="guide-prev">Previous</button>
+          <button type="button" id="guide-next" class="primary">Next step</button>
+          <a id="guide-open" class="link-button" href="/produce.html" target="_self">Open on page ↗</a>
+          <button type="button" id="guide-dismiss">Dismiss</button>
+          <button type="button" id="guide-restart">Restart</button>
+        </div>
+        <p id="guide-docs" class="hint"></p>
+      </section>
+
+      <section class="panel proposals" aria-labelledby="proposals-heading">
+        <h2 id="proposals-heading">Proposals</h2>
+        <div id="proposal-list" data-testid="proposal-list">
+          <p class="empty">No proposals in this session yet.</p>
+        </div>
+        <details id="server-proposals-wrap">
+          <summary>Recent proposals stored on this server</summary>
+          <div id="server-proposals"><p class="empty">Loading…</p></div>
+        </details>
+      </section>
+    </aside>
+  </div>
+</main>
+<script type="module" src="/coach.mjs"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <title>Episode timeline · Studio</title>
 <link rel="stylesheet" href="/timeline-editor.css">
 <script type="module" src="/timeline-editor.mjs"></script>
-<header><a href="/control.html">‹ Control room</a><h1>Episode timeline</h1><a id="stageLink" href="/stage.html">Stage</a><a id="libraryLink" href="/library.html">Library</a><a id="scheduleLink" href="/control.html#programming">Schedule</a><span id="status" role="status">Loading episodes…</span></header>
+<header><a href="/control.html">‹ Control room</a><h1>Episode timeline</h1><a id="stageLink" href="/stage.html">Stage</a><a id="libraryLink" href="/library.html">Library</a><a id="directorLink" href="/director.html">Director</a><a id="scheduleLink" href="/control.html#programming">Schedule</a><span id="status" role="status">Loading episodes…</span></header>
 <main inert>
   <div class="bar project">
     <label>Episode <select id="episode"></select></label>
@@ -51,4 +51,5 @@
     <footer>Drag the ruler to scrub, a clip to move, or its striped edge to trim. Use the inspector for precise edits. Space plays · M adds a marker · Ctrl/⌘ Z undoes.</footer>
   </section>
 </main>
+<script type="module" src="/coach.mjs"></script>
 </html>

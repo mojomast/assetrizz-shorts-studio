@@ -413,6 +413,7 @@ function openEpisode() {
   const query = '?' + new URLSearchParams({episodeId:draft.id});
   $('stageLink').href = '/stage.html' + query;
   $('libraryLink').href = '/library.html' + query;
+  $('directorLink').href = '/director.html' + query;
   $('scheduleLink').href = '/control.html' + query + '#programming';
   $('speaker').replaceChildren(...draft.cast.map((name,i) => new Option(name,i)), new Option('No speaker',-1));
   $('station').selectedIndex = Math.max(0,network.stations.findIndex(s => s.playlist.includes(draft.id)));

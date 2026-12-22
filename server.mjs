@@ -866,7 +866,7 @@ async function handle(req, res, viewer = false) {
       if (file.startsWith(PUBLIC) && serveFile(res, file)) return;
     }
     if (p.startsWith("/docs/") && /^\/docs\/[A-Za-z0-9._-]+\.md$/.test(p)) {
-      const file = path.join(ROOT, "docs", p.slice(7));
+      const file = path.join(ROOT, "docs", p.slice(6));
       if (file.startsWith(path.join(ROOT, "docs")) && serveFile(res, file)) return;
     }
     let fp = p === "/" ? "/index.html" : p;

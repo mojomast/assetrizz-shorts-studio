@@ -300,6 +300,7 @@ function openEpisode(ep, t = 0) {
   for (const page of ['motion','timeline','stage','library']) {
     $(page+'Link').href=`/${page}.html?episodeId=${encodeURIComponent(ep.id)}`;
   }
+  $('directorLink').href=`/director.html?episodeId=${encodeURIComponent(ep.id)}`;
   $('scheduleLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#programming`;
   $('renderLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#output`;
   $('soundLink').href=`/control.html?episodeId=${encodeURIComponent(ep.id)}#sound`;
@@ -340,7 +341,7 @@ $('castingBtn').onclick=()=>{
   pause();
   castDialog(episode,station,rigs=>{episode.rigs=rigs;change(episode);openEpisode(episode,time)},network.episodes).catch(e=>status(e.message,true));
 };
-for (const page of ['motion','timeline','stage','library']) $(page+'Link').onclick=event=>{
+for (const page of ['motion','timeline','stage','library','director']) $(page+'Link').onclick=event=>{
   if(dirty.size){event.preventDefault();status(`Save changes before opening ${page}.`,true);}
 };
 $('backdrop').onchange=()=>{

@@ -147,7 +147,9 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   });
   const autopilot=createAutopilot(dir,get,request=>change(request,['edit'],'autopilot'),factory.queue,factory.status,factory.cancel);
   const ops=createOps(dir,get,renderer,factory);
-  const showrunner=createShowrunner(dir,get,change);
+  // The showrunner pipeline owns editorial review gating (auto for fiction/satire, human approval
+  // for factual/human review) and sets the episode's editorial policy when it saves a scheduled episode.
+  const showrunner=createShowrunner(dir,get,(request,scopes,actor)=>change(request,actor==='showrunner'?[...new Set([...scopes,'editorial'])]:scopes,actor));
   async function callAutopilot(path,body,method='POST'){
     let status=200,data=null;
     const res={writeHead(code){status=code;},end(text){try{data=JSON.parse(text);}catch{data=text;}}};

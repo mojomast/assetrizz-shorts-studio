@@ -61,7 +61,7 @@ async function refresh(){
       item.id===(prev || (key==='program'?wanted:'')))));
   }
   el('status').textContent=`Revision ${network.revision} · ${network.episodes.length} programs`;
-  downloads();
+  downloads(); directorLink();
   el('history').replaceChildren(...(await api('/history')).map(change=>{
     const row=document.createElement('p');
     row.textContent=`#${change.revision} · ${new Date(change.at).toLocaleString()} · ${change.actor} · ${change.operations.map(o=>o.type+' '+o.id).join(', ')}`;
@@ -98,8 +98,13 @@ function downloads(){
   query.set('t',el('rangeFrom').value||'0');
   el('frame').href='/api/tv/frame.png?'+query;
 }
+function directorLink(){
+  const link=el('directorLink'), program=el('program').value;
+  if(link && program) link.href='/director.html?episodeId='+encodeURIComponent(program);
+}
 el('rangeFrom').oninput=el('rangeTo').oninput=el('exportSize').onchange=downloads;
-el('program').onchange=el('channel').onchange=downloads;
+el('program').onchange=()=>{downloads();directorLink();};
+el('channel').onchange=downloads;
 el('refresh').onclick=()=>refresh().catch(report);
 el('take').onclick=()=>api('',{revision:network.revision,operations:[{type:'station.take',...selection()}]}).then(refresh).catch(report);
 el('export').onclick=()=>{
