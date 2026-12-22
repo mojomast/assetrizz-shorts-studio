@@ -111,6 +111,8 @@ Generic keyword heuristics, no prompt-specific rules. Intent types and payload:
 | `tone` | `tone` (`funnier`/`dramatic`/`scarier`/`serious`/…) | "more dramatic", "scarier" |
 | `rewrite_ending` | – | "rewrite the ending", "make the ending happier" |
 | `rewrite_scene` | – | "rewrite scene-2" |
+| `preserve_scene` | – | "preserve the second scene", "don't touch scene 2" |
+| `remove_scene` | – | "remove the second scene" |
 | `replace_scene` | `description`, `ref` | "replace the second scene with a press conference", "replace this with a courtroom scene" |
 | `shorten_scene` | `factor`, `how`, `ref` | "shorten the second scene" |
 | `timing` | `factor`, `how`, `section` | "twice as fast", "20% faster", "slower", "make this section twice as fast" |
@@ -161,7 +163,7 @@ ids, unknown recipes/art directions/genres/tones/lighting, `sound.voice` adds,
 | `scene.replace` | `sceneId` \| `sceneIndex`; one of `lines`/`instruction`/`description` | `title` ≤60, `description` ≤300, `location` (valid or mapped), `lighting`, `lines[]`, `instruction` ≤400, `scaffold` | normalizer resolves `sceneIndex` → `sceneId`. |
 | `scene.rewrite` | `sceneId` \| `sceneIndex`; `lines` or `instruction` | `lines[]`, `instruction` | |
 | `scene.remove` | `sceneId` \| `sceneIndex` | | last scene cannot be removed. |
-| `scene.add` | – | `title`, `location` (default `studio`), `lighting`, `kind` (`standard`/`commercial`/`psa`), `instruction`, `description`, `lines[]`, `afterSceneId`, `scaffold` | |
+| `scene.add` | – | `title`, `location` (default `studio`), `lighting`, `kind` (`standard`/`commercial`/`psa`), `instruction`, `description`, `lines[]`, `afterSceneId`, `position` (`start`/`end`), `scaffold` | `position:'start'` inserts at the front; planner uses it for "open with a commercial". |
 | `scene.move` | `sceneId` \| `sceneIndex`, `toIndex` 0..scenes-1 | | |
 | `ending.rewrite` | `lines` or `instruction` | | targets the last scene; `lines` replaces the last *k* lines. |
 | `character.rename` | `characterId`, `name` ≤48 | | id and rig stay. |
@@ -225,7 +227,8 @@ intents, reply }` (and never throws).
 
 Intent → operation highlights:
 
-- funnier/"first scene funnier" → `tone(funnier[, sceneId])`; character traits → `character.update` (appearance vs personality vs both by wording; known trait → `acting`/`emotion` cue, e.g. intimidating ⇒ deadpan, confused ⇒ think + suspicious).
+- "preserve scene X" / "don't touch scene 2" → `preserve {scenes:[id]}` (the scene is skipped by every other op, including `scene.replace`/`scene.remove`); "remove the second scene" → `scene.remove`.
+- funnier/"first scene funnier" → `tone(funnier[, sceneId])`; character traits → `character.update` (appearance vs personality vs both by wording; known trait → `acting`/`emotion` cue, e.g. intimidating ⇒ deadpan, confused ⇒ think + suspicious). "make it look noir" is treated as a visual look, not a character trait.
 - "replace ... with X" → `scene.replace` with `description`, `location: mapLocation(X)`, `instruction`, **no lines** ⇒ needs writing.
 - rewrite ending → `ending.rewrite {instruction}` (no lines); "preserve the original ending" → `preserve {ending:true}` and `plan.preserve.ending`.
 - remove/add/rename/replace character → `character.remove/add/rename/replace`; bare "remove X" is treated as a character only when X is not a reserved word (music, scene, lighting, …).
@@ -278,7 +281,7 @@ Immediate creative semantics per op:
   - `lines` supplied → mapped to creative lines `{speaker, characterId?, text, duration, action?, emotion?, silent?}`, `scene.cast` recomputed, `needsWriting` cleared.
   - No `lines` → `scene.lines = []`, `scene.cast = []`, `scene.needsWriting = true`, `scene.instruction = instruction ?? description`, id added to `needsWriting`.
 - **scene.remove**: removes scene + `sceneDirections` entry (not the last scene).
-- **scene.add**: new id `scene-<n>`, inserted after `afterSceneId` or appended. `lines` supplied → used. `kind` `commercial`/`psa` without lines → deterministic 3-line scaffold built from existing character names (lines carry `scaffold:true`); otherwise `needsWriting`. `affectedScenes` includes the new scene (additions are not in `preserved`).
+- **scene.add**: new id `scene-<n>`, inserted at the front (`position:'start'`), after `afterSceneId`, or appended. `lines` supplied → used. `kind` `commercial`/`psa` without lines → deterministic 3-line scaffold built from existing character names (lines carry `scaffold:true`); otherwise `needsWriting`. `affectedScenes` includes the new scene (additions are not in `preserved`; "ending" evidence still refers to the original final scene).
 - **scene.move**: reorders `screenplay.scenes`; all scenes with lines become "touched" (global line order changes on rebuild).
 - **ending.rewrite**: last scene. If `plan.preserve.ending` (or preserve op) → skipped with warning. With `lines` → replaces the final *k* lines (or all lines when the scene has fewer); without → `scene.needsWriting = true`, id in `needsWriting`, `sceneDirections` cleared. Marks the ending as targeted (no "ending preserved" evidence).
 - **character.rename**: updates `characters[].name`, scene `cast` names, and creative line speakers/`characterId`; id + rig preserved. Line hits make those scenes touched.

@@ -421,6 +421,8 @@ test('detectRevisionIntent: covers the required generic intents and chat', () =>
     ['roll back to the previous version', 'undo'],
     ['make it better', 'improve'],
     ['add a running joke about the coffee machine', 'running_joke'],
+    ['preserve the second scene', 'preserve_scene'],
+    ['remove the second scene', 'remove_scene'],
   ];
   for (const [text, expected] of cases) {
     const r = detectRevisionIntent(text);
@@ -1117,6 +1119,44 @@ test('repair: scales line durations toward the target duration without breaking 
   assert.ok(Math.abs(episodeDuration(fixed.episode) - 24) <= 2.4, `duration ${episodeDuration(fixed.episode)}`);
   assert.ok(fixed.repairs.some(r => r.issueId === 'duration.target'));
   assert.ok(fixed.episode.lines.every(l => l.duration >= 1 && l.duration <= 30));
+});
+
+test('planner details: look changes are visual, outfit mentions strip the subject, front-loaded commercial, preserved scene', () => {
+  const project = makeProject();
+
+  const noir = planRevisionDeterministic('make it look noir', project);
+  assert.equal(noir.revision, true, JSON.stringify(noir));
+  assert.deepEqual(noir.plan.operations.map(o => o.op), ['visual']);
+  assert.equal(noir.plan.operations[0].artDirection, 'noir');
+
+  const outfit = planRevisionDeterministic('make Milo wear a red coat', project);
+  assert.equal(outfit.revision, true, JSON.stringify(outfit));
+  assert.equal(outfit.plan.operations[0].op, 'character.update');
+  assert.equal(outfit.plan.operations[0].characterId, 'char-milo');
+  assert.equal(outfit.plan.operations[0].appearance, 'wear a red coat');
+
+  const open = planRevisionDeterministic('open with a commercial', project);
+  assert.equal(open.plan.operations[0].op, 'scene.add');
+  assert.equal(open.plan.operations[0].position, 'start');
+  const opened = applyRevisionPlan(project, open.plan);
+  assert.equal(opened.creative.screenplay.scenes[0].kind, 'commercial');
+  assert.equal(opened.creative.screenplay.scenes[1].id, 'scene-1');
+  assert.ok(opened.preserved.some(p => p.what === 'ending'), 'ending still refers to the original final scene');
+
+  const keep = planRevisionDeterministic('preserve the second scene and make the second scene a beach', project);
+  assert.equal(keep.revision, true, JSON.stringify(keep));
+  assert.ok(keep.plan.preserve.scenes.includes('scene-2'));
+  const kept = applyRevisionPlan(project, keep.plan);
+  assert.ok(kept.warnings.some(w => /scene-2.*preserved|protected/.test(w)));
+  assert.deepEqual(kept.creative.screenplay.scenes[1].lines.map(l => l.text), makeCreative().screenplay.scenes[1].lines.map(l => l.text));
+  assert.ok(kept.preserved.some(p => p.what === 'scene:scene-2' && p.reason === 'preserved by plan'));
+
+  const gone = planRevisionDeterministic('remove the second scene', project);
+  assert.equal(gone.plan.operations[0].op, 'scene.remove');
+  assert.equal(gone.plan.operations[0].sceneId, 'scene-2');
+  const removed = applyRevisionPlan(project, gone.plan);
+  assert.deepEqual(removed.creative.screenplay.scenes.map(s => s.id), ['scene-1', 'scene-3']);
+  assert.equal(removed.requiresRebuild, true);
 });
 
 test('music removal keeps jingles; locked tracks are skipped with a warning', () => {
