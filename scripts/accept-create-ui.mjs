@@ -346,6 +346,7 @@ async function handleApi(req, res, p, url) {
       return sendJson(res, 200, publicSettings());
     }
   }
+  if (p === '/api/tv/jobs' && method === 'GET') return sendJson(res, 200, {jobs:[]});
   if (p === '/api/tv' && method === 'GET') {
     return sendJson(res, 200, { revision: 1, episodes: [], stations: [{ id: 'ch1', name: 'Harbor One', number: '01', logo: 'H1', accent: '#36dbc4', enabled: true, start: now(), playlist: [] }, { id: 'ch2', name: 'Punchline', number: '02', logo: 'HA', accent: '#ff86b9', enabled: true, start: now(), playlist: [] }] });
   }

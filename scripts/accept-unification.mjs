@@ -31,8 +31,9 @@ import { loadPlaywright } from './playwright-module.mjs';
 const execFileAsync = promisify(execFile);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP_ROOT = join(ROOT, 'data', 'tmp');
-const SHOTS_DIR = join(ROOT, 'docs', 'unification', 'screenshots');
-const OUT_JSON = join(ROOT, 'docs', 'unification', 'verification-w3.json');
+const output = process.env.RIZZ_ACCEPT_DIR ? resolve(process.env.RIZZ_ACCEPT_DIR) : join(ROOT, 'docs', 'unification');
+const SHOTS_DIR = join(output, 'screenshots');
+const OUT_JSON = join(output, 'verification-w3.json');
 const SCRATCH = join(ROOT, 'cache', 'unification-acceptance');
 
 const AREAS = ['REF', 'NAV', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'SEC', 'SHOTS'];
@@ -817,6 +818,9 @@ async function railTraverse(project, label) {
     await p.locator('#rz-primary-nav a[data-nav="create"]').click();
     const backCreate = await p.waitForURL(/\/create\.html/, { timeout: 10000 }).then(() => true).catch(() => false);
     await settle(p, 'create');
+    // Wait for the async project fetch as well as the shell. The checks below
+    // still require the exact URL, project selection and network identity.
+    await waitFn(p, id => document.getElementById('projectPick')?.value === id, project.id, { timeout: 9000 }).catch(() => {});
     const back = await p.evaluate(() => ({ pick: document.getElementById('projectPick')?.value || '', url: location.pathname + location.search, title: document.getElementById('previewTitle')?.textContent || '', messages: (document.getElementById('messages')?.innerText || '').slice(0, 4000) }));
     const backCtx = await ctxOf(p);
     const backUrl = new URL(p.url());
