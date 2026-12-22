@@ -17,7 +17,7 @@
       "description": "Audit creative interfaces and capability preservation matrix",
       "priority": 1,
       "dependencies": [],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W0-creative-audit",
       "files": [
         "docs/unification/audit-creative.md"
@@ -34,7 +34,7 @@
       "description": "Audit network/viewer interfaces, publish/scheduling contract and security boundary",
       "priority": 1,
       "dependencies": [],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W0-network-audit",
       "files": [
         "docs/unification/audit-network.md"
@@ -51,7 +51,7 @@
       "description": "Map project/episode identity and propose context contract",
       "priority": 1,
       "dependencies": [],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W0-context-audit",
       "files": [
         "docs/unification/audit-context.md"
@@ -68,7 +68,7 @@
       "description": "Inventory tests/browser infrastructure and capture baseline screenshots",
       "priority": 1,
       "dependencies": [],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W0-tests-audit",
       "files": [
         "docs/unification/audit-tests.md",
@@ -88,7 +88,7 @@
       "dependencies": [
         "W0-03"
       ],
-      "status": "REVIEW",
+      "status": "VERIFIED",
       "owner": "coordinator",
       "files": [
         "public/unification.css",
@@ -99,8 +99,8 @@
       "acceptance": [
         "Tokens/components documented and rendered in component reference"
       ],
-      "commit": "87bbed7",
-      "verification": "Coordinator integrated; see docs/unification/verification.md",
+      "commit": "1b38621",
+      "verification": "Worker CSS/component verification + independent visual review; post-review shell/project anchor + create mobile/overlay polish",
       "limitations": ""
     },
     {
@@ -129,7 +129,7 @@
         "W1-01",
         "W1-02"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "coordinator",
       "files": [
         "public/unification-shell.mjs",
@@ -149,7 +149,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W1-adapter-worker",
       "files": [
         "public/index.html",
@@ -179,7 +179,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W2-home-worker",
       "files": [
         "public/home.html",
@@ -200,7 +200,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "REVIEW",
+      "status": "VERIFIED",
       "owner": "coordinator",
       "files": [
         "public/create.html",
@@ -210,8 +210,8 @@
       "acceptance": [
         "Project deep link, workspace rail preserves episode, Publish link"
       ],
-      "commit": "87bbed7",
-      "verification": "create workspace rail, project ?project deep link, scene context, layout preferences, Publish link; browser verification pending",
+      "commit": "2a8e6f1",
+      "verification": "Create deep link, scene jump, rail return, project title and mobile polish verified in W3 NAV/A/F/B",
       "limitations": ""
     },
     {
@@ -222,7 +222,7 @@
         "W0-02",
         "W1-03"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W2-network-worker",
       "files": [
         "public/network.html",
@@ -244,7 +244,7 @@
         "W0-02",
         "W1-03"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W2-publish-worker",
       "files": [
         "public/publish.html",
@@ -265,7 +265,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W2-settings-universe-worker",
       "files": [
         "public/settings.html",
@@ -287,7 +287,7 @@
       "description": "Viewer and guide polish/accessibility/responsive (viewer-only shell untouched)",
       "priority": 2,
       "dependencies": [],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W2-viewer-worker",
       "files": [
         "public/watch.html",
@@ -310,7 +310,7 @@
       "dependencies": [
         "W1-04"
       ],
-      "status": "IMPLEMENTED",
+      "status": "VERIFIED",
       "owner": "coordinator",
       "files": [
         "public/library.html",
@@ -321,7 +321,7 @@
         "Library under shell, return-to-context link, project/context preserved"
       ],
       "commit": "eb18d9c",
-      "verification": "Coordinator integrated; see docs/unification/verification.md",
+      "verification": "Journey C library search/inspect/apply A/apply B + Asset Forge requests passed (Forge recognized brief passes)",
       "limitations": ""
     },
     {
@@ -331,7 +331,7 @@
       "dependencies": [
         "W2-*"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "owner": "W3-verification-worker",
       "files": [
         "scripts/accept-unification.mjs",
@@ -341,7 +341,7 @@
         "Real UI/API checks; screenshots; no console errors/overflow; all journeys covered honestly"
       ],
       "commit": null,
-      "verification": "",
+      "verification": "Final full run 197 pass/0 fail/1 partial/3 info; 28 screenshots; report docs/unification/acceptance-report.md + verification-w3.json",
       "limitations": ""
     },
     {
@@ -351,7 +351,7 @@
       "dependencies": [
         "W3-01"
       ],
-      "status": "PENDING",
+      "status": "IMPLEMENTED",
       "owner": "coordinator",
       "files": [
         "docs/unification/verification.md",
@@ -372,7 +372,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W1-context-worker",
       "files": [
         "public/stage.mjs",
@@ -397,7 +397,7 @@
       "dependencies": [
         "W1-03"
       ],
-      "status": "INTEGRATED",
+      "status": "VERIFIED",
       "owner": "W1-control-worker",
       "files": [
         "public/control.mjs",
@@ -420,6 +420,19 @@
       "commit": "3b39580",
       "verification": "68 browser checks passed by worker",
       "limitations": ""
+    },
+    {
+      "id": "W3-05",
+      "description": "Independent screenshot visual review",
+      "priority": 3,
+      "dependencies": [],
+      "owner": "W3-worker",
+      "files": [],
+      "acceptance": [],
+      "commit": null,
+      "verification": "docs/unification/visual-review.md no P0; P1/P2 follow-ups recorded",
+      "limitations": "",
+      "status": "VERIFIED"
     }
   ]
 }

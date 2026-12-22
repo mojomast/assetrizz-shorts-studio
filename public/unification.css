@@ -3591,7 +3591,7 @@ body.rz-has-shell > .studio {
   grid-row: 2;
   display: block;
   min-width: 0;
-  max-width: 172px;
+  max-width: 210px;
   margin: 0;
   padding: 0;
   color: var(--rz-text);
@@ -3756,17 +3756,17 @@ body.rz-has-shell > .studio {
 @media (max-width: 1640px) {
   #rz-shell .rz-shell-right { gap: 6px; }
   #rz-shell .rz-nav-link { padding: 0 7px; gap: 6px; }
-  #rz-shell .rz-project-name { max-width: 124px; }
+  #rz-shell .rz-project-name { max-width: 186px; }
   #rz-shell .rz-btn { padding: 0 8px; }
 }
 @media (max-width: 1360px) {
   #rz-shell .rz-nav-link .rz-icon { display: none; }
-  #rz-shell .rz-project-name { max-width: 120px; }
+  #rz-shell .rz-project-name { max-width: 168px; }
 }
 @media (max-width: 1220px) {
   /* Compact save indicator: colour-coded dot only; label stays available to AT */
   #rz-shell .rz-save-status { width: 24px; padding: 0; gap: 0; font-size: 0; overflow: hidden; }
-  #rz-shell .rz-project-name { max-width: 110px; }
+  #rz-shell .rz-project-name { max-width: 138px; }
 }
 @media (max-width: 1160px) {
   #rz-shell .rz-help-btn { display: none; }
@@ -3775,7 +3775,7 @@ body.rz-has-shell > .studio {
 }
 @media (max-width: 1060px) {
   #rz-shell .rz-nav-link { padding: 0 6px; }
-  #rz-shell .rz-project-name { max-width: 96px; }
+  #rz-shell .rz-project-name { max-width: 124px; }
 }
 @media (max-width: 990px) {
   #rz-shell .rz-watch-link { display: none; }
@@ -3837,18 +3837,18 @@ body.rz-has-shell > .studio {
   #rz-shell .rz-btn { padding: 0 10px; }
   #rz-shell .rz-btn .rz-icon { width: 16px; height: 16px; }
   #rz-shell .rz-shell-right { gap: 6px; }
-  #rz-shell .rz-project-name { max-width: 104px; }
+  #rz-shell .rz-project-name { max-width: 138px; }
 }
 @media (max-width: 720px) {
   #rz-shell .rz-shell-right { gap: 4px; }
   #rz-shell .rz-btn { padding: 0 9px; }
-  #rz-shell .rz-project-name { max-width: 84px; }
+  #rz-shell .rz-project-name { max-width: 118px; }
 }
 @media (max-width: 640px) {
   #rz-shell .rz-brand-text { display: none; }
   #rz-shell .rz-project-btn { padding: 4px 6px; }
   #rz-shell .rz-project-eyebrow { display: none; }
-  #rz-shell .rz-project-name { max-width: 68px; }
+  #rz-shell .rz-project-name { max-width: 94px; }
   #rz-shell .rz-save-status { width: 16px; }
   #rz-shell .rz-shell-right { gap: 4px; }
   /* Director and Watch become 40px icon buttons; labels stay in the a11y tree */
@@ -3878,14 +3878,14 @@ body.rz-has-shell > .studio {
 }
 @media (max-width: 380px) {
   #rz-shell .rz-brand-mark { width: 28px; height: 28px; }
-  #rz-shell .rz-project-name { max-width: 60px; }
+  #rz-shell .rz-project-name { max-width: 80px; }
   #rz-shell .rz-save-status { width: 14px; }
   #rz-shell .rz-shell-right { gap: 2px; }
   #rz-shell .rz-btn { padding: 0 8px; }
 }
 @media (max-width: 340px) {
   #rz-shell .rz-brand-mark { width: 26px; height: 26px; }
-  #rz-shell .rz-project-name { max-width: 48px; }
+  #rz-shell .rz-project-name { max-width: 64px; }
   #rz-shell .rz-save-status { width: 12px; }
   #rz-shell .rz-icon-btn,
   #rz-shell .rz-icon-btn.rz-nav-toggle { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }

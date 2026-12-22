@@ -16,6 +16,10 @@ Coordinator owns contracts, integration, task queue and release acceptance.
 - `remaining-work.md` - honest gaps and next steps.
 - `resume.md` - current commit, active assignments and restart instructions.
 - `audit-*.md` - Wave 0 independent audits (read-only findings).
+- `acceptance-report.md` / `verification-w3.json` - independent unified browser
+  acceptance (final full run: 197 pass, 0 fail, 1 partial, 3 info).
+- `visual-review.md` - independent screenshot-only visual review and follow-ups.
+- `screenshots/` - 28 populated reference captures at 1366/1024/390/1920/2560.
 
 ## Rules
 
