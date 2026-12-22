@@ -1,0 +1,218 @@
+import { normalizeCues } from '../lib/graphics.mjs';
+import { activeCues } from './core/tv-cues.mjs';
+import { drawFrame } from './core/tv-frame.mjs';
+
+const templates = {
+  'lower-third': ['Lower third', 'Studio guest', 'In conversation'],
+  scoreboard: ['Scoreboard', 'North', 'South'],
+  bumper: ['Station bumper', 'Up next', 'Stay with us'],
+  explainer: ['Explainer', 'How it works', 'One point for every correct answer'],
+  ticker: ['Ticker', 'Headlines', 'Coming up next: the evening roundup'],
+  credits: ['Credits', 'Produced by', 'Studio team'],
+  standby: ['Standby', 'Back shortly', 'Please stay tuned'],
+};
+
+async function request(body) {
+  const response = await fetch('/api/tv', body ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  } : { cache: 'no-store' });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Network unavailable');
+  return data;
+}
+
+function mount(root) {
+  root.innerHTML = `<style>
+    #cues :is(fieldset, label, select, input, .desk > *) {min-width:0}
+    #cues fieldset {border:0;padding:0;margin:0}
+    #cues .desk {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:18px}
+    #cues canvas {display:block;width:100%;border-radius:8px;background:#080f20}
+    #cues .pair {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #cues label {margin-bottom:10px}
+    #cues button[type=submit] {background:#aaf4dd;color:#0e2420;font-weight:bold}
+    #cues button:disabled {opacity:.55;cursor:default}
+    #cues [hidden] {display:none}
+    #cues [data-clock] {font-variant-numeric:tabular-nums}
+    #cues p {overflow-wrap:anywhere}
+  </style>
+  <h1>Graphics cues</h1>
+  <p>Take publishes a timed graphic on every play of the episode. Preview station controls branding only.</p>
+  <form><fieldset disabled>
+    <div class="pair"><label>Episode<select name="program"></select></label>
+      <label>Preview station<select name="station"></select></label></div>
+    <div class="desk"><div>
+      <canvas width="1280" height="720" role="img" aria-label="Episode preview" aria-describedby="cue-caption"></canvas>
+      <label>Preview position in seconds<input name="seek" type="range" min="0" step="0.001" value="0"></label>
+      <div class="controls"><button type="button" name="play">Play preview</button>
+        <button type="button" name="mark">Set start here</button><span data-clock></span></div>
+      <p id="cue-caption"></p>
+      <small>Scoreboard sits above the action. Other graphics share one strip above captions. The last active cue in each layer wins.</small>
+    </div><div>
+      <label>Cue list<select name="saved"></select></label>
+      <label>Template<select name="kind"></select></label>
+      <div class="pair"><label>Start (s)<input name="start" required type="number" min="0" step="any"></label>
+        <label>Duration (s)<input name="duration" required type="number" min="0.1" max="15000" step="any"></label></div>
+      <label><span data-title>Title</span><input name="headline" required></label>
+      <label><span data-detail>Detail</span><input name="detail"></label>
+      <div class="pair" data-scores><label>Score A<input name="scoreA" type="number" min="0" max="999" required></label>
+        <label>Score B<input name="scoreB" type="number" min="0" max="999" required></label></div>
+      <div class="controls"><button type="submit" name="take">Take cue</button>
+        <button type="button" name="remove">Remove cue</button>
+        <button type="button" name="resetCue">New cue</button></div>
+    </div></div></fieldset></form>
+  <output role="status"></output><button type="button" data-reload>Reload saved cues</button>`;
+  const get = selector => root.querySelector(selector);
+  const form = get('form'), status = get('output'), reload = get('[data-reload]');
+  const { program, station, seek, play, mark, saved, kind, start, duration, headline, detail,
+    scoreA, scoreB, take, remove, resetCue } = form.elements;
+  const ctx = get('canvas').getContext('2d');
+  for (const [type, [name]] of Object.entries(templates)) kind.add(new Option(name, type));
+  let network, episode, length, preview, frame;
+  const index = () => Number(saved.value);
+  const brand = () => network.stations[station.selectedIndex];
+
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame = null;
+    play.textContent = 'Play preview';
+  }
+
+  function paint() {
+    const t = seek.valueAsNumber;
+    drawFrame(ctx, preview, brand(), t);
+    get('[data-clock]').textContent = `${t.toFixed(2)} / ${length.toFixed(2)} s`;
+    const visible = activeCues(preview.cues, t).map(c => c.type === 'scoreboard'
+      ? `${c.title} ${c.scoreA} : ${c.scoreB} ${c.detail}`
+      : `${templates[c.type][0]}: ${c.title} ${c.detail}`);
+    get('#cue-caption').textContent = visible.join(' · ') || 'No graphic at this position.';
+  }
+
+  function draft() {
+    const cues = [...(episode.cues ?? [])];
+    const item = { type: kind.value, title: headline.value, detail: detail.value,
+      start: start.valueAsNumber, duration: duration.valueAsNumber };
+    if (item.start >= length) throw new Error('Start must be before the episode ends.');
+    if (item.type === 'scoreboard') Object.assign(item, { scoreA: scoreA.valueAsNumber, scoreB: scoreB.valueAsNumber });
+    cues[index() < 0 ? cues.length : index()] = item;
+    return { ...episode, cues: normalizeCues(cues) };
+  }
+
+  function edit() {
+    pause();
+    try {
+      preview = draft();
+      seek.value = start.value;
+      status.textContent = start.valueAsNumber + duration.valueAsNumber > length
+        ? 'Preview only · cue ends at the episode boundary.' : 'Preview only · changes are not yet saved.';
+    } catch (error) {
+      preview = episode;
+      status.textContent = error.message;
+    }
+    paint();
+  }
+
+  function fill(item) {
+    const board = kind.value === 'scoreboard';
+    get('[data-title]').textContent = board ? 'Team A' : 'Title';
+    get('[data-detail]').textContent = board ? 'Team B' : kind.value === 'ticker' ? 'Scrolling text' : 'Detail';
+    get('[data-scores]').hidden = !board;
+    scoreA.disabled = scoreB.disabled = !board;
+    headline.maxLength = board ? 12 : 48;
+    detail.maxLength = board ? 12 : kind.value === 'ticker' ? 240 : 80;
+    detail.required = board;
+    headline.value = item?.title ?? templates[kind.value][1];
+    detail.value = item?.detail ?? templates[kind.value][2];
+    scoreA.value = item?.scoreA ?? 0;
+    scoreB.value = item?.scoreB ?? 0;
+    edit();
+  }
+
+  function choose() {
+    const item = episode.cues?.[index()];
+    kind.value = item?.type ?? 'lower-third';
+    start.value = item?.start ?? 0;
+    duration.value = item?.duration ?? Math.min(5, length);
+    take.textContent = item ? 'Update cue' : 'Take cue';
+    remove.disabled = !item;
+    fill(item);
+    if (item && item.start < length) status.textContent = 'Previewing saved cue.';
+  }
+
+  function list(selected) {
+    episode = network.episodes[program.selectedIndex];
+    length = episode.lines.reduce((sum, line) => sum + line.duration, 0);
+    seek.max = Math.max(0, length - .001);
+    saved.replaceChildren(new Option('+ New cue', -1));
+    episode.cues?.forEach((cue, i) => saved.add(new Option(
+      `${i + 1} · ${cue.start}s · ${templates[cue.type][0]} · ${cue.title}`, i)));
+    saved.value = String(selected ?? (episode.cues?.length ? 0 : -1));
+    choose();
+  }
+
+  async function busy(action) {
+    pause();
+    get('fieldset').disabled = reload.disabled = true;
+    try { await action(); }
+    catch (error) { status.textContent = error.message; }
+    finally {
+      reload.disabled = false;
+      get('fieldset').disabled = !episode;
+    }
+  }
+
+  function load() {
+    return busy(async () => {
+      status.textContent = 'Loading episodes…';
+      const data = await request();
+      if (!data.episodes.length || !data.stations.length) throw new Error('An episode and preview station are required.');
+      network = data;
+      program.replaceChildren(...network.episodes.map(ep => new Option(ep.title, ep.id)));
+      station.replaceChildren(...network.stations.map(ch => new Option(ch.name, ch.id)));
+      if (episode && network.episodes.some(ep => ep.id === episode.id)) program.value = episode.id;
+      list();
+    });
+  }
+
+  function publish(deleting) {
+    return busy(async () => {
+      const position = index();
+      const next = deleting ? { ...episode, cues: episode.cues.filter((_, i) => i !== position) } : draft();
+      status.textContent = 'Saving…';
+      network = await request({ revision: network.revision, operations: [{ type: 'episode.save', episode: next }] });
+      list(deleting ? undefined : position < 0 ? next.cues.length - 1 : position);
+      if (deleting) {
+        preview = episode;
+        paint();
+      }
+      status.textContent = deleting ? 'Cue removed.' : position < 0 ? 'Cue published.' : 'Cue updated.';
+    });
+  }
+
+  program.onchange = () => list();
+  saved.onchange = choose;
+  resetCue.onclick = () => { saved.value = '-1'; choose(); kind.focus(); };
+  kind.onchange = () => fill();
+  for (const input of [start, duration, headline, detail, scoreA, scoreB]) input.oninput = edit;
+  station.onchange = paint;
+  seek.oninput = () => { pause(); paint(); };
+  mark.onclick = () => { start.value = seek.value; edit(); };
+  play.onclick = () => {
+    if (frame != null) return pause();
+    play.textContent = 'Pause preview';
+    const origin = performance.now() - seek.valueAsNumber * 1000;
+    function tick(now) {
+      if (root.hidden || document.hidden) return pause();
+      seek.value = ((now - origin) / 1000) % length;
+      paint();
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  form.onsubmit = event => { event.preventDefault(); publish(false); };
+  remove.onclick = () => publish(true);
+  reload.onclick = load;
+  load();
+}
+
+const root = document.querySelector('#cues');
+if (root) mount(root);

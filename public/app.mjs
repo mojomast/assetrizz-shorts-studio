@@ -173,15 +173,13 @@ function enqueueApply(fn) {
 }
 
 async function applyLocal(ops) {
+  const id=state.projectId;
   return enqueueApply(async () => {
-    const result = state.history.apply(ops, { author: state.peer.name, label: ops.map((o) => o.op).join(", ") });
-    if (!result.ok) { showError(result.error); return; }
-    state.project = state.history.project;
-    const saved = await api("/api/projects/" + state.projectId + "/ops", { method: "POST", body: { ops, author: state.peer.name } }).catch((e) => {
-      showError(String(e.message || e));
-      return null;
-    });
-    if (saved?.project) state.project = saved.project;
+    if (id!==state.projectId) return;
+    const saved = await commitEdit(id,{ops});
+    if (!saved) return;
+    state.project = saved;
+    state.history.replace(saved);
     if (ops.some((o) => o.op === "set_stage" || o.op === "add_cast" || o.op === "update_cast" || o.op === "attach_prop" || o.op === "equip_clothing")) {
       await preloadProject(state.project, state.catalog).catch(() => {});
       resetRenderer();
@@ -499,18 +497,26 @@ $("scrub").oninput = () => {
   state.time = (Number($("scrub").value) / 1000) * total;
   draw();
 };
-async function persistHistory(project) {
+async function commitEdit(id,edit) {
+  try {
+    const saved=await api('/api/projects/'+id+'/ops',{method:'POST',body:{...edit,baseRevision:state.project.meta?.revision||0,peerId:state.peer.id,author:state.peer.name}});
+    if(id===state.projectId && saved.revision >= (state.project.meta?.revision||0)) return saved.project;
+  } catch(error) {
+    const fresh=await api('/api/projects/'+id).catch(()=>null);
+    if(fresh && id===state.projectId) await setProject(fresh);
+    showError(error.message);
+  }
+}
+async function persistHistory(type) {
+  const id=state.projectId;
   return enqueueApply(async () => {
-    const saved = await api("/api/projects/" + state.projectId + "/ops", {
-      method: "POST",
-      body: { ops: [{ op: "replace_project", project, keepId: true }], author: state.peer.name },
-    }).catch((e) => { showError(String(e.message || e)); return null; });
-    if (saved?.project) state.project = saved.project;
-    await setProject(state.project, { resetHistory: false, syncHistory: false });
+    if (id!==state.projectId) return;
+    const saved=await commitEdit(id,{type});
+    if(saved) await setProject(saved);
   });
 }
-$("undoBtn").onclick = async () => { state.project = state.history.undo(); await persistHistory(state.project); };
-$("redoBtn").onclick = async () => { state.project = state.history.redo(); await persistHistory(state.project); };
+$("undoBtn").onclick = () => persistHistory('undo');
+$("redoBtn").onclick = () => persistHistory('redo');
 $("demoPick").onchange = () => {
   localStorage.setItem("shorts.started", "1");
   $("welcome")?.classList.add("hidden");

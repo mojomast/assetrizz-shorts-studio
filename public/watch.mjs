@@ -1,0 +1,220 @@
+import { schedule } from '/lib/schedule.mjs';
+import { syncAudio } from '/core/tv-audio.mjs';
+import { updateGuide } from '/guide.mjs';
+let audible=false;
+document.getElementById('audioToggle').onclick=event=>{
+  audible=!audible;
+  event.currentTarget.setAttribute('aria-pressed',String(audible));
+  event.currentTarget.textContent=audible?'Sound on':'Sound off';
+  render(Date.now());
+};
+
+const $ = id => document.getElementById(id);
+const ctx = document.querySelector('canvas').getContext('2d');
+const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let drawFrame;
+import('/core/tv-frame.mjs').then(renderer => { drawFrame = renderer.drawFrame; })
+  .catch(() => { /* Keep playing the timed dialogue without animation. */ });
+
+function text(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+function element(tag, className, value = '') {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = value;
+  return node;
+}
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(`rizztv.${key}`)) ?? fallback; }
+  catch { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(`rizztv.${key}`, JSON.stringify(value)); }
+  catch { /* Private browsing: keep the session selection in memory. */ }
+}
+const saved = read('favorites', []);
+const favorites = new Set(Array.isArray(saved) ? saved : []);
+let favoriteOnly = false;
+let selected = read('station', null);
+let channels = [], active, revision, previous;
+let guideDue = 0, loaded = false;
+
+function brand(container, badge, station) {
+  const hex = /^#[0-9a-f]{6}$/i.test(station.accent) ? station.accent : '#cbfe61';
+  container.style.setProperty('--accent', hex);
+  const [r, g, b] = hex.slice(1).match(/../g).map(n => parseInt(n, 16) / 255)
+    .map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
+  badge.style.color = r * .2126 + g * .7152 + b * .0722 > .179 ? 'black' : 'white';
+  text(badge, station.logo || String(station.number));
+}
+
+function channel(network, station) {
+  const row = element('div', 'row');
+  const tune = element('button', 'tune');
+  const logo = element('span', 'badge');
+  brand(row, logo, station);
+  const listing = element('span', 'listing');
+  const now = element('span', 'now'), next = element('small', 'next');
+  listing.append(element('strong', '', `${station.number} · ${station.name}`), now, next);
+  tune.append(logo, listing);
+  tune.onclick = () => select(station.id);
+  const star = element('button', 'star');
+  star.setAttribute('aria-label', `Favorite ${station.name}`);
+  star.onclick = () => {
+    if (favorites.has(station.id)) favorites.delete(station.id);
+    else favorites.add(station.id);
+    save('favorites', [...favorites]);
+    guide();
+    if (row.hidden) $('filter').focus();
+  };
+  row.append(tune, star);
+  return { station, at: schedule(network, station), row, tune, now, next, star };
+}
+
+function guide(ms = Date.now()) {
+  const query = $('search').value.trim().toLowerCase();
+  let matches = 0;
+  for (const ch of channels) {
+    const { station, at, row, now, next, star, tune } = ch;
+    const current = at(ms);
+    const following = at(current?.end ?? station.start);
+    text(now, current?.episode.title ?? 'Off air');
+    text(next, following ? `Next · ${following.episode.title}` : 'No upcoming shows');
+    const favorite = favorites.has(station.id);
+    text(star, favorite ? '★' : '☆');
+    star.setAttribute('aria-pressed', String(favorite));
+    tune.setAttribute('aria-current', String(active === ch));
+    const titles = [station.number, station.name, station.logo, current?.episode.title, following?.episode.title];
+    row.hidden = (favoriteOnly && !favorite) || !titles.join(' ').toLowerCase().includes(query);
+    if (!row.hidden) matches++;
+  }
+  text($('empty'), matches || !loaded ? '' : !channels.length ? 'No channels on this network.' :
+    favoriteOnly && !query ? 'Star a channel to see it here.' : 'No matching channels.');
+  guideDue = ms + 500;
+}
+$('search').oninput = () => guide();
+$('filter').onclick = () => {
+  favoriteOnly = !favoriteOnly;
+  $('filter').setAttribute('aria-pressed', String(favoriteOnly));
+  guide();
+};
+
+function select(id) {
+  const ms = Date.now();
+  active = channels.find(ch => ch.station.id === id) || channels.find(ch => ch.at(ms)) || channels[0];
+  $('info').hidden = !active;
+  if (active) {
+    const { station } = active;
+    selected = station.id;
+    save('station', selected);
+    brand($('info'), $('logo'), station);
+    text($('station'), `${station.number} · ${station.name}`);
+  }
+  guide(ms);
+  render(ms);
+}
+function step(delta) {
+  if (channels.length) select(channels[(channels.indexOf(active) + delta + channels.length) % channels.length].station.id);
+}
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+
+function render(ms) {
+  if (ms >= guideDue || ms < guideDue - 500) guide(ms);
+  text($('clock'), clock.format(ms));
+  if (!loaded) return;
+  const station = active?.station;
+  const slot = active?.at(ms);
+  const episode = slot?.episode;
+  if (!previous || previous.station !== station || previous.start !== slot?.start || previous.episode !== episode) {
+    const next = active?.at(slot?.end ?? station.start);
+    previous = { station, start: slot?.start, episode };
+    $('standby').hidden = Boolean(slot);
+    $('live').hidden = $('progress').hidden = !slot;
+    $('upcoming').hidden = !next;
+    text($('standby'), !station ? 'No channels available' : next ? `Starts at ${clock.format(next.start)}` : 'Off air');
+    text($('title'), episode?.title ?? 'Off air');
+    text($('times'), slot ? `${clock.format(slot.start)} – ${clock.format(slot.end)}` : '');
+    text($('following'), next?.episode.title ?? '');
+    text($('remaining'), '');
+    text($('dialogue'), '');
+    $('dialogue').classList.add('sr');
+    guide(ms);
+    window.dispatchEvent(new CustomEvent('tune', { detail: { station, episode } }));
+  }
+  if (!slot) return syncAudio(null,0,false);
+  const elapsed = (ms - slot.start) / 1000;
+  syncAudio(episode,elapsed,audible);
+  $('progress').value = (ms - slot.start) / (slot.end - slot.start);
+  text($('remaining'), `${Math.ceil((slot.end - ms) / 1000)}s left`);
+  let end = 0;
+  const line = episode.lines.find(line => (end += line.duration) > elapsed) ?? episode.lines.at(-1);
+  text($('dialogue'), `${episode.cast[line.speaker]}: ${line.text}`);
+  let animated = false;
+  if (ctx && drawFrame && !previous.failed) {
+    ctx.save();
+    try {
+      drawFrame(ctx, episode, station, elapsed);
+      animated = true;
+    } catch { previous.failed = true; }
+    finally { ctx.restore(); }
+  }
+  $('dialogue').classList.toggle('sr', animated);
+}
+
+async function refresh() {
+  try {
+    const response = await fetch(loaded?`/api/tv?since=${revision}`:'/api/tv', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error();
+    const network = await response.json();
+    if (!loaded || network.revision !== revision) {
+      channels = network.stations.filter(s => s.enabled).sort((a, b) => a.number - b.number).map(s => channel(network, s));
+      $('channels').replaceChildren(...channels.map(ch => ch.row));
+      revision = network.revision;
+      loaded = true;
+      select(selected);
+      updateGuide(network,select);
+    }
+    text($('connection'), '');
+  } catch {
+    if (!loaded) text($('standby'), 'Waiting for the network…');
+    text($('connection'), loaded ? 'Playing the last available schedule. Reconnecting…' : 'Unable to load channels. Retrying…');
+  } finally { setTimeout(refresh, 1500); }
+}
+
+const screen = $('screen');
+function fullscreenLabel() {
+  const expanded = document.fullscreenElement || screen.classList.contains('expanded');
+  $('expand').title = expanded ? 'Exit fullscreen' : 'Enter fullscreen';
+  $('expand').setAttribute('aria-label', $('expand').title);
+}
+document.addEventListener('fullscreenchange', fullscreenLabel);
+$('expand').onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else if (!screen.classList.contains('expanded')) {
+    try { await screen.requestFullscreen(); }
+    catch { screen.classList.add('expanded'); }
+  } else screen.classList.remove('expanded');
+  fullscreenLabel();
+};
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    screen.classList.remove('expanded');
+    fullscreenLabel();
+  }
+  if (event.target !== document.body && !screen.contains(event.target)) return;
+  if (event.key === 'ArrowLeft') step(-1);
+  if (event.key === 'ArrowRight') step(1);
+});
+
+let last = -Infinity;
+function tick(time) {
+  requestAnimationFrame(tick);
+  if (time - last < (reduced.matches ? 250 : 32)) return;
+  last = time;
+  render(Date.now());
+}
+refresh();
+requestAnimationFrame(tick);

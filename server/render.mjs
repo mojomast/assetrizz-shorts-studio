@@ -1,0 +1,238 @@
+import { randomUUID } from 'node:crypto';
+import { execFile, spawn } from 'node:child_process';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { dirname, join, resolve } from 'node:path';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+const fps = 24;
+const maxAttempts = 3;
+
+function frameCount(episode, station) {
+  const lines = episode?.lines;
+  if (!station || !Array.isArray(episode?.cast) || !Array.isArray(lines) || !lines.length ||
+      !lines.every(l => Number.isFinite(l?.duration) && l.duration > 0)) {
+    throw new Error('Expected station and episode with cast and positive line durations');
+  }
+  const seconds = lines.reduce((sum, line) => sum + line.duration, 0);
+  if (seconds > 3600) throw new Error('Episode exceeds one hour');
+  return Math.ceil(seconds * fps);
+}
+
+function timeline(episode) {
+  let end = 0;
+  return episode.lines.map(line => {
+    const start = end;
+    end += line.duration;
+    return { line, start, end };
+  });
+}
+
+export function subtitles(episode) {
+  const timestamp = t => new Date(Math.round(t * 1000)).toISOString().slice(11, 23).replace('.', ',');
+  return timeline(episode).map(({ line, start, end }, i) => {
+    const name = episode.cast?.[line.speaker];
+    const text = `${name ? name + ': ' : ''}${line.text}`.replace(/\s+/g, ' ').trim();
+    return `${i + 1}\n${timestamp(start)} --> ${timestamp(end)}\n${text}\n`;
+  }).join('\n');
+}
+
+async function drawing() {
+  const { createCanvas, Path2D } = await import('@napi-rs/canvas');
+  globalThis.Path2D ??= Path2D;
+  const { drawFrame } = await import('../public/core/tv-frame.mjs');
+  return { createCanvas, drawFrame };
+}
+
+export async function storyboard(episode, station) {
+  frameCount(episode, station);
+  const { createCanvas, drawFrame } = await drawing();
+  const shots = timeline(episode);
+  const columns = Math.ceil(Math.sqrt(shots.length));
+  const sheet = createCanvas(columns * 320, Math.ceil(shots.length / columns) * 180);
+  const ctx = sheet.getContext('2d');
+  const tile = createCanvas(320, 180);
+  const frame = tile.getContext('2d');
+  for (const [i, { start, end }] of shots.entries()) {
+    drawFrame(frame, episode, station, (start + end) / 2);
+    ctx.drawImage(tile, i % columns * 320, Math.floor(i / columns) * 180);
+    if (i % 8 === 7) await yieldTurn();
+  }
+  return sheet.encode('png');
+}
+
+function wav(audio) {
+  const prefix = 'data:audio/wav;base64,';
+  const limit = 1024 * 1024;
+  if (typeof audio !== 'string' || !audio.startsWith(prefix) || audio.length > prefix.length + Math.ceil(limit / 3) * 4) {
+    throw new Error('Expected WAV data URI up to 1 MiB');
+  }
+  const encoded = audio.slice(prefix.length);
+  const bytes = Buffer.from(encoded, 'base64');
+  if (bytes.length > limit || bytes.toString('base64') !== encoded || bytes.toString('latin1', 0, 4) !== 'RIFF' ||
+      bytes.toString('latin1', 8, 12) !== 'WAVE') throw new Error('Invalid WAV data');
+  return bytes;
+}
+
+// Dialogue slots never overlap. Concatenate exact sample counts, including silent gaps.
+function audioArgs(episode, dir) {
+  if (!dir) return ['-an'];
+  const slots = timeline(episode);
+  const clips = slots.filter(({ line }) => line.audio);
+  const sample = seconds => Math.round(seconds * 48000);
+  const args = [], filters = [];
+  for (const [i, { line, start, end }] of clips.entries()) {
+    const path = join(dir, `${i}.wav`);
+    writeFileSync(path, wav(line.audio));
+    args.push('-f', 'wav', '-i', path);
+    const length = sample(end) - sample(start);
+    const slot = sample(clips[i + 1]?.start ?? slots.at(-1).end) - sample(start);
+    filters.push(`[${i + 1}:a]aresample=48000,aformat=channel_layouts=mono,atrim=end_sample=${length},asetpts=PTS-STARTPTS,apad=whole_len=${slot}[a${i}]`);
+  }
+  const inputs = clips.map((_, i) => `[a${i}]`).join('');
+  filters.push(`${inputs}concat=n=${clips.length}:v=0:a=1,adelay=${sample(clips[0].start)}S[mix]`);
+  return [...args, '-filter_complex_threads', '1', '-filter_complex', filters.join(';'), '-map', '0:v', '-map', '[mix]', '-c:a', 'aac'];
+}
+
+export async function renderMp4(episode, station, output, signal) {
+  const count = frameCount(episode, station);
+  const dir = episode.lines.some(l => l.audio) ? mkdtempSync(join(tmpdir(), 'tv-wav-')) : null;
+  try {
+    return await encode(episode, station, output, signal, count, audioArgs(episode, dir));
+  } finally {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// The canvas owns its pixel buffer. Finish writing each frame before drawing the next.
+async function encode(episode, station, output, signal, count, audio) {
+  const { createCanvas, drawFrame } = await drawing();
+  signal?.throwIfAborted();
+  const canvas = createCanvas(1280, 720);
+  const ctx = canvas.getContext('2d');
+  const target = resolve(output);
+  mkdirSync(dirname(target), { recursive: true });
+  const temp = `${target}.${randomUUID()}.part.mp4`;
+  const child = spawn('ffmpeg', ['-v', 'error', '-nostdin', '-f', 'rawvideo', '-pixel_format', 'rgba',
+    '-video_size', '1280x720', '-framerate', String(fps), '-i', 'pipe:0', ...audio, '-c:v', 'libx264',
+    '-threads', '2', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', temp],
+    { signal, stdio: ['pipe', 'ignore', 'pipe'] });
+  const deadline = setTimeout(() => child.kill('SIGKILL'), 7200000).unref();
+  child.once('close', () => clearTimeout(deadline));
+  let diagnostics = '', failure;
+  child.stderr.on('data', data => { diagnostics = (diagnostics + data).slice(-1024); });
+  child.on('error', err => { failure = err; });
+  child.stdin.on('error', err => { failure ??= err; });
+  const closed = new Promise(resolve => child.once('close', resolve));
+  try {
+    for (let i = 0; i < count; i++) {
+      signal?.throwIfAborted();
+      if (failure) throw failure;
+      drawFrame(ctx, episode, station, i / fps);
+      await new Promise((ok, fail) => child.stdin.write(canvas.data(), err => err ? fail(err) : ok()));
+    }
+    child.stdin.end();
+    if (await closed !== 0 || failure) throw failure || new Error('ffmpeg failed');
+    const { stdout } = await run('ffprobe', ['-v', 'error',
+      '-show_entries', 'stream=codec_name,width,height,nb_frames', '-of', 'json', temp], { signal, timeout: 30000 });
+    const [video, sound] = JSON.parse(stdout).streams;
+    if (episode.lines.some(l => l.audio) && sound?.codec_name !== 'aac') throw new Error('Missing AAC audio');
+    if (video?.codec_name !== 'h264' || video.width !== 1280 || video.height !== 720 || Number(video.nb_frames) !== count) {
+      throw new Error('Incomplete MP4');
+    }
+    signal?.throwIfAborted();
+    renameSync(temp, target);
+    return target;
+  } catch (error) {
+    child.kill('SIGKILL');
+    await closed;
+    rmSync(temp, { force: true });
+    throw diagnostics ? new Error(diagnostics.trim()) : failure || error;
+  }
+}
+
+export function createRenderer(dataDir) {
+  const dir = resolve(dataDir, 'renders');
+  mkdirSync(dir, { recursive: true });
+  const jobs = new Map();
+  const output = id => join(dir, `${id}.mp4`);
+  const summary = ({ episode, station, ...job }) => job;
+  let active, timer;
+
+  function save(job, patch) {
+    const next = { ...job, ...patch, updatedAt: Date.now() };
+    const path = join(dir, `${job.id}.json`);
+    writeFileSync(`${path}.tmp`, JSON.stringify(next), { flush: true });
+    renameSync(`${path}.tmp`, path);
+    Object.assign(job, next);
+    jobs.set(job.id, job);
+  }
+
+  for (const name of readdirSync(dir)) {
+    if (/^[a-f0-9-]{36}\.mp4\.[a-f0-9-]{36}\.part\.mp4$/.test(name)) rmSync(join(dir, name));
+    if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
+    const job = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    if (`${job.id}.json` !== name) continue;
+    if (job.status === 'running') save(job, { status: job.attempts >= maxAttempts ? 'failed' : 'queued', error: 'Interrupted' });
+    else jobs.set(job.id, job);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (active) return;
+    const next = [...jobs.values()].filter(j => j.status === 'queued').sort((a, b) => a.readyAt - b.readyAt)[0];
+    if (next) timer = setTimeout(() => work(next).catch(err => console.error('Render queue:', err)), Math.max(0, next.readyAt - Date.now()));
+  }
+
+  async function work(job) {
+    save(job, { status: 'running', attempts: job.attempts + 1, error: null });
+    active = new AbortController();
+    try {
+      const path = await renderMp4(job.episode, job.station, output(job.id), active.signal);
+      const { size, mtimeMs } = lstatSync(path);
+      save(job, { status: 'done', size, mtimeMs });
+    } catch (err) {
+      if (job.status !== 'cancelled') save(job, {
+        status: job.attempts >= maxAttempts ? 'failed' : 'queued', error: err.message,
+        readyAt: Date.now() + 1000 * 2 ** (job.attempts - 1),
+      });
+    } finally {
+      active = null;
+      schedule();
+    }
+  }
+
+  schedule();
+  return {
+    storyboard,
+    subtitles,
+    submit(episode, station) {
+      frameCount(episode, station);
+      for (const line of episode.lines) if (line.audio) wav(line.audio);
+      const job = { id: randomUUID(), episodeId: episode.id, stationId: station.id, title: episode.title,
+        status: 'queued', createdAt: Date.now(), readyAt: Date.now(), attempts: 0,
+        episode: structuredClone(episode), station: structuredClone(station) };
+      save(job);
+      schedule();
+      return summary(job);
+    },
+    list: () => [...jobs.values()].map(summary).sort((a, b) => b.createdAt - a.createdAt),
+    cancel(id) {
+      const job = jobs.get(id);
+      if (!['queued', 'running'].includes(job?.status)) return false;
+      const running = job.status === 'running';
+      save(job, { status: 'cancelled' });
+      if (running) active.abort();
+      schedule();
+      return true;
+    },
+    file(id) {
+      const job = jobs.get(id);
+      if (job?.status !== 'done') return null;
+      const stat = lstatSync(output(id), { throwIfNoEntry: false });
+      return stat?.isFile() && stat.size === job.size && stat.mtimeMs === job.mtimeMs ? output(id) : null;
+    },
+  };
+}

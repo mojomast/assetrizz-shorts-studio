@@ -18,6 +18,8 @@ import { createAssetService } from "./server/assets.mjs";
 import { loadServerPlugins, matchRoute } from "./server/plugins.mjs";
 import { createRoomHub } from "./server/rooms.mjs";
 import { handleUpgrade } from "./server/ws.mjs";
+import { createNetwork } from './server/network.mjs';
+import { capabilities, nativeTools } from './lib/capabilities.mjs';
 import {
   applySettingsPatch,
   buildCatalog,
@@ -305,9 +307,10 @@ async function runQuery(query, project) {
   return { op, error: "unknown query", valid: ["search_assets", "search_characters", "get_project_summary", "get_beat"] };
 }
 
-async function applyAgentBlocks(projectId, blocks, author) {
+async function applyAgentBlocks(projectId, blocks, author, baseRevision) {
   let project = await loadProject(projectId);
   if (!project) throw new Error("no project");
+  if ((project.meta?.revision || 0) !== baseRevision) return {project,applied:[],queries:[],errors:['Project changed while directing. Start a new turn.'],conflict:true};
   const applied = [];
   const queries = [];
   const errors = [];
@@ -360,11 +363,16 @@ async function applyAgentBlocks(projectId, blocks, author) {
       applied.push(...result.applied);
     }
   }
-  if (applied.length || ops.length) {
+  if (applied.length && !errors.length) {
     const check = validateProject(project);
     if (!check.ok) errors.push(...check.errors);
-    else await saveProject(projectId, project, { author, ops: applied });
+    else {
+      const result=await rooms.commit(projectId,{author,baseRevision,ops:[{op:'replace_project',project,keepId:true}]});
+      if(!result.ok) return {project:result.project,applied:[],queries,errors:result.errors,conflict:result.status===409};
+      project=result.project;
+    }
   }
+  if(errors.length) return {project:await loadProject(projectId),applied:[],queries,errors};
   return { project, applied, queries, errors };
 }
 
@@ -397,12 +405,24 @@ function serveFile(res, file, cache = "no-cache") {
   return true;
 }
 
-async function handle(req, res) {
+function sameOrigin(req) {
+  if (!req.headers.origin) return true;
+  try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; }
+}
+async function handle(req, res, viewer = false) {
   const u = new URL(req.url, "http://localhost");
   const p = u.pathname;
   const method = req.method;
+  if (!sameOrigin(req)) return send(res,403,{error:'Cross-origin access denied'});
+  if (/^\/api\/(tv|recipes|voice|universe|audience|factory)(\/|$)/.test(p)) return tv(req,res,u,viewer);
+  if (viewer) {
+    if (method === 'GET' && viewerFiles.has(p) && serveFile(res,viewerFiles.get(p))) return;
+    return send(res,404,{error:'Viewer only'});
+  }
+  if (req.headers.authorization?.startsWith('Bearer ') && process.env.TV_AGENT_TOKEN && req.headers.authorization === `Bearer ${process.env.TV_AGENT_TOKEN}`) return send(res,403,{error:'TV only'});
 
   const pluginHit = matchRoute(registry.routes, method, p);
+  if (method === 'GET' && p === '/api/capabilities') return send(res,200,{capabilities,tools:nativeTools()});
   if (pluginHit) return pluginHit.route.handler(req, res, { send, readBody, assets, registry });
 
   if (p === "/api/health") {
@@ -623,21 +643,14 @@ async function handle(req, res) {
       const b = await readBody(req);
       const next = repairProject(b.project || b).project;
       next.id = m[1];
-      next.meta.revision = (project.meta?.revision || 1) + 1;
-      await saveProject(m[1], next, { author: b.author || "user", ops: [{ op: "replace_project" }] });
-      return send(res, 200, next);
+      const result=await rooms.commit(m[1],{author:b.author||'user',baseRevision:b.baseRevision??project.meta.revision,ops:[{op:'replace_project',project:next,keepId:true}]});
+      return send(res,result.status||200,result.ok?result.project:result);
     }
   }
   if ((m = p.match(/^\/api\/projects\/([A-Za-z0-9_-]+)\/ops$/)) && method === "POST") {
-    const project = await loadProject(m[1]);
-    if (!project) return send(res, 404, { error: "no such project" });
     const b = await readBody(req);
-    const result = applyOps(project, b.ops || [b.op].filter(Boolean), { partial: !!b.partial });
-    if (!result.ok) return send(res, 400, result);
-    await saveProject(m[1], result.project, { author: b.author || "user", ops: result.applied });
-    const room = rooms.get(m[1]);
-    rooms.broadcast(room, { type: "ops", author: b.author || "user", ops: result.applied, project: result.project, revision: result.project.meta.revision });
-    return send(res, 200, result);
+    const result = await rooms.commit(m[1], {...b,ops:b.ops||[b.op].filter(Boolean)});
+    return send(res, result.status||200, result);
   }
   if ((m = p.match(/^\/api\/projects\/([A-Za-z0-9_-]+)\/history$/)) && method === "GET") {
     const log = await readJson(path.join(projectDir(m[1]), "oplog.json"), []);
@@ -771,12 +784,11 @@ async function handle(req, res) {
       }
       let stage = null;
       if (projectId && blocks.some((x) => x.tag !== "memory_update")) {
-        stage = await applyAgentBlocks(projectId, blocks, "agent:" + model.id);
+        stage = await applyAgentBlocks(projectId, blocks, "agent:" + model.id, project?.meta?.revision||0);
         if (stage.errors.length) ev("stage_error", { errors: stage.errors });
         if (stage.applied.length) {
           ev("stage", { project: stage.project, applied: stage.applied, revision: stage.project.meta.revision });
-          const room = rooms.get(projectId);
-          rooms.broadcast(room, { type: "ops", author: "agent:" + model.id, ops: stage.applied, project: stage.project, revision: stage.project.meta.revision });
+          project = stage.project;
         }
         if (stage.queries.length) ev("tool_result", { results: stage.queries });
       }
@@ -787,7 +799,7 @@ async function handle(req, res) {
       let messages = history;
       let loops = 0;
       let last = await runTurn(messages, loops);
-      while (last.stage && (last.stage.queries.length || last.stage.errors.length) && loops < 3 && !ac.signal.aborted) {
+      while (last.stage && !last.stage.conflict && (last.stage.queries.length || last.stage.errors.length) && loops < 3 && !ac.signal.aborted) {
         loops++;
         const note = last.stage.errors.length
           ? "Stage validation failed. Repair with new <stage_action> blocks only:\n" + last.stage.errors.join("\n")
@@ -816,6 +828,7 @@ async function handle(req, res) {
 
   // static: lib, plugins, public
   if (method === "GET") {
+    if(p==='/public/core/tv-camera.mjs') return serveFile(res,path.join(PUBLIC,'core/tv-camera.mjs'));
     if (p.startsWith("/lib/")) {
       const file = path.join(LIB, path.normalize(p.slice(5)).replace(/^(\.\.[/\\])+/, ""));
       if (file.startsWith(LIB) && serveFile(res, file)) return;
@@ -833,6 +846,22 @@ async function handle(req, res) {
 }
 
 await ensureData();
+const tv=createNetwork(DATA,{send,readBody});
+const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
+viewerFiles.set('/',path.join(PUBLIC,'watch.html'));
+viewerFiles.set('/lib/schedule.mjs',path.join(LIB,'schedule.mjs'));
+for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
+for(const module of ['core/tv-audio.mjs','core/tv-cues.mjs','core/tv-camera.mjs','guide.mjs','guide.css']) viewerFiles.set('/'+module,path.join(PUBLIC,module));
+if (process.env.VIEWER_PORT) {
+  http.createServer((req,res)=>handle(req,res,true).catch(()=>res.destroy())).listen(Number(process.env.VIEWER_PORT),'127.0.0.1');
+}
+if(process.env.TV_AGENT_PORT && process.env.TV_AGENT_TOKEN) {
+  http.createServer((req,res)=>{
+    if(req.headers.authorization!==`Bearer ${process.env.TV_AGENT_TOKEN}` || !sameOrigin(req)) return send(res,401,{error:'Bearer token required'});
+    const url=new URL(req.url,'http://localhost');
+    tv(req,res,url).catch(()=>res.destroy());
+  }).listen(Number(process.env.TV_AGENT_PORT),'127.0.0.1');
+}
 await loadServerPlugins({
   root: ROOT,
   registry,
@@ -848,6 +877,7 @@ for (const host of HOSTS) {
     else res.end();
   }));
   server.on("upgrade", (req, socket, head) => {
+    if(!sameOrigin(req)) return socket.destroy();
     const u = new URL(req.url, "http://localhost");
     const m = u.pathname.match(/^\/api\/rooms\/([A-Za-z0-9_-]+)\/ws$/);
     if (!m) { socket.destroy(); return; }
@@ -868,4 +898,3 @@ for (const host of HOSTS) {
   server.listen(PORT, host, () => console.log("assetrizz-shorts listening on " + host + ":" + PORT));
   server.on("error", (e) => { console.error("listen failed on " + host + ":" + PORT + ": " + e.message); if (host.startsWith("127.")) process.exit(1); });
 }
-

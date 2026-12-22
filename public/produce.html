@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TV Producer · AssetRizz</title>
+  <link rel="stylesheet" href="/produce.css">
+  <script type="module" src="/produce.mjs"></script>
+</head>
+<body>
+<header>
+  <h1><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1" y="2" width="28" height="19" rx="5"/><path d="M12 7L20 11.5L12 16Z" fill="#181818"/><rect x="8" y="23" width="14" height="2" rx="1"/></svg>TV Producer</h1>
+  <nav><a href="/">Studio</a><a href="/watch.html">Watch</a><a href="/control.html">Control room</a></nav>
+  <div class="row save"><span id="status" role="status">Loading…</span><button id="save" class="primary" disabled>Save changes</button></div>
+</header>
+<main hidden>
+  <div class="row toolbar">
+    <select id="episode" aria-label="Select episode"></select>
+    <button id="duplicate">Duplicate</button><button id="new">+ New episode</button>
+  </div>
+  <section id="monitor">
+    <div class="row stationBar"><label for="station" class="tag">Preview</label><select id="station" aria-label="Preview station"></select><button id="manage">Stations &amp; playlists</button></div>
+    <canvas width="1280" height="720" aria-label="Episode preview"></canvas>
+    <div class="row transport">
+      <button id="play" class="primary" aria-label="Play preview">▶</button>
+      <output id="elapsed">00:00</output><input type="range" id="seek" min="0" step="0.1" value="0" aria-label="Seek preview"><span id="total"></span>
+    </div>
+    <div class="row"><h2>Shot plan</h2><span id="shotInfo"></span></div>
+    <div id="shots"></div>
+  </section>
+  <section id="script">
+    <div class="row"><h2>Screenplay</h2><span id="count"></span><button id="add">+ Add line</button></div>
+    <div class="fields">
+      <label>Episode title<input id="title" required></label>
+      <label>Format<select id="kind"><option value="news">News</option><option value="talk">Talk</option><option value="comedy">Comedy</option><option value="game">Game</option><option value="documentary">Documentary</option></select></label>
+      <label class="left">Left speaker<input id="left" required></label><label class="right">Right speaker<input id="right" required></label>
+    </div>
+    <div id="lines"></div>
+  </section>
+</main>
+<dialog id="recipes" aria-labelledby="recipeHeading">
+  <div class="row"><h2 id="recipeHeading">New episode</h2><button data-close>Cancel</button></div>
+  <label>Recipe<select id="recipe"></select></label>
+  <p id="guidance"></p><ol id="beats"></ol>
+  <button class="primary" id="create">Create from recipe</button>
+</dialog>
+<dialog id="stations" aria-labelledby="stationHeading">
+  <div class="row"><h2 id="stationHeading">Stations &amp; playlists</h2><button data-close>Done</button></div>
+  <div class="row"><select id="target" aria-label="Edit station"></select><button id="newStation">+ New station</button></div>
+  <div class="fields">
+    <label>Station name<input id="name" required></label><label>Channel number<input id="number" inputmode="numeric" required></label>
+    <label>Logo text<input id="logo" required></label><label>Accent<input id="accent" type="color"></label>
+  </div>
+  <label class="row"><input type="checkbox" id="enabled">Enabled for viewers</label>
+  <div class="row"><h2>Playlist</h2><span id="loop"></span></div>
+  <div id="playlist"></div>
+  <div class="row"><select id="pick" aria-label="Episode to add"></select><button id="enqueue">+ Add to playlist</button></div>
+  <p>Use Save changes in the editor to publish all edits.</p>
+</dialog>
+</body>
+</html>

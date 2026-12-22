@@ -1,0 +1,137 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {seed,transact,commands} from '../lib/network.mjs';
+import {pilots} from '../lib/pilots.mjs';
+import {episode as validateEpisode} from '../lib/network.mjs';
+import {xmltv} from '../lib/schedule.mjs';
+import {createAudience} from './audience.mjs';
+import {createUniverse} from './universe.mjs';
+import {createVoice} from './voice.mjs';
+import {createRenderer,subtitles} from './render.mjs';
+import {broadcastable} from '../lib/editorial.mjs';
+import {createFactory} from './factory.mjs';
+
+const permissions=['edit','schedule','render','editorial','moderate','continuity'];
+let recipes=pilots;
+try {
+  const pack=await import('../lib/shows.mjs');
+  pack.recipes.forEach(validateEpisode);
+  recipes=[...pilots,...pack.recipes];
+} catch (error) { console.warn('Optional show pack unavailable:',error.message); }
+// A single Node process owns the network. Never yield between CAS and rename.
+export function createNetwork(dir,{send,readBody}) {
+  const file=path.join(dir,'network.json');
+  let state=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null;
+  function persist(next) {
+    fs.writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600,flush:true});
+    fs.renameSync(file+'.tmp',file);
+    state=next;
+  }
+  if(!state) persist({network:seed(recipes),history:[],winners:[]});
+  if(state.network.version!==1) throw new Error('Unsupported network version');
+  const get=()=>state.network;
+  function change(request,scopes,actor,winner) {
+    if(!scopes.includes('editorial') && Array.isArray(request.operations)) {
+      for(const op of request.operations) if(op.type==='episode.save') {
+        const previous=get().episodes.find(e=>e.id===op.episode?.id);
+        if(JSON.stringify(previous?.editorial)!==JSON.stringify(op.episode?.editorial)) throw Object.assign(new Error('Requires editorial permission'),{status:403});
+      }
+    }
+    const network=transact(get(),request,scopes);
+    if(request.preview===true) return network;
+    const record={revision:network.revision,actor,at:Date.now(),operations:request.operations.map(o=>({type:o.type,id:o.station?.id??o.episode?.id??o.stationId}))};
+    persist({network,history:[record,...state.history].slice(0,200),winners:winner?[...state.winners,winner]:state.winners});
+    return network;
+  }
+  const universe=createUniverse(dir,get);
+  function publish(winner) {
+    universe.publish(winner.episodeId,winner.pollId);
+    winner.published=true;
+    persist(state);
+  }
+  for(const winner of state.winners) if(!winner.published) publish(winner);
+  const audience=createAudience(dir,get,(stationId,episodeId,pollId)=>{
+    const previous=state.winners.find(w=>w.pollId===pollId);
+    if(previous) {if(!previous.published) publish(previous);return;}
+    const winner={stationId,episodeId,pollId};
+    change({revision:get().revision,operations:[{type:'station.take',stationId,episodeId}]},['schedule'],'audience',winner);
+    publish(winner);
+  });
+  const voice=createVoice(dir);
+  const renderer=createRenderer(dir);
+  const factory=createFactory(dir,get,renderer,(stationId,episodeId)=>{
+    const station=get().stations.find(s=>s.id===stationId);
+    if(!station?.enabled) throw new Error('Station unavailable');
+    if(station.playlist.includes(episodeId)) return;
+    change({revision:get().revision,operations:[{type:'station.save',station:{...station,playlist:[...station.playlist,episodeId]}}]},['schedule'],'factory');
+  });
+  return async function route(req,res,url,viewer=false) {
+    const p=url.pathname, post=req.method==='POST';
+    const reply=(data,status=200)=>send(res,status,data);
+    const denied=()=>reply({error:'Not authorized'},403);
+    const agent=!!req.headers.authorization;
+    if(agent && (!process.env.TV_AGENT_TOKEN || req.headers.authorization!==`Bearer ${process.env.TV_AGENT_TOKEN}`)) return denied();
+    const scopes=agent?(process.env.TV_AGENT_SCOPES||'').split(','):permissions;
+    const operator=!viewer&&!agent;
+    try {
+      if(!post && req.method!=='GET') return reply({error:'Method not allowed'},405);
+      if(post && !req.headers['content-type']?.startsWith('application/json')) return reply({error:'JSON required'},415);
+      const body=post?await readBody(req):{};
+      if(p.startsWith('/api/audience/')) {
+        if(await audience(req,res,url,body,operator||(!viewer&&scopes.includes('moderate'))) || res.writableEnded) return;
+        return reply({error:'Unknown audience route'},404);
+      }
+      if(!post && p==='/api/tv') {
+        if(url.searchParams.get('since')===String(get().revision)) return reply({revision:get().revision});
+        if(!viewer) return reply(get());
+        const stations=get().stations.filter(s=>s.enabled);
+        const ids=new Set(stations.flatMap(s=>s.playlist));
+        const episodes=get().episodes.filter(e=>ids.has(e.id)&&broadcastable(e)).map(e=>e.editorial?{...e,editorial:{mode:e.editorial.mode}}:e);
+        return reply({...get(),stations,episodes});
+      }
+      if(!post && p==='/api/tv/guide.xml') {
+        const now=Date.now();
+        return send(res,200,xmltv(get(),now,now+3600000),{'Content-Type':'application/xml; charset=utf-8'});
+      }
+      if(viewer) return denied();
+      if(p==='/api/tv' && post) return reply(change(body,scopes,agent?'agent':'operator'));
+      if(p==='/api/tv/history') return reply(state.history);
+      if(p==='/api/recipes') return reply(recipes);
+      if(p==='/api/tv/commands') return reply({version:1,commands,scopes});
+      if(!post && ['/api/tv/storyboard.png','/api/tv/captions.srt'].includes(p)) {
+        if(!scopes.includes('render')) return denied();
+        const episode=get().episodes.find(e=>e.id===url.searchParams.get('episodeId'));
+        const station=get().stations.find(s=>s.id===url.searchParams.get('stationId'));
+        if(!episode||!station) return reply({error:'Select episode and station'},400);
+        if(p.endsWith('.srt')) return send(res,200,subtitles(episode),{'Content-Type':'application/x-subrip','Content-Disposition':'attachment; filename="captions.srt"'});
+        const image=await renderer.storyboard(episode,station);
+        res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});
+        return res.end(image);
+      }
+      if(p==='/api/tv/jobs') {
+        if(!scopes.includes('render')) return denied();
+        if(!post) return reply(await renderer.list());
+        if(body.cancel) {await renderer.cancel(body.cancel);return reply(await renderer.list());}
+        const episode=get().episodes.find(e=>e.id===body.episodeId);
+        const station=get().stations.find(s=>s.id===body.stationId);
+        if(!episode||!station) return reply({error:'Select episode and station'},400);
+        if(!broadcastable(episode)) return reply({error:'Editorial review required'},400);
+        return reply(await renderer.submit(episode,station),202);
+      }
+      if(!post && p.startsWith('/api/tv/media/')) {
+        if(!scopes.includes('render')) return denied();
+        const media=await renderer.file(p.slice('/api/tv/media/'.length));
+        if(!media) return reply({error:'Not ready'},404);
+        res.writeHead(200,{'Content-Type':'video/mp4','Content-Disposition':'attachment; filename="episode.mp4"'});
+        return fs.createReadStream(media).on('error',()=>res.destroy()).pipe(res);
+      }
+      if(p.startsWith('/api/factory/') && (operator || ['render','schedule'].every(scope=>scopes.includes(scope)))) return await factory(req,res,url,body);
+      if(p.startsWith('/api/universe/') && scopes.includes('continuity')) return await universe.handle(req,res,url,body);
+      if(!operator) return denied();
+      if(p.startsWith('/api/voice/')) return await voice(req,res,url,body);
+      return reply({error:'Not found'},404);
+    } catch(error) {
+      if(!res.headersSent) reply({error:error.message},error.status||400); else res.end();
+    }
+  };
+}

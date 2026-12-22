@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RizzTV · Live TV</title>
+  <link rel="stylesheet" href="/watch.css">
+  <link rel="stylesheet" href="/guide.css">
+  <script type="module" src="/audience.mjs"></script>
+  <script type="module" src="/watch.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap">
+      <h1><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M13 2l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><rect y="8" width="40" height="28" rx="9" fill="currentColor"/><path d="M16 15v14l12-7Z" fill="#111216"/></svg>Rizz<span>TV</span></h1>
+      <span class="section">Live TV</span>
+      <button id="audioToggle" aria-pressed="false">Sound off</button>
+      <time id="clock"></time>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="player" aria-label="Live TV player">
+      <div id="screen">
+        <canvas width="1280" height="720" aria-label="Live animation" aria-describedby="dialogue"></canvas>
+        <div id="standby" role="status">Connecting to RizzTV…</div>
+        <div id="dialogue" class="sr" aria-live="polite"></div>
+        <button id="expand" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+      </div>
+      <p id="connection" role="status"></p>
+      <div id="info" hidden>
+        <div class="stationbar">
+          <span class="badge" id="logo"></span>
+          <strong id="station"></strong><span id="live">Live</span>
+          <button id="prev" aria-label="Previous channel" title="Previous channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button id="next" aria-label="Next channel" title="Next channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <h2 id="title" aria-live="polite"></h2>
+        <div class="meta"><span id="times"></span><span id="remaining"></span></div>
+        <progress id="progress" aria-label="Program elapsed"></progress>
+        <div id="upcoming"><b>Up next</b><span id="following"></span></div>
+      </div>
+      <div id="audience"></div>
+    </section>
+    <aside aria-labelledby="guide">
+      <div class="railhead">
+        <h2 id="guide">Channel guide</h2>
+        <button id="filter" aria-pressed="false"><span aria-hidden="true">★</span> Favorites</button>
+      </div>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" aria-label="Search channels and shows" placeholder="Search channels and shows"></label>
+      <div id="channels"></div>
+      <p id="empty" role="status"></p>
+    </aside>
+  </main>
+  <div id="gridGuide" class="wrap"></div>
+</body>
+</html>
