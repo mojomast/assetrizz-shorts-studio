@@ -155,7 +155,7 @@ function roleCandidates(policy, role, settings, catalog) {
   return fallback ? [fallback] : [];
 }
 
-function createMockAdapter(prod, deps, rt) {
+export function createMockAdapter(prod, deps, rt) {
   const policy = prod.policy;
   const faults = (policy.mock?.faults || []).map(fault => ({...fault, remaining: fault.times}));
   const delayMs = policy.mock?.delayMs || 0;
@@ -211,7 +211,7 @@ function createMockAdapter(prod, deps, rt) {
   };
 }
 
-function createModelAdapter(prod, deps, rt) {
+export function createModelAdapter(prod, deps, rt) {
   const env = deps.env || process.env;
   const authorized = deps.allowReal === true || env.TV_SHOWRUNNER_ALLOW_REAL === '1';
   if (!authorized) {
