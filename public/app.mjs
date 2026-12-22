@@ -418,7 +418,7 @@ async function clearChat() {
   setChatBusy(true);
   $("input").disabled = true;
   try {
-    state.session = await api("/api/sessions/" + state.session.id + "/truncate", { method: "POST", body: { keep: 0 } });
+    state.session = await api("/api/sessions/" + state.session.id + "/truncate", { method: "POST", body: { keep: 0, expectedUpdated: state.session.updated } });
     $("input").value = "";
     showError("");
     renderChat();
