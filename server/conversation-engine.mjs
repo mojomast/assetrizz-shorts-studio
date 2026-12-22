@@ -24,7 +24,7 @@ import {
 } from '../lib/providers.mjs';
 import { subtitles as episodeSubtitles, plan as planRender } from './render.mjs';
 import { isStageDirectionText } from '../lib/conv-writing.mjs';
-import { blockingForScene } from '../lib/conv-scene.mjs';
+import { blockingForScene, resolvePropKind } from '../lib/conv-scene.mjs';
 import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
@@ -591,7 +591,8 @@ export function builtinBuildEpisode(project) {
     const props = [];
     for (const [pi, p] of arr(direction.props).entries()) {
       if (!isObject(p)) continue;
-      const kind = p.kind === 'vector' ? 'vector' : (GENRE_PROFILE_PROP_KINDS.has(p.kind) ? p.kind : 'box');
+      const mapped = resolvePropKind(p);
+      const kind = mapped === 'vector' || mapped === 'coffee-machine' ? 'vector' : (GENRE_PROFILE_PROP_KINDS.has(mapped) ? mapped : 'box');
       const prop = { id: `p${si + 1}-${pi + 1}`, kind, x: clamp(Number(p.x) || 1040, 60, W - 60), y: clamp(Number(p.y) || 590, 380, 690), scale: clamp(Number(p.scale) || 0.8, 0.2, 2) };
       if (p.label) prop.label = String(p.label).slice(0, 24);
       if (kind === 'vector') { warnings.push('Skipped vector prop in fallback builder'); continue; }
@@ -1518,7 +1519,7 @@ export function createCreativeDirector(deps = {}) {
       };
       case 'revision.plan': return {
         type: 'object', required: ['summary', 'operations'], properties: {
-          intent: { type: 'string' }, summary: { type: 'string' }, reply: { type: 'string' },
+          intent: { type: 'string', maxLength: 120 }, summary: { type: 'string' }, reply: { type: 'string' },
           action: { type: 'string', enum: ['undo'] },
           preserve: { type: 'object', properties: { ending: { type: 'boolean' }, scenes: { type: 'array', items: { type: 'string' } }, characters: { type: 'array', items: { type: 'string' } } } },
           operations: { type: 'array', items: { type: 'object', required: ['op'], properties: {
@@ -3108,8 +3109,14 @@ export function createCreativeDirector(deps = {}) {
               repaired = unwrap(resp.value, ['plan']);
             } catch (repairError) { if (isAbortError(repairError)) throw repairError; repaired = null; }
           }
-          if (repaired) plan = reviseMod.normalizeRevisionPlan(repaired, clone(project));
-          else {
+          if (repaired) {
+            try { plan = reviseMod.normalizeRevisionPlan(repaired, clone(project)); }
+            catch (repairNormError) {
+              repaired = null;
+              error = repairNormError;
+            }
+          }
+          if (!plan) {
             const det = await deterministicPlan(error?.message || String(error));
             if (det?.noRevision) { await noRevision(det.reply); return; }
             if (det) plan = det;

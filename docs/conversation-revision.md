@@ -141,7 +141,7 @@ No intent matched (questions, comments, "hello", "thanks") → `revision:false`,
 {
   "version": 1,
   "summary": "≤240 chars",
-  "intent": "≤40 chars",              // optional label (primary intent)
+  "intent": "≤120 chars",             // optional label (primary intent; longer values are trimmed)
   "operations": [ /* 1..12 ops, table below */ ],
   "preserve": { "ending": true, "scenes": ["scene-3"], "characters": ["char-vex"] }, // optional
   "selection": { /* normalized selection */ }, // optional, informational scope

@@ -447,6 +447,27 @@ test('detectRevisionIntent: covers the required generic intents and chat', () =>
 // Plan normalization
 // ===========================================================================
 
+test('normalizeRevisionPlan clamps intents longer than 40 characters', () => {
+  const project = makeProject();
+  const intent = 'replace the second character with a dramatic wizard barista';
+  assert.ok(intent.length > 40);
+  const plan = normalizeRevisionPlan({
+    intent,
+    summary: 'Swap the second character',
+    operations: [{ op: 'character.replace', characterId: 'char-vex', character: { name: 'Dr. Vex', role: 'wizard', description: 'a dramatic wizard barista' } }],
+  }, project);
+  assert.equal(plan.intent, intent);
+  const tooLong = `${intent} ${'and keep the cafe ending intact '.repeat(6)}`.trim();
+  assert.ok(tooLong.length > REVISION_LIMITS.intent);
+  const clamped = normalizeRevisionPlan({
+    intent: tooLong,
+    summary: 'Swap the second character',
+    operations: [{ op: 'undo' }],
+  }, project);
+  assert.equal(clamped.intent.length <= REVISION_LIMITS.intent, true);
+  assert.ok(clamped.intent.startsWith('replace the second character'));
+});
+
 test('normalizeRevisionPlan: normalizes selectors, speakers and trims text', () => {
   const project = makeProject();
   const plan = normalizeRevisionPlan({

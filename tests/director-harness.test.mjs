@@ -11,8 +11,10 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 import { maxTokensForTask, promptForDirectorTask, normalizeWrittenScene } from '../server/conversation-engine.mjs';
 import { repairScreenplay, reviewScreenplay, analyzeCreativeBrief, isStockDialogue } from '../lib/conv-writing.mjs';
-import { detectRevisionIntent, planRevisionDeterministic, applyRevisionPlan, applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
-import { propKindFor } from '../lib/conv-scene.mjs';
+import { detectRevisionIntent, planRevisionDeterministic, applyRevisionPlan, applyAnimatedCameraZoom, wantsAnimatedZoom, normalizeRevisionPlan } from '../lib/conv-revise.mjs';
+import { propKindFor, resolvePropKind, buildEpisode } from '../lib/conv-scene.mjs';
+import { createCreativeDirector, builtinMockTask } from '../server/conversation-engine.mjs';
+import { createConversationStore } from '../server/conversation-store.mjs';
 import { selectCastRig, resolveCast } from '../lib/conv-cast.mjs';
 import { parseBriefHints } from '../lib/conversation-contract.mjs';
 import { episode as validateEpisode } from '../lib/network.mjs';
@@ -159,9 +161,54 @@ test('silent stage directions stay out of spoken dialogue text', () => {
 });
 
 test('underscored prop names map to catalog kinds', () => {
-  assert.equal(propKindFor('espresso_machine'), 'counter');
-  assert.equal(propKindFor('espresso-machine'), 'counter');
+  assert.equal(propKindFor('espresso_machine'), 'coffee-machine');
+  assert.equal(propKindFor('espresso-machine'), 'coffee-machine');
+  assert.equal(propKindFor('prop_espresso_machine'), 'coffee-machine');
   assert.equal(propKindFor('steam wand'), 'counter');
+});
+
+test('espresso machine kinds and labels resolve to coffee-machine', () => {
+  assert.equal(resolvePropKind({ kind: 'espresso_machine', label: 'hovering espresso machine' }), 'coffee-machine');
+  assert.equal(resolvePropKind({ kind: 'prop_espresso_machine', label: 'hovering espresso machine' }), 'coffee-machine');
+  const built = buildEpisode({
+    id: 'cp-espresso-prop',
+    title: 'Espresso',
+    brief: { raw: 'A 12-second cafe comedy.', structured: { genre: 'comedy', durationSeconds: 12 } },
+    creative: {
+      characters: [{ id: 'pip', name: 'Pip', actorId: 'pip' }, { id: 'dex', name: 'Dex', actorId: 'dex' }],
+      screenplay: { scenes: [{ id: 'scene-1', title: 'Cafe', location: 'cafe', lighting: 'day', cast: ['pip', 'dex'], lines: [
+        { speaker: 'pip', text: 'The machine is hovering.', duration: 3 },
+        { speaker: 'dex', text: 'Then catch it.', duration: 3 },
+        { speaker: 'pip', text: 'It already landed.', duration: 3 },
+      ] }] },
+      sceneDirections: { 'scene-1': { props: [
+        { kind: 'espresso_machine', label: 'hovering espresso machine', x: 1040, y: 590 },
+        { kind: 'prop_espresso_machine', label: 'hovering espresso machine', x: 180, y: 590 },
+      ] } },
+    },
+  });
+  const props = built.episode.stage.scenes[0].props;
+  const machines = props.filter(p => /espresso/i.test(p.label || '') || p.id.includes('vector'));
+  assert.ok(machines.length >= 1, JSON.stringify(props));
+  assert.ok(machines.every(p => p.kind === 'vector' && p.art), JSON.stringify(machines));
+  assert.ok(machines.some(p => /BREW|coffee|espresso/i.test(JSON.stringify(p.art))), JSON.stringify(machines.map(p => p.id)));
+  assert.equal(props.some(p => p.kind === 'box' || p.kind === 'counter'), false, JSON.stringify(props));
+});
+
+test('human barista descriptions do not select robot rigs when human rigs exist', () => {
+  const catalog = {
+    characters: [
+      { id: 'rigchar_2049_average_robot_medical', name: 'Medical Assistant Robot', group: 'robot', tags: ['robot', 'medical', 'average', 'assistant'] },
+      { id: 'casual_barista', name: 'Casual Barista', group: 'human', tags: ['human', 'barista', 'casual', 'apron'] },
+    ],
+    clothing: [], accessories: [],
+  };
+  const pip = { id: 'pip', name: 'Pip', role: 'trainee barista', description: 'trainee barista, early 20s, curly hair, bandana' };
+  const rig = selectCastRig(pip, catalog, { varyFlip: false, seed: 'pip' });
+  assert.equal(rig.base, 'casual_barista');
+  assert.doesNotMatch(rig.base, /robot/i);
+  const [resolved] = resolveCast([pip], { catalog, seed: 'pip' });
+  assert.equal(resolved.rig.base, 'casual_barista');
 });
 
 test('gender-aware cast rig selection avoids dress rigs for male descriptions', () => {
@@ -287,4 +334,52 @@ test('/api/chat empty model falls back to the session model, and /favicon.ico is
   const start = await readSseStart(chat);
   assert.equal(start.model, 'opencode-go:hy4-flash');
   assert.notEqual(start.model, 'opencode-go:iceman-contributor-free');
+});
+
+test('revision falls back to deterministic planning when a repaired model plan is still invalid', { timeout: 30000 }, async (t) => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'revision-fallback-'));
+  t.after(() => rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  let revisionCalls = 0;
+  const catalog = {
+    models: [{ id: 'test:flash', modelId: 'flash', provider: 'test', configured: true, name: 'Flash' }],
+    providers: [{ id: 'test', name: 'Test', configured: true, keyRequired: false }],
+  };
+  const dir = createCreativeDirector({
+    dataDir,
+    getSettings: async () => ({ model: 'test:flash' }),
+    getCatalog: async () => catalog,
+    createProvider: async () => ({
+      async complete({ task, input }) {
+        if (task !== 'revision.plan') return { value: builtinMockTask(task, input, input?.project), model: 'test:flash' };
+        revisionCalls += 1;
+        return {
+          value: {
+            summary: 'broken plan',
+            intent: 'make the opening line funnier and keep the original cafe ending intact',
+            operations: [{ op: 'not-a-real-op' }],
+          },
+          model: 'test:flash',
+        };
+      },
+    }),
+  });
+  const created = await dir.createProject({
+    mode: 'quick',
+    provider: { kind: 'mock' },
+    brief: 'A 12-second comedy with two characters at a cafe.',
+  });
+  const done = await dir.whenIdle(created.id, 20000);
+  assert.equal(done.status, 'completed', JSON.stringify(done.lastError));
+  const live = dir.getProject(created.id);
+  live.provider.kind = 'model';
+  live.provider.model = 'test:flash';
+  createConversationStore(dataDir).save(live);
+  const before = live.episode.lines.map(l => l.text);
+  await dir.handleMessage(live, { text: 'Make the opening line funnier' });
+  const revised = await dir.whenIdle(created.id, 20000);
+  assert.equal(revised.status, 'completed', JSON.stringify(revised.lastError));
+  assert.notEqual(revised.job?.status, 'failed');
+  assert.ok(revisionCalls >= 1, 'model revision planning should have been attempted');
+  assert.ok(revised.activity.some(a => /deterministic revision planning/i.test(a.message || '')), JSON.stringify(revised.activity.slice(-8)));
+  assert.notDeepEqual(revised.episode.lines.map(l => l.text), before);
 });
