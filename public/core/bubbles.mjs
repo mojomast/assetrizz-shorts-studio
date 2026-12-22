@@ -74,6 +74,8 @@ export function layoutBubble(ctx, dialogue, anchor, others, stage) {
   }
   best.x = Math.max(margin, Math.min(stage.width - margin - w, best.x));
   best.y = Math.max(margin, Math.min(stage.height - margin - h, best.y));
+  best.x += Number(dialogue.offsetX) || 0;
+  best.y += Number(dialogue.offsetY) || 0;
   return { ...best, lines, lineH, anchor };
 }
 

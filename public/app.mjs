@@ -5,6 +5,7 @@ import { loadClientPlugins } from "./core/plugin-host.mjs";
 import { createHistory } from "/lib/reducer.mjs";
 import { repairProject } from "/lib/schema.mjs";
 import { bindAuthoring } from "./core/authoring.mjs";
+import { renderTimeline as renderMultiTrackTimeline, PPS } from "./core/timeline.mjs";
 
 const $ = (id) => document.getElementById(id);
 const api = async (url, opts = {}) => {
@@ -26,7 +27,12 @@ const state = {
   lastTs: 0,
   selectedBeat: null,
   selectedActor: null,
+  selectedAction: null,
   selectedScene: null,
+  inspectorFocus: null,
+  pickDestination: false,
+  snapGuides: null,
+  inlineEdit: null,
   lastFrame: null,
   overlayBox: null,
   busy: false,
@@ -104,8 +110,8 @@ async function draw() {
   const ctx = $("stage").getContext("2d");
   try {
     state.lastFrame = await renderFrame(ctx, state.project, state.time, state.catalog, { safeArea: $("safeArea").checked });
-    if (!state.playing && state.selectedActor) {
-      state.overlayBox = drawEditorOverlay(ctx, state.lastFrame, state.selectedActor);
+    if (!state.playing && (state.selectedActor || state.snapGuides || state.pickDestination)) {
+      state.overlayBox = drawEditorOverlay(ctx, state.lastFrame, state.selectedActor, studio.overlayExtras?.() || {});
     } else state.overlayBox = null;
   } catch (e) {
     console.error(e);
@@ -114,6 +120,8 @@ async function draw() {
   const total = projectDuration(state.project) || 1;
   $("scrub").value = String(Math.round((state.time / total) * 1000));
   $("timeLabel").textContent = state.time.toFixed(2) + "s / " + total.toFixed(2) + "s";
+  const ph = $("tlPlayhead");
+  if (ph) ph.style.left = 140 + state.time * PPS + "px";
 }
 
 function tick(ts) {
@@ -131,58 +139,17 @@ function tick(ts) {
 }
 
 function renderTimeline() {
-  const box = $("timeline");
-  box.innerHTML = "";
-  if (!state.project) return;
-  let t = 0;
-  for (const scene of state.project.scenes) {
-    const lab = document.createElement("div");
-    lab.className = "muted small";
-    lab.textContent = scene.name;
-    box.appendChild(lab);
-    for (const beat of scene.beats) {
-      const el = document.createElement("div");
-      el.className = "beat" + (state.selectedBeat === beat.id ? " active" : "");
-      el.innerHTML = "<b>" + (beat.name || beat.id) + "</b><span class='bn'>" + beat.duration.toFixed(1) + "s · " + (beat.actions || []).length + " actions</span>";
-      const start = t;
-      el.onclick = () => {
-        state.selectedBeat = beat.id;
-        state.selectedScene = scene.id;
-        state.time = start;
-        refresh();
-      };
-      box.appendChild(el);
-      t += beat.duration;
-    }
-  }
+  renderMultiTrackTimeline(studio);
 }
 
 function renderInspector() {
   const box = $("inspector");
+  if (!box) return;
   if (!state.project || !state.selectedBeat) { box.textContent = "Select a beat or actor."; return; }
   let beat = null;
   for (const s of state.project.scenes) beat = beat || s.beats.find((b) => b.id === state.selectedBeat);
   if (!beat) { box.textContent = "Beat not found."; return; }
-  box.innerHTML = "";
-  const dur = document.createElement("label");
-  dur.textContent = "Beat duration";
-  const inp = document.createElement("input");
-  inp.type = "number"; inp.step = "0.1"; inp.value = beat.duration;
-  inp.onchange = () => applyLocal([{ op: "update_beat", id: beat.id, duration: Number(inp.value) }]);
-  dur.appendChild(inp);
-  box.appendChild(dur);
-  for (const a of beat.actions || []) {
-    const row = document.createElement("div");
-    row.className = "muted";
-    row.style.marginTop = "8px";
-    if (a.type === "dialogue") {
-      const ta = document.createElement("textarea");
-      ta.value = a.text;
-      ta.onchange = () => applyLocal([{ op: "set_dialogue", id: a.id, text: ta.value }]);
-      row.append(document.createTextNode(a.id + " dialogue"), ta);
-    } else row.textContent = a.id + " · " + a.type + (a.clip ? " · " + a.clip : "") + (a.move ? " · " + a.move : "");
-    box.appendChild(row);
-  }
+  box.innerHTML = "<div class='muted small'>Beat " + (beat.name || beat.id) + " · " + (beat.actions || []).length + " clips</div>";
 }
 
 function renderCast() {
@@ -198,21 +165,30 @@ function renderCast() {
   }
 }
 
+let applyChain = Promise.resolve();
+function enqueueApply(fn) {
+  const run = applyChain.then(fn, fn);
+  applyChain = run.catch(() => {});
+  return run;
+}
+
 async function applyLocal(ops) {
-  const result = state.history.apply(ops, { author: state.peer.name, label: ops.map((o) => o.op).join(", ") });
-  if (!result.ok) { showError(result.error); return; }
-  state.project = state.history.project;
-  const saved = await api("/api/projects/" + state.projectId + "/ops", { method: "POST", body: { ops, author: state.peer.name } }).catch((e) => {
-    showError(String(e.message || e));
-    return null;
+  return enqueueApply(async () => {
+    const result = state.history.apply(ops, { author: state.peer.name, label: ops.map((o) => o.op).join(", ") });
+    if (!result.ok) { showError(result.error); return; }
+    state.project = state.history.project;
+    const saved = await api("/api/projects/" + state.projectId + "/ops", { method: "POST", body: { ops, author: state.peer.name } }).catch((e) => {
+      showError(String(e.message || e));
+      return null;
+    });
+    if (saved?.project) state.project = saved.project;
+    if (ops.some((o) => o.op === "set_stage" || o.op === "add_cast" || o.op === "update_cast" || o.op === "attach_prop" || o.op === "equip_clothing")) {
+      await preloadProject(state.project, state.catalog).catch(() => {});
+      resetRenderer();
+      await preloadProject(state.project, state.catalog).catch(() => {});
+    }
+    refresh();
   });
-  if (saved?.project) state.project = saved.project;
-  if (ops.some((o) => o.op === "set_stage" || o.op === "add_cast" || o.op === "update_cast" || o.op === "attach_prop" || o.op === "equip_clothing")) {
-    await preloadProject(state.project, state.catalog).catch(() => {});
-    resetRenderer();
-    await preloadProject(state.project, state.catalog).catch(() => {});
-  }
-  refresh();
 }
 
 async function loadProjectId(id) {
@@ -523,8 +499,18 @@ $("scrub").oninput = () => {
   state.time = (Number($("scrub").value) / 1000) * total;
   draw();
 };
-$("undoBtn").onclick = () => { state.project = state.history.undo(); setProject(state.project, { resetHistory: false, syncHistory: false }); };
-$("redoBtn").onclick = () => { state.project = state.history.redo(); setProject(state.project, { resetHistory: false, syncHistory: false }); };
+async function persistHistory(project) {
+  return enqueueApply(async () => {
+    const saved = await api("/api/projects/" + state.projectId + "/ops", {
+      method: "POST",
+      body: { ops: [{ op: "replace_project", project, keepId: true }], author: state.peer.name },
+    }).catch((e) => { showError(String(e.message || e)); return null; });
+    if (saved?.project) state.project = saved.project;
+    await setProject(state.project, { resetHistory: false, syncHistory: false });
+  });
+}
+$("undoBtn").onclick = async () => { state.project = state.history.undo(); await persistHistory(state.project); };
+$("redoBtn").onclick = async () => { state.project = state.history.redo(); await persistHistory(state.project); };
 $("demoPick").onchange = () => {
   localStorage.setItem("shorts.started", "1");
   $("welcome")?.classList.add("hidden");
@@ -644,9 +630,17 @@ $("temp").oninput = () => { $("tempVal").textContent = Number($("temp").value).t
 $("temp").onchange = async () => { await api("/api/settings", { method: "PUT", body: { temperature: Number($("temp").value) } }); };
 $("model").onchange = async () => { await api("/api/settings", { method: "PUT", body: { model: $("model").value } }); };
 window.addEventListener("keydown", (e) => {
-  if (e.target.matches("textarea, input")) return;
+  if (e.target.matches("textarea, input, select")) return;
   if (e.code === "Space") { e.preventDefault(); $("playBtn").click(); }
-  if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); $("undoBtn").click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && e.shiftKey) { e.preventDefault(); $("redoBtn").click(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("undoBtn").click(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); $("redoBtn").click(); return; }
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); studio.deleteSelected?.(); }
+  const step = e.shiftKey ? 10 : 1;
+  if (e.key === "ArrowLeft") { e.preventDefault(); studio.nudgeSelected?.(-step, 0); }
+  if (e.key === "ArrowRight") { e.preventDefault(); studio.nudgeSelected?.(step, 0); }
+  if (e.key === "ArrowUp") { e.preventDefault(); studio.nudgeSelected?.(0, -step); }
+  if (e.key === "ArrowDown") { e.preventDefault(); studio.nudgeSelected?.(0, step); }
 });
 
 (async function init() {

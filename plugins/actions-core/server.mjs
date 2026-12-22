@@ -41,6 +41,9 @@ const ACTIONS = [
   ["remove_actor", "Remove a placed actor or prop.", { id: "string" }],
   ["equip_clothing", "Equip clothing on a cast member.", { cast: "string", slot: "string", clothing: "string" }],
   ["set_background", "Set scene backdrop color or sprite.", { scene: "string", color: "string", slug: "string" }],
+  ["update_action", "Retime, trim, or patch a timeline action.", { id: "string", start: "number", duration: "number" }],
+  ["remove_action", "Delete a timeline action.", { id: "string" }],
+  ["duplicate_action", "Duplicate a timeline action.", { id: "string" }],
 ];
 
 export default function registerPlugin(api) {

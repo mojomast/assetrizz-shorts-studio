@@ -141,7 +141,12 @@ export async function renderFrame(ctx, project, time, catalog, opts = {}) {
         const s = d.item.scale || 1;
         const w = (img.naturalWidth || img.width) * s;
         const h = (img.naturalHeight || img.height) * s;
-        ctx.drawImage(img, d.item.x - w / 2, d.item.y - h, w, h);
+        ctx.save();
+        ctx.globalAlpha = d.item.opacity ?? 1;
+        ctx.translate(d.item.x, d.item.y);
+        ctx.rotate(d.item.rotation || 0);
+        ctx.drawImage(img, -w / 2, -h, w, h);
+        ctx.restore();
       }
     } else {
       const cast = project.cast[d.item.cast];
@@ -165,6 +170,7 @@ export async function renderFrame(ctx, project, time, catalog, opts = {}) {
 
   // bubbles in screen space, anchored through camera
   const placed = [];
+  const bubbles = [];
   for (const line of state.dialogues) {
     const anc = anchors[line.speaker]?.headTop || { x: stage.width / 2, y: stage.height * 0.3 };
     const screen = worldToScreen(anc, cam, stage);
@@ -172,8 +178,11 @@ export async function renderFrame(ctx, project, time, catalog, opts = {}) {
     layout.stageW = stage.width;
     layout.stageH = stage.height;
     placed.push(layout);
+    bubbles.push({ id: line.id, speaker: line.speaker, text: line.text, bubble: line.bubble, layout });
     drawBubble(ctx, line.bubble, layout, line, time);
   }
+  state.bubbles = bubbles;
+  state.anchors = anchors;
 
   for (const fx of state.fx) {
     if (fx.fx === "speed_lines" || fx.fx === "speed-lines") drawSpeedLines(ctx, stage, time);
@@ -264,31 +273,87 @@ export function propBounds(prop) {
   return { x: prop.x - w / 2, y: prop.y - h, w, h };
 }
 
-export function drawEditorOverlay(ctx, frame, selectedId) {
-  if (!frame || !selectedId) return;
-  const item = [...(frame.actors || []), ...(frame.props || [])].find((a) => a.id === selectedId);
-  if (!item) return;
-  const bounds = frame.actors?.some((a) => a.id === selectedId) ? actorBounds(item) : propBounds(item);
-  const cam = frame.camera;
+export function drawEditorOverlay(ctx, frame, selectedId, extras = {}) {
+  if (!frame) return null;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   const stage = frame.stage;
-  const tl = worldToScreen({ x: bounds.x, y: bounds.y }, cam, stage);
-  const br = worldToScreen({ x: bounds.x + bounds.w, y: bounds.y + bounds.h }, cam, stage);
-  const x = Math.min(tl.x, br.x), y = Math.min(tl.y, br.y);
-  const w = Math.abs(br.x - tl.x), h = Math.abs(br.y - tl.y);
+  if (extras.guides) {
+    ctx.strokeStyle = "rgba(106,169,255,0.7)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    for (const g of extras.guides) {
+      ctx.beginPath();
+      if (g.axis === "x") {
+        const a = worldToScreen({ x: g.value, y: 0 }, frame.camera, stage);
+        const b = worldToScreen({ x: g.value, y: stage.height }, frame.camera, stage);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      } else {
+        const a = worldToScreen({ x: 0, y: g.value }, frame.camera, stage);
+        const b = worldToScreen({ x: stage.width, y: g.value }, frame.camera, stage);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  if (extras.motionPath) {
+    const a = worldToScreen(extras.motionPath.from, frame.camera, stage);
+    const b = worldToScreen(extras.motionPath.to, frame.camera, stage);
+    ctx.strokeStyle = "#6aa9ff";
+    ctx.fillStyle = "#6aa9ff";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.setLineDash([]);
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - 14 * Math.cos(ang - 0.4), b.y - 14 * Math.sin(ang - 0.4));
+    ctx.lineTo(b.x - 14 * Math.cos(ang + 0.4), b.y - 14 * Math.sin(ang + 0.4));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  let box = null;
+  const bubble = (frame.bubbles || []).find((b) => b.id === selectedId);
+  if (bubble) {
+    const { x, y, w, h } = bubble.layout;
+    box = { x, y, w, h, handle: 14, kind: "bubble" };
+  } else if (selectedId) {
+    const item = [...(frame.actors || []), ...(frame.props || [])].find((a) => a.id === selectedId);
+    if (item) {
+      const isActor = frame.actors?.some((a) => a.id === selectedId);
+      const bounds = isActor ? actorBounds(item) : propBounds(item);
+      const tl = worldToScreen({ x: bounds.x, y: bounds.y }, frame.camera, stage);
+      const br = worldToScreen({ x: bounds.x + bounds.w, y: bounds.y + bounds.h }, frame.camera, stage);
+      box = {
+        x: Math.min(tl.x, br.x), y: Math.min(tl.y, br.y),
+        w: Math.abs(br.x - tl.x), h: Math.abs(br.y - tl.y),
+        handle: 14, kind: isActor ? "actor" : "prop",
+      };
+    }
+  }
+  if (!box) return null;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.strokeStyle = "#f0b429";
   ctx.lineWidth = 3;
   ctx.setLineDash([8, 5]);
-  ctx.strokeRect(x, y, w, h);
+  ctx.strokeRect(box.x, box.y, box.w, box.h);
   ctx.setLineDash([]);
-  const handle = 14;
   ctx.fillStyle = "#f0b429";
-  for (const [hx, hy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
-    ctx.fillRect(hx - handle / 2, hy - handle / 2, handle, handle);
+  for (const [hx, hy] of [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]]) {
+    ctx.fillRect(hx - box.handle / 2, hy - box.handle / 2, box.handle, box.handle);
+  }
+  if (box.kind === "prop") {
+    const rx = box.x + box.w / 2, ry = box.y - 22;
+    ctx.beginPath(); ctx.arc(rx, ry, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(rx, box.y); ctx.lineTo(rx, ry); ctx.stroke();
+    box.rotate = { x: rx, y: ry };
   }
   ctx.restore();
-  return { x, y, w, h, handle };
+  return box;
 }
 
 function drawTransition(ctx, stage, tr) {
