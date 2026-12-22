@@ -126,3 +126,9 @@ Integration branch `studio/conversational-release` now contains all seven wave-1
 - `npm test` with `TMPDIR=data/tmp`, `ASSETRIZZ_ROOT=data/real-rigs`, `TV_VERIFY_EXPORT=1` on `studio/conversational-release`: **415 tests passed, 0 failed, 0 skipped** in ~21.8 s (includes all existing Studio/TV/render/network/flagship tests plus new conversational provider, writing, cast/art, scene, QA/revision, engine and model-path tests).
 - Focused independent acceptance re-runs on the final branch: Test A **16/16** (304 s verified MP4 export), Test D **10/10**, Test E **9/9**, Test F **6 pass / 1 partial** (mock beach detail), UI **13/13**; Test C and G passed baseline; Test B one partial (mock hook), Test H one fail (mock prose off-topic).
 - 24-hour soak remains independent on ports 18960/18961; no 24 h claim.
+
+## Merged (2026-12-22)
+
+- **PR #3 merged into `main`** at merge commit `e7e5129` (17:05 UTC). Local `main` synced to `origin/main`.
+- Final branch head before merge: `8504fb5`; full integrated suite 415 passed / 0 failed; focused independent acceptance A 16/16, D 10/10, E 9/9, F 6 pass/1 partial, UI 13/13; model-path fake-endpoint E2E PASS.
+- 24-hour soak continues independently on isolated ports 18960/18961; not yet complete.
