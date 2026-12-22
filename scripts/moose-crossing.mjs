@@ -902,10 +902,21 @@ async function renderWorker(ids, dir, {fps, preset}) {
     const base = path.join(dir, id);
     const duration = round3(ep.lines.reduce((sum, line) => sum + line.duration, 0));
     fs.writeFileSync(base + '.srt', subtitles(ep));
-    const manifest = await renderMp4(ep, station, base + '.mp4', undefined, {preset, fps}, undefined, m => {
-      writeJson(base + '.manifest.json', {...m, episodeId: ep.id, title: ep.title, durationSeconds: duration,
-        lines: ep.lines.length, spokenLines: ep.lines.filter(l => !l.silent).length, silent: true});
-    });
+    let manifest = null, renderError = null;
+    for (let attempt = 1; attempt <= 3 && !manifest; attempt++) {
+      try {
+        await renderMp4(ep, station, base + '.mp4', undefined, {preset, fps}, undefined, m => {
+          manifest = {...m, episodeId: ep.id, title: ep.title, durationSeconds: duration,
+            lines: ep.lines.length, spokenLines: ep.lines.filter(l => !l.silent).length, silent: true};
+          writeJson(base + '.manifest.json', manifest);
+        });
+      } catch (error) {
+        renderError = error;
+        console.error(`render attempt ${attempt} failed for ${id}: ${error.message}`);
+        await sleep(1500 * attempt);
+      }
+    }
+    assert(manifest, `Render failed for ${id}: ${renderError?.message}`);
     let frameFile = null;
     try {
       const png = await frame(ep, station, Math.min(duration - 0.1, duration * 0.42), {preset: '720p', fps});
