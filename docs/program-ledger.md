@@ -174,6 +174,9 @@ disjoint files or work in isolated `git worktree` checkouts and report before in
 | 2026-12-22 | `89be5f1` | 10 locations / 23 props / 99 published starter items, additive library seeding, shared vocabulary, pin/cold-start and command-discovery fixes | 182 pass; fresh browser accept-ui + accept-stage passed |
 | 2026-12-22 | `275956c` | 3 new interaction recipes (8 total), 7 distinct acting gestures, durable HLS intent + supervisor, timeline graphic cue creation/opening sequence, schedule shortcut, library benchmark | 187 pass; accept-timeline passed; review 30 eps strict clean |
 | 2026-12-22 | `b81ed68` | Cold-start autopilot pin regression test; Playwright path resolver for Windows acceptance scripts | targeted 5 pass |
+| 2026-12-22 | `54d6912` | Viewer allowlist includes shared stage vocabulary (caught by browser journey and soak) | accept-ui passes 15 panels |
+| 2026-12-22 | `b576864` | Library scale benchmark documented (20k rows) | `docs/library-bench.md` |
+| 2026-12-22 | `b7b9f33` | Research brief with verified primary sources; RFC 8216 §6.2.1 citation fix; live HLS window extended to preserve ≥3× target duration | hls tests 5 pass |
 
 Decisions:
 - D001: Use `data/real-rigs` pinned snapshot for real-asset compatibility; keep upstream checkout
