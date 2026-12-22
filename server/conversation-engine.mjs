@@ -69,7 +69,7 @@ function verifyRevisionTookEffect({ request, planOps, before, after }) {
   if (wantsAnimatedZoom(request) || ops.some(o => wantsAnimatedZoom(o?.instruction || ''))) {
     const animated = arr(after?.episode?.lines).some(line => {
       const keys = line?.camera?.keyframes;
-      return Array.isArray(keys) && keys.length >= 2 && Number(keys[0].zoom) !== Number(keys[keys.length - 1].zoom);
+      return Array.isArray(keys) && keys.length >= 2 && Number(keys[keys.length - 1].zoom) > Number(keys[0].zoom);
     });
     if (!animated) misses.push('The requested camera zoom did not produce animated zoom keyframes.');
   }
@@ -3233,7 +3233,7 @@ export function createCreativeDirector(deps = {}) {
               }
               list[idx] = {
                 ...list[idx], ...r,
-                name: list[idx].name, role: list[idx].role, appearance: list[idx].appearance, personality: list[idx].personality,
+                name: list[idx].name, role: list[idx].role, description: list[idx].description, appearance: list[idx].appearance, personality: list[idx].personality,
                 rig: rig ?? list[idx].rig ?? null,
               };
             }
@@ -3361,9 +3361,12 @@ export function createCreativeDirector(deps = {}) {
         try { episode = applyManualOverlay(clone(episode), latestEpisode, project.decisions.manualOverlay, planOps); } catch { /* best effort */ }
       }
     }
-    if (wantsAnimatedZoom(text) || planOps.some(o => wantsAnimatedZoom(o?.instruction || o?.description || ''))) {
-      episode = applyAnimatedCameraZoom(episode, { dramatic: /\bdramatic\b/i.test(text) });
-    }
+    const zoomRequested = wantsAnimatedZoom(text) || planOps.some(o => wantsAnimatedZoom(o?.instruction || o?.description || ''));
+    const zoomEnding = zoomRequested && /\b(ending|final|last)\b/i.test(text);
+    const applyRevisionZoom = (ep) => zoomRequested
+      ? applyAnimatedCameraZoom(ep, { dramatic: /\bdramatic\b/i.test(text), endingOnly: zoomEnding })
+      : ep;
+    if (zoomRequested) episode = applyRevisionZoom(episode);
     episode = validateNetworkEpisode({ ...episode, id: project.episodeId || episode.id || latestEpisode.id });
     // A deliberate timing change (pacing / shorten / add / remove scene) moves the target duration with the new cut.
     if (arr(plan.operations).some(o => ['pacing', 'timing', 'scene.shorten', 'scene.remove', 'scene.add'].includes(o?.op || o?.type))) {
@@ -3387,6 +3390,7 @@ export function createCreativeDirector(deps = {}) {
         if (isObject(project.decisions?.manualOverlay)) {
           try { episode = applyManualOverlay(clone(episode), latestEpisode, project.decisions.manualOverlay, planOps); } catch { /* best effort */ }
         }
+        episode = applyRevisionZoom(episode);
         qa = await runQaFor(working, episode);
         appendActivity(project, { type: 'progress', stage: 'qa.review', status: 'repair', message: `Revision QA pass ${cycle + 1}: ${qa.ok ? 'passed' : 'still checking'}` });
       }

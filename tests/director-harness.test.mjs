@@ -112,6 +112,58 @@ test('character swap and recast requests are detected and re-resolve the rig', (
   assert.equal(rig.base, 'wizard_robe');
 });
 
+test('normalizeRevisionPlan accepts a character.replace operation that includes a name field', () => {
+  const project = {
+    creative: {
+      characters: [
+        { id: 'char-a', name: 'Mara', role: 'barista', description: 'trainee barista' },
+        { id: 'char-b', name: 'Dex', role: 'barista', description: 'deadpan barista' },
+      ],
+      screenplay: { scenes: [{ id: 'scene-1', lines: [{ speaker: 'Mara', text: 'Hi.', duration: 2 }] }] },
+    },
+  };
+  const plan = normalizeRevisionPlan({
+    summary: 'Swap the second character',
+    intent: 'swap the second character for a wizard',
+    operations: [{ op: 'character.replace', characterId: 'char-b', name: 'Wizard', role: 'wizard', description: 'a dramatic wizard', archetype: 'wizard' }],
+  }, project);
+  assert.equal(plan.operations[0].op, 'character.replace');
+  assert.equal(plan.operations[0].character.name, 'Wizard');
+  assert.equal(plan.operations[0].character.role, 'wizard');
+  assert.match(plan.operations[0].character.description, /wizard/i);
+});
+
+test('character.replace swaps a barista to a wizard and selects a fantasy rig', () => {
+  const project = {
+    creative: {
+      characters: [
+        { id: 'char-a', name: 'Mara', role: 'barista', description: 'trainee barista, workwear', rig: { base: 'workwear_barista' } },
+        { id: 'char-b', name: 'Dex', role: 'barista', description: 'deadpan barista, workwear', rig: { base: 'workwear_barista' } },
+      ],
+      screenplay: { scenes: [{ id: 'scene-1', title: 'Cafe', location: 'cafe', lighting: 'day', cast: ['Mara', 'Dex'], lines: [
+        { speaker: 'Mara', text: 'The machine is hissing again.', duration: 3 },
+        { speaker: 'Dex', text: 'Then stop feeding it beans.', duration: 3 },
+      ] }] },
+    },
+  };
+  const planned = planRevisionDeterministic('Swap the second character for a wizard', project);
+  assert.equal(planned.revision, true, planned.reply);
+  const applied = applyRevisionPlan(project, planned.plan);
+  const dex = applied.creative.characters.find(c => c.id === 'char-b');
+  assert.match(String(dex.role || ''), /wizard/i);
+  assert.match(String(dex.description || dex.appearance || ''), /wizard/i);
+  const catalog = {
+    characters: [
+      { id: 'workwear_barista', name: 'Workwear Barista', group: 'human', tags: ['human', 'workwear', 'barista', '82-year-old'] },
+      { id: 'witch_lich_robe', name: 'Witch Lich', group: 'human', tags: ['witch', 'lich', 'sorcerer', 'robe', 'fantasy'] },
+    ],
+    clothing: [], accessories: [],
+  };
+  const [resolved] = resolveCast([{ ...dex, rig: null }], { catalog, seed: 'wizard-swap' });
+  assert.equal(resolved.rig.base, 'witch_lich_robe');
+  assert.doesNotMatch(resolved.rig.base, /workwear/i);
+});
+
 test('zoom-in requests produce animated camera zoom keyframes', () => {
   assert.equal(wantsAnimatedZoom('add a dramatic zoom-in on the espresso machine'), true);
   const intent = detectRevisionIntent('add a dramatic zoom-in on the espresso machine');
@@ -128,6 +180,33 @@ test('zoom-in requests produce animated camera zoom keyframes', () => {
   assert.ok(keys.length >= 2);
   assert.notEqual(keys[0].zoom, keys[keys.length - 1].zoom);
   assert.ok(keys[keys.length - 1].zoom > keys[0].zoom);
+});
+
+test('ending zoom-in revision keeps animated camera keyframes in the built episode', { timeout: 30000 }, async (t) => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'revision-zoom-'));
+  t.after(() => rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  const dir = createCreativeDirector({
+    dataDir,
+    getSettings: async () => ({}),
+    getCatalog: async () => ({ models: [], providers: [] }),
+  });
+  const created = await dir.createProject({
+    mode: 'quick',
+    provider: { kind: 'mock' },
+    brief: 'A 16-second comedy with two scenes and two characters at a cafe.',
+  });
+  const done = await dir.whenIdle(created.id, 20000);
+  assert.equal(done.status, 'completed', JSON.stringify(done.lastError));
+  await dir.handleMessage(done, { text: 'make the ending more dramatic with a zoom-in' });
+  const revised = await dir.whenIdle(created.id, 20000);
+  assert.equal(revised.status, 'completed', JSON.stringify(revised.lastError));
+  const finalSceneId = revised.episode.stage.scenes.at(-1).id;
+  const endingLines = revised.episode.lines.filter(line => line.sceneId === finalSceneId);
+  assert.ok(endingLines.length > 0);
+  assert.ok(endingLines.some(line => {
+    const keys = line.camera?.keyframes;
+    return Array.isArray(keys) && keys.length >= 2 && Number(keys[keys.length - 1].zoom) > Number(keys[0].zoom);
+  }), JSON.stringify(endingLines.map(line => line.camera)));
 });
 
 test('silent stage directions stay out of spoken dialogue text', () => {
