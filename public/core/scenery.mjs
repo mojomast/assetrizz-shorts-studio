@@ -1,9 +1,10 @@
 // Lantern Bay. Coordinates stay in stage space; the caller owns the camera.
+import {drawVectorArt, DEFAULT_VECTOR_ART} from '../../lib/vector-art.mjs'
 const {sin, cos, PI} = Math
 const ink='#243147', cream='#fff3cc', gold='#ffbe55', red='#e85243', sea='#17646b', shade='#25194044'
 const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library}
 const objects={cup,table,chair,sign,mic,plant,counter,box,bench,lamp,
-  cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone}
+  cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone,vector:null}
 export const locations=Object.freeze(Object.keys(sets))
 export const propKinds=Object.freeze(Object.keys(objects))
 
@@ -137,6 +138,20 @@ export function setSceneryCacheEnabled(enabled){
 }
 
 export function drawProp(ctx,prop,t=0) {
+  if(prop.kind==='vector'){
+    // Original vector artwork (lib/vector-art.mjs): bottom-center anchored,
+    // with optional ground shadow. Legacy props keep their existing path.
+    const art=prop.art??DEFAULT_VECTOR_ART
+    ctx.save()
+    try {
+      ctx.translate(prop.x??0,prop.y??0)
+      if(prop.rotation)ctx.rotate(prop.rotation*PI/180)
+      const scale=prop.scale??1
+      ctx.scale(prop.flip?-scale:scale,scale)
+      drawVectorArt(ctx,art,t,{anchor:'bottom',shadow:prop.shadow!==false})
+    } finally { ctx.restore() }
+    return
+  }
   if(!Object.hasOwn(objects,prop.kind)) return
   const b=brushes(ctx,t)
   b.at(prop.x,prop.y,()=>{
@@ -873,5 +888,6 @@ export const propCatalog=Object.freeze([
   ['plant','Potted plant'],['counter','Counter'],['box','Delivery box'],['bench','Park bench'],['lamp','Floor lamp'],
   ['cake','Celebration cake'],['dishwasher','Dishwasher'],['fridge','Refrigerator'],['carton','Carton'],
   ['tray','Serving tray'],['bouquet','Flower bouquet'],['balloons','Balloon bundle'],['podium','Podium'],
-  ['clipboard','Clipboard'],['pot','Stockpot'],['ladle','Ladle'],['bowl','Serving bowl'],['phone','Desk phone']
+  ['clipboard','Clipboard'],['pot','Stockpot'],['ladle','Ladle'],['bowl','Serving bowl'],['phone','Desk phone'],
+  ['vector','Original vector artwork']
 ])

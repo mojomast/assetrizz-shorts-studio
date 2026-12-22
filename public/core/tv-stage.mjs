@@ -4,6 +4,7 @@ import { cameraAt } from './tv-camera.mjs';
 import { drawPresenter } from './tv-art.mjs';
 import { drawRigSeat, rigGeometry } from './tv-rigs.mjs';
 import { drawLocation, drawProp } from './scenery.mjs';
+import { drawVectorBackdrop } from '../../lib/vector-art.mjs';
 
 const radians = Math.PI / 180;
 const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
@@ -84,7 +85,7 @@ export function stageCamera(items,line,progress=0) {
 
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
   for(const item of targets){
-    const [width,height]=item.actor?[226,390]:(sizes.get(item.prop.kind)??[180,180]);
+    const [width,height]=item.actor?[226,390]:(item.prop.kind==='vector'&&item.prop.art?[item.prop.art.width,item.prop.art.height]:(sizes.get(item.prop.kind)??[180,180]));
     const low=item.actor?(item.geometry?.faceY??-303)+112:0;
     for(const x of [-width/2,width/2])for(const y of [-height,low]){
       const p=world(item,x,y);
@@ -116,6 +117,7 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
   ctx.save();
   drawLocation(ctx,scene.location,scene.lighting??'day',t);
   ctx.restore();
+  if(scene.backdrop)drawVectorBackdrop(ctx,scene.backdrop,t);
   for(const item of items){
     const radius=(item.actor?550:850)*item.scale;
     if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;
