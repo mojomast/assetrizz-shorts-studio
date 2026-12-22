@@ -5,7 +5,7 @@ import { getRecipe } from '../lib/sound-library.mjs';
 import { episodeDuration } from '../lib/sound-cues.mjs';
 import { buildEpisode, blockingForScene, applyCamera, applyGraphicsAndTransitions, planCamera } from '../lib/conv-scene.mjs';
 import { applyPerformance, baselineEmotion } from '../lib/conv-performance.mjs';
-import { applySound, planSound, selectRecipe } from '../lib/conv-sound.mjs';
+import { applySound, planSound, selectRecipe, EVENT_RULES, AMBIENCE_BY_LOCATION, AMBIENCE_RULES, MUSIC_BEDS, JINGLE_RULES } from '../lib/conv-sound.mjs';
 
 // ---- fixtures ---------------------------------------------------------------
 
@@ -472,6 +472,50 @@ test('selectRecipe maps common sound phrases to verified recipes', () => {
   assert.equal(baselineEmotion({ role: 'Deadpan android' }), 'deadpan');
   assert.equal(baselineEmotion({ role: 'Nervous intern' }), 'nervous');
   assert.equal(baselineEmotion({ emotion: 'shy', role: 'Detective' }), 'shy');
+  // Every recipe referenced by the mapping tables exists in the sound library.
+  const referenced = [
+    ...EVENT_RULES.map(r => r.recipe).filter(Boolean), ...Object.values(AMBIENCE_BY_LOCATION),
+    ...AMBIENCE_RULES.map(([, r]) => r).filter(Boolean), ...Object.values(MUSIC_BEDS).map(b => b.recipe),
+    ...JINGLE_RULES.map(([, r]) => r),
+  ];
+  for (const id of referenced) assert.ok(getRecipe(id), `missing sound recipe ${id}`);
+  assert.equal(selectRecipe('rain light').recipe, 'rain_light');
+  assert.equal(selectRecipe('rain light').kind, 'ambience');
+});
+
+test('screenplay scene ids with spaces keep their sceneDirections hints and camera hints', () => {
+  const project = {
+    id: 'cp-raw-ids', title: 'Raw Ids',
+    creative: {
+      brief: { structured: { genre: 'comedy', durationSeconds: 9 } },
+      characters: [{ id: 'ann', name: 'Ann', role: 'Host', emotion: 'warm' }, { id: 'bo', name: 'Bo', role: 'Chef', emotion: 'deadpan' }],
+      screenplay: { scenes: [{ id: 'Scene One: Kitchen!', title: 'Kitchen', location: 'kitchen', lines: [
+        { speaker: 'ann', text: 'Welcome to the galley!', duration: 3, action: 'A door opens. Footsteps approach.', gesture: 'wave' },
+        { speaker: 'bo', text: 'The kettle whistles for no one.', duration: 3, action: 'The kettle whistles.', gesture: 'deadpan' },
+        { speaker: 'ann', text: 'That is my cue to leave.', duration: 3, action: 'The door slams shut.' },
+      ] }] },
+      sceneDirections: { 'Scene One: Kitchen!': {
+        backdrop: art('#20140e', '#503222', '#ffb26b'),
+        camera: { format: 'comedy', shots: [{ line: 0, shot: 'establishing' }] },
+        soundEvents: [{ type: 'kettle whistle', line: 1, offset: 0.5 }],
+        props: [{ kind: 'pot', label: 'SOUP', x: 1130, y: 600, scale: 0.8 }],
+      } },
+      sound: { music: false },
+    },
+  };
+  const { episode: ep, report } = buildEpisode(project);
+  assert.doesNotThrow(() => episode(ep));
+  assert.equal(report.backdropCount, 1);
+  assert.equal(ep.stage.scenes[0].props.some(p => p.label === 'SOUP'), true);
+  assert.equal(ep.lines[0].shot, 'wide');
+  assert.equal(ep.lines[0].acting.action, 'wave');
+  assert.equal(ep.lines[1].acting.action, 'deadpan');
+  const recipes = ep.soundCues.map(c => c.recipe);
+  assert.ok(recipes.includes('door_open_creak'));
+  assert.ok(recipes.includes('footsteps_walk'));
+  assert.ok(recipes.includes('kettle_whistle'));
+  assert.ok(recipes.includes('door_slam'));
+  assert.equal(ep.soundCues.some(c => c.kind === 'music'), false, 'music:false respected');
 });
 
 test('optional: one 1280x720 frame renders non-blank (skipped without @napi-rs/canvas)', async (t) => {
