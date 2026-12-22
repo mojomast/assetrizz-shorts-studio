@@ -1,0 +1,134 @@
+import { position } from '../../lib/stage.mjs';
+import { sampleMotion } from '../../lib/motions.mjs';
+import { cameraAt } from './tv-camera.mjs';
+import { drawPresenter } from './tv-art.mjs';
+import { drawRigSeat, rigGeometry } from './tv-rigs.mjs';
+import { drawLocation, drawProp } from './scenery.mjs';
+
+const radians = Math.PI / 180;
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+
+function world(item,x,y) {
+  const a=item.rotation*radians;
+  if(item.flip)x=-x;
+  return {
+    x:item.x+item.scale*(x*Math.cos(a)-y*Math.sin(a)),
+    y:item.y+item.scale*(x*Math.sin(a)+y*Math.cos(a))
+  };
+}
+
+function moving(p,t) {
+  if(!p.path?.length)return false;
+  const next=p.path.find(k=>k.at>t);
+  return !!next&&(next.x!==p.x||next.y!==p.y);
+}
+
+// Evaluate in program time before sorting: crossings change both occlusion and framing.
+export function stageAt(episode,line,t) {
+  const {actors,scenes}=episode.stage;
+  const scene=scenes.find(s=>s.id===line.sceneId)??scenes[0];
+  const seats=new Map(actors.map((actor,i)=>[actor.id,i]));
+  const speaker=line.actorId===undefined?actors[line.speaker]:actors[seats.get(line.actorId)];
+  const visible=new Map();
+  for(const placement of scene.placements){
+    const seat=seats.get(placement.actorId),actor=actors[seat];
+    if(!actor||actor.hidden)continue;
+    const p=position(placement,t);
+    if(!p)continue;
+    const selected=line.performances?.[actor.id]??line.clips?.[seat]??'auto';
+    visible.set(actor.id,{
+      id:actor.id,actor,seat,active:actor===speaker,selected,moving:moving(p,t),
+      geometry:actor.rig?rigGeometry(episode,seat):null,
+      x:p.x,y:p.y,z:p.z??p.y,rotation:p.rotation??0,
+      flip:p.flip??actor.rig?.flip??false,scale:(p.scale??1)*(actor.rig?.scale??1)
+    });
+  }
+  const items=[...visible.values()];
+  for(const prop of scene.props??[]){
+    const owner=visible.get(prop.ownerId);
+    if(prop.ownerId&&!owner)continue;
+    const p=position(prop,t);
+    if(!p)continue;
+    const {x,y}=owner?world(owner,p.x,p.y):p;
+    items.push({id:p.id,prop:p,x,y,z:p.z??owner?.z??y,
+      scale:(p.scale??1)*(owner?.scale??1),flip:!!p.flip!==!!owner?.flip,
+      rotation:(owner?.rotation??0)+(owner?.flip?-1:1)*(p.rotation??0)});
+  }
+  return {scene,speaker,items:items.sort((a,b)=>a.z-b.z)};
+}
+
+// Approximate silhouettes for blocking; no camera feedback from blinking or gestures.
+const sizes=new Map(Object.entries({cup:[80,90],mic:[86,142],chair:[185,242],
+  bench:[414,209],counter:[482,178],box:[156,154],table:[340,176],
+  sign:[248,242],plant:[240,255],lamp:[180,332]}));
+
+export function stageCamera(items,line,progress=0) {
+  if(line.camera)return cameraAt(line,progress);
+  let targets=[];
+  if(line.focus?.length){
+    const ids=new Set(line.focus);
+    targets=items.filter(i=>ids.has(i.id));
+  }else if(line.shot==='left'||line.shot==='right'){
+    const actors=items.filter(i=>i.actor).sort((a,b)=>a.x-b.x);
+    if(actors.length)targets=[line.shot==='left'?actors[0]:actors.at(-1)];
+  }else if(line.shot!=='wide')targets=items.filter(i=>i.active);
+  if(!targets.length)return {x:640,y:360,zoom:line.zoom??1};
+
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const item of targets){
+    const [width,height]=item.actor?[226,390]:(sizes.get(item.prop.kind)??[180,180]);
+    const low=item.actor?(item.geometry?.faceY??-303)+112:0;
+    for(const x of [-width/2,width/2])for(const y of [-height,low]){
+      const p=world(item,x,y);
+      left=Math.min(left,p.x);right=Math.max(right,p.x);
+      top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
+    }
+  }
+  const zoom=line.zoom??clamp(Math.min(1080/(right-left),420/(bottom-top)),1,4);
+  let x=(left+right)/2,y=(top+bottom)/2+22/zoom;
+  if(targets.length===1&&targets[0].actor){
+    const item=targets[0];
+    const face=world(item,0,item.geometry?.faceY??-303);
+    const close=clamp((zoom*item.scale-2.5)/1.5,0,1);
+    x+=(face.x-x)*close;
+    y+=(face.y+24/zoom-y)*close;
+  }
+  // Outside the artwork at sub-unity zoom, leave the frame's intentional matte visible.
+  if(zoom<1)return {x:640,y:360,zoom};
+  return {x:clamp(x,640/zoom,1280-640/zoom),y:clamp(y,360/zoom,720-360/zoom),zoom};
+}
+
+export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,t}) {
+  const {scene,items,speaker}=stageAt(episode,line,t);
+  const {x,y,zoom}=stageCamera(items,line,progress);
+  ctx.save();
+  ctx.translate(640,360);
+  ctx.scale(zoom,zoom);
+  ctx.translate(-x,-y);
+  ctx.save();
+  drawLocation(ctx,scene.location,scene.lighting??'day',t);
+  ctx.restore();
+  for(const item of items){
+    const radius=(item.actor?550:850)*item.scale;
+    if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;
+    ctx.save();
+    ctx.translate(item.x,item.y);
+    if(item.actor){
+      ctx.fillStyle='#15132d40';
+      ctx.beginPath();
+      ctx.ellipse(0,0,101*item.scale,14*item.scale,0,0,2*Math.PI);
+      ctx.fill();
+    }
+    ctx.rotate(item.rotation*radians);
+    ctx.scale(item.flip?-item.scale:item.scale,item.scale);
+    if(item.prop){
+      drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false},t);
+    }else if(!drawRigSeat(ctx,episode,item.seat,line,progress,t,item)){
+      const motion=episode.motions?.find(m=>m.id===item.selected);
+      drawPresenter(ctx,episode.kind,item,line,progress,t,motion&&sampleMotion(motion,line.duration*progress));
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  return speaker;
+}

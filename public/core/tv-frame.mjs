@@ -3,6 +3,7 @@ import { drawRigSeat,ensureCast } from './tv-rigs.mjs';
 import { drawBackdrop } from './tv-sets.mjs';
 import { applyCamera } from './tv-camera.mjs';
 import { drawCues } from './tv-cues.mjs';
+import { drawStage } from './tv-stage.mjs';
 import { disclosure } from '../../lib/editorial.mjs';
 
 const ink = "#080f20";
@@ -21,6 +22,7 @@ const ease = p => p * p * (3 - 2 * p);
 
 export function shotPlan(episode) {
   const { lines, kind } = episode;
+  if(episode.stage)return lines.map(line=>line.shot??'auto');
   const { hold } = genres[kind];
   let previous = "wide", held = 0, away = 0;
   return lines.map((line, i) => {
@@ -44,14 +46,14 @@ export function shotPlan(episode) {
 
 function cue(episode, time) {
   const { lines } = episode;
-  const shots = shotPlan(episode);
+  const shots = episode.stage ? null : shotPlan(episode);
   let start = 0, cut = 0;
   for (let i = 0; i < lines.length; i++) {
-    if (shots[i] !== shots[i - 1]) cut = start;
+    if (shots && shots[i] !== shots[i - 1]) cut = start;
     const end = start + duration(lines[i]);
     if (time < end || i === lines.length - 1) {
       const t = Math.min(time, end);
-      return { t, line: lines[i], shot: shots[i], elapsed: t - cut, progress: (t - start) / duration(lines[i]) };
+      return { t, line: lines[i], shot: shots?.[i]??lines[i].shot, elapsed: t - cut, progress: (t - start) / duration(lines[i]) };
     }
     start = end;
   }
@@ -200,17 +202,24 @@ export function drawFrame(ctx, episode, station, t) {
   ctx.globalCompositeOperation = "source-over";
   box(ctx, ink, 0, 0, 1280, 720);
   ctx.save();
-  if(current.line?.camera) applyCamera(ctx,current.line,current.progress);
-  else camera(ctx, episode.kind, current.shot, current.elapsed);
-  if(episode.set) drawBackdrop(ctx,episode.set,current.t);
-  else drawSet(ctx, episode.kind, current.t);
-  drawCast(ctx, episode.kind, speaker, current.t, episode.cast, current.line, current.progress,
-    seat=>drawRigSeat(ctx,episode,seat,current.line,current.progress,current.t));
+  let name;
+  if(episode.stage){
+    const actor=drawStage(ctx,episode,current);
+    name=actor?.role?`${actor.name}  /  ${actor.role}`:actor?.name??'Narration';
+  }else{
+    if(current.line?.camera) applyCamera(ctx,current.line,current.progress);
+    else camera(ctx, episode.kind, current.shot, current.elapsed);
+    if(episode.set) drawBackdrop(ctx,episode.set,current.t);
+    else drawSet(ctx, episode.kind, current.t);
+    drawCast(ctx, episode.kind, speaker, current.t, episode.cast, current.line, current.progress,
+      seat=>drawRigSeat(ctx,episode,seat,current.line,current.progress,current.t));
+    name=episode.cast[speaker]??'Narration';
+  }
   ctx.restore();
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   masthead(ctx, episode, station, current.t, accent, onAccent);
-  if (current.line) lowerThird(ctx, episode.cast[speaker], current, accent, onAccent);
+  if (current.line&&!current.line.silent&&name!=null) lowerThird(ctx, name, current, accent, onAccent);
   if (episode.cues?.length) drawCues(ctx,episode,station,current.t);
   ctx.restore();
 }

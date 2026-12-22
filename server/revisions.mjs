@@ -12,14 +12,14 @@ function object(network,kind,id){
 }
 function trackValue(item,key){
   switch(key){
-    case 'cast':return [item.cast,item.rigs];
-    case 'dialogue':return item.lines.map(l=>[l.text,l.speaker]);
-    case 'camera':return item.lines.map(l=>[l.shot,l.camera]);
-    case 'acting':return [item.motions,item.lines.map(l=>[l.acting,l.clips])];
+    case 'cast':return [item.cast,item.rigs,item.stage?.actors];
+    case 'dialogue':return item.lines.map(l=>[l.text,l.speaker,l.actorId,l.silent]);
+    case 'camera':return item.lines.map(l=>[l.shot,l.camera,l.focus,l.zoom]);
+    case 'acting':return [item.motions,item.lines.map(l=>[l.acting,l.clips,l.performances]),item.stage?.scenes.map(s=>s.placements)];
     case 'sound':return item.lines.map(l=>l.audio);
     case 'graphics':return item.cues;
     case 'timing':return item.lines.map(l=>l.duration);
-    case 'set':return [item.kind,item.set];
+    case 'set':return [item.kind,item.set,item.stage?.scenes,item.lines.map(l=>l.sceneId)];
     default:return item;
   }
 }

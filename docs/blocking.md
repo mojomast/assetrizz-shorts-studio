@@ -1,0 +1,13 @@
+# Blocking an episode
+
+Open `/stage.html?episodeId=…`, or choose **New episode**. Older two-seat episodes open as a preview. **Convert & save** writes the stage format to that episode; switching views, scrubbing and dragging alone do not write to the network.
+
+1. Select a line. Choose its scene or use **New scene** to start with the current actor placements and an empty prop list. Location and lighting affect every line using that scene.
+2. In **Blocking**, drag an actor by the feet or a prop by its bottom center. Use the lists to select overlapping or hidden objects. Coordinates are on a 1280 × 720 stage; increasing Y moves down. Depth defaults to Y; a larger depth draws in front. **Take off this scene** removes just that placement. **Visible in episode** affects all scenes. Removing an actor clears their roles as speaker, performer and camera target throughout the episode.
+3. For a crossing, place an actor at X 200, set entry to 1 second, scrub to 4 seconds, choose **Add key**, then drag to X 800. At 2.5 seconds the actor should be at X 500. Once a path exists, moving or scaling at another active time adds or updates a key. Select a time chip to revisit a key. Set exit to 5 seconds to hide the actor from that instant. Times are measured from episode start, even across scene cuts. Changing line lengths does not retime these paths.
+4. Pick the speaker for the line, then select each actor to assign their own animation. Rig base accepts a catalog ID; clearing it restores the default presenter. A prop can be a focus target alongside an actor. **Camera** shows the program framing, captions and graphics through the same `drawFrame` renderer as playback. Editing focus, shot or zoom replaces an existing custom camera path on that line.
+5. Play or scrub to review. Undo and redo with the buttons or Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z outside fields. One drag is one edit. Save before following **Library**. Saving sends `episode.save` with the loaded revision; a rejected save leaves the draft open. `syncStage` derives cast, rigs, speaker indices and per-seat clips from stable identities after edits and history changes.
+
+## Workflow reference
+
+The [Blender Manual: Introduction to Keyframes](https://docs.blender.org/manual/en/latest/animation/keyframes/introduction.html) describes setting values at specific times and interpolating intermediate positions. The editor applies that workflow to position and scale, with the entry pose as the initial value and linear interpolation via `position()` in `lib/stage.mjs`. The first key is explicit so static placement remains easy while scrubbing. Later drags on the path key the playhead position.

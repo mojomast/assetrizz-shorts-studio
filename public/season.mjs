@@ -49,7 +49,8 @@ Lunar eclipses | Earth casts its shadow on the Moon.</textarea></label>
   <p><button data-example>Use sample opening</button> <button data-reset>Restore saved script</button></p>
   <div data-lines></div>
   <details><summary>Individual overrides · optional JSON</summary>
-  <p>Number episodes and lines from 1. Example: <code>{"2":{"cast":["Jo","Sam"],"lines":{"1":{"speaker":1,"shot":"wide","duration":4}}}}</code></p>
+  <p>Number episodes and lines from 1. Staged lines accept actorId, sceneId, focus, zoom and performances by ID. Example: <code>{"2":{"lines":{"1":{"shot":"wide","duration":4}}}}</code></p>
+  <p data-ids></p>
   <label>Overrides<textarea data-patches rows="3" spellcheck="false">{}</textarea></label></details>
   <div class="controls"><label class="check"><input type="checkbox" data-time checked> Estimate speaking time</label>
   <label class="check"><input type="checkbox" data-shots checked> Vary automatic shots</label></div>
@@ -60,6 +61,7 @@ Lunar eclipses | Earth casts its shadow on the Moon.</textarea></label>
   const base=get('base'),review=get('review'),save=get('save'),refresh=get('refresh');
   let network,batch,lineInputs=[];
   const template=()=>network.episodes.find(e=>e.id===base.value);
+  const performer=(e,l)=>[l.sceneId,l.silent?'Silent':e.cast[l.speaker]??'No actor',l.actorId].filter(Boolean).join(' · ');
   function invalidate() {
     batch=null;
     save.disabled=true;
@@ -70,11 +72,12 @@ Lunar eclipses | Earth casts its shadow on the Moon.</textarea></label>
   function reset() {
     invalidate();
     const source=template();
+    get('ids').textContent=source.stage ? `Actors: ${source.stage.actors.map(a=>`${a.name} (${a.id})`).join(', ')||'none'} · Scenes: ${source.stage.scenes.map(s=>s.id).join(', ')}` : '';
     get('title').value=source.title+' · {{number}} · {{topic}}';
     get('lines').replaceChildren();
     lineInputs=source.lines.map((line,i)=>{
       const label=document.createElement('label'),input=document.createElement('input');
-      label.textContent=`${i+1} · ${source.cast[line.speaker]} · ${line.shot} · ${line.duration}s`;
+      label.textContent=`${i+1} · ${performer(source,line)} · ${line.shot} · ${line.duration}s`;
       input.value=line.text;
       label.append(input);
       get('lines').append(label);
@@ -122,7 +125,7 @@ Lunar eclipses | Earth casts its shadow on the Moon.</textarea></label>
           summary.style.color='#fed290';
           summary.textContent+=' — '+report.warnings.join(' · ');
         }
-        copy.textContent=[e.kind,...e.lines.map(l=>`${l.duration}s · ${l.shot} · ${e.cast[l.speaker]}: ${l.text}`)].join('\n');
+        copy.textContent=[e.kind,...e.lines.map(l=>`${l.duration}s · ${l.shot} · ${performer(e,l)}: ${l.text}`)].join('\n');
         card.append(summary,copy);
         review.append(card);
       });

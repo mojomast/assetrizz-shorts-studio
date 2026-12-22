@@ -4,12 +4,13 @@ import { actingPresets,normalizeActing } from '/lib/acting.mjs';
 import { sets } from '/lib/sets.mjs';
 import { castDialog } from '/casting.mjs';
 import { stockClips } from '/lib/motions.mjs';
+import { syncStage, absorbStage } from '/lib/stage.mjs';
 
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
 const ctx = document.querySelector('canvas').getContext('2d');
 const dirty = new Set();
-for (const [field, limit] of Object.entries({ title:120, left:48, right:48, name:64, number:12, logo:16 })) {
+for (const [field, limit] of Object.entries({ title:120, name:64, number:12, logo:16 })) {
   $(field).maxLength = limit;
 }
 let network, recipes, episode, station;
@@ -47,6 +48,7 @@ function status(text, error = false) {
 }
 
 function change(item) {
+  if (item.stage) absorbStage(item);
   dirty.add(item);
   $('save').disabled = false;
   status('Unsaved changes');
@@ -55,7 +57,7 @@ function change(item) {
 async function request(url, init) {
   const response = await fetch(url, init);
   const data = await response.json();
-  if (response.status === 409) throw Error('Network changed elsewhere. Copy edits before reloading.');
+  if (response.status === 409) throw Error(data.error || 'Network changed elsewhere. Copy edits before reloading.');
   if (!response.ok || data.error) throw Error(data.error || response.statusText);
   return data;
 }
@@ -155,7 +157,7 @@ function timeline() {
   $('total').textContent = clock(total);
   $('seek').max = total;
   $('shots').replaceChildren(...episode.lines.map((line, i) => {
-    const shot = button(String(i + 1).padStart(2, '0'), `Line ${i + 1} · ${episode.cast[line.speaker]} · ${line.duration}s`, () => seek(starts[i]));
+    const shot = button(String(i + 1).padStart(2, '0'), `Line ${i + 1} · ${episode.cast[line.speaker] ?? 'No speaker'} · ${line.duration}s`, () => seek(starts[i]));
     shot.dataset.side = line.speaker;
     shot.style.flex = line.duration;
     return shot;
@@ -183,7 +185,7 @@ function lineCard(line, i) {
   const label = `line ${i + 1}`;
   const speaker = node('select', null, `Speaker for ${label}`);
   const shot = node('select', null, `Shot for ${label}`);
-  options(speaker, episode.cast.map((name, index) => [index, name]), line.speaker);
+  options(speaker, [...episode.cast.map((name, index) => [index, name]), [-1,'No speaker']], line.speaker);
   options(shot, [['auto','Auto'], ['wide','Wide'], ['left','Left'], ['right','Right']], line.shot);
   const seconds = node('input', null, `Seconds for ${label}`);
   Object.assign(seconds, { type:'number', min:1, max:30, step:.1, value:line.duration });
@@ -191,11 +193,11 @@ function lineCard(line, i) {
   Object.assign(dialogue, { rows:2, maxLength:240, value:line.text, placeholder:'Write dialogue…' });
   card.dataset.side = line.speaker;
   function edit() {
-    change(episode);
     line.speaker = +speaker.value;
     line.shot = shot.value;
     line.text = dialogue.value;
     line.duration = Math.max(1, Math.min(30, Math.round(+seconds.value * 10) / 10));
+    change(episode);
     card.dataset.side = line.speaker;
     timeline();
     seek(starts[i]);
@@ -222,20 +224,36 @@ function lineCard(line, i) {
   Object.assign(intensity,{type:'range',min:0,max:1,step:.05,value:params.intensity});
   intensity.oninput=()=>{params.intensity=+intensity.value;previewAction()};
   choices.append('Intensity ',intensity);acting.append(choices);
-  if(episode.rigs?.some(Boolean)){
+  const silent = node('input', null, `Hide captions for ${label}`);
+  Object.assign(silent, {type:'checkbox', checked:!!line.silent});
+  silent.onchange = () => {
+    if (silent.checked) line.silent = true;
+    else delete line.silent;
+    change(episode);
+    seek(starts[i]);
+  };
+  const caption = node('label', 'Hide captions');
+  caption.className = 'row';
+  caption.prepend(silent);
+  acting.append(caption);
+  // Build per-actor motion menus only for expanded lines in large casts.
+  function clipMenus(){
     const clips=node('div');clips.className='row';
-    episode.rigs.forEach((rig,seat)=>{
-      if(!rig)return;
-      const picker=node('select',null,`${seat?'Right':'Left'} clip for ${label}`);
+    episode.cast.forEach((name,seat)=>{
+      if(!episode.stage&&!episode.rigs?.[seat])return;
+      const target=episode.cast.length===2 ? (seat?'Right':'Left') : `Actor ${seat+1} · ${episode.cast[seat]}`;
+      const picker=node('select',null,`${target} clip for ${label}`);
       options(picker,[...stockClips.map(id=>[id,id]),...(episode.motions||[]).map(m=>[m.id,m.name])],line.clips?.[seat]||'auto');
       picker.onchange=()=>{
-        line.clips??=['auto','auto'];line.clips[seat]=picker.value;
+        line.clips??=episode.cast.map(()=>'auto');line.clips[seat]=picker.value;
         change(episode);seek(starts[i]);
       };
-      const field=node('label',episode.cast[seat]+' · clip ');field.append(picker);clips.append(field);
+      const field=node('label',name+' · clip ');field.append(picker);clips.append(field);
     });
     acting.append(clips);
   }
+  if (episode.cast.length > 2) acting.addEventListener('toggle',clipMenus,{once:true});
+  else if (episode.stage || episode.rigs?.some(Boolean)) clipMenus();
   card.append(row, dialogue,acting);
   return card;
 }
@@ -254,7 +272,11 @@ function editOrder(i) {
 }
 
 $('add').onclick = () => {
-  episode.lines.push({ speaker:1 - episode.lines.at(-1).speaker, text:'', duration:4, shot:'auto' });
+  const previous = episode.lines.at(-1);
+  const speaker = episode.cast.length ? (previous.speaker + 1) % episode.cast.length : -1;
+  const line = { speaker, text:'', duration:4, shot:'auto' };
+  if (previous.sceneId) line.sceneId = previous.sceneId;
+  episode.lines.push(line);
   editOrder(episode.lines.length - 1);
 };
 
@@ -265,17 +287,41 @@ function selectors() {
   for (const id of ['station', 'target']) options($(id), channels, station.id);
 }
 
-function openEpisode(ep, t = 0) {
-  episode = ep;
-  $('motionLink').href='/motion.html?episodeId='+encodeURIComponent(ep.id);
+function castStatus(ep) {
   $('castStatus').hidden=!ep.rigs?.some(Boolean);
   $('castStatus').textContent=(ep.rigs||[]).map((r,i)=>`${ep.cast[i]}: ${r?.base||'Studio'}`).join(' · ');
+}
+
+function openEpisode(ep, t = 0) {
+  episode = ep;
+  if (ep.stage) syncStage(ep);
+  for (const page of ['motion','timeline','stage','library']) {
+    $(page+'Link').href=`/${page}.html?episodeId=${encodeURIComponent(ep.id)}`;
+  }
+  $('castingBtn').disabled = !ep.cast.length;
+  castStatus(ep);
   selectors();
   $('title').value = ep.title;
   $('kind').value = ep.kind;
   options($('backdrop'),[['','Format default'],...sets.map(s=>[s.id,s.title])],ep.set||'');
-  $('left').value = ep.cast[0];
-  $('right').value = ep.cast[1];
+  $('backdrop').parentElement.hidden = !!ep.stage;
+  $('actors').replaceChildren(...ep.cast.map((name,i) => {
+    const pair = ep.cast.length === 2 && !ep.stage;
+    const label = node('label', pair ? (i ? 'Right speaker' : 'Left speaker') : `Actor ${i+1}`);
+    label.dataset.side = i;
+    const input = node('input');
+    Object.assign(input,{id:['left','right'][i] ?? `actor-${i}`, required:true, maxLength:48, value:name});
+    input.oninput = () => {
+      ep.cast[i] = input.value;
+      change(ep);
+      castStatus(ep);
+      script();
+      paint();
+    };
+    label.append(input);
+    return label;
+  }));
+  if (!ep.cast.length) $('actors').append(node('small','No actors. Open Stage to add cast members.'));
   script();
   seek(t);
 }
@@ -289,27 +335,27 @@ $('castingBtn').onclick=()=>{
   pause();
   castDialog(episode,station,rigs=>{episode.rigs=rigs;change(episode);openEpisode(episode,time)},network.episodes).catch(e=>status(e.message,true));
 };
-$('motionLink').onclick=event=>{
-  if(dirty.size){event.preventDefault();status('Save your changes before opening the motion editor.',true);}
+for (const page of ['motion','timeline','stage','library']) $(page+'Link').onclick=event=>{
+  if(dirty.size){event.preventDefault();status(`Save changes before opening ${page}.`,true);}
 };
 $('backdrop').onchange=()=>{
   if($('backdrop').value) episode.set=$('backdrop').value;else delete episode.set;
   change(episode);paint();
 };
-for (const key of ['title','kind','left','right']) {
+for (const key of ['title','kind']) {
   $(key).oninput = () => {
-    change(episode);
     episode.title = $('title').value;
     episode.kind = $('kind').value;
-    episode.cast = [$('left').value, $('right').value];
+    change(episode);
     selectors();
     script();
     paint();
   };
 }
 
-function createEpisode({ title, kind, cast, lines, cues, editorial, set, markers, rigs, motions }) {
-  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set, markers, rigs, motions });
+function createEpisode({ title, kind, cast, lines, cues, editorial, set, markers, rigs, motions, stage, resources }) {
+  const ep = structuredClone({ id:uid('ep'), title, kind, cast, lines, cues, editorial, set, markers, rigs, motions, stage, resources });
+  if (ep.stage) syncStage(ep);
   network.episodes.push(ep);
   change(ep);
   openEpisode(ep);

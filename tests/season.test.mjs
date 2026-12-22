@@ -55,3 +55,39 @@ test('bad rows block expansion instead of producing partial operations',()=>{
   }
   assert.throws(()=>expandSeason(source,{...plan,rows:Array(101).fill({})}),/100/);
 });
+
+test('stage recipes keep stable identities and serialize per-row assignments',()=>{
+  const template={...source,resources:[{id:'costume',version:'1.0.0'}],stage:{version:1,
+    actors:[{id:'host',name:'Host'},{id:'guest',name:'Guest'},{id:'band',name:'Band',rig:{base:'drummer'}}],
+    scenes:[{id:'gig',name:'Gig',location:'street',placements:[{actorId:'band',x:20,y:500,path:[{at:4,x:90,y:500}]}],
+      props:[{id:'hat',kind:'box',x:100,y:500,ownerId:'band'}]}]},
+    lines:[{text:'Hi',actorId:'band',duration:3,focus:['hat','band'],zoom:2,clips:['idle','wave','walk']},
+      {text:'',actorId:null,silent:true,duration:8}]};
+  const network=seed([template],0),base=network.episodes[0];
+  const {operations}=expandSeason(base,{prefix:'gig',shared:{cast:['Host','{{guest}}','Band'],lines:{1:{actorId:'guest'}}},
+    rows:[{vars:{guest:'May'}},{vars:{guest:'Kay'},overrides:{lines:{1:{speaker:2,performances:{guest:'wave'}}}}}]});
+  const saved=transact(network,JSON.parse(JSON.stringify({revision:0,operations})),['edit']);
+  const [,may,kay]=JSON.parse(JSON.stringify(saved.episodes));
+  assert.deepEqual(may.cast,['Host','May','Band']);
+  assert.equal(may.stage.actors[1].name,'May');
+  assert.equal(kay.stage.actors[1].name,'Kay');
+  assert.deepEqual(may.stage.scenes,base.stage.scenes);
+  assert.deepEqual(may.rigs,base.rigs);
+  assert.deepEqual(may.resources,base.resources);
+  assert.deepEqual(may.lines[0],{...base.lines[0],speaker:1,actorId:'guest',duration:1});
+  assert.deepEqual(kay.lines[0].clips,['auto','wave','auto']);
+  assert.equal(kay.lines[0].actorId,'band');
+  assert.equal(may.lines[1].duration,8);
+  assert.equal(may.lines[1].speaker,-1);
+  assert.equal(base.stage.actors[1].name,'Guest');
+  for(const overrides of [{cast:['A','B']},{lines:{1:{actorId:'missing'}}},{lines:{1:{speaker:3}}}])
+    assert.throws(()=>expandSeason(base,{prefix:'err',rows:[{overrides}]}),/Episode 1/);
+});
+
+test('an empty stage can carry a silent sequence',()=>{
+  const {episodes:[e],qa}=expandSeason({...source,cast:[],lines:[{speaker:-1,silent:true,text:'',duration:7}]},{prefix:'empty',rows:[{}]});
+  assert.deepEqual(e.stage.actors,[]);
+  assert.equal(e.lines[0].actorId,null);
+  assert.equal(qa[0].seconds,7);
+  assert.doesNotMatch(qa[0].warnings.join(),/performer speaks/);
+});

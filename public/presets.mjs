@@ -60,7 +60,7 @@ function mount(root) {
     <p class="controls"><select name="kind" aria-label="Capture type"></select>
       <input name="name" maxlength="80" placeholder="Preset name" aria-label="Preset name">
       <button name="capture" style="background:#aaf4dd;color:#0e2420;font-weight:bold">Save preset</button></p>
-    <p><small>Line sequences use the range. Acting and camera capture the first line and apply across the range. Recordings and reviews stay out of the library.</small></p>
+    <p><small>Line sequences use the range. Staged sequences match actor, scene and focus IDs in the target. Acting and camera capture the first line and apply across the range. Recordings and reviews stay out of the library.</small></p>
     <div class="controls" style="border-top:1px solid #495360;padding-top:16px">
       <input type="search" name="query" placeholder="Find a preset" aria-label="Find a preset">
       <select name="filter" aria-label="Filter type"><option value="">All types</option></select>
@@ -106,8 +106,8 @@ function mount(root) {
 
   function lines(keep) {
     const start = keep ? first.selectedIndex : 0, end = keep ? last.selectedIndex : 0;
-    const rows = target().program.lines;
-    first.replaceChildren(...rows.map((line, i) => new Option(`${i + 1} · ${line.text.slice(0, 45)}`)));
+    const { lines: rows, cast } = target().program;
+    first.replaceChildren(...rows.map((line, i) => new Option(`${i + 1} · ${line.silent ? 'Silent' : cast[line.speaker] ?? 'No actor'} · ${line.text.slice(0, 45)}`)));
     last.replaceChildren(...rows.map((_, i) => new Option(i + 1)));
     first.selectedIndex = Math.max(0, Math.min(start, rows.length - 1));
     last.selectedIndex = Math.max(first.selectedIndex, Math.min(end, rows.length - 1));
@@ -157,8 +157,8 @@ function mount(root) {
       const { program: ep, station: channel, first: from, last: to } = selection;
       const span = from === to ? `line ${from + 1}` : `lines ${from + 1}–${to + 1}`;
       const effect = {
-        episode: `Replace ${ep.title} with “${data.title}” (${data.lines?.length} lines), including cast and graphics. Existing recordings and reviews will be removed.`,
-        lines: `Insert ${data.lines?.length} lines after line ${from + 1} of ${ep.title}. Cue times stay fixed.`,
+        episode: `Replace ${ep.title} with “${data.title}” (${data.lines?.length} lines), including cast, stage, resources and graphics. Existing recordings and reviews will be removed.`,
+        lines: `Insert ${data.lines?.length} lines after line ${from + 1} of ${ep.title} by ${data.stage?'stable ID':'cast order'}. Stage and cue times stay fixed.`,
         acting: `Set acting on ${span} of ${ep.title}.`, camera: `Replace shots and paths on ${span} of ${ep.title}.`,
         graphics: `Replace graphics on ${ep.title} with ${data.cues?.length} cues.`,
         branding: `Set ${channel.name} logo to ${data.logo} and accent to ${data.accent}.`,

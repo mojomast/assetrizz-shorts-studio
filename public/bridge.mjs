@@ -20,7 +20,9 @@ function mount(root) {
   <fieldset><div class="controls"><label>Direction<select data-mode><option value="tv">Studio → RizzTV</option><option value="short">RizzTV → Shorts</option></select></label>
   <button data-load>Refresh sources</button></div>
   <div class="controls" data-fromstudio><label>Project<select data-project></select></label><label>Scene<select data-scene></select></label>
-  <label>Left seat<select data-left></select></label><label>Right seat<select data-right></select></label>
+  <label>Blocking<select data-blocking><option value="stage">Stage · all actors</option><option value="subset">Stage · choose actors</option><option value="seats">Legacy · two seats</option></select></label>
+  <label data-actors-label hidden>Actors (select any number)<select multiple size="5" data-actors></select></label>
+  <label data-left-label hidden>Left seat<select data-left></select></label><label data-right-label hidden>Right seat<select data-right></select></label>
   <label>TV format<select data-kind><option>talk</option><option>news</option><option>comedy</option><option>game</option><option>documentary</option></select></label></div>
   <label data-fromtv hidden>Episode<select data-episode></select></label>
   <div class="controls"><label>New title<input data-title maxlength="120"></label><button data-preview>Preview conversion</button><button data-save disabled>Save new episode</button></div></fieldset>
@@ -44,11 +46,18 @@ function mount(root) {
     catch (error) { reset(); status.textContent = error.message; }
     finally { fields.disabled = false; }
   }
+  function blocking() {
+    const mode = get('blocking').value;
+    get('actors-label').hidden = mode !== 'subset';
+    get('left-label').hidden = get('right-label').hidden = mode !== 'seats';
+  }
   function seats() {
     const actors = [...(scene()?.actors || [])].sort((a,b) => a.x-b.x);
-    for (const seat of ['left','right']) get(seat).replaceChildren(...actors.map(a =>
+    for (const seat of ['left','right','actors']) get(seat).replaceChildren(...actors.map(a =>
       new Option(`${project.cast[a.cast]?.label || a.cast} · ${a.id}`,a.id)));
     get('right').selectedIndex = actors.length>1 ? 1 : -1;
+    get('blocking').value = actors.length === 2 && !scene().tvSceneId ? 'seats' : 'stage';
+    blocking();
   }
   function direction() {
     get('fromstudio').hidden = !toTV();
@@ -85,6 +94,7 @@ function mount(root) {
     if (event.target === get('title')) return;
     if (event.target === get('project')) run(loadProject);
     if (event.target === get('scene')) seats();
+    if (event.target === get('blocking')) blocking();
     if ([get('mode'),get('episode')].includes(event.target)) direction();
   };
   get('load').onclick = load;
@@ -96,8 +106,11 @@ function mount(root) {
     if (toTV()) {
       const id = 'studio_'+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('_');
       if (network.episodes.some(e => e.id === id)) throw new Error('ID in use. Preview again.');
+      const mode = get('blocking').value;
+      const actorIds = mode === 'seats' ? [get('left').value,get('right').value] :
+        mode === 'subset' ? Array.from(get('actors').selectedOptions,o=>o.value) : undefined;
       draft = studioToEpisode(project,{id,title,kind:get('kind').value,sceneId:get('scene').value,
-        actorIds:[get('left').value,get('right').value]});
+        actorIds,stage:mode !== 'seats'});
     } else {
       if (!episode()) throw new Error('Choose an episode.');
       draft = episodeToStudio(episode(),{title,shotPlan});
@@ -108,12 +121,14 @@ function mount(root) {
     const rows = source.lines.map((line,i) => {
       const start = time;
       time += line.duration;
-      return `${start.toFixed(2)}s · ${line.duration}s · ${line.camera?'camera path':shots[i]} · ${source.cast[line.speaker]}: ${line.text}`;
+      const who = line.silent ? 'Silent hold' : `${source.cast[line.speaker] ?? 'Narration'}: ${line.text}`;
+      const clips = Object.entries(line.performances || {}).filter(([,clip])=>clip !== 'auto').map(([id,clip])=>`${id}: ${clip}`);
+      return [`${start.toFixed(2)}s`,`${line.duration}s`,line.sceneId,line.camera?'camera path':shots[i],who,...clips].filter(Boolean).join(' · ');
     });
     get('report').textContent = [...draft.diagnostics,'',...rows].join('\n');
     get('json').textContent = JSON.stringify(draft.episode || draft.project,null,2);
     root.querySelector('details').hidden = false;
-    status.textContent = `${title} · ${rows.length} lines · ${time.toFixed(2)} seconds`;
+    status.textContent = `${title} · ${source.cast.length} actors · ${rows.length} lines · ${time.toFixed(2)} seconds`;
     get('save').disabled = false;
   });
   get('save').onclick = () => run(async () => {

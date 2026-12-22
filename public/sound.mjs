@@ -69,7 +69,8 @@ async function mount(root) {
     }
   }
   episode.onchange = () => {
-    line.replaceChildren(...lines().map((item, i) => new Option(`${i + 1} · ${item.speaker ? "B" : "A"} · ${item.text}`, i)));
+    const cast=episodes[episode.selectedIndex]?.cast??[];
+    line.replaceChildren(...lines().map((item, i) => new Option(`${i + 1} · ${cast[item.speaker]??'No speaker'} · ${item.text}`, i)));
     reset();
   };
   line.onchange = source.onchange = file.onchange = reset;

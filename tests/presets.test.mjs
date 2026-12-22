@@ -76,3 +76,46 @@ test('rejects invalid versions, bounds, duplicates and malformed payloads before
   assert.throws(() => apply(base, 0, 3), /range/);
   assert.throws(() => presetOperation(recipe('lines'), { program: { lines: Array(500).fill(program.lines[0]) } }), /500/);
 });
+
+test('staged recipes survive JSON exchange and retarget clips by ID across reordered casts', () => {
+  const stage = { version: 1, actors: [{id:'a',name:'A'}, {id:'b',name:'B'}, {id:'c',name:'C',rig:{base:'coat'}}], scenes: [
+    {id:'street',name:'Street',location:'street',lighting:'dusk',placements:[{actorId:'c',x:450,y:600,path:[{at:1,x:600,y:600}]}],
+      props:[{id:'cup.1',ownerId:'c',kind:'cup',x:400,y:300}]},
+    {id:'bar',name:'Bar',location:'restaurant'}] };
+  const pin = {id:'costume',version:'1.0.0'};
+  const template = {...source, stage, resources:[pin], markers:[{time:1,label:'Hit'}],
+    lines:[{actorId:'c',text:'Here',duration:2,clips:['wave','idle','bow'],focus:['c','cup.1'],zoom:1.5},
+      {actorId:null,sceneId:'bar',text:'',duration:3,silent:true,performances:{b:'walk'}}],
+    motions:['bow','unused'].map(id=>({id,name:id,loop:false,duration:2,keys:[{at:0}]}))};
+  const tv = seed([template,{...target,stage:{...stage,actors:[{id:'d',name:'D'},...stage.actors.toReversed()],scenes:stage.scenes.toReversed()},
+    resources:[{id:'studio',version:'2.0.0'},pin]}],0);
+  const [original,destination] = tv.episodes;
+  const wire = value => JSON.parse(JSON.stringify(value));
+  const capture = kind => ({version:1,id:kind,name:'Test',kind,data:capturePreset(kind,{program:original,last:1})});
+  const [full,excerpt,camera] = wire(normalizePresets(['episode','lines','camera'].map(capture)));
+  const save = item => {
+    const operation = presetOperation(item,{program:destination});
+    return wire(transact(tv,wire({revision:0,operations:[operation]}),['edit'])).episodes[1];
+  };
+  assert.deepEqual(save(full),{...original,id:target.id,editorial:{mode:'fiction'}});
+  assert.deepEqual(excerpt.data.stage,original.stage);
+  const inserted = save(excerpt);
+  assert.deepEqual(inserted.stage,destination.stage);
+  assert.deepEqual(inserted.resources,destination.resources);
+  assert.deepEqual(inserted.lines[1],{...original.lines[0],speaker:1,clips:['auto','bow','idle','wave']});
+  assert.deepEqual(inserted.lines[2],{...original.lines[1],clips:['auto','auto','walk','auto']});
+  assert.deepEqual(inserted.motions,[original.motions[0]]);
+  assert.throws(()=>presetOperation(excerpt,{program:target}),/staged target/);
+  const wrong = wire(destination);
+  wrong.stage.actors[1].id='stranger';
+  assert.throws(()=>presetOperation(excerpt,{program:wrong}),/unknown speaker/);
+  assert.throws(()=>save(camera),/unknown camera target/);
+  const directed = presetOperation(camera,{program:original,first:0}).episode.lines[0];
+  assert.deepEqual(directed.focus,['c','cup.1']);
+  assert.equal(directed.zoom,1.5);
+  const legacy = recipe('lines');
+  legacy.data.lines[0].clips=['wave','idle'];
+  const adapted = save(legacy).lines[1];
+  assert.equal(adapted.actorId,'d');
+  assert.deepEqual(adapted.clips,['wave','idle','auto','auto']);
+});

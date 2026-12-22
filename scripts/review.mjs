@@ -33,7 +33,7 @@ function blank(ctx) {
 }
 
 function review({ show, station }, out, createCanvas) {
-  const shots = shotPlan(show);
+  const shots = show.stage ? show.lines.map(l=>JSON.stringify([l.sceneId,l.camera,l.focus??(l.shot==='auto'?l.actorId:l.shot),l.zoom])) : shotPlan(show);
   const seen = new Map(), findings = [], frames = [], sheets = [];
   const frame = createCanvas(480, 270), ctx = frame.getContext('2d');
   let sheet, grid, seconds = 0, held = 0, cuts = 0;
@@ -43,11 +43,11 @@ function review({ show, station }, out, createCanvas) {
     const flag = (code, message, severity = 'warning') => findings.push({ line: i+1, severity, code, message });
     const before = findings.length;
     const wpm = text.split(/\s+/).length * 60 / duration;
-    if (wpm > 210 || (duration >= 5 && wpm < 60)) flag('pace', `${Math.round(wpm)} words/min`);
+    if (!line.silent&&(wpm > 210 || (duration >= 5 && wpm < 60))) flag('pace', `${Math.round(wpm)} words/min`);
     const key = text.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]+/gu, ' ').trim();
-    if (seen.has(key)) flag('repeat', `Repeats line ${seen.get(key)}`);
+    if (!line.silent&&seen.has(key)) flag('repeat', `Repeats line ${seen.get(key)}`);
     else seen.set(key, i+1);
-    if (!['wide', 'left', 'right'].includes(shot)) flag('camera', `Unresolved shot: ${shot}`, 'error');
+    if (!show.stage&&!['wide', 'left', 'right'].includes(shot)) flag('camera', `Unresolved shot: ${shot}`, 'error');
     if (i && shot !== shots[i-1]) {
       cuts++;
       held = 0;
@@ -57,7 +57,7 @@ function review({ show, station }, out, createCanvas) {
     if (shot === (speaker ? 'left' : 'right') && duration > 2) flag('reaction', 'Long single on the listener');
     const cps = Array.from(text).length / duration;
     ctx.font = 'bold 29px Arial, sans-serif';
-    if (cps > 20 || ctx.measureText(text).width > 2 * 1104) {
+    if (!line.silent&&(cps > 20 || ctx.measureText(text).width > 2 * 1104)) {
       flag('caption', `${cps.toFixed(1)} characters/s; check reading time and page breaks`);
     }
 

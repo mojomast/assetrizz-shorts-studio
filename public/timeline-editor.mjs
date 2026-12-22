@@ -1,6 +1,7 @@
 import {drawFrame} from './core/tv-frame.mjs';
 import {syncAudio} from './core/tv-audio.mjs';
 import {clamp, cuts, editTimeline, round, snap} from '/lib/tv-timeline.mjs';
+import {syncStage, absorbStage} from '/lib/stage.mjs';
 
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
@@ -40,7 +41,7 @@ function preview(t = time, follow = false, episode = draft) {
   drawFrame(ctx,episode,network.stations[$('station').selectedIndex],frame);
   syncAudio(episode,time,playing && $('sound').checked);
   const line = episode.lines[boundaries.findIndex(t => t > frame) - 1];
-  $('caption').textContent = `${draft.cast[line.speaker]}: ${line.text}`;
+  $('caption').textContent = line.silent ? 'Captions hidden' : `${episode.cast[line.speaker] ?? 'No speaker'}: ${line.text}`;
 }
 
 function pause() {
@@ -120,9 +121,12 @@ async function waveform(line,start) {
 function inspect() {
   const item = selected(), line = track === 'lines', marker = track === 'markers';
   $('clip').value = keyFor(track,index);
-  $('description').textContent = line ? `${draft.cast[item.speaker]} · ${item.shot} · ${item.text}` :
+  $('description').textContent = line ? `${draft.cast[item.speaker] ?? 'No speaker'} · ${item.shot} · ${item.text}` :
     marker ? 'Production note · hidden from broadcast' : `${item.type} · ${item.title} ${item.detail ?? ''}`;
   $('positionLabel').hidden = !line;
+  $('speakerLabel').hidden = !line;
+  $('speaker').disabled = !line || !!locked.lines || !draft.cast.length;
+  if (line) $('speaker').value = item.speaker;
   $('position').max = draft.lines.length;
   $('position').value = index+1;
   $('start').value = round(at(track,index));
@@ -195,7 +199,7 @@ function render() {
       place(button,start,key === 'markers' ? 110 : item.duration*scale-1);
       if (key === 'lines') {
         button.dataset.speaker = item.speaker;
-        button.textContent = `${i+1} · ${draft.cast[item.speaker]} · ${round(item.duration)}s`;
+        button.textContent = `${i+1} · ${draft.cast[item.speaker] ?? 'No speaker'} · ${round(item.duration)}s`;
         const copy = document.createElement('small');
         copy.textContent = title;
         button.append(copy);
@@ -237,7 +241,15 @@ function commit(type,value,key = track) {
   pause();
   const before = snapshot();
   try {
-    draft = editTimeline(draft,{track:key,index,type,value},options());
+    if (type === 'speaker') {
+      if (key !== 'lines' || locked.lines) return;
+      // Keep canonical mutations out of shared undo snapshots and other tracks.
+      const next = {...draft, lines:draft.lines.map(line => ({...line})), stage:structuredClone(draft.stage)};
+      next.lines[index].speaker = value;
+      draft = absorbStage(next);
+    } else {
+      draft = editTimeline(draft,{track:key,index,type,value},options());
+    }
   } catch (error) {
     inspect();
     message(error.message);
@@ -275,6 +287,7 @@ $('duplicate').onclick = () => commit('duplicate');
 $('remove').onclick = () => commit('delete');
 $('duration').onchange = () => commit('end',at(track,index)+$('duration').valueAsNumber);
 $('position').onchange = () => commit('move',$('position').valueAsNumber-1);
+$('speaker').onchange = () => commit('speaker',+$('speaker').value);
 $('start').onchange = () => commit('move',$('start').valueAsNumber);
 $('name').onchange = () => commit('label',$('name').value);
 $('add').onclick = () => {
@@ -359,6 +372,11 @@ window.addEventListener('keydown',e => {
 function openEpisode() {
   pause();
   saved = draft = network.episodes[$('episode').selectedIndex];
+  syncStage(draft);
+  const query = '?' + new URLSearchParams({episodeId:draft.id});
+  $('stageLink').href = '/stage.html' + query;
+  $('libraryLink').href = '/library.html' + query;
+  $('speaker').replaceChildren(...draft.cast.map((name,i) => new Option(name,i)), new Option('No speaker',-1));
   $('station').selectedIndex = Math.max(0,network.stations.findIndex(s => s.playlist.includes(draft.id)));
   waves.clear();
   past.length = future.length = 0;

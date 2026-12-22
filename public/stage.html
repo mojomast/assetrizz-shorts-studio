@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage · TV Studio</title>
+  <link rel="stylesheet" href="stage.css">
+  <script type="module" src="stage.mjs"></script>
+</head>
+<body>
+<main inert>
+  <header>
+    <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>Stage</h1>
+    <select id="episode" aria-label="Episode"></select><button id="create">+ New episode</button>
+    <nav><a href="control.html">Control</a><a id="choreography" href="choreography.html">Interactions</a><a id="coverage" href="coverage.html">Coverage</a><a id="library" href="library.html">Library ↗</a></nav>
+    <div class="row"><button id="undo" title="Undo (Ctrl Z)">↶ Undo</button><button id="redo" title="Redo (Ctrl Shift Z)">↷ Redo</button></div>
+    <small id="revision"></small><button class="primary" id="save">Save episode</button>
+  </header>
+  <div id="status" role="status">Loading studio…</div>
+  <div class="desk">
+    <aside class="panel">
+      <section>
+        <h2>Scene <button id="newScene">+ New scene</button></h2>
+        <label>Assigned to this line<select id="scene"></select></label>
+        <label>Scene name<input id="sceneName" maxlength="48"></label>
+        <label>Location<select id="location"></select></label>
+        <div id="lighting" class="row" aria-label="Lighting"></div>
+      </section>
+      <section><h2>Cast <button id="addActor">+ Actor</button></h2><div id="cast" class="list"></div></section>
+      <section><h2>Props</h2><div class="row"><select id="kind" aria-label="Prop kind"></select><button id="addProp">+ Prop</button></div><div id="props" class="list"></div></section>
+    </aside>
+    <article>
+      <div class="panel monitor">
+        <div class="bar"><div class="row"><button id="block">Blocking</button><button id="camera">Camera</button></div><small id="hint"></small></div>
+        <div id="view">
+          <canvas width="1280" height="720" aria-label="Stage preview"></canvas>
+          <canvas id="guides" width="1280" height="720" aria-label="Drag actors and props or use the inspector"></canvas>
+        </div>
+        <div class="bar transport"><button class="primary" id="play">▶ Play</button><input aria-label="Scrub episode" type="range" min="0" step="0.01" id="seek"><output id="clock"></output></div>
+      </div>
+      <section class="panel">
+        <h2><span id="lineCount">Lines</span><div class="row"><button id="addLine">+ Line</button><button id="removeLine">Remove line</button></div></h2>
+        <div id="lines" class="row"></div>
+        <label>Dialogue<input id="text" maxlength="240"></label>
+        <div class="fields">
+          <label>Speaker<select id="speaker"></select></label>
+          <label>Duration (s)<input type="number" id="duration" step="0.1" min="1" max="30"></label>
+          <label>Shot<select id="shot"></select></label>
+          <label>Zoom ×<input type="number" min="0.5" max="5" step="0.1" id="zoom" placeholder="Auto"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="silent"> Hide captions</label>
+        <small id="override">Custom camera path · changing focus, zoom or shot replaces it.</small>
+        <h3>Camera focus · select one or more</h3><div class="wrap" id="focus"></div>
+      </section>
+    </article>
+    <aside class="panel" id="inspector">
+      <section><h2>Inspector <small id="type"></small></h2>
+        <small id="empty">Select an actor or prop to edit its position and movement.</small>
+        <div id="identity">
+          <label>Name<input id="name" maxlength="48"></label>
+          <div id="actor">
+            <label>Rig base<input id="rig" list="rigs" placeholder="Default · enter ID"></label><datalist id="rigs"></datalist>
+            <label>Animation on this line<select id="clip"></select></label>
+            <label class="check"><input type="checkbox" id="visible"> Visible in episode</label>
+            <button id="place"></button>
+          </div>
+          <label id="tint">Prop color<input type="color" id="color"></label>
+        </div>
+      </section>
+      <section id="transform">
+        <h2>Transform <small id="target"></small></h2>
+        <div class="pair">
+          <label>X<input type="number" id="x"></label><label>Y<input type="number" id="y"></label>
+          <label>Scale ×<input type="number" id="scale" min="0.1" max="4" step="0.05"></label><label>Depth<input type="number" id="z" placeholder="Auto"></label>
+          <label id="angle">Rotation °<input type="number" id="rotation" min="-360" max="360"></label><label class="check" id="mirror"><input type="checkbox" id="flip"> Flip</label>
+        </div>
+        <h3>On stage · episode seconds</h3>
+        <div class="pair"><label>Entry<input type="number" id="start" step="0.01" min="0" placeholder="Start"></label><label>Exit<input type="number" id="end" step="0.01" min="0.01" placeholder="End"></label></div>
+        <h3>Motion path</h3>
+        <div class="row"><button id="key">◆ Add key</button><button id="drop">Delete key</button></div>
+        <div id="path" class="wrap"></div>
+        <small>Scrub, add a key, then drag. Once a path exists, dragging sets a key at the playhead.</small>
+      </section>
+      <section id="danger"><button id="remove"></button></section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

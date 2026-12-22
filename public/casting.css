@@ -6,8 +6,8 @@ dialog.casting {
 .casting .title,.casting .count,.casting small,.casting output { color:var(--muted); font-size:12px }
 .casting :is(.title,.seats button,.base,.results span,small) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .casting .title { margin-left:auto }
-.casting .seats { display:flex; gap:8px }
-.casting .seats button { flex:1; color:var(--side); padding:10px }
+.casting .seats { display:flex; gap:8px; overflow:auto; padding:3px }
+.casting .seats button { flex:1 0 8em; color:var(--side); padding:10px }
 .casting button[aria-pressed=true] {
   border-color:var(--side,var(--gold));
   background:color-mix(in srgb,var(--side,var(--gold)) 14%,#10141b);

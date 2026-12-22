@@ -6,7 +6,8 @@ header { background:#151922; padding:14px 3%; border-bottom:1px solid var(--edge
 h1 { font-size:19px; letter-spacing:-.6px }
 h1 svg,.tag,a:hover { color:var(--gold) }
 h2 { font-size:16px; letter-spacing:-.25px }
-nav { gap:18px }
+nav { gap:18px; flex-wrap:wrap }
+#stageLink,#libraryLink { color:var(--gold) }
 a { color:#c1ccdd; text-decoration:none; font-weight:550 }
 .end { margin-left:auto }
 button,input,select { font:inherit; color:inherit; background:#10141c; border:1px solid var(--edge); border-radius:7px; padding:7px 10px; max-width:100%; accent-color:var(--gold) }

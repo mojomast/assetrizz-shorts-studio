@@ -66,7 +66,7 @@ function assetsFor(io) {
     caches.set(io, {
       json: reader(json, "loadJson"), image: reader(images, "loadImage"),
       createCanvas: (w, h) => io.createCanvas(w, h),
-      heads: new Map(), sleeves: new Map(),
+      heads: new Map(), sleeves: new Map(), gear: new Map(),
     });
   }
   return caches.get(io);
@@ -124,6 +124,8 @@ async function trimmedSleeve(assets, charId, rig, side) {
   }
   const out = assets.createCanvas(110, 520);
   const octx = out.getContext("2d");
+  // Real sleeve scans have an angled notch at the collar. Start below it.
+  if (rig.arm_deformation?.half_width_top) y0 += Math.floor((y1-y0)*0.09);
   if (x1 >= x0 && y1 >= y0) octx.drawImage(img, x0, y0, x1 - x0 + 1, y1 - y0 + 1, 0, 0, 110, 520);
   else octx.drawImage(img, 0, 0, 110, 520);
   return out;
@@ -135,7 +137,7 @@ function drawTexturedTriangle(ctx, img, d0, d1, d2, s0, s1, s2) {
   const expand = (p) => {
     const dx = p[0] - cx, dy = p[1] - cy;
     const len = Math.hypot(dx, dy) || 1;
-    return [p[0] + (dx / len) * 0.65, p[1] + (dy / len) * 0.65];
+    return [p[0] + (dx / len) * 1.25, p[1] + (dy / len) * 1.25];
   };
   const e0 = expand(d0), e1 = expand(d1), e2 = expand(d2);
   const x0 = d0[0], y0 = d0[1], x1 = d1[0], y1 = d1[1], x2 = d2[0], y2 = d2[1];
@@ -169,7 +171,9 @@ function drawDeformedArm(ctx, texture, rig, shoulder, elbow, wrist, scale, offse
     const dx = 2 * (u * (ctrl[0] - shoulder[0]) + t * (wrist[0] - ctrl[0]));
     const dy = 2 * (u * (ctrl[1] - shoulder[1]) + t * (wrist[1] - ctrl[1]));
     const len = Math.hypot(dx, dy) || 1;
-    const half = (hwTop + (hwBot - hwTop) * t) * scale;
+    // Tuck the square end of the strip under the round shoulder patch.
+    const shoulderFit = rig.arm_deformation?.half_width_top ? 0.54 + 0.46 * smooth(t * 7) : 1;
+    const half = (hwTop + (hwBot - hwTop) * t) * scale * shoulderFit;
     const sx = offsetX + x * scale;
     const sy = y * scale;
     return [[sx - (dy / len) * half, sy + (dx / len) * half], [sx + (dy / len) * half, sy - (dx / len) * half]];
@@ -199,6 +203,59 @@ function drawRigPart(ctx, img, spec, target, rotDeg, scale, offsetX) {
   ctx.restore();
 }
 
+// A few catalog cutouts still carry their opaque chroma plate. Key only when
+// the corners confirm a backdrop; don't remove pink details from normal art.
+async function gearImage(assets, {path, tags}, autoFit) {
+  const img = await assets.image(path);
+  if (!img) return null;
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const canvas = assets.createCanvas(w, h), ctx = canvas.getContext('2d');
+  if (!ctx.getImageData) return img;
+  ctx.drawImage(img, 0, 0);
+  const pixels = ctx.getImageData(0, 0, w, h), data = pixels.data;
+  const magenta = i => data[i] > 170 && data[i+1] < 70 && data[i+2] > 95 && data[i+3] > 160;
+  const plate = [0, w-1, w*(h-1), w*h-1].every(p => magenta(p*4));
+  // The opening in the back of the cap retains key color but the corners are clear.
+  const cap = tags?.includes('backwards') && tags.includes('cap');
+  if (!plate && !cap) return img;
+  let left = w, right = 0, top = h, bottom = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (magenta(i)) data[i+3] = 0;
+    if (data[i+3] < 32) continue;
+    const x = (i/4) % w, y = Math.floor(i/4/w);
+    left = Math.min(left,x); right = Math.max(right,x);
+    top = Math.min(top,y); bottom = Math.max(bottom,y);
+  }
+  if (right < left) return img;
+  if (!autoFit || cap) {
+    ctx.putImageData(pixels,0,0);
+    return canvas;
+  }
+  const cut = assets.createCanvas(right-left+1, bottom-top+1);
+  cut.getContext('2d').putImageData(pixels,-left,-top);
+  return cut;
+}
+
+function tuned(val) {
+  return val.x != null || val.y != null || val.scale != null;
+}
+
+function fitAccessory(slot, item, img, aligned) {
+  const [l,t,r,b] = aligned.headRig.parts.head.bounds;
+  const face = Math.min(r-l, b-t);
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (slot === 'head_top') {
+    item.scale = face * 0.81 / w;
+    const {eyes, head_top} = aligned.S;
+    if (eyes && head_top) item.crownOffset = eyes[1] - head_top[1] - face * 0.08 - h * item.scale / 2;
+  } else if (slot === 'eyes') item.scale = face * 0.73 / w;
+  else if (slot === 'neck_acc') {
+    const span = dist(aligned.J.left_shoulder, aligned.J.right_shoulder);
+    item.scale = Math.min(span * 0.72 / w, span * 0.8 / h);
+    item.y = h * item.scale * 0.36;
+  } else if (slot.includes('hand')) item.scale = Math.min(item.scale, face * 0.92 / Math.max(w,h));
+}
+
 function drawAccessory(ctx, img, item, anchor, rotDeg, scale, offsetX) {
   if (!img || !item) return;
   const s = (item.scale || 1) * scale;
@@ -213,16 +270,42 @@ function drawAccessory(ctx, img, item, anchor, rotDeg, scale, offsetX) {
   ctx.restore();
 }
 
+// Gallery plates can be centered product shots rather than registration
+// bounds. Fit those to the wearer; retain normal bboxes and authored edits.
+function fitClothing(slot, meta, {torsoRig, J, S, rigH}) {
+  if (!meta.bbox || !S.waist_socket || !S.neck_socket) return null;
+  const [,t,,b] = meta.bbox;
+  const [x,waist] = S.waist_socket, neck = S.neck_socket[1];
+  const body = torsoRig.parts.body.bounds, width = body[2] - body[0];
+  const ankle = (J.left_ankle[1] + J.right_ankle[1]) / 2;
+  const box = (w,y,end) => [x-w/2,y,x+w/2,end];
+  if (slot === 'shoes' && b-t > rigH * 0.2) {
+    const span = dist(J.left_ankle,J.right_ankle) * 1.65;
+    return box(span, ankle - span * 0.34, ankle + span * 0.25);
+  }
+  if (b-t < rigH * 0.72) return null;
+  if (slot === 'bottom') return box(width * 1.19, waist-0.1*width, ankle+0.08*width);
+  if (slot === 'outfit') return box(width * 1.53, neck, ankle+0.08*width);
+  if (slot === 'top') return box(width * 1.12, neck, waist+0.12*width);
+  return null;
+}
+
 function drawClothingOverlay(ctx, img, meta, item, scale, offsetX) {
   if (!img || !meta || !item) return;
-  const [x0, y0, x1, y1] = meta.bbox || [0, 0, 887, 1774];
+  const [x0, y0, x1, y1] = item.fit || meta.bbox || [0, 0, 887, 1774];
   const cx = (x0 + x1) / 2 + (item.x || 0);
   const cy = (y0 + y1) / 2 + (item.y || 0);
   const w = (x1 - x0) * (item.scale || 1) * scale;
   const h = (y1 - y0) * (item.scale || 1) * scale;
   ctx.save();
   ctx.translate(offsetX + cx * scale, cy * scale);
-  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  // Tall top previews include a display mannequin above and below the shirt.
+  if (item.fit && meta.slot === 'top' && img.height > 2 * img.width) {
+    ctx.drawImage(img, img.width * 0.11, img.height * 0.19, img.width * 0.78, img.height * 0.36, -w/2, -h/2, w, h);
+  } else if (item.fit && meta.slot === 'outfit') {
+    // Exclude the hanging sleeves; the rig draws articulated arms separately.
+    ctx.drawImage(img, img.width * 0.2, 0, img.width * 0.6, img.height, -w*0.31, -h/2, w*0.62, h);
+  } else ctx.drawImage(img, -w / 2, -h / 2, w, h);
   ctx.restore();
 }
 
@@ -417,7 +500,12 @@ export class RigInstance {
       if (!id) continue;
       const meta = accMeta.get(id);
       accessories[slot] = { id, x: val.x || 0, y: val.y || 0, scale: val.scale || (slot.includes("hand") ? 0.75 : slot === "eyes" ? 0.72 : 0.95) };
-      if (meta) accImgs[slot] = await assets.image(meta.path);
+      if (meta) {
+        const autoFit = !tuned(val);
+        const img = await cached(assets.gear, `${meta.path}:${autoFit}`, () => gearImage(assets, meta, autoFit));
+        accImgs[slot] = img;
+        if (img && autoFit) fitAccessory(slot, accessories[slot], img, aligned);
+      }
     }
     const clImgs = {};
     const clMeta = new Map((this.catalog?.clothing || []).map((c) => [c.id, c]));
@@ -427,7 +515,10 @@ export class RigInstance {
       if (!id) continue;
       clothing[slot] = { id, x: val.x || 0, y: val.y || 0, scale: val.scale || 1 };
       const meta = clMeta.get(id);
-      if (meta) clImgs[slot] = await assets.image(meta.path);
+      if (meta) {
+        clImgs[slot] = await assets.image(meta.path);
+        if (!tuned(val)) clothing[slot].fit = fitClothing(slot, meta, aligned);
+      }
     }
     this.resources = { rigs, slotImgs, accImgs, clImgs, accessories, clothing, accMeta, clMeta,
       aligned, heads, animClips: new Map(clips), sharedKeyboard, sharedTypingHand };
@@ -524,7 +615,9 @@ export class RigInstance {
     for (const sock of ["eyes", "head_top"]) {
       if (accessories[sock] && accImgs[sock]) {
         const basePt = S[sock] || headPivot;
-        const rotRel = vrot([basePt[0] - headPivot[0], basePt[1] - headPivot[1]], pose.head_angle);
+        // The fitted crown follows head rotation. Authored offsets stay in rig space.
+        const localY = basePt[1] + (accessories[sock].crownOffset ?? 0);
+        const rotRel = vrot([basePt[0] - headPivot[0], localY - headPivot[1]], pose.head_angle);
         drawAccessory(ctx, accImgs[sock], accessories[sock], [headPivot[0] + rotRel[0], headPivot[1] + rotRel[1]], pose.head_angle, scale, offsetX);
       }
     }

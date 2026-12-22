@@ -1,6 +1,7 @@
 import { SLOTS } from '/core/rig.mjs';
 import { drawFrame } from '/core/tv-frame.mjs';
 import { prepareCast } from '/core/tv-rigs.mjs';
+import { absorbStage } from '/lib/stage.mjs';
 
 const slots = {
   parts: SLOTS,
@@ -29,6 +30,7 @@ function thumbnail(item, character) {
 }
 
 export async function castDialog(episode, station, onApply, episodes = []) {
+  if (!episode.cast.length) throw Error('Open Stage to add an actor before casting.');
   if (!document.querySelector('link[href="/casting.css"]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -105,7 +107,8 @@ export async function castDialog(episode, station, onApply, episodes = []) {
   time.oninput = draw;
   async function refreshPreview() {
     clearTimeout(scaleTimer);
-    const draft = preview = { ...episode, rigs: structuredClone(rigs) };
+    const draft = preview = structuredClone({ ...episode, rigs });
+    if (draft.stage) absorbStage(draft);
     notice.textContent = 'Preparing preview…';
     try {
       const { errors } = await prepareCast(draft);

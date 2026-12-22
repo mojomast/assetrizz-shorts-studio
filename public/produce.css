@@ -4,7 +4,15 @@ body,h1,h2 { margin:0 }
 header,.row,nav,h1 { display:flex; align-items:center; gap:10px }
 header { background:#151922; border-bottom:1px solid var(--border); padding:14px 3%; gap:32px; flex-wrap:wrap }
 h1 { font-size:19px; letter-spacing:-.6px; fill:var(--gold) }
-nav { gap:20px }
+nav { gap:16px; flex-wrap:wrap }
+#stageLink,#libraryLink { color:var(--gold) }
+#actors { display:contents }
+label[hidden] { display:none }
+article details label { overflow-wrap:anywhere }
+#actors small { grid-column:1/-1; color:var(--muted) }
+#castStatus { max-height:5em; overflow:auto }
+[data-side] { --side:#92e3d1 }
+[data-side="-1"] { --side:var(--muted) }
 a { color:#c6ccda; text-decoration:none; font-weight:550 }
 a:hover { color:var(--gold) }
 .save,#add,[data-close],#shotInfo,#loop { margin-left:auto }

@@ -1,6 +1,7 @@
 import { sampleMotion, generateMotion, normalizeMotion } from '/lib/motions.mjs';
 import { drawFrame } from '/core/tv-frame.mjs';
 import { prepareCast } from '/core/tv-rigs.mjs';
+import { syncStage, absorbStage } from '/lib/stage.mjs';
 
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
@@ -138,18 +139,25 @@ $('rig').onpointermove = event => {
 function target() {
   const seat = +$('seat').value;
   const line = currentLine();
+  audition.motions = episode.motions.includes(clip) ? episode.motions : [...episode.motions, clip];
+  if (!episode.cast.length) {
+    $('castStatus').textContent = 'Add an actor on Stage to audition this motion.';
+    $('assigned').textContent = 'No actor';
+    $('apply').disabled = true;
+    return;
+  }
   const id = line.clips?.[seat] || 'auto';
   const rig = episode.rigs?.[seat];
   const cutoff = line.duration < clip.duration ? ` · Line ends at ${line.duration}s` : '';
-  $('castStatus').textContent = castErrors.join(' ') || (rig ? `Previewing on ${rig.base}${cutoff}` : 'Cast a rig in TV Producer to see this motion on air.');
+  $('castStatus').textContent = castErrors.join(' ') || (rig || episode.stage ? `Previewing on ${rig?.base ?? episode.cast[seat]}${cutoff}` : 'Cast a rig in TV Producer to see this motion on air.');
   $('assigned').textContent = `Assigned: ${episode.motions.find(m => m.id === id)?.name || id}`;
   $('apply').disabled = id === clip.id;
   // Audition the selected seat without changing the actual line until Apply.
-  const clips = [...(line.clips || ['auto','auto'])];
-  clips[seat] = clip.id;
-  audition.lines = episode.lines.slice();
-  audition.lines[+$('line').value] = {...line, clips};
-  audition.motions = episode.motions.includes(clip) ? episode.motions : [clip];
+  audition.lines = episode.lines.map(item => ({...item}));
+  const targetLine = audition.lines[+$('line').value];
+  targetLine.clips = episode.cast.map((_,i) => line.clips?.[i] ?? 'auto');
+  targetLine.clips[seat] = clip.id;
+  if (audition.stage) absorbStage(audition);
 }
 
 function preview() {
@@ -159,8 +167,9 @@ function preview() {
 $('seat').onchange = $('line').onchange = () => { target(); preview(); };
 $('apply').onclick = () => {
   const line = currentLine();
-  line.clips ??= ['auto','auto'];
+  line.clips ??= episode.cast.map(() => 'auto');
   line.clips[+$('seat').value] = clip.id;
+  if (episode.stage) absorbStage(episode);
   changed();
   target();
   status('Applied · Save changes to publish');
@@ -346,18 +355,24 @@ async function openEpisode(id) {
   status('Loading cast…');
   const source = network.episodes.find(e => e.id === id) || network.episodes[0];
   episode = structuredClone(source);
+  if (episode.stage) syncStage(episode);
   episode.motions ??= [];
   station = network.stations.find(st => st.playlist.includes(episode.id)) || network.stations[0];
   $('episode').value = episode.id;
   const query = '?' + new URLSearchParams({episodeId:episode.id});
   history.replaceState(null,'',query);
   $('casting').href = $('producer').href = '/produce.html' + query;
-  $('line').replaceChildren(...episode.lines.map((l,i) => new Option(`${i+1} · ${episode.cast[l.speaker]}: ${l.text} (${l.duration}s)`,i)));
-  $('seat').replaceChildren(...episode.cast.map((name,i) => new Option(`${i ? 'Right' : 'Left'} · ${name}`,i)));
-  $('seat').value = episode.rigs?.[1] && !episode.rigs[0] ? 1 : 0;
+  $('stageLink').href = '/stage.html' + query;
+  $('libraryLink').href = '/library.html' + query;
+  $('line').replaceChildren(...episode.lines.map((l,i) => new Option(`${i+1} · ${episode.cast[l.speaker] ?? 'No speaker'}: ${l.text} (${l.duration}s)`,i)));
+  const pair = episode.cast.length === 2 && !episode.stage;
+  $('seat').replaceChildren(...episode.cast.map((name,i) => new Option(`${pair ? (i ? 'Right' : 'Left') : i+1} · ${name}`,i)));
+  $('seat').disabled = !episode.cast.length;
+  if (!episode.cast.length) $('seat').add(new Option('No actor', '-1'));
+  else $('seat').value = Math.max(0, episode.rigs?.findIndex(Boolean) ?? 0);
   try {
     // The cast cache is keyed by the exact episode object passed to drawFrame.
-    audition = {...episode};
+    audition = structuredClone(episode);
     castErrors = (await prepareCast(audition)).errors;
     selectClip(episode.motions[0] || generateMotion({id:uid(), name:'Wave', gesture:'wave', loop:true}));
     status(episode.motions.length ? 'Saved' : 'Starter motion · Edit or apply to keep');

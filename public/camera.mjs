@@ -1,5 +1,8 @@
 import { drawFrame } from './core/tv-frame.mjs';
 import { drawSet, drawCast } from './core/tv-art.mjs';
+import { drawStage } from './core/tv-stage.mjs';
+import { ensureCast } from './core/tv-rigs.mjs';
+import { syncStage, absorbStage } from '/lib/stage.mjs';
 import { cameraAt, cameraKeys, framings, motions, easings, maxKeys } from './core/tv-camera.mjs';
 
 async function api(body) {
@@ -15,7 +18,7 @@ async function mount(root) {
   let network = await api();
   if (!network.episodes.length) throw new Error('Create an episode before directing shots.');
   root.innerHTML = `
-    <h1>Camera paths</h1>
+    <div class="controls"><h1>Camera paths</h1><a data-stage href="/stage.html">Stage</a><a data-library href="/library.html">Library</a></div>
     <div class="controls"><label>Episode<select name="episode"></select></label>
       <label style="flex:1;min-width:12em">Line<select name="line" style="width:100%;min-width:0"></select></label></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:18px 0">
@@ -48,6 +51,8 @@ async function mount(root) {
     select.replaceChildren(...values.map(value => new Option(value, value)));
   }
   episodeSelect.replaceChildren(...network.episodes.map(ep => new Option(ep.title, ep.id)));
+  const requested = new URLSearchParams(location.search).get('episodeId');
+  if (network.episodes.some(ep => ep.id === requested)) episodeSelect.value = requested;
   let episode, line, station, start, animation, dirty = false, progress = 0;
 
   function pause() {
@@ -62,8 +67,15 @@ async function mount(root) {
     const time = start + Math.min(elapsed, line.duration - 1e-8);
     drawFrame(program, episode, station, time);
     ctx.save();
-    drawSet(ctx, episode.kind, time);
-    drawCast(ctx, episode.kind, line.speaker, time, episode.cast, line, progress);
+    if (episode.stage) {
+      ensureCast(ctx, episode, paint);
+      // Aim in untransformed stage coordinates, even when the program is zoomed.
+      const wide = {...line, camera:{framing:'wide', motion:'static'}};
+      drawStage(ctx, episode, {line:wide, progress, t:time});
+    } else {
+      drawSet(ctx, episode.kind, time);
+      drawCast(ctx, episode.kind, line.speaker, time, episode.cast, line, progress);
+    }
     ctx.restore();
     const { x, y, zoom: z } = line.camera ? cameraAt(line, progress) : { x: 640, y: 360, zoom: 1 };
     const keys = line.camera?.keyframes || [];
@@ -138,8 +150,12 @@ async function mount(root) {
     dirty = false;
     status.textContent = '';
     episode = structuredClone(network.episodes.find(ep => ep.id === episodeSelect.value));
+    syncStage(episode);
+    const query = '?' + new URLSearchParams({episodeId:episode.id});
+    root.querySelector('[data-stage]').href = '/stage.html' + query;
+    root.querySelector('[data-library]').href = '/library.html' + query;
     station = network.stations.find(s => s.playlist.includes(episode.id)) || network.stations[0];
-    lineSelect.replaceChildren(...episode.lines.map((l, i) => new Option(`${i + 1} · ${episode.cast[l.speaker]}: ${l.text}`, i)));
+    lineSelect.replaceChildren(...episode.lines.map((l, i) => new Option(`${i + 1} · ${episode.cast[l.speaker] ?? 'No speaker'}: ${l.text}`, i)));
     chooseLine();
   }
   episodeSelect.onchange = chooseEpisode;
@@ -163,6 +179,7 @@ async function mount(root) {
   function change(camera) {
     if (camera) line.camera = camera;
     else delete line.camera;
+    absorbStage(episode);
     dirty = true;
     status.textContent = 'Unsaved camera edits';
     refresh();

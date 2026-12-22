@@ -174,23 +174,49 @@ function cue(acting, active, progress, t) {
   return pose
 }
 
-function performer(c, seat, active, t, kind, name, pose) {
+export function drawPresenter(c,kind,item,line,progress,t,delta) {
+  const {seat,actor,selected,active,moving}=item
+  const acting=selected==='auto'?line.acting:{action:selected,reaction:selected}
+  const pose=cue(acting,active,progress,t)
+  const walking=selected==='walk'||(selected==='auto'&&moving)
+  const stride=walking?sin((selected==='auto'?t+seat*.37:progress*line.duration)*2*PI):0
+  performer(c,seat,active&&!line.silent,t,kind,actor.name,pose,{stride,delta})
+}
+
+function performer(c, seat, active, t, kind, name, pose, standing) {
   c.save()
   const {path,oval,box,grad} = paint(c)
-  const look = costume(name, seat)
+  const look = costume(name, seat%2)
   const {style, trim, glasses} = look
   const guest = style===1 || style===2 || style===4
   const {mix} = pose
   const blend = (base, target=base) => base+(target-base)*mix
   const beat = t+seat*1.73, energy = (active?(kind==='comedy'?1.28:1):.28)*(pose.still?1-mix:1)
   const bounce = energy*(4*sin(beat*5)+3*sin(beat*8.6))
-  c.translate(seat?860:420,295+bounce)
-  c.scale(seat?-1:1,1)
+  if(standing){
+    c.scale(.6,.6)
+    c.translate(0,-505)
+    for(const side of [-1,1]) {
+      const foot=standing.delta?.[side<0?'left_ankle':'right_ankle']
+      const x=side*(62+standing.stride*38)+(foot?.[0]??0)*.32
+      const y=487-Math.max(0,standing.stride*side)*32+(foot?.[1]??0)*.32
+      path(`M${side*62} 272L${x} ${y-38}`,null,89,ink)
+      path(`M${side*62} 272L${x} ${y-38}`,null,77,side<0?'#313153':'#40406b')
+      box(x-46,y-21,108,37,17,ink,5)
+      box(x-43,y+6,102,8,4,cream)
+    }
+    c.translate(0,bounce-7*Math.abs(standing.stride))
+  }else{
+    c.translate(seat?860:420,295+bounce)
+    c.scale(seat?-1:1,1)
+  }
   const [skin,shade] = complexions[look.tone]
   const coat = look.coat || ({news:['#254d97','#f4515d'],talk:['#514498','#139f9b'],comedy:['#e85442','#f5aa29'],game:['#128ba9','#fa506e'],documentary:['#54746a','#cc6c39']})[kind]?.[seat] || '#245ca6'
   const hair = ['#22203c','#882342','#38213e','#535572','#342065','#8f4224'][style]
-  box(-146,100,276,268,54,'#252343',6)
-  box(-135,110,254,248,48,null,3,'#57527c')
+  if(!standing){
+    box(-146,100,276,268,54,'#252343',6)
+    box(-135,110,254,248,48,null,3,'#57527c')
+  }
   if (mix) c.translate(blend(0,pose.lean)*.4,blend(0,pose.rise))
   path('M-150 300Q-146 147 -96 129L-44 108H42L98 129Q148 145 160 300Z',grad(130,174,coat,ink),6)
   path('M-53 123L8 263L68 123Z',guest?ink:cream,4)
@@ -215,9 +241,17 @@ function performer(c, seat, active, t, kind, name, pose) {
   path('M-95 149Q-124 162 -129 225M99 149Q115 156 122 174',null,6,'#ffffff50')
   path('M-87 206L-43 201L-41 213L-85 218Z',coat,3)
   oval(-60,143,7,7,trim,3)
+  if(standing){
+    const [dx,dy]=standing.delta?.left_wrist??[0,0]
+    const x=-146+standing.stride*22+dx*.28,y=292+dy*.28
+    path(`M-100 171L${x} ${y}`,null,68,ink)
+    path(`M-100 171L${x} ${y}`,null,57,coat)
+    oval(x,y+20,30,34,skin,5)
+  }
 
   // Head pivot and delayed secondary motion.
   c.save(); c.translate(energy*5*sin(beat*3),bounce*.55)
+  if(standing?.delta)c.rotate(standing.delta.head_angle*PI/180)
   if (mix) {
     c.translate(blend(0,pose.lean)+mix*pose.dx, mix*pose.dy)
     c.rotate(blend(0,pose.tilt)+mix*pose.turn)
@@ -313,6 +347,10 @@ function performer(c, seat, active, t, kind, name, pose) {
 
   // Pull the elbows inward as both hands enter the two-shot.
   c.save(); c.translate(blend(116,pose.elbow ?? 91),blend(228,pose.arm>0?230:196))
+  if(standing?.delta){
+    const [x,y]=standing.delta.right_wrist
+    c.rotate(Math.atan2(y*.4,110+x*.25))
+  }
   const lift = active?.55+.45*sin(beat*3.7):0
   c.rotate(blend(.45-lift*1.36,pose.arm))
   path('M-25 -18Q-35 25 5 33L65 18L62 -26L1 -23',coat,5)
