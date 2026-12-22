@@ -68,3 +68,13 @@ node scripts/soak.mjs http://127.0.0.1:18921/ 300
 - Playback: **6,007 successful draws**, 0 hidden periods, 0 context losses, max draw gap **64 ms**, max animation-frame gap **30 ms**.
 - Station segments: Harbor One 198 samples / 197 pixel changes / 21 dialogue changes / 2 progress wraps; Signal News 197 / 196 / 18 / 2; Field Notes 199 / 198 / 18 / 1. Maximum static interval 521 ms. Page exceptions / HTTP errors: **none**.
 - Scope: clocked browser playout only (not HLS transport, audio continuity or 24 hours). Other worktrees were running concurrently, but this run passed. This supersedes the older failing trials as current-machine evidence while historical failures remain documented above for context.
+
+## One-hour detached browser playout run — 2026-12-22 (Wave 2)
+
+Isolated detached processes on `DATA_DIR=data/soak-long-3`, operator port 18950, viewer port 18951, started 07:33:53 local for 3,600 s. Log: `cache/soak-long-3-3600.log` (gitignored); server stopped after completion.
+
+- Elapsed **3,600,337 ms** (60.0 min), `samplingOK: true`, `drawingOK: true`, **errors: []**.
+- **72,012 draws**, 0 hidden periods, 0 context losses; max draw gap **75 ms**, max RAF gap **64 ms**; max Node/page sample gap **570 ms**.
+- Three station segments (Harbor One, Signal News, Field Notes): 2,366–2,372 samples each, 2,365–2,371 pixel changes, 224–243 dialogue changes, 16–17 progress wraps, max static **521 ms**.
+- Initial accelerated schedule sweep: 10 stations, 85,109 slots, 35 mixed episodes / 8,490 slots.
+- Scope: clocked browser playout only; not HLS transport, audio continuity or 24 hours. A 24-hour soak remains an open acceptance item.
