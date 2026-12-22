@@ -2162,8 +2162,14 @@ export function createCreativeDirector(deps = {}) {
       for (const id of project.checkpoints.enabled) project.checkpoints.state[id] = 'pending';
     }
     if (project.creative.screenplay && !resume) {
-      // A fresh brief on a project that already had a draft: start clean.
-      project.creative = normalizeCreative({});
+      // A fresh brief on a project that already had a draft: start clean, but
+      // keep the cast seeds for variations/sequels so concept and outline use
+      // the preserved characters rather than inventing new names.
+      const seeds = arr(ctx.options?.baseCharacters);
+      const hasPrior = arr(project.creative.screenplay.scenes).length
+        || arr(project.creative.outline?.scenes).length
+        || arr(project.creative.characters).length;
+      if (hasPrior) project.creative = normalizeCreative(seeds.length ? { characters: clone(seeds) } : {});
     }
     if (!resume) project.episode = project.episode && ctx.options.variation ? null : project.episode;
     project.lastError = null;
@@ -2704,7 +2710,9 @@ export function createCreativeDirector(deps = {}) {
     const latestEpisode = latestNetwork || project.episode;
     if (!latestEpisode) throw errorWith(409, 'no_episode', 'There is no episode to revise yet. Send a brief to start production.');
     // Record manual network edits as a version (and adopt them) before revising.
+    let hadManualEdits = false;
     if (latestNetwork && project.episode && !deepEqual(latestNetwork, project.episode)) {
+      hadManualEdits = true;
       pushVersion(project, { label: 'Manual edits', episode: clone(latestNetwork), creative: clone(project.creative), reason: 'manual-sync' });
       project.episode = clone(latestNetwork);
       appendActivity(project, { type: 'progress', message: 'Found manual edits on the network; saved them as a version before revising.' });
@@ -2814,7 +2822,7 @@ export function createCreativeDirector(deps = {}) {
     const working = clone(project);
     working.creative = normalizeCreative(applied.creative);
     working.episode = clone(latestEpisode);
-    const manualEdits = latestEpisode && project.episode && !deepEqual(latestEpisode, project.episode);
+    const manualEdits = hadManualEdits || !!(latestEpisode && project.episode && !deepEqual(latestEpisode, project.episode));
 
     // Appearance/personality edits should be visible: re-run casting for changed
     // characters so a new look selects a different compatible rig/wardrobe where
@@ -3004,7 +3012,9 @@ export function createCreativeDirector(deps = {}) {
       const built = await buildEpisodeFor(working, ctx);
       episode = await applyGraphicsFor(working, await applySoundFor(working, built.episode));
       if (manualEdits) {
-        const changedCharacters = new Set(planOps.filter(o => /^character\./.test(String(o.op || o.type || ''))).map(o => o.characterId).filter(Boolean));
+        const changedCharacters = new Set(arr(applied.changed)
+          .filter(c => /^character\./.test(String(c.op || c.type || '')) && !/skipped/i.test(String(c.detail || '')))
+          .map(c => c.target || c.characterId).filter(Boolean));
         const merged = mergeManualEdits(episode, latestEpisode, affectedScenes, { changedCharacters });
         if (merged.merged) { episode = merged.episode; warnings.push('Preserved manual edits in unaffected scenes.'); }
         else if (merged.warning) warnings.push(merged.warning);
@@ -3119,6 +3129,14 @@ export function createCreativeDirector(deps = {}) {
     }
     if (/\b(how long|duration|runtime|length)\b/.test(q)) {
       return `“${title}” runs ${total} seconds across ${scenes.length || ep?.stage?.scenes?.length || 0} scenes and ${ep?.lines?.length || 0} lines.`;
+    }
+    if (/\b(what changed|last version|which scenes?|version history|what'?s new)\b/.test(q)) {
+      const versions = arr(project.versions);
+      const latest = versions[project.versionIndex] || versions.at(-1);
+      const sceneList = scenes.map((s, i) => `${i + 1}. ${s.title || s.id}`).join('; ') || arr(ep?.stage?.scenes).map((s, i) => `${i + 1}. ${s.name || s.id}`).join('; ');
+      const lastScenes = Array.isArray(latest?.creativeSummary?.scenes) ? latest.creativeSummary.scenes.length : null;
+      const lastChange = lastScenes !== null ? ` It has ${lastScenes} scene(s).` : '';
+      return `The last version is “${latest?.label || 'Current draft'}”.${lastChange} Which scenes to look at: ${sceneList || 'no scenes yet'}.${project.creative?.concept?.logline ? ` Story: ${project.creative.concept.logline}` : ''}`;
     }
     if (/\b(what happens|plot|story|summary|about|synopsis)\b/.test(q)) {
       return `“${title}” — ${project.creative?.concept?.logline || 'an original short episode.'} Scenes: ${scenes.map((s, i) => `${i + 1}. ${s.title || s.id}`).join('; ') || 'none yet'}.`;

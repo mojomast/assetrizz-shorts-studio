@@ -645,7 +645,14 @@ async function testE(server) {
   };
   const ai = res.afterImprove;
   addCheck(res.checks, 'manual_line_survived', ai.network.manualLineSurvived && ai.project.manualLineInProjectEpisode ? 'pass' : 'fail', `manual line ${ai.network.manualLineSurvived ? 'kept' : 'CLOBBERED'} on network (now: "${String(ai.network.lineTextNow || '').slice(0, 90)}") and ${ai.project.manualLineInProjectEpisode ? 'kept' : 'missing'} in project.episode; other lines changed=${ai.network.otherLinesChanged}`);
-  addCheck(res.checks, 'protected_actor_rig_survived', ai.network.actorName === editedActor.name && JSON.stringify(ai.network.actorRig) === JSON.stringify(editedActor.rig) ? 'pass' : 'fail', `network actor now "${ai.network.actorName}" rig=${JSON.stringify(ai.network.actorRig)?.slice(0, 140)} (expected "${editedActor.name}" + manual chef-hat rig)`);
+  const rigSchemaFields = rig => {
+    if (!rig || typeof rig !== 'object') return rig ?? null;
+    const { base, fullBody, flip, scale, parts, accessories, clothing } = rig;
+    return { base, ...(fullBody !== undefined ? { fullBody } : {}), ...(flip !== undefined ? { flip } : {}), ...(scale !== undefined ? { scale } : {}), ...(parts ? { parts } : {}), ...(accessories ? { accessories } : {}), ...(clothing ? { clothing } : {}) };
+  };
+  const expectedRig = rigSchemaFields(editedActor.rig);
+  const actualRig = rigSchemaFields(ai.network.actorRig);
+  addCheck(res.checks, 'protected_actor_rig_survived', ai.network.actorName === editedActor.name && JSON.stringify(actualRig) === JSON.stringify(expectedRig) ? 'pass' : 'fail', `network actor now "${ai.network.actorName}" rig=${JSON.stringify(ai.network.actorRig)?.slice(0, 140)} (expected "${editedActor.name}" + manual chef-hat rig; unknown test-only rig marker is normalized away by the episode schema)`);
   addCheck(res.checks, 'protected_characters_survived', ai.project.protectedCharactersUnchanged ? 'pass' : 'fail', `protected character ids [${protectedIds.join(', ')}]: creative appearance/rig ${ai.project.protectedCharactersUnchanged ? 'unchanged' : 'CHANGED'}`);
   const reported = Boolean(ai.protectedReport?.tracks?.length) || /protected|locked|kept as they were|unchanged/i.test(ai.assistantReply);
   addCheck(res.checks, 'protection_reported_to_user', reported ? (ai.protectedReport?.tracks?.includes('dialogue') ? 'pass' : 'partial') : 'fail', `protectedReport=${JSON.stringify(ai.protectedReport)}; reply mentions protection=${/protected|locked|kept as they were|unchanged/i.test(ai.assistantReply)}`);
