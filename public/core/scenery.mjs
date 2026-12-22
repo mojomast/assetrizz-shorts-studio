@@ -7,16 +7,133 @@ const objects={cup,table,chair,sign,mic,plant,counter,box,bench,lamp,
 export const locations=Object.freeze(Object.keys(sets))
 export const propKinds=Object.freeze(Object.keys(objects))
 
-export function drawLocation(ctx,location,lighting='day',t=0) {
-  const b=brushes(ctx,t,lighting)
+// Each location is a static leading vector scene followed by time-dependent
+// drawing. The static prefix is cached per location, lighting, and device size
+// as an opaque layer; frames blit that layer 1:1 and execute only the remainder
+// live. Clipping or alpha-compositing partial layers was measured to shift
+// antialiased pixels by 1-30 levels, so no partial-layer compositing is used.
+// Budget holds all ten 720p location layers (36.9 MB) or four 1080p layers.
+const LAYER_BUDGET_BYTES=40*1024*1024
+const PATH_LIMIT=512, GRADIENT_LIMIT=256
+const layers=new Map(), paths=new Map()
+let gradientCaches=new WeakMap()
+const stats={hits:0,misses:0,evictions:0,bypass:0}
+let cacheEnabled=true
+const STOP=Symbol('scenery-prefix-end')
+
+function cachedPath(d){
+  let p=paths.get(d)
+  if(p)return p
+  p=new Path2D(d)
+  if(paths.size>=PATH_LIMIT)paths.delete(paths.keys().next().value)
+  paths.set(d,p)
+  return p
+}
+function cachedGradient(c,key,make){
+  let map=gradientCaches.get(c)
+  if(!map)gradientCaches.set(c,map=new Map())
+  let g=map.get(key)
+  if(g)return g
+  g=make()
+  if(map.size>=GRADIENT_LIMIT)map.delete(map.keys().next().value)
+  map.set(key,g)
+  return g
+}
+function offscreen(ctx,w,h){
+  try {
+    if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h)
+    const Canvas=ctx.canvas?.constructor
+    if(typeof Canvas==='function')return new Canvas(w,h)
+  } catch {}
+  if(typeof document!=='undefined'){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c }
+  return null
+}
+// The cache is only valid when the current transform maps the 1280x720 stage
+// one-to-one onto the whole backing store. Camera zooms fall back to live vectors.
+function cacheTransform(ctx){
+  const canvas=ctx.canvas
+  if(!canvas?.width||!canvas?.height||typeof ctx.getTransform!=='function')return null
+  const m=ctx.getTransform(), sx=canvas.width/1280, sy=canvas.height/720
+  const tol=1e-9*Math.max(1,sx,sy)
+  // Skia-backed canvases keep matrices as float32, so accept the float32
+  // rounding of the canonical scale as well as the exact double value.
+  const same=(got,want)=>Math.abs(got-want)<=tol||got===Math.fround(want)
+  if(!same(m.a,sx)||!same(m.d,sy)||Math.abs(m.b)>tol||Math.abs(m.c)>tol||
+    Math.abs(m.e)>tol||Math.abs(m.f)>tol)return null
+  return {W:canvas.width,H:canvas.height,sx,sy}
+}
+function runLocation(ctx,b,set){
   b.at(0,0,()=>{
     ctx.lineJoin=ctx.lineCap='round'
     b.clip('M0 0H1280V720H0Z',()=>{
-      const set=Object.hasOwn(sets,location)?sets[location]:street
       set(b)
       if(b.phase) b.rect(0,0,1280,720,b.phase===1?'#ec55251a':set===street||set===park?'#17155659':'#24155d30')
     })
   })
+}
+function acquireLayer(ctx,set,lighting,phase,W,H,sx,sy){
+  const key=`${set.name}|${phase}|${W}x${H}`
+  const hit=layers.get(key)
+  if(hit){ layers.delete(key); layers.set(key,hit); stats.hits++; return hit }
+  stats.misses++
+  const bytes=W*H*4
+  if(bytes>LAYER_BUDGET_BYTES)return null
+  const canvas=offscreen(ctx,W,H)
+  const lctx=canvas?.getContext('2d')
+  if(!lctx)return null
+  lctx.setTransform(sx,0,0,sy,0,0)
+  try {
+    runLocation(lctx,brushes(lctx,0,lighting,'prefix'),set)
+  } catch (error) {
+    if(error!==STOP)throw error
+  }
+  const layer={canvas,bytes}
+  layers.set(key,layer)
+  let total=0
+  for(const value of layers.values())total+=value.bytes
+  while(total>LAYER_BUDGET_BYTES&&layers.size>1){
+    const oldest=layers.keys().next().value
+    total-=layers.get(oldest).bytes
+    layers.delete(oldest); stats.evictions++
+  }
+  return layer
+}
+
+export function drawLocation(ctx,location,lighting='day',t=0) {
+  const name=Object.hasOwn(sets,location)?location:'street', set=sets[name]
+  const phase=lighting==='night'?2:lighting==='dusk'?1:0
+  const fit=cacheEnabled?cacheTransform(ctx):null
+  const layer=fit&&acquireLayer(ctx,set,lighting,phase,fit.W,fit.H,fit.sx,fit.sy)
+  if(!layer){
+    runLocation(ctx,brushes(ctx,t,lighting),set)
+    if(cacheEnabled)stats.bypass++
+    return
+  }
+  ctx.save()
+  ctx.setTransform(1,0,0,1,0,0)
+  ctx.drawImage(layer.canvas,0,0)
+  ctx.restore()
+  runLocation(ctx,brushes(ctx,t,lighting,'rest'),set)
+}
+
+export function drawLocationReference(ctx,location,lighting='day',t=0) {
+  const set=Object.hasOwn(sets,location)?sets[location]:street
+  runLocation(ctx,brushes(ctx,t,lighting),set)
+}
+
+export function sceneryCacheStats(){
+  let bytes=0
+  for(const layer of layers.values())bytes+=layer.bytes
+  return {enabled:cacheEnabled,entries:layers.size,bytes,maxBytes:LAYER_BUDGET_BYTES,
+    hits:stats.hits,misses:stats.misses,evictions:stats.evictions,bypass:stats.bypass,
+    paths:paths.size,pathLimit:PATH_LIMIT}
+}
+export function clearSceneryCache(){
+  layers.clear(); paths.clear(); gradientCaches=new WeakMap()
+  stats.hits=stats.misses=stats.evictions=stats.bypass=0
+}
+export function setSceneryCacheEnabled(enabled){
+  cacheEnabled=!!enabled
 }
 
 export function drawProp(ctx,prop,t=0) {
@@ -28,27 +145,42 @@ export function drawProp(ctx,prop,t=0) {
   },prop.scale??1)
 }
 
-function brushes(c,t,lighting) {
+// Modes: 'live' draws the whole scene, 'prefix' draws only the static prefix and
+// aborts at the first dyn(), 'rest' replays transforms/clips and draws from the
+// first dyn() onward so the cached prefix plus the rest equals the live frame.
+function brushes(c,t,lighting,mode='live') {
   const phase=lighting==='night'?2:lighting==='dusk'?1:0
+  let on=mode!=='rest'
+  let dynamic=0
   function paint(p,f,s,w=4) {
     if(f){ c.fillStyle=f; c.fill(p) }
     if(s){ c.strokeStyle=s; c.lineWidth=w; c.stroke(p) }
   }
-  function path(d,...args){ paint(new Path2D(d),...args) }
+  function path(d,...args){ if(!on)return; paint(dynamic?new Path2D(d):cachedPath(d),...args) }
   function rect(x,y,w,h,f,r=0,s,l) {
+    if(!on)return
     if(!r&&!s){ c.fillStyle=f; c.fillRect(x,y,w,h); return }
     const p=new Path2D(); p.roundRect(x,y,w,h,r); paint(p,f,s,l)
   }
-  function oval(x,y,w,h,...args){ const p=new Path2D(); p.ellipse(x,y,w,h,0,0,2*PI); paint(p,...args) }
-  function grad(y,h,...colors){
+  function oval(x,y,w,h,...args){ if(!on)return; const p=new Path2D(); p.ellipse(x,y,w,h,0,0,2*PI); paint(p,...args) }
+  function linear(y,h,colors){
     const g=c.createLinearGradient(0,y,0,y+h)
     colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v)); return g
   }
+  function radial(x,y,r,color){
+    const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,color); g.addColorStop(1,color.slice(0,7)+'00'); return g
+  }
+  function grad(y,h,...colors){
+    if(!on)return ''
+    return dynamic?linear(y,h,colors):cachedGradient(c,`L|${y}|${h}|${colors.join(',')}`,()=>linear(y,h,colors))
+  }
   function glow(x,y,r,color){
-    const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,color); g.addColorStop(1,color.slice(0,7)+'00')
+    if(!on)return
+    const g=dynamic?radial(x,y,r,color):cachedGradient(c,`R|${x}|${y}|${r}|${color}`,()=>radial(x,y,r,color))
     rect(x-r,y-r,r*2,r*2,g)
   }
   function text(str,x,y,size,color,width,font='sans-serif'){
+    if(!on)return
     c.font=`bold ${size}px ${font}`; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=color
     c.fillText(str,x,y,width)
   }
@@ -56,33 +188,52 @@ function brushes(c,t,lighting) {
     c.save()
     try { c.translate(x,y); c.rotate(angle); c.scale(scale,scale); fn() } finally { c.restore() }
   }
-  function clip(d,fn){ at(0,0,()=>{ c.clip(new Path2D(d)); fn() }) }
-  return {t,phase,rect,path,oval,grad,glow,text,at,clip}
+  // Clips stay live in every mode: a clip opened before the first dyn() still
+  // bounds the drawing that follows it.
+  function clip(d,fn){ at(0,0,()=>{ c.clip(cachedPath(d)); fn() }) }
+  function dyn(fn){
+    if(mode==='prefix')throw STOP
+    if(!on)on=true
+    dynamic++
+    try { fn() } finally { dynamic-- }
+  }
+  return {t,phase,rect,path,oval,grad,glow,text,at,clip,dyn}
 }
 
 // The same headland, beacon and skiff can be seen from either side of the pier.
-function harbor({rect,grad,path,oval,at,phase,t,glow},beacon=1100) {
+function harbor({rect,grad,path,oval,at,phase,t,glow,dyn},beacon=1100) {
   const skies=[['#50bcdb','#fffbcd'],['#79579e','#fd987a','#ffe38d'],['#10234d','#446898']]
   rect(0,0,1280,720,grad(0,355,...skies[phase]))
-  if(phase===2) for(let i=1;i<73;i++) oval(i*331%1280,i*i*37%308,1.7+sin(i+t),2,cream)
+  if(phase===2) for(let i=1;i<73;i++){
+    const x=i*331%1280, y=i*i*37%308
+    dyn(()=>oval(x,y,1.7+sin(i+t),2,cream))
+  }
   const y=[98,260,120][phase]
   glow(984,y,145,'#fffaaa96'); oval(984,y,42,42,cream)
   for(let i=0;i<6;i++) at((i*967+t*5)%1680-200,61+i*39,()=>{
-    path('M-134 0Q-120 -18 -64 -13Q-58 -48 -17 -36C2 -100 73 -62 72 -25Q115 -29 134 0Z',phase===2?'#7195cb36':'#fff9ed9a')
+    dyn(()=>path('M-134 0Q-120 -18 -64 -13Q-58 -48 -17 -36C2 -100 73 -62 72 -25Q115 -29 134 0Z',phase===2?'#7195cb36':'#fff9ed9a'))
   },.65+i%3*.25)
   path('M0 296Q181 197 322 303Q617 219 787 328Q949 278 1045 311L1280 243V388H0Z',phase?'#575989':'#79b7ba')
   rect(0,338,1280,382,grad(338,265,...[['#57cacc','#197586'],['#d98788','#4e5690'],['#285182','#0c2748']][phase]))
-  for(let i=1;i<84;i++) rect(i*149%1280+sin(t+i)*9,340+i*i*7%227,10+i%5*15,3,'#fffdde77',2)
+  for(let i=1;i<84;i++){
+    const x=i*149%1280+sin(t+i)*9, w=10+i%5*15
+    dyn(()=>rect(x,340+i*i*7%227,w,3,'#fffdde77',2))
+  }
   at(beacon,336,()=>{
     path('M-116 8L-58 -13L-18 -8L4 -25L52 -20L128 8Z','#34556a')
     path('M-25 -12L-14 -124H14L25 -12Z',cream,ink,3)
     path('M-20 -66L17 -95L20 -66L-23 -36Z',red)
     rect(-16,-152,32,31,gold,3,ink); rect(-24,-128,48,9,ink,3)
     path('M-24 -153L0 -174L24 -153Z',red,ink)
-    if(phase){ path(`M0 -140l${sin(t)*366} -45v70Z`,'#fffab945'); glow(0,-140,60,'#ffe38a') }
+    if(phase){
+      const dx=sin(t)*366
+      dyn(()=>{ path(`M0 -140l${dx} -45v70Z`,'#fffab945'); glow(0,-140,60,'#ffe38a') })
+    }
   })
   at(176+sin(.1*t)*46,355+sin(t*2)*3,()=>{
-    path('M-56 0H58L34 20H-30Z',red,ink,3); path('M0 -100V-6H-47ZM8 -71L48 -6H8Z',cream)
+    dyn(()=>{
+      path('M-56 0H58L34 20H-30Z',red,ink,3); path('M0 -100V-6H-47ZM8 -71L48 -6H8Z',cream)
+    })
   })
 }
 
@@ -162,7 +313,7 @@ function pendant({rect,path,oval,glow,grad}){
 }
 
 function restaurant(b){
-  const {rect,path,oval,at,text,grad,clip,t}=b
+  const {rect,path,oval,at,text,grad,clip,t,dyn}=b
   rect(0,0,1280,511,grad(0,510,'#265168','#479996'))
   for(let x=0;x<1280;x+=42) rect(x,0,4,475,'#15334c55')
   floorboards(b)
@@ -179,7 +330,7 @@ function restaurant(b){
     for(let i=0;i<4;i++) rect(x-36,338-i*10,72,11,cream,6,ink,2)
   }
   at(640,336,()=>{
-    for(const x of [-26,12,32]) path(`M${x} -92q${22*sin(x+t*2)} -20 0 -38t0 -36`,null,'#fff9e998',8)
+    for(const x of [-26,12,32]) dyn(()=>path(`M${x} -92q${22*sin(x+t*2)} -20 0 -38t0 -36`,null,'#fff9e998',8))
     rect(-95,-65,190,29,null,ink,10)
     rect(-72,-81,144,94,grad(-81,94,'#bb5031','#ffac5c','#aa432f'),22,ink,5)
     oval(0,-97,15,10,ink); path('M-79 -75Q-74 -97 0 -96Q74 -97 79 -75Z','#f48345',ink)
@@ -209,7 +360,7 @@ function restaurant(b){
   if(b.phase) for(const x of [300,980,640]) b.glow(x,135,224,b.phase===2?'#ffac5455':'#ffd07433')
 }
 
-function studio({rect,path,oval,grad,at,text,glow,t,phase}){
+function studio({rect,path,oval,grad,at,text,glow,t,phase,dyn}){
   const cyan='#74f6ff', navy='#101832'
   rect(0,0,1280,720,navy)
   rect(0,68,1280,383,grad(68,380,'#10164e',['#0a90c8','#7a5cba','#0f4898'][phase],'#21356e'))
@@ -228,7 +379,7 @@ function studio({rect,path,oval,grad,at,text,glow,t,phase}){
     at(0,0,()=>{
       oval(0,0,396,75,null,'#fff6ee77',4)
       const x=cos(t*.67)*396,y=sin(t*.67)*75
-      glow(x,y,48,cyan); oval(x,y,7,7,cream)
+      dyn(()=>{ glow(x,y,48,cyan); oval(x,y,7,7,cream) })
     },1,-.26)
   })
   for(let x=48;x<1280;x+=148) rect(x,68,3,382,'#08104055')
@@ -298,7 +449,7 @@ function park(b){
   for(let i=0;i<18;i++) oval(i*163%1280,543+i*17%94,7+i%6*6,4,'#cc87543d')
   for(let i=0;i<4;i++) at(493+i*69+sin(t*.5+i)*9,103+31*sin(i*2),()=>{
     const y=-12+sin(4*t+i)*9
-    path(`M-26 ${y}Q-6 -16 0 0Q8 -17 26 ${y}`,null,ink,4)
+    b.dyn(()=>path(`M-26 ${y}Q-6 -16 0 0Q8 -17 26 ${y}`,null,ink,4))
   },.8-i*.09)
   for(const x of [79,1199]) at(x,427,()=>{
     oval(0,4,178,24,'#32683e88')
@@ -323,8 +474,8 @@ function park(b){
     oval(0,-129,72,12,'#72d7f5',ink)
     for(let i=-2;i<=2;i++){
       const x=24*i,y=-190+11*Math.abs(i)+5*sin(t*3+i)
-      path(`M0 -129Q${x} ${y-48} ${x} -130`,null,'#eaffffbb',7)
-      oval(x,y,4,5,'white')
+      b.dyn(()=>path(`M0 -129Q${x} ${y-48} ${x} -130`,null,'#eaffffbb',7))
+      b.dyn(()=>oval(x,y,4,5,'white'))
     }
     for(const x of [-69,69]) path(`M${x} -126q${x/2} 9 ${x/2} 88`,null,'#c2fcff',8)
   })
@@ -390,16 +541,8 @@ function kitchen(b){
   glow(640,158,150,'#fff0a455')
   for(const [x,y,color] of [[508,315,cream],[558,315,'#ffd27a'],[806,315,cream],[772,315,'#ffb16e']]) oval(x,y,38,12,color,ink,3)
   oval(640,148,60,60,'#fff2a8',ink,5); rect(636,96,8,30,'#7e4b3c',4)
-  for(const x of [-12,24]) path(`M${x} 0q${10*sin(t*2+x)} -14 0 -28t0 -24`,null,'#ffffff9c',5)
   // Hanging steel rack and utensils.
   rect(54,82,330,14,'#7d8792',5,ink,5)
-  for(const [x,tool] of [[90,'ladle'],[158,'whisk'],[228,'spatula'],[302,'pan']]) at(x,96,()=>{
-    rect(-4,0,8,58,'#b8c2c9',3,ink,3)
-    if(tool==='pan'){ oval(0,90,48,40,'#394955',ink,6); oval(0,88,30,24,'#556773') }
-    if(tool==='ladle'){ path('M-17 76A18 18 0 1 0 17 76Z','#c9d3d8',ink,4) }
-    if(tool==='whisk'){ for(const u of [-11,0,11]) path(`M${u} 58Q${u*1.7} 88 0 96Q${-u*0.7} 78 ${u} 58`,null,ink,3) }
-    if(tool==='spatula') rect(-15,56,30,36,'#cfd8dd',5,ink,4)
-  },1,.03*sin(t+x))
   // Range with stockpot, steel prep counters and tiled floor.
   rect(0,458,1280,262,grad(458,262,phase===2?'#3a3c52':'#b95349',phase===2?'#171b31':'#7d3337'))
   for(let x=-80;x<1280;x+=116)for(const y of [494,570,646]) rect(x+(y===570?58:0),y,108,68,phase===2?'#ffffff0b':'#ffffff19',5)
@@ -409,7 +552,6 @@ function kitchen(b){
   rect(56,500,336,104,'#6c7d87',5,ink,5); rect(74,514,300,32,'#8fa2ac',5,ink,3); rect(74,558,300,32,'#8fa2ac',5,ink,3)
   for(const y of [530,574]) rect(318,y-7,20,14,ink,4) 
   at(215,397,()=>pot(b,'#e35643'),1)
-  for(const x of [-36,30]) path(`M${x} 0C${x-24} -36 ${x+28} -56 ${x} -95`,null,'#ffffff9a',8)
   // Back counter with fridge and knife block.
   rect(1026,284,160,334,'#b8c7cf',12,ink,8); rect(1042,304,58,304,'#d7e2e7',8,ink,5); rect(1112,304,58,304,'#c6d4db',8,ink,5)
   rect(1104,410,8,88,'#53616b',4); rect(1082,410,8,88,'#53616b',4); oval(1108,294,10,10,red,ink,3)
@@ -417,6 +559,18 @@ function kitchen(b){
   for(let i=0;i<4;i++){ rect(900+i*28,328,22,70,'#dee7eb',5,ink,4); rect(902+i*28,324,18,18,'#42515b',4,ink,3) }
   rect(0,414,1280,40,grad(414,40,'#1a1f3b55','#1a1f3b00'))
   text('KITCHEN',640,58,22,cream,190)
+  // Time-dependent kitchen details do not intersect the scene drawn above, so
+  // they are deferred to the end and the whole static scene can be cached.
+  // The two steam clouds stay at the origin, matching the historical artwork.
+  b.dyn(()=>{ for(const x of [-12,24]) path(`M${x} 0q${10*sin(t*2+x)} -14 0 -28t0 -24`,null,'#ffffff9c',5) })
+  b.dyn(()=>{ for(const [x,tool] of [[90,'ladle'],[158,'whisk'],[228,'spatula'],[302,'pan']]) at(x,96,()=>{
+    rect(-4,0,8,58,'#b8c2c9',3,ink,3)
+    if(tool==='pan'){ oval(0,90,48,40,'#394955',ink,6); oval(0,88,30,24,'#556773') }
+    if(tool==='ladle'){ path('M-17 76A18 18 0 1 0 17 76Z','#c9d3d8',ink,4) }
+    if(tool==='whisk'){ for(const u of [-11,0,11]) path(`M${u} 58Q${u*1.7} 88 0 96Q${-u*0.7} 78 ${u} 58`,null,ink,3) }
+    if(tool==='spatula') rect(-15,56,30,36,'#cfd8dd',5,ink,4)
+  },1,.03*sin(t+x)) })
+  b.dyn(()=>{ for(const x of [-36,30]) path(`M${x} 0C${x-24} -36 ${x+28} -56 ${x} -95`,null,'#ffffff9a',8) })
 }
 
 // Wedding banquet hall: dusk windows, drapery, chandeliers and a checkered dance floor.
@@ -432,12 +586,12 @@ function banquet(b){
   }
   // String lights and two chandeliers.
   path('M-20 120Q320 210 640 122T1300 120',null,'#3a253a',5)
-  for(let i=0;i<19;i++){ const x=18+i*69, y=139+56*Math.abs(Math.sin(i*1.05)); glow(x,y,42,'#ffe08c50'); oval(x,y,10+2*Math.sin(t*2+i),13,gold,ink,3) }
-  for(const x of [380,860]) at(x,210+3*Math.sin(t*1.4+x),()=>{
+  for(let i=0;i<19;i++){ const x=18+i*69, y=139+56*Math.abs(Math.sin(i*1.05)); glow(x,y,42,'#ffe08c50'); b.dyn(()=>oval(x,y,10+2*Math.sin(t*2+i),13,gold,ink,3)) }
+  for(const x of [380,860]) b.dyn(()=>at(x,210+3*Math.sin(t*1.4+x),()=>{
     path('M0 -112V0',null,gold,5); glow(0,36,138,'#ffe28a55')
     for(let i=0;i<5;i++){ const u=(i-2)*38; oval(u,16+Math.abs(i-2)*10,19,25,cream,ink,3); path(`M${u} 2Q${u*1.4} 44 ${u} 54`,null,gold,3) }
     oval(0,80,17,26,gold,ink,4)
-  })
+  }))
   // Wainscot and parquet dance floor.
   rect(0,382,1280,78,'#7e3b52',5,ink,5); rect(0,376,1280,17,gold,5,ink,4)
   rect(0,460,1280,260,'#4e2e44'); 
@@ -456,7 +610,7 @@ function classroom(b){
   text('x = 12',650,178,48,'#fff4d2',260,'serif'); text('a² + b² = c²',650,255,36,'#fff4d2',300,'serif')
   path('M310 300L430 300L370 196Z',null,'#fff4d2',5); path('M310 300L430 300',null,'#ffd166',5)
   text('12',368,326,25,'#ffd166',80); text('?',452,242,28,'#ffd166',40)
-  rect(1104,64,74,74,cream,37,ink,7); for(let i=0;i<12;i++) at(1141,101,()=>rect(-2,-30,4,8,ink),1,i*PI/6); path(`M1141 101L${1141+17*Math.sin(t*.6)} ${101-17*Math.cos(t*.6)}`,null,red,4); oval(1141,101,9,9,ink)
+  rect(1104,64,74,74,cream,37,ink,7); for(let i=0;i<12;i++) at(1141,101,()=>rect(-2,-30,4,8,ink),1,i*PI/6)
   // Windows with daylight.
   for(const x of [36,1152]){ rect(x,136,92,212,grad(136,212,phase===2?'#162957':'#8ed8f0','#fff3c4'),10,ink,6); rect(x+43,140,6,204,cream,2,ink,3); rect(x+4,238,84,6,cream,2,ink,3) }
   rect(0,416,1280,304,grad(416,304,'#9c5a46','#6c3b37'))
@@ -469,6 +623,12 @@ function classroom(b){
       },scale)
     }
   }
+  // The second hand and hub stay inside the clock face, clear of the windows
+  // and desks drawn above, so they can be deferred and the rest cached.
+  b.dyn(()=>{
+    path(`M1141 101L${1141+17*Math.sin(t*.6)} ${101-17*Math.cos(t*.6)}`,null,red,4)
+    oval(1141,101,9,9,ink)
+  })
 }
 
 // Reading room: arched sunset window, bookcases, gallery rail and brass lamps.
@@ -499,15 +659,18 @@ function library(b){
     rect(-42,-104,84,88,'#f5d27a',22,ink,6); path('M-42 -62H42',null,'#b9813f',5); rect(-2,-74,4,50,'#8f5a37',3)
     glow(0,-88,120,'#ffe28a33')
   })
-  for(let i=0;i<26;i++) oval(i*83%1280,(i*47+t*9)%420,2,2,'#ffe2a077')
+  for(let i=0;i<26;i++){
+    const x=i*83%1280, y=(i*47+t*9)%420
+    b.dyn(()=>oval(x,y,2,2,'#ffe2a077'))
+  }
 }
 
 // Portable objects share the same feet convention as cast placements.
-function cup({rect,oval,path,t,text},color=cream,label){
+function cup({rect,oval,path,t,text,dyn},color=cream,label){
   oval(2,-2,33,5,shade); rect(11,-44,30,30,null,10,ink,10); rect(12,-44,29,30,null,10,color,5)
   rect(-28,-51,56,50,color,13,ink); oval(0,-48,28,7,'#72382b',ink,3)
   path('M-19 -36v19',null,'#ffffff88',5)
-  for(const x of [-9,10]) path(`M${x} -61q${11*sin(t*3+x)} -9 0 -16t0 -14`,null,'#fffaf0ba',4)
+  for(const x of [-9,10]) dyn(()=>path(`M${x} -61q${11*sin(t*3+x)} -9 0 -16t0 -14`,null,'#fffaf0ba',4))
   if(label) text(label,0,-24,13,ink,45)
 }
 
@@ -595,7 +758,7 @@ function cake({oval,rect,path,text,glow},color='#fff1dc',label){
 }
 
 // Commercial dishwasher with a porthole door, status lamp and animated steam.
-function dishwasher({oval,rect,path,glow,text,t},color='#c6d3db',label){
+function dishwasher({oval,rect,path,glow,text,t,dyn},color='#c6d3db',label){
   oval(0,-5,130,12,shade); rect(-107,-242,214,238,color,15,ink,7)
   rect(-96,-230,192,72,'#8da0ac',9,ink,5); rect(-80,-218,96,22,'#1d3040',6,ink,3)
   for(const [x,c] of [[20,'#5be3a1'],[48,'#ffd166'],[76,'#ff7a6b']]){ oval(x,-207,13,13,c,ink,3) }
@@ -605,7 +768,7 @@ function dishwasher({oval,rect,path,glow,text,t},color='#c6d3db',label){
   rect(-30,-106,60,7,'#ffffff66',3)
   path('M-64 -128V-42Q0 -18 64 -42V-128',null,'#738794',6)
   if(label) text(label,0,-12,17,ink,156)
-  for(const x of [-34,30]) path(`M${x} -252q${13*sin(t*2.4+x)} -15 0 -30t0 -24`,null,'#ffffff9c',6)
+  for(const x of [-34,30]) dyn(()=>path(`M${x} -252q${13*sin(t*2.4+x)} -15 0 -30t0 -24`,null,'#ffffff9c',6))
 }
 
 // Tall refrigerator with twin doors, handles and a few magnets.
@@ -634,25 +797,27 @@ function tray({oval,rect,path,glow,t},color='#d9b56f'){
 }
 
 // Vase of flowers for reception tables, dressing rooms and apologies.
-function bouquet({oval,rect,path,at,glow,t},color='#8b5bb1'){
+function bouquet({oval,rect,path,at,glow,t,dyn},color='#8b5bb1'){
   oval(0,-4,70,9,shade); path('M-44 -86H44L33 -8H-33Z',color,ink,6); oval(0,-88,90,13,'#a471c6',ink,5)
   oval(0,-60,54,10,'#ffffff33',2)
   const blooms=[[-46,-126,'#f27d8f'],[-14,-152,'#ffd166'],[32,-132,'#f7a6c1'],[56,-102,'#fff3d6'],[0,-110,'#d88ae0']]
-  blooms.forEach(([x,y,c],i)=>at(x,y,()=>{
+  blooms.forEach(([x,y,c],i)=>dyn(()=>at(x,y,()=>{
     for(let p=0;p<5;p++) at(0,0,()=>oval(0,-15,15,22,c,ink,4),1,p*2*PI/5+i*.3)
     oval(0,0,13,13,gold,ink,3)
-  },1,.05*sin(t*1.5+i)))
+  },1,.05*sin(t*1.5+i))))
   for(const [x,y] of [[-26,-96],[-5,-100],[22,-92]]){ rect(x-3,y-12,6,24,'#4e955b',5,ink,3); oval(x+10,y-9,20,10,'#65ab68',ink,3) }
 }
 
 // Balloon bundle for parties, openings and election-night watch parties.
-function balloons({path,oval,rect,at,t,glow},color=red){
+function balloons({path,oval,rect,at,t,glow,dyn},color=red){
   oval(0,-3,82,10,shade)
   const colors=[color,gold,'#63c7d6','#f08ab0',color]
   colors.forEach((c,i)=>{
     const x=(i-2)*43+9*sin(t*1.1+i), y=-150-i%2*35+8*sin(t*1.7+i*.8)
-    path(`M${(i-2)*13} 0Q${x*.5} ${y*.45} ${x} ${y+52}`,null,'#fff4d288',3)
-    at(x,y,()=>{ oval(0,0,39,48,c,ink,5); oval(-10,-13,12,17,'#ffffff4d'); path('M-8 47L0 57L8 47Z',c,ink,4) },1,.04*sin(t+i))
+    dyn(()=>{
+      path(`M${(i-2)*13} 0Q${x*.5} ${y*.45} ${x} ${y+52}`,null,'#fff4d288',3)
+      at(x,y,()=>{ oval(0,0,39,48,c,ink,5); oval(-10,-13,12,17,'#ffffff4d'); path('M-8 47L0 57L8 47Z',c,ink,4) },1,.04*sin(t+i))
+    })
   })
   glow(0,-166,118,'#ffffff18')
 }
@@ -686,10 +851,10 @@ function ladle({oval,rect,path},color='#c9d4da'){
 }
 
 // Wide serving bowl with steam for soup, punch or a suspicious chowder.
-function bowl({oval,rect,path,t,text},color='#f2e4c2',label){
+function bowl({oval,rect,path,t,text,dyn},color='#f2e4c2',label){
   oval(0,-5,126,11,shade); path('M-88 -78H88Q74 -10 0 -9Q-74 -10 -88 -78Z',color,ink,7)
   oval(0,-78,176,26,'#ead2a2',ink,6); oval(0,-78,154,17,color==='#f2e4c2'?'#cf6a43':color,ink,3)
-  for(const x of [-34,0,34]) path(`M${x} -104q${11*sin(t*2.5+x)} -16 0 -30t0 -22`,null,'#ffffff99',5)
+  for(const x of [-34,0,34]) dyn(()=>path(`M${x} -104q${11*sin(t*2.5+x)} -16 0 -30t0 -22`,null,'#ffffff99',5))
   if(label) text(label,0,-46,17,ink,110)
 }
 

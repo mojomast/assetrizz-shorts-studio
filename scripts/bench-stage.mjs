@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
@@ -21,8 +20,16 @@ const bases = JSON.parse(selection);
 const station = { logo: 'TV', number: 15, name: 'Stage' };
 const frame = createCanvas(1280, 720), ctx = frame.getContext('2d');
 const sheet = createCanvas(720, 810), tiles = sheet.getContext('2d');
-// Unlike getrusage, VmHWM excludes the launcher's pre-exec peak.
-const peakMB = () => Number(readFileSync('/proc/self/status', 'utf8').match(/VmHWM:\s+(\d+)/)[1]) * 1024 / 1e6;
+// Portable peak memory: the OS high-water mark (ru_maxrss, KiB on Windows
+// and Linux) combined with a live RSS sample so platforms without a high-water
+// mark still report a lower bound. Darwin reports ru_maxrss in bytes.
+function peakBytes(){
+  let peak = process.memoryUsage.rss();
+  const { maxRSS } = process.resourceUsage();
+  if (Number.isFinite(maxRSS) && maxRSS > 0) peak = Math.max(peak, process.platform === 'darwin' ? maxRSS : maxRSS * 1024);
+  return peak;
+}
+const peakMB = () => peakBytes() / 1e6;
 const round = n => Number(n.toFixed(2));
 
 function makeEpisode(count) {
@@ -68,6 +75,9 @@ for (const [tile, count] of [0, 1, 2, 4, 8, 16, 32].entries()) {
   global.gc();
   await setImmediate(); // Let native finalizers run before loading the next cast.
 }
-const path = join(tmpdir(), 'bench-stage.png');
+// Honor TMPDIR on every platform (Windows os.tmpdir() ignores it).
+const outDir = process.env.TMPDIR || tmpdir();
+await mkdir(outDir, { recursive: true });
+const path = join(outDir, 'bench-stage.png');
 await writeFile(path, sheet.toBuffer('image/png'));
 console.log({ path, peakMB: round(peakMB()) });

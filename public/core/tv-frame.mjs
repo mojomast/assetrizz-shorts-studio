@@ -20,6 +20,32 @@ const genres = {
 const duration = line => Math.max(.001, Number(line.duration) || 0);
 const ease = p => p * p * (3 - 2 * p);
 
+// Small bounded caches for frame-constant overlay resources. None of these
+// change drawing order or pixels; they only avoid rebuilding identical values.
+const shadeByContext = new WeakMap();
+function mastheadShade(ctx) {
+  let shade = shadeByContext.get(ctx);
+  if (!shade) {
+    shade = ctx.createLinearGradient(0, 0, 0, 182);
+    shade.addColorStop(0, "#030816ed");
+    shade.addColorStop(.53, "#03081694");
+    shade.addColorStop(1, "#03081600");
+    shadeByContext.set(ctx, shade);
+  }
+  return shade;
+}
+const measured = new Map(), contrasts = new Map(), layouts = new Map();
+function measure(ctx, text) {
+  const key = ctx.font + "\n" + text;
+  let width = measured.get(key);
+  if (width === undefined) {
+    width = ctx.measureText(text).width;
+    if (measured.size >= 64) measured.delete(measured.keys().next().value);
+    measured.set(key, width);
+  }
+  return width;
+}
+
 export function shotPlan(episode) {
   const { lines, kind } = episode;
   if(episode.stage)return lines.map(line=>line.shot??'auto');
@@ -78,12 +104,17 @@ function box(ctx, fill, x, y, width, height) {
 }
 
 function contrast(hex) {
+  let result = contrasts.get(hex);
+  if (result) return result;
   const rgb = hex.length === 4 ? hex.slice(1).replace(/./g, "$&$&") : hex.slice(1);
   const [r, g, b] = rgb.match(/../g).map(channel => {
     const v = parseInt(channel, 16) / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   });
-  return .2126 * r + .7152 * g + .0722 * b > .179 ? "#000" : white;
+  result = .2126 * r + .7152 * g + .0722 * b > .179 ? "#000" : white;
+  if (contrasts.size >= 32) contrasts.delete(contrasts.keys().next().value);
+  contrasts.set(hex, result);
+  return result;
 }
 
 function label(ctx, text, x, y, width, color = white) {
@@ -92,15 +123,11 @@ function label(ctx, text, x, y, width, color = white) {
 }
 
 function masthead(ctx, episode, station, t, accent, onAccent) {
-  const shade = ctx.createLinearGradient(0, 0, 0, 182);
-  shade.addColorStop(0, "#030816ed");
-  shade.addColorStop(.53, "#03081694");
-  shade.addColorStop(1, "#03081600");
-  box(ctx, shade, 0, 0, 1280, 182);
+  box(ctx, mastheadShade(ctx), 0, 0, 1280, 182);
 
   const genre = genres[episode.kind].label + '   /   ' + disclosure(episode);
   ctx.font = `bold 19px ${sans}`;
-  const width = Math.ceil(ctx.measureText(genre).width) + 32;
+  const width = Math.ceil(measure(ctx, genre)) + 32;
   box(ctx, accent, 64, 37, width, 30);
   label(ctx, genre, 80, 53, width - 28, onAccent);
   box(ctx, accent, 64 + width + 6, 37, 5 + 42 * ease(Math.min(1, t / .65)), 30);
@@ -168,7 +195,13 @@ function lowerThird(ctx, name, cue, accent, onAccent) {
   let rows;
   for (const size of [37, 33, 29]) {
     ctx.font = `bold ${size}px ${sans}`;
-    rows = wrap(ctx, line.text, width);
+    const key = `${size}|${width}|${line.text}`;
+    rows = layouts.get(key);
+    if (!rows) {
+      rows = wrap(ctx, line.text, width);
+      if (layouts.size >= 64) layouts.delete(layouts.keys().next().value);
+      layouts.set(key, rows);
+    }
     if (rows.length <= 2) break;
   }
   // Page dense dialogue instead of clipping or reducing it to fine print.
@@ -179,7 +212,7 @@ function lowerThird(ctx, name, cue, accent, onAccent) {
   visible.forEach((row, i) => label(ctx, row, 88, visible.length === 1 ? 636 : 615 + i * 42, width));
 
   ctx.font = `bold 24px ${sans}`;
-  const plate = Math.min(420, Math.ceil(ctx.measureText(name).width) + 76);
+  const plate = Math.min(420, Math.ceil(measure(ctx, name)) + 76);
   box(ctx, accent, 64, 546, plate, 38);
   for (let i = 0; i < 5; i++) {
     const h = 5 + (8 + 7 * Math.sin(t * 16 + i * 2)) * Math.sin((i + 1) * Math.PI / 6);
