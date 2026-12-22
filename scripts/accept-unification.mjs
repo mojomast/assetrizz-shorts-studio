@@ -996,6 +996,7 @@ async function areaNAV() {
   s.expectFail = [/\/api\/creative\/projects\/does-not-exist-w301/];
   await p.goto(base + '/create.html?project=does-not-exist-w301', { waitUntil: 'load' });
   await settle(p, 'create');
+  await waitFn(p, () => /not found/i.test(document.getElementById('toast')?.innerText || ''), null, { timeout: 9000 }).catch(() => {});
   const missing = await p.evaluate(() => ({
     toast: document.getElementById('toast')?.innerText || '', pick: document.getElementById('projectPick')?.value || '', pickText: document.getElementById('projectPick')?.selectedOptions?.[0]?.textContent || '',
     title: document.getElementById('previewTitle')?.textContent || '', messages: (document.getElementById('messages')?.innerText || '').slice(0, 600), ctx: window.RizzShell?.getContext?.() || {}, status: document.getElementById('projectStatus')?.textContent || '',
@@ -1712,7 +1713,7 @@ async function areaE() {
 
   // 3) Programming tab: select the new station; inventory + schedule info.
   await p.locator('#nw-tab-programming').click();
-  await waitFn(p, () => { const sel = document.getElementById('nw-prog-station'); return sel && [...sel.options].some(o => o.value === NEW_ID); }, null, { timeout: 8000 });
+  await waitFn(p, id => { const sel = document.getElementById('nw-prog-station'); return sel && [...sel.options].some(o => o.value === id); }, NEW_ID, { timeout: 8000 });
   await p.locator('#nw-prog-station').selectOption(NEW_ID);
   await waitFn(p, () => !/Loading/i.test(document.getElementById('nw-prog-count')?.textContent || '') && !(document.getElementById('nw-prog-summary')?.querySelector('.nw-loading')), null, { timeout: 9000 }).catch(() => {});
   await delay(400);
@@ -1721,7 +1722,7 @@ async function areaE() {
 
   // 4) Live Control: select new station + an existing episode → Take now → confirm → verify API.
   await p.locator('#nw-tab-live').click();
-  await waitFn(p, () => { const sel = document.getElementById('nw-live-station'); return sel && [...sel.options].some(o => o.value === NEW_ID); }, null, { timeout: 8000 });
+  await waitFn(p, id => { const sel = document.getElementById('nw-live-station'); return sel && [...sel.options].some(o => o.value === id); }, NEW_ID, { timeout: 8000 });
   await p.locator('#nw-live-station').selectOption(NEW_ID);
   await waitFn(p, (ep) => { const sel = document.getElementById('nw-take-episode'); return !!sel && [...sel.options].some(o => o.value === ep); }, EP, { timeout: 8000 });
   await p.locator('#nw-take-episode').selectOption(EP);
