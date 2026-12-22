@@ -13,8 +13,16 @@
     "openSeconds": 12,
     "closesAtSeconds": 62,
     "defaultOptionId": "cash",
-    "ballotOrder": ["cash", "ride", "fold"],
-    "cue": {"type": "countdown", "title": "YOUR CALL: THE HOUSE EDGE", "detail": "Cash out • Let it ride • Fold the table"},
+    "ballotOrder": [
+      "cash",
+      "ride",
+      "fold"
+    ],
+    "cue": {
+      "type": "countdown",
+      "title": "YOUR CALL: THE HOUSE EDGE",
+      "detail": "Cash out • Let it ride • Fold the table"
+    },
     "options": [
       {
         "id": "cash",
@@ -25,7 +33,10 @@
         "followUpEpisodeId": "mc-g-morning-cash",
         "followUpTitle": "The Morning After: Cash Out",
         "outcome": "Town cashes out its $25,000 stake; Chandler's letter of intent stays unsigned; the arena roof gets a $25,000 patch, not a replacement.",
-        "canonKeys": ["canon-casino-cash", "canon-morning-cash"]
+        "canonKeys": [
+          "canon-casino-cash",
+          "canon-morning-cash"
+        ]
       },
       {
         "id": "ride",
@@ -36,7 +47,10 @@
         "followUpEpisodeId": "mc-g-morning-ride",
         "followUpTitle": "The Morning After: Let It Ride",
         "outcome": "Town wins the last hand and $50,000; Mayor Odette signs North Star's letter of intent on the back of a Prospector's Rest napkin; the Monday vote becomes a referendum on a deal half-done.",
-        "canonKeys": ["canon-casino-ride", "canon-morning-ride"]
+        "canonKeys": [
+          "canon-casino-ride",
+          "canon-morning-ride"
+        ]
       },
       {
         "id": "fold",
@@ -47,13 +61,23 @@
         "followUpEpisodeId": "mc-g-morning-fold",
         "followUpTitle": "The Morning After: Fold the Table",
         "outcome": "Town folds and forfeits the pot; Jojo spots a stacked chip tray falling out of North Star's case; Marcel impounds it.",
-        "canonKeys": ["canon-casino-fold", "canon-morning-fold"]
+        "canonKeys": [
+          "canon-casino-fold",
+          "canon-morning-fold"
+        ]
       }
     ]
   },
   "followUp": {
     "title": "The Morning After",
-    "slot": {"day": 4, "dayName": "Friday", "localTime": "21:05", "timeZone": "America/Toronto", "minutes": 3},
+    "slot": {
+      "day": 5,
+      "dayName": "Friday",
+      "localTime": "21:05",
+      "timeZone": "America/Toronto",
+      "minutes": 3,
+      "dayConvention": "Sunday=0 through Saturday=6 (day 5 = Friday)"
+    },
     "placement": "After the decision poll closes, the installer adds a one-off station programming override at the next Friday 21:05 America/Toronto for the follow-up episode that matches the effective winner. No conditional slot exists in the base engine weekly template; Friday 21:00-21:10 is left empty for it.",
     "variants": {
       "cash": "mc-g-morning-cash",
@@ -64,14 +88,30 @@
   "evaluation": {
     "purpose": "Reproducible real-API verification ballot for scripts/moose-crossing.mjs --install",
     "viewers": 4,
-    "ballot": ["ride", "ride", "cash", "fold"],
+    "ballot": [
+      "ride",
+      "ride",
+      "cash",
+      "fold"
+    ],
     "expectedWinner": "ride",
     "expectedEffective": "ride",
     "expectedBranchEpisodeId": "mc-g-casino-branch-ride",
     "expectedFollowUpEpisodeId": "mc-g-morning-ride",
-    "expectedCanonStatus": {"canon-casino-cash": "proposed", "canon-casino-ride": "published", "canon-casino-fold": "proposed", "canon-morning-cash": "proposed", "canon-morning-ride": "proposed", "canon-morning-fold": "proposed"},
+    "expectedCanonStatus": {
+      "canon-casino-cash": "proposed",
+      "canon-casino-ride": "published",
+      "canon-casino-fold": "proposed",
+      "canon-morning-cash": "proposed",
+      "canon-morning-ride": "proposed",
+      "canon-morning-fold": "proposed"
+    },
     "armSeconds": 8,
     "note": "Votes are cast through POST /api/audience/vote with four independent viewer cookies obtained from GET /api/audience/state. The poll auto-closes on its timer; the winning branch overlays station ckmc-9 for 238 seconds (300s branch minus the 62s shared prefix) from the close time. Canon publishes only for the effective branch; losing branch proposals stay proposed."
   },
-  "provenance": {"source": "Moose Crossing production pack", "fictional": true, "license": "MIT"}
+  "provenance": {
+    "source": "Moose Crossing production pack",
+    "fictional": true,
+    "license": "MIT"
+  }
 }
