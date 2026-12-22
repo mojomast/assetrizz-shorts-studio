@@ -48,7 +48,10 @@
 </header>
 <div class="studio">
   <aside class="chatpane" id="chatPane" aria-label="Director chat">
-    <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span><button id="closeChat" class="drawerClose" type="button" aria-label="Close Director chat">✕</button></div>
+    <div class="paneHead">Director chat <span id="keyHint" class="muted small"></span>
+      <button id="clearChat" type="button" class="small" disabled>Clear chat</button>
+      <button id="closeChat" class="drawerClose" type="button" aria-label="Close Director chat">✕</button>
+    </div>
     <div id="stageContext" class="stageContext muted small">Stage context loads with the project.</div>
     <div id="messages" class="messages"></div>
     <div id="directorChips" class="directorChips"></div>

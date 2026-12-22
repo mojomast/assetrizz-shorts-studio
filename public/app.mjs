@@ -400,6 +400,37 @@ function appendChat(m, streaming) {
   return b;
 }
 
+function renderChat() {
+  $("messages").innerHTML = "<div class='empty muted'>Ask the director to rewrite a beat, search assets, or stage a new short. Built-in demos play without an API key.</div>";
+  for (const m of state.session.messages) appendChat(m);
+}
+
+function setChatBusy(busy) {
+  state.busy = busy;
+  $("clearChat").disabled = busy;
+  $("regen").disabled = busy;
+  $("composer").querySelector("button[type=submit]").disabled = busy;
+}
+
+async function clearChat() {
+  if (state.busy || !state.session) return;
+  if (!confirm("Clear this Director chat and draft? Your project will stay as it is. This cannot be undone.")) return;
+  setChatBusy(true);
+  $("input").disabled = true;
+  try {
+    state.session = await api("/api/sessions/" + state.session.id + "/truncate", { method: "POST", body: { keep: 0 } });
+    $("input").value = "";
+    showError("");
+    renderChat();
+  } catch (e) {
+    showError(String(e.message || e));
+  } finally {
+    setChatBusy(false);
+    $("input").disabled = false;
+    $("input").focus();
+  }
+}
+
 function selectedModelReady() {
   const id = $("model").value;
   const models = state.models || [];
@@ -414,7 +445,7 @@ async function sendChat(payload) {
   if (state.busy || !state.session) return;
   const ready = selectedModelReady();
   if (!ready.ok) { showError(ready.error); return; }
-  state.busy = true; showError("");
+  setChatBusy(true); showError("");
   $("stop").classList.remove("hidden");
   state.abort = new AbortController();
   let text = "";
@@ -459,15 +490,14 @@ async function sendChat(payload) {
   } catch (e) {
     if (e.name !== "AbortError") showError(String(e.message || e));
   }
-  state.busy = false;
   $("stop").classList.add("hidden");
   try { state.session = await api("/api/sessions/" + state.session.id); } catch {}
-  $("messages").innerHTML = "";
-  for (const m of state.session.messages) appendChat(m);
+  setChatBusy(false);
+  renderChat();
 }
 
 function quickPrompt(text) {
-  $("input").value = text;
+  if (state.busy || !state.session) return;
   appendChat({ role: "user", content: text });
   $("input").value = "";
   sendChat({ message: text });
@@ -792,10 +822,9 @@ $("composer").onsubmit = (e) => {
   e.preventDefault();
   const v = $("input").value;
   if (!v.trim()) return;
-  appendChat({ role: "user", content: v });
-  $("input").value = "";
-  sendChat({ message: v });
+  quickPrompt(v);
 };
+$("clearChat").onclick = clearChat;
 $("stop").onclick = () => state.abort?.abort();
 $("regen").onclick = () => sendChat({ regenerate: true });
 $("rightTabs").onclick = (e) => {
@@ -968,11 +997,8 @@ window.addEventListener("resize", () => {
     }
     const sessions = await api("/api/sessions");
     state.session = sessions[0] ? await api("/api/sessions/" + sessions[0].id) : await api("/api/sessions", { method: "POST", body: { projectId: state.projectId } });
-    $("messages").innerHTML = "<div class='empty muted'>Ask the director to rewrite a beat, search assets, or stage a new short. Built-in demos play without an API key.</div>";
-    if (state.session.messages?.length) {
-      $("messages").innerHTML = "";
-      for (const m of state.session.messages) appendChat(m);
-    }
+    renderChat();
+    setChatBusy(false);
     showTab("cast");
     setDrawer(null);
     await loadProjectId(state.projectId);
