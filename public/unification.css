@@ -2626,7 +2626,9 @@ button.rz-asset-card:hover:not(:disabled),
 .rz-collapsible[open] > summary::before { transform: rotate(45deg); }
 .rz-collapsible > summary:hover { background: var(--rz-surface); }
 .rz-collapsible[open] > summary { border-bottom: 1px solid var(--rz-divider); border-radius: var(--rz-r3) var(--rz-r3) 0 0; }
-.rz-collapsible > :not(summary) {
+.rz-collapsible > :not(summary),
+.rz-collapsible-body {
+  display: block;
   padding: var(--rz-s3);
   color: var(--rz-text-secondary);
   font-size: var(--rz-fs-13);

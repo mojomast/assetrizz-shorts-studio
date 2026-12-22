@@ -465,14 +465,26 @@
       </div>
     </div>
 
-    <div class="rz-grid-2">
+    <div class="rz-split">
+      <nav class="rz-side-nav" aria-label="Side navigation sample">
+        <a class="rz-side-link" href="#foundations">
+          <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l3.5-1 2 13.5-3.5 1z"/></svg>
+          Foundations
+        </a>
+        <a class="rz-side-link" href="#buttons">Buttons</a>
+        <a class="rz-side-link" href="#forms">Forms and inputs</a>
+        <a class="rz-side-link active" href="#navigation" aria-current="page">Navigation</a>
+        <a class="rz-side-link" href="#overlays">Overlays</a>
+        <a class="rz-side-link" href="#feedback">Feedback and status</a>
+        <span class="rz-side-link" aria-disabled="true">Archived drafts</span>
+      </nav>
       <div class="rz-card">
         <div class="rz-card-head">
           <h3 class="rz-card-title">Workspace rail</h3>
           <span class="rz-badge">.rz-workspace-rail</span>
         </div>
         <div class="rz-card-body">
-          <nav class="rz-workspace-rail" aria-label="Creative workspaces sample">
+          <nav class="rz-workspace-rail" aria-label="Creative workspaces sample" style="max-width: 280px">
             <p class="rz-workspace-label">Creative workspace</p>
             <a class="rz-workspace-link active" href="#navigation" aria-current="true">
               <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
@@ -495,7 +507,7 @@
               Sound
             </a>
             <a class="rz-workspace-link" href="#navigation">
-              <svg class="rz-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="5" height="4" rx="1"/><rect x="12" y="10" width="7" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/></svg>
+              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="5" height="4" rx="1"/><rect x="12" y="10" width="7" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/></svg>
               Timeline
             </a>
             <a class="rz-workspace-link" href="#navigation">
@@ -507,27 +519,7 @@
               Export (unavailable)
             </span>
           </nav>
-        </div>
-      </div>
-
-      <div class="rz-card">
-        <div class="rz-card-head">
-          <h3 class="rz-card-title">Side navigation</h3>
-          <span class="rz-badge">.rz-side-nav</span>
-        </div>
-        <div class="rz-card-body">
-          <nav class="rz-side-nav" aria-label="Side navigation sample" style="position: static">
-            <a class="rz-side-link" href="#foundations">
-              <svg class="rz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l3.5-1 2 13.5-3.5 1z"/></svg>
-              Foundations
-            </a>
-            <a class="rz-side-link" href="#buttons">Buttons</a>
-            <a class="rz-side-link" href="#forms">Forms and inputs</a>
-            <a class="rz-side-link active" href="#navigation" aria-current="page">Navigation</a>
-            <a class="rz-side-link" href="#overlays">Overlays</a>
-            <a class="rz-side-link" href="#feedback">Feedback and status</a>
-            <span class="rz-side-link" aria-disabled="true">Archived drafts</span>
-          </nav>
+          <p class="rz-muted" style="font-size: var(--rz-fs-12); line-height: var(--rz-lh-base)"><span class="rz-mono">.rz-split</span> pairs the sticky <span class="rz-mono">.rz-side-nav</span> on the left with page content on the right. Below 900px both stack, and the side nav and workspace rail scroll horizontally instead of growing taller.</p>
         </div>
       </div>
     </div>
@@ -1193,13 +1185,13 @@
         <div class="rz-card-body">
           <details class="rz-collapsible" open>
             <summary>Continuity notes (open)</summary>
-            <div>
+            <div class="rz-collapsible-body">
               <p>Scene 2 must keep the notice prop in the treasurer’s right hand; scene 3 picks it up from the desk.</p>
             </div>
           </details>
           <details class="rz-collapsible">
             <summary>Render settings (collapsed)</summary>
-            <div>
+            <div class="rz-collapsible-body">
               <p>720p preview · 24 fps · dialogue normalisation on.</p>
             </div>
           </details>
@@ -1243,6 +1235,7 @@
       </div>
     </div>
 
+    <div class="rz-container">
     <div class="rz-grid" aria-label="Auto-fit grid example (.rz-grid)">
       <div class="rz-card">
         <div class="rz-card-body">
@@ -1265,6 +1258,21 @@
           <p class="rz-muted" style="margin: 0; font-size: var(--rz-fs-13)">Use .rz-grid-2 / .rz-grid-3 when an explicit column count is needed; both stack below 900px.</p>
         </div>
       </div>
+    </div>
+    <div class="rz-grid-3" aria-label="Fixed three-column grid example (.rz-grid-3)" style="margin-top: var(--rz-s3)">
+      <div class="rz-empty">
+        <strong>.rz-grid-3 · cell 1</strong>
+        <span>Three equal columns above 1100px, two columns below 1100px, one column below 900px.</span>
+      </div>
+      <div class="rz-empty">
+        <strong>.rz-grid-3 · cell 2</strong>
+        <span>Use for stat tiles, template picks or gallery cards that need an explicit rhythm.</span>
+      </div>
+      <div class="rz-empty">
+        <strong>.rz-grid-3 · cell 3</strong>
+        <span>Both rows sit inside a .rz-container (max-width 1320px) inside the 1440px .rz-page.</span>
+      </div>
+    </div>
     </div>
 
     <div class="rz-grid-2">
