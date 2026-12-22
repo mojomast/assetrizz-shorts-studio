@@ -188,12 +188,7 @@ Decisions:
 
 ## 9. Research sources to consult (and decisions)
 
-Mandatory best-practice research topics: skeletal animation/IK/retargeting/foot planting/motion
-layers; cinematic staging and multi-camera TV; broadcast graphics and station branding; NLE and
-human-agent collaboration; digital asset management and procedural generation; persistent
-fictional worlds; screenwriting/editorial verification; audio loudness; HLS/FFmpeg/CasparCG/OBS;
-long-running self-hosted services. Sources and decisions will be appended here as implementation
-work proceeds; research must translate into code.
+Mandatory best-practice research topics are covered in [`docs/research.md`](research.md): 8 topics, 30 verified primary links (skeletal animation/IK, broadcast graphics/WCAG, XMLTV/HLS, DAM, human-agent collaboration, declarative generation, persistent worlds/branching, continuous playout/loudness). Research already applied: corrected RFC 8216 ?6.2.1 deadline citation and extended the live HLS playlist window to meet the ?6.2.2 3? target-duration minimum; shared declarative stage/library contracts and optimistic concurrency. Open findings recorded in the brief: no automated WCAG contrast checks in cue rendering, no XMLTV DTD validation, no loudness/true-peak normalization, in-memory room undo history, and no revision/undo protection for `universe.json`.
 
 ## 10. Resume instructions
 

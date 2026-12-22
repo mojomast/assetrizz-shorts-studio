@@ -25,6 +25,7 @@ import {planCoverage,strategies} from '../lib/coverage.mjs';
 import {applyItem} from '../lib/apply-item.mjs';
 import {harvest} from '../lib/harvest.mjs';
 import {createLibrary} from './library.mjs';
+import {createForge} from './asset-forge.mjs';
 
 const permissions=['edit','schedule','render','editorial','moderate','continuity'];
 let recipes=pilots;
@@ -51,6 +52,9 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
   // cold process whose first operation is an autopilot or factory commit.
   let library;
   function openLibrary(){return library??=createLibrary(dir)}
+  const forge=createForge(openLibrary,{
+    maxAttempts:Math.max(1,Math.min(10,Number(process.env.TV_FORGE_MAX_ATTEMPTS||3)||3))
+  });
   function change(request,scopes,actor,winner) {
     if(!scopes.includes('editorial') && Array.isArray(request.operations)) {
       for(const op of request.operations) if(op.type==='episode.save') {
@@ -158,6 +162,9 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       if(p==='/api/tv/library'){
         return reply((await openLibrary())(url.searchParams,post?body:null,scopes));
       }
+      if(p==='/api/tv/forge' || p.startsWith('/api/tv/forge/')) {
+        return await forge(req,res,url,post?body:{},scopes,reply);
+      }
       if(post && ['/api/tv/stage','/api/tv/choreograph','/api/tv/coverage','/api/tv/apply'].includes(p)){
         if(!scopes.includes('edit'))return denied();
         const input=body.episode??get().episodes.find(e=>e.id===body.episodeId);
@@ -207,7 +214,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile}) {
       }
       if(p==='/api/tv/history') return reply(state.history);
       if(p==='/api/recipes') return reply(recipes);
-      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,library:'/api/tv/library',stage:{preview:'POST /api/tv/stage (non-writing migration preview; returns a new stage ID unless replace:true)',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions,example:sparseStageExample},transaction:{endpoint:'POST /api/tv',preview:'Add preview:true to run revision, lock, pin and playlist checks without persisting; resend without preview to commit.'},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
+      if(p==='/api/tv/commands') return reply({version:1,commands,scopes,library:'/api/tv/library',forge:{endpoint:'/api/tv/forge',run:'POST /api/tv/forge/run',approve:'POST /api/tv/forge/approve',cancel:'POST /api/tv/forge/cancel',status:'GET /api/tv/forge/status?id=…',presets:'GET /api/tv/forge/presets',guide:'docs/asset-forge.md'},stage:{preview:'POST /api/tv/stage (non-writing migration preview; returns a new stage ID unless replace:true)',apply:'POST /api/tv/apply',coverage:'POST /api/tv/coverage',strategies,choreograph:'POST /api/tv/choreograph',interactions,example:sparseStageExample},transaction:{endpoint:'POST /api/tv',preview:'Add preview:true to run revision, lock, pin and playlist checks without persisting; resend without preview to commit.'},animation:{catalog:'/api/tv/catalog',stockClips,gestures,generate:'POST /api/tv/motion',example:{gesture:'wave',id:'hello',name:'Hello',side:'right',duration:2,loop:false,intensity:.8}}});
       if(post&&p==='/api/tv/motion')return scopes.includes('edit')?reply(generateMotion(body)):denied();
       if(!post && ['/api/tv/storyboard.png','/api/tv/frame.png','/api/tv/captions.srt'].includes(p)) {
         if(!scopes.includes('render')) return denied();
