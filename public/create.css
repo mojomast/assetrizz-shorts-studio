@@ -82,7 +82,7 @@ input::placeholder, textarea::placeholder { color: #6f7c98; }
 body.rz-has-shell .app { height: calc(100dvh - var(--rz-shell-h, 52px)); min-height: 0; }
 body.rz-has-shell .topbar .brand .brandMark { display: none; }
 body.rz-has-shell .topbar .brandText .eyebrow { display: none; }
-body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
+body.rz-has-shell .topbar .brand strong { font-size: 18px; }
 .create-workspace-rail, .railLinks, .railTools { display: flex; align-items: center; gap: var(--rz-s1); }
 .create-workspace-rail { padding: 4px 12px; background: var(--bg2); border-bottom: 1px solid var(--line); }
 .railLinks { overflow-x: auto; scrollbar-width: thin; }
@@ -110,7 +110,7 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
 }
 .brandText { display: flex; flex-direction: column; min-width: 0; }
 .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); font-weight: 700; }
-.brand h1 { font-size: 21px; letter-spacing: -.4px; font-weight: 800; white-space: nowrap; }
+.brand strong { font-size: 21px; letter-spacing: -.4px; font-weight: 800; white-space: nowrap; }
 #compactMode { display: none; }
 .modeSwitch {
   display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px;
@@ -274,7 +274,7 @@ body.rz-has-shell .topbar .brand h1 { font-size: 18px; }
 .transport .time { font-variant-numeric: tabular-nums; font-size: 12.5px; color: #d6def0; white-space: nowrap; flex: none; }
 .transport #soundBtn[aria-pressed=true] { border-color: var(--mint); color: var(--mint); }
 .previewMeta { display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
-.previewMeta h2 { font-size: 17px; letter-spacing: -.2px; overflow-wrap: anywhere; }
+.previewMeta h1 { font-size: 17px; letter-spacing: -.2px; overflow-wrap: anywhere; }
 .previewMeta p { min-width: 0; overflow-wrap: anywhere; }
 
 .block { min-width: 0; }
@@ -459,7 +459,7 @@ dialog#setupDialog::backdrop { background: rgba(3, 5, 10, .72); backdrop-filter:
 .layoutRange input { width: 100%; accent-color: var(--accent); }
 .previewMeta { flex-wrap: nowrap; }
 .previewMeta > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.previewMeta h2 { flex: 0 1 auto; min-width: 0; max-width: 70%; font-size: var(--rz-fs-14); }
+.previewMeta h1 { flex: 0 1 auto; min-width: 0; max-width: 70%; font-size: var(--rz-fs-14); }
 .previewMeta p { flex: 1 2 auto; }
 #projectStatus { text-transform: none; }
 

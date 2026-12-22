@@ -30,6 +30,8 @@ At `76d31e5`, the dedicated `scripts/accept-create-ui.mjs` Chromium fixture pass
 
 Latest full serial test run on `49ebc65`: **451/451** with no timeouts, skipped or cancelled tests (147.8 s, no force exit). `1f15270` adds original trophy geometry and Forge inference. `b2dc69e` integrates series and playout with Network. Intermediate browser run during development: 194 passed, 3 failed, 1 partial. Fixes include the station ID callback, cut ID readback, station label and trophy preset. Final Chromium rerun started separately at `cache/workstation-final.log`; check its completion before release. The completed Create project uses the on-canvas mock badge instead of a second setup banner.
 
+The full rerun (`cache/workstation-final/verification-w3.json`) finished in 580.8 s with 197 passes, 1 failure, 0 partials and 3 informational results. All journeys A–G, including the trophy request and pinned broadcast readback, passed. The remaining `REF/create:load` check found no visible h1 at 1366×768: the compact toolbar hid the brand heading. The preview title now carries the page heading.
+
 ## Remaining release gates
 
 Real-model brief and revision acceptance, comprehensive transfer/undo and manual-edit protection journeys, complete visual/keyboard pass, immutable external dependency packaging, and sustained broadcast verification remain open. Review the results after any changes to cut resolution, source hashes, or timing.
