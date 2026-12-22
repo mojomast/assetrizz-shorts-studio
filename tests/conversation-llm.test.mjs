@@ -381,6 +381,27 @@ test("mock provider delegates, validates, labels itself and never touches the ne
 // ---------------------------------------------------------------------------
 // Native structured output (cc tools, msg tools, resp json_schema)
 // ---------------------------------------------------------------------------
+test('diagnostics distinguish truncated tool output from a successful repair without copying conversation data', async t => {
+  let n=0;
+  const server=await startFakeServer((req,res)=>{
+    const body=ccTool('emit_concept',n++ ? {title:'Private output'} : '{"title":"Private partial', {prompt_tokens:123,completion_tokens:44});
+    if(n===1) body.choices[0].finish_reason='length';
+    sendJson(res,200,body);
+  });
+  t.after(()=>server.close());
+  const provider=makeProvider({project:{id:'cp-trace',provider:{kind:'model',model:'fakecc:fake-model'}},catalog:fakeCatalog(server.url),settings:{}});
+  const rows=[];
+  await provider.complete({task:'concept',prompt:'Private prompt',schema:TITLE_SCHEMA,maxTokens:32000,onAttempt:row=>rows.push(row)});
+  assert.equal(rows.length,2);
+  assert.equal(rows[0].maxTokens,32000);
+  assert.equal(rows[0].finish,'length');
+  assert.equal(rows[0].parseError,'Unterminated string');
+  assert.equal(rows[0].retry,'repair');
+  assert.equal(rows[1].status,'accepted');
+  assert.equal(rows[1].outputTokens,44);
+  assert.doesNotMatch(JSON.stringify(rows),/Private|Bearer|http:\/\//);
+});
+
 test("OpenAI-compatible tool call returns structured value with native flag and cost accounting", async (t) => {
   const server = await startFakeServer((req, res) => {
     const fnName = req.body.tools?.[0]?.function?.name || "emit_concept";
@@ -616,27 +637,6 @@ test("custom endpoint without tools: fenced/prose JSON accepted, invalid output 
   const validateRepair = server.requests[server.requests.length - 1];
   assert.match(validateRepair.body.messages[1].content, /title must be meaningful to the brief/);
   assert.match(validateRepair.body.messages[1].content, /"bad"/);
-});
-
-test('diagnostics distinguish truncated tool output from a successful repair without copying conversation data', async t => {
-  let n=0;
-  const server=await startFakeServer((req,res)=>{
-    const body=ccTool('emit_concept',n++ ? {title:'Private output'} : '{"title":"Private partial', {prompt_tokens:123,completion_tokens:44});
-    if(n===1) body.choices[0].finish_reason='length';
-    sendJson(res,200,body);
-  });
-  t.after(()=>server.close());
-  const provider=makeProvider({project:{id:'cp-trace',provider:{kind:'model',model:'fakecc:fake-model'}},catalog:fakeCatalog(server.url),settings:{}});
-  const rows=[];
-  await provider.complete({task:'concept',prompt:'Private prompt',schema:TITLE_SCHEMA,maxTokens:32000,onAttempt:row=>rows.push(row)});
-  assert.equal(rows.length,2);
-  assert.equal(rows[0].maxTokens,32000);
-  assert.equal(rows[0].finish,'length');
-  assert.equal(rows[0].parseError,'Unterminated string');
-  assert.equal(rows[0].retry,'repair');
-  assert.equal(rows[1].status,'accepted');
-  assert.equal(rows[1].outputTokens,44);
-  assert.doesNotMatch(JSON.stringify(rows),/Private|Bearer|http:\/\//);
 });
 
 test("malformed model output fails with typed invalid_output after bounded attempts", async (t) => {
