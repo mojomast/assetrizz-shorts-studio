@@ -203,7 +203,10 @@ async function draw() {
   $("scrub").value = String(Math.round((state.time / total) * 1000));
   $("timeLabel").textContent = state.time.toFixed(2) + "s / " + total.toFixed(2) + "s";
   const ph = $("tlPlayhead");
-  if (ph) ph.style.left = 140 + state.time * PPS + "px";
+  if (ph) {
+    const metrics = state.timelineMetrics || { pps: PPS, labelW: 140 };
+    ph.style.left = metrics.labelW + state.time * metrics.pps + "px";
+  }
 }
 
 function tick(ts) {
@@ -924,6 +927,16 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); studio.nudgeSelected?.(step, 0); }
   if (e.key === "ArrowUp") { e.preventDefault(); studio.nudgeSelected?.(0, -step); }
   if (e.key === "ArrowDown") { e.preventDefault(); studio.nudgeSelected?.(0, step); }
+});
+
+let timelineResizeTimer = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(timelineResizeTimer);
+  timelineResizeTimer = setTimeout(() => {
+    if (!state.project) return;
+    renderMultiTrackTimeline(studio);
+    draw();
+  }, 60);
 });
 
 (async function init() {

@@ -101,9 +101,9 @@ dialog.modal::backdrop, dialog.welcome::backdrop { background: transparent; }
 .scenesStrip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; overflow: auto; padding: 6px 10px; border-top: 1px solid var(--line); background: var(--bg2); }
 .sceneChip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg3); padding: 2px; }
 .sceneChip.active { border-color: var(--accent); }
-.sceneChip .sceneName { background: none; border: none; }
+.sceneChip .sceneName { background: none; border: none; min-height: 26px; padding: 2px 8px; display: inline-flex; align-items: center; }
 .sceneTools { display: inline-flex; gap: 2px; }
-.sceneTools button { padding: 2px 6px; font-size: 11px; }
+.sceneTools button { min-width: 26px; min-height: 26px; padding: 2px 5px; font-size: 11px; display: inline-grid; place-items: center; line-height: 1; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .pills button { border-radius: 999px; padding: 3px 10px; font-size: 12px; }
 .pills button.active { border-color: var(--accent); color: var(--accent); }
@@ -131,13 +131,13 @@ dialog.modal::backdrop, dialog.welcome::backdrop { background: transparent; }
 .inlineBubbleEditor { position: absolute; z-index: 4; resize: none; background: #fff8e8; color: #1b1712; border: 2px solid #f0b429; border-radius: 10px; padding: 8px; font: 16px Georgia, serif; }
 .tlRoot { min-width: 100%; }
 .tlTools { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; left: 0; background: var(--bg2); z-index: 3; }
-.tlTools button { font-size: 11px; padding: 3px 8px; }
+.tlTools button { font-size: 11px; padding: 3px 8px; min-height: 26px; display: inline-flex; align-items: center; }
 .tlRuler, .tlTrack { position: relative; height: 28px; border-bottom: 1px solid var(--line); }
 .tlRuler { height: 24px; background: #10141c; cursor: ew-resize; }
 .tlTick { position: absolute; top: 4px; font-size: 10px; color: var(--muted); transform: translateX(-50%); }
 .tlPlayhead { position: absolute; top: 0; bottom: -180px; width: 2px; background: #f0b429; pointer-events: none; z-index: 4; }
 .tlLabel { position: sticky; left: 0; width: 136px; height: 100%; display: flex; align-items: center; padding: 0 8px; background: var(--bg3); border-right: 1px solid var(--line); font-size: 11px; z-index: 2; }
-.tlBeat, .tlClip { position: absolute; top: 4px; height: 20px; border-radius: 4px; font-size: 11px; line-height: 20px; padding: 0 8px; overflow: hidden; white-space: nowrap; cursor: grab; color: #0b0d12; }
+.tlBeat, .tlClip { position: absolute; top: 2px; height: 24px; border-radius: 4px; font-size: 11px; line-height: 24px; padding: 0 8px; overflow: hidden; white-space: nowrap; cursor: grab; color: #0b0d12; }
 .tlBeat { background: #3d4a63; color: #e8edf7; }
 .tlBeat.active, .tlClip.active { outline: 2px solid #f0b429; }
 .tlClip.camera { background: #6aa9ff; }
@@ -164,6 +164,11 @@ dialog.modal::backdrop, dialog.welcome::backdrop { background: transparent; }
   .templateBox { max-height: 88dvh; }
   .modalBox { width: 96vw; }
   .settingsBody .row { flex-wrap: wrap; }
+  .scenesStrip { flex-wrap: wrap; align-items: stretch; overflow-x: hidden; overflow-y: auto; max-height: 176px; gap: 5px; }
+  .scenesStrip > button { flex: 1 1 auto; }
+  .sceneChip { flex: 1 1 100%; min-width: 0; }
+  .sceneChip .sceneName { flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sceneTools { flex: none; }
 }
 @media (max-width: 1100px) {
   .topbar { gap: 6px; padding: 6px 8px; }

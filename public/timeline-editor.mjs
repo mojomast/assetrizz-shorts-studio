@@ -164,11 +164,17 @@ function ruler() {
   const step = [0.25,.5,1,2,5,10,20,30,60,120,300,600,1200,3000,7500,15000].find(n => n*scale >= 54) ?? 15000;
   $('board').style.setProperty('--step',`${scale*step}px`);
   $('ruler').replaceChildren();
-  const first = Math.floor($('scroll').scrollLeft/(scale*step));
-  for (let i=first; i<=first+Math.ceil($('scroll').clientWidth/(scale*step))+1; i++) {
+  const width = $('board').clientWidth || $('scroll').clientWidth || 1;
+  const first = Math.max(0, Math.floor($('scroll').scrollLeft/(scale*step)));
+  const last = Math.ceil(extent/step) + 1;
+  for (let i=first; i<=last; i++) {
+    const t = i*step, left = t*scale;
+    if (t > extent + 1e-6) break;
+    // Keep the last label inside the board instead of sticking past the scroller.
+    if (left + 34 > width && i > 0) break;
     const tick = document.createElement('span');
-    tick.style.left = `${i*step*scale}px`;
-    tick.textContent = `${i*step}s`;
+    tick.style.left = `${left}px`;
+    tick.textContent = `${+t.toFixed(3)}s`;
     $('ruler').append(tick);
   }
 }
