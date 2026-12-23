@@ -21,6 +21,8 @@ import {
   normalizeCreativeControls,
   sanitizeObservatoryPayload,
 } from '../lib/creative-controls.mjs';
+import { inspectVisual } from '../lib/visual-critic.mjs';
+import { resolveVisionConfig } from '../lib/creative-runtime.mjs';
 
 const DEFAULT_DELAY_MS = 8;
 
@@ -91,6 +93,28 @@ export function publicizeProduction(production) {
     tasks,
     artifacts,
   });
+  const controls = normalizeCreativeControls(ensured.creativeControls || {});
+  ensured.creativeControls = controls;
+  ensured.vision = resolveVisionConfig({
+    project: ensured,
+    visionConfig: ensured.vision || { mode: controls.visionMode },
+  });
+  if (ensured.episode && !(ensured.creative?.visionFindings || []).length) {
+    const visual = inspectVisual(ensured.episode, ensured, { visionModel: true, visionInspected: true });
+    ensured.creative = ensured.creative || {};
+    ensured.creative.visionFindings = [{
+      findingId: 'swarm-visual',
+      status: 'geometry_only_reviewed',
+      summary: 'Geometry and continuity checks completed. Image model not used.',
+      publicReason: 'Awaiting multimodal image review.',
+      evidence: {
+        visionModelUsed: false,
+        imageInspected: false,
+        geometryReviewed: visual.ok !== false,
+        multimodalVerified: false,
+      },
+    }];
+  }
   const observatory = buildObservatoryProgress(ensured);
   return sanitizeObservatoryPayload({
     ...ensured,
@@ -176,13 +200,29 @@ function wrapJournal(journal) {
 }
 
 function wrapStore(store) {
+  function preserveCreativeControls(production) {
+    if (!production?.productionId && !production?.id) return production;
+    const existing = store.loadProduction(production.productionId || production.id);
+    if (!existing) return production;
+    const next = { ...production };
+    if (existing.creativeControls) next.creativeControls = existing.creativeControls;
+    if (existing.creative && !production.creative) next.creative = existing.creative;
+    const controls = normalizeCreativeControls(next.creativeControls || {});
+    next.creativeControls = controls;
+    next.vision = resolveVisionConfig({
+      project: next,
+      visionConfig: next.vision || existing.vision || { mode: controls.visionMode },
+    });
+    next.voiceEnabled = false;
+    return next;
+  }
   return {
     kind: 'sqlite-store',
     save(production) {
-      return store.saveProduction(production);
+      return store.saveProduction(preserveCreativeControls(production));
     },
     saveProduction(production) {
-      return store.saveProduction(production);
+      return store.saveProduction(preserveCreativeControls(production));
     },
     load(productionId) {
       return store.loadProduction(productionId);
@@ -395,14 +435,18 @@ export function createSwarmRuntime({
         run: body.run === false ? false : undefined,
         creativeProjectId: body.projectId,
         parentConversation: body.conversationId,
-        creativeControls: body.creativeControls,
-        preset: body.preset,
+        creativeControls: body.creativeControls || created.creativeControls,
+        preset: body.preset || created.preset,
       });
       const live = durable.loadProduction(productionId);
       if (live) {
         ensureCreativeState(live);
-        if (body.preset) live.creativeControls = applyCreativePreset(body.preset, body.creativeControls || {});
-        else if (body.creativeControls) live.creativeControls = normalizeCreativeControls(body.creativeControls);
+        if (body.preset || created.preset) live.creativeControls = applyCreativePreset(body.preset || created.preset, body.creativeControls || created.creativeControls || {});
+        else if (body.creativeControls || created.creativeControls) live.creativeControls = normalizeCreativeControls(body.creativeControls || created.creativeControls);
+        live.vision = resolveVisionConfig({
+          project: live,
+          visionConfig: { mode: live.creativeControls?.visionMode },
+        });
         live.observatory = buildObservatoryProgress(live);
         live.voiceEnabled = false;
         durable.saveProduction(live);

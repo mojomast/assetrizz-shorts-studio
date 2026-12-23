@@ -11,7 +11,7 @@ import {
 } from '../server/conversation-engine.mjs';
 import { reviewScreenplay, repairScreenplay } from '../lib/conv-writing.mjs';
 import { buildEpisode } from '../lib/conv-scene.mjs';
-import { sceneWriteContext, inspectEpisodeVisuals, lineIsSilent } from '../lib/creative-runtime.mjs';
+import { sceneWriteContext, inspectEpisodeVisuals, lineIsSilent, resolveVisionConfig } from '../lib/creative-runtime.mjs';
 import { inspectVisual } from '../lib/visual-critic.mjs';
 import { runWritersRoomReview } from '../lib/writers-room.mjs';
 import { createSwarmRunner } from '../lib/swarm/runner.mjs';
@@ -262,6 +262,19 @@ test('inspectVisual without VisionReviewEvidence never claims visionModelUsed', 
   assert.equal(hooked.visionModelUsed, false);
   assert.equal(hooked.reviewKind, 'geometry-only');
   assert.equal(hooked.status, 'geometry_only_reviewed');
+  const mapped = resolveVisionConfig({
+    project: { creativeControls: { visionMode: 'disabled' } },
+    visionConfig: { visionMode: 'disabled' },
+  });
+  assert.equal(mapped.mode, 'disabled');
+  const disabled = await inspectEpisodeVisuals({
+    episode,
+    project: { creativeControls: { visionMode: 'disabled' } },
+    frames: [{ bytes: Buffer.from('not-a-real-frame') }],
+    visionInspector: async () => ({ findings: [], visionModelUsed: true }),
+  });
+  assert.equal(disabled.visionModelUsed, false);
+  assert.equal(disabled.status, 'geometry_only_reviewed');
 });
 
 test('render sanitizer, parallax depths, zoom-1 pan, SVG fallbacks, and voice default hold', () => {

@@ -42,7 +42,9 @@ import {
   dialoguePromptExtras, sceneWriteContext, ensureCreativeContracts, lineIsSilent,
   compileAuthoredScreenplay, presentationLinesFromCompiled, applyStoryBlockingAndCamera,
   isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals,
+  resolveVisionConfig, normalizeCreativeControls,
 } from '../lib/creative-runtime.mjs';
+import { applyCreativePreset } from '../lib/creative-controls.mjs';
 import { runWritersRoomReview, integrateRevisions, blockingFindings } from '../lib/writers-room.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
@@ -2820,7 +2822,12 @@ export function createCreativeDirector(deps = {}) {
         const visual = await inspectEpisodeVisuals({
           episode: project.episode,
           project,
-          visionConfig: project.vision || settings?.vision || {},
+          settings,
+          visionConfig: resolveVisionConfig({
+            project,
+            settings,
+            visionConfig: project.creative?.vision || project.vision || settings?.vision || {},
+          }),
           visionInspector: deps.visionInspector || null,
           visionEvidence: arr(project.creative?.visionEvidence),
           renderFrames: renderer && typeof renderer.frame === 'function'
@@ -2844,6 +2851,26 @@ export function createCreativeDirector(deps = {}) {
           reviewKind: visual.visionModelUsed === true ? visual.reviewKind : 'geometry-only',
           status: visual.visionModelUsed === true ? visual.status : 'geometry_only_reviewed',
         };
+        if (visual.episode && Array.isArray(visual.appliedRepairs) && visual.appliedRepairs.length) {
+          project.episode = visual.episode;
+        }
+        project.creative.visionFindings = [{
+          findingId: 'qa-visual',
+          status: visual.visionModelUsed === true ? (visual.status || 'multimodal_verified') : 'geometry_only_reviewed',
+          summary: visual.visionModelUsed === true
+            ? 'Multimodal visual inspection completed with verified image evidence.'
+            : 'Geometry and continuity checks completed. Image model not used.',
+          publicReason: visual.visionModelUsed === true
+            ? 'Verified vision evidence inspected rendered frames.'
+            : 'Awaiting multimodal image review.',
+          evidence: {
+            visionModelUsed: visual.visionModelUsed === true,
+            imageInspected: visual.visionModelUsed === true,
+            geometryReviewed: true,
+            multimodalVerified: visual.visionModelUsed === true,
+          },
+        }];
+        project.creative.vision = resolveVisionConfig({ project, settings });
       } catch { /* visual critic is additive */ }
       if (project.creative.creativeIntent) {
         const verified = verifyRequirements(project.creative.creativeIntent, {
@@ -4197,6 +4224,12 @@ export function createCreativeDirector(deps = {}) {
       provider: { kind, model, features, budgets: providerInput.budgets },
       checkpoints, creative: emptyCreative(), stages: normalizeStages(), usage: normalizeUsage(),
     });
+    if (body.preset || body.creativeControls || body.visionMode) {
+      project.creative.creativeControls = body.preset
+        ? applyCreativePreset(body.preset, body.creativeControls || {})
+        : normalizeCreativeControls({ ...(body.creativeControls || {}), ...(body.visionMode ? { visionMode: body.visionMode } : {}) });
+      project.creative.vision = { mode: project.creative.creativeControls.visionMode };
+    }
     store.create(project);
     appendActivity(project, { type: 'project', status: 'created', message: `Project created — ${mode === 'quick' ? 'Quick Create' : mode === 'collaborative' ? 'Collaborative' : 'Full Control'} mode · ${providerStatusLabel(project.provider)}` });
     store.save(project);
