@@ -8,8 +8,24 @@ import {getAssetImage} from './assetrizz-images.mjs'
 import {planParallaxComposition} from '../../lib/assetrizz/parallax.mjs'
 const {sin, cos, PI} = Math
 const ink='#243147', cream='#fff3cc', gold='#ffbe55', red='#e85243', sea='#17646b', shade='#25194044'
+// Procedural fallback set for a garage / workshop: concrete floor, pegboard of
+// tools and a roll-up garage door, distinct from the apartment living room.
+function garage(b){
+  const {rect,path,grad}=b
+  rect(0,0,1280,520,grad(0,510,'#8d939c','#c9c3b4'))
+  rect(0,520,1280,200,'#6f7278')
+  for(let x=0;x<1280;x+=160) rect(x,520,4,200,'#5b5e64')
+  rect(700,90,470,430,'#b9bec6',6,ink)
+  for(let y=110;y<520;y+=40) rect(700,y,470,6,'#8b9099')
+  rect(690,80,490,16,'#555a62',4,ink)
+  rect(80,110,480,300,'#a9784f',6,ink)
+  for(let i=0;i<6;i++){ const x=120+i*75; rect(x,150,8,120,'#3b3f46',3); rect(x-10,150,28,14,'#d9a441',3,ink) }
+  rect(110,320,420,18,'#7a5234',3,ink)
+  rect(120,338,400,120,'#8a5f3c',4,ink)
+}
+
 const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library,
-  'dining-room':diningRoom,railway,'mining-town':miningTown,archive,'town-hall':townHall,spacecraft,orbit,'detective-office':detectiveOffice,submarine}
+  'dining-room':diningRoom,railway,'mining-town':miningTown,archive,'town-hall':townHall,spacecraft,orbit,'detective-office':detectiveOffice,submarine,garage}
 const objects={cup,table,chair,sign,mic,plant,counter,box,bench,lamp,
   cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone,
   clock,map,notebook,plate,book,console:spacecraftConsole,viewport,planet,espresso,pothole,vector:null}

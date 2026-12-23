@@ -28,7 +28,7 @@ function fakeIndex(rows) {
 
 test('scene and brief locations resolve garage, diner and hallway instead of studio', () => {
   assert.equal(mapLocation('studio', 'night shift in a roadside diner', 'studio'), 'restaurant');
-  assert.equal(mapLocation('studio', 'two mechanics in a garage workshop', 'studio'), 'apartment');
+  assert.equal(mapLocation('studio', 'two mechanics in a garage workshop', 'studio'), 'garage');
   assert.equal(resolveLocation({ location: 'studio', title: 'Piles nine' }, {}, 'They argue in the apartment hallway after closing.'), 'apartment');
   assert.equal(resolveLocation({ location: 'diner', title: 'Piles nine' }, {}, 'studio comedy'), 'restaurant');
   assert.equal(resolveLocation({ title: 'Starship bridge' }), 'studio');
