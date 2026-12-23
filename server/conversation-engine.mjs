@@ -2398,7 +2398,18 @@ export function createCreativeDirector(deps = {}) {
     }
     end = Math.min(end, total);
     if (!(start >= 0) || !(end > start) || end - start < 0.05) throw errorWith(400, 'invalid_range', `Invalid render range: expected 0 <= start < end <= ${total}s`);
-    const options = { preset, fps, start, end, ...(body.soundMix !== undefined ? { soundMix: body.soundMix } : {}) };
+    const creativeAudio = project.creative?.creativeControls || {};
+    const options = {
+      preset, fps, start, end, audioDefaults: true, voiceEnabled: false,
+      ...(body.soundMix !== undefined ? { soundMix: body.soundMix } : {}),
+      ...(body.sfxEnabled !== undefined ? { sfxEnabled: body.sfxEnabled === true } : (creativeAudio.sfxEnabled !== undefined ? { sfxEnabled: creativeAudio.sfxEnabled !== false } : {})),
+      ...(body.musicEnabled !== undefined ? { musicEnabled: body.musicEnabled === true } : (creativeAudio.musicEnabled !== undefined ? { musicEnabled: creativeAudio.musicEnabled !== false } : {})),
+      ...(body.musicVolume !== undefined ? { musicVolume: Number(body.musicVolume) } : {}),
+      ...(body.sfxVolume !== undefined ? { sfxVolume: Number(body.sfxVolume) } : {}),
+      ...(typeof body.musicMood === 'string' ? { musicMood: body.musicMood } : {}),
+      ...(typeof body.genre === 'string' ? { genre: body.genre } : {}),
+      ...(body.audioControls && typeof body.audioControls === 'object' ? { audioControls: body.audioControls } : {}),
+    };
     let submitted;
     try { submitted = renderer.submit(clone(episode), creativeStation(), options); }
     catch (error) { throw errorWith(400, 'invalid_render', String(error.message || error)); }

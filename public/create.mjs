@@ -1573,6 +1573,9 @@ async function requestRender(kind) {
   const preset = $('exportPreset').value;
   const fps = kind === 'preview' ? 12 : Number($('exportFps').value) || 12;
   const body = kind === 'preview' ? { kind: 'preview', preset: '720p', fps: 12 } : { kind: 'export', preset, fps };
+  body.sfxEnabled = $('sfxToggle') ? $('sfxToggle').checked : true;
+  body.musicEnabled = $('musicToggle') ? $('musicToggle').checked : true;
+  body.voiceEnabled = false;
   try {
     const res = await api(projectPath('/render'), { method: 'POST', body });
     if (res?.project) applyProject(res.project);

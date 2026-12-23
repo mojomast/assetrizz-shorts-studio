@@ -331,7 +331,11 @@
     <button type="button" class="rz-btn rz-btn-secondary" id="ccApplyOpBtn">Apply request</button>
     <button type="button" class="rz-btn rz-btn-ghost" id="ccUndoOpBtn">Undo creative edit</button>
   </div>
-  <p class="rz-cc-status" id="ccStatus" role="status">Public progress only. Private reasoning never appears here.</p>
+  <div class="rz-cc-row" role="group" aria-label="Episode soundtrack">
+    <label class="rz-cc-field"><input type="checkbox" id="ccSfxToggle" checked> SFX</label>
+    <label class="rz-cc-field"><input type="checkbox" id="ccMusicToggle" checked> Music</label>
+  </div>
+  <p class="rz-cc-status" id="ccStatus" role="status">Public progress only. Private reasoning never appears here. Voice stays off.</p>
 </aside>
 </body>
 </html>

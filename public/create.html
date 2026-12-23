@@ -262,6 +262,11 @@
           <button type="button" id="renderPreviewBtn">Preview clip</button>
           <button type="button" id="renderFinalBtn" class="primary">Render MP4</button>
         </div>
+        <div class="row exportAudio" role="group" aria-label="Episode audio">
+          <label><input type="checkbox" id="sfxToggle" checked> SFX</label>
+          <label><input type="checkbox" id="musicToggle" checked> Music</label>
+          <span class="muted small">Voice stays off.</span>
+        </div>
         <div class="renderList" id="renderList"></div>
         <p class="empty small muted" id="renderEmpty">No renders yet. A preview renders a short clip from the first scene.</p>
         <div class="linkRow" role="group" aria-label="Downloads and links">
@@ -434,6 +439,10 @@
     <button type="button" id="ccSaveBtn" class="primary">Save controls</button>
     <button type="button" id="ccApplyOpBtn">Apply request</button>
     <button type="button" id="ccUndoOpBtn">Undo creative edit</button>
+  </div>
+  <div class="rz-cc-row" role="group" aria-label="Episode soundtrack">
+    <label class="rz-cc-field"><input type="checkbox" id="ccSfxToggle" checked> SFX</label>
+    <label class="rz-cc-field"><input type="checkbox" id="ccMusicToggle" checked> Music</label>
   </div>
   <p class="rz-cc-status" id="ccStatus" role="status">Voice synthesis stays off. Manual edits remain undoable.</p>
 </aside>
