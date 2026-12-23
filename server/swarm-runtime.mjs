@@ -14,6 +14,13 @@ import {
   exportManifestFromProject,
 } from '../lib/swarm/lineage.mjs';
 import { assemblePlayableEpisode } from '../lib/swarm/assemble-episode.mjs';
+import {
+  applyCreativePreset,
+  buildObservatoryProgress,
+  ensureCreativeState,
+  normalizeCreativeControls,
+  sanitizeObservatoryPayload,
+} from '../lib/creative-controls.mjs';
 
 const DEFAULT_DELAY_MS = 8;
 
@@ -79,8 +86,14 @@ export function publicizeProduction(production) {
     : asArray(production.artifacts).length
       ? asArray(production.artifacts)
       : asArray(production.approvedArtifacts);
-  return {
+  const ensured = ensureCreativeState({
     ...production,
+    tasks,
+    artifacts,
+  });
+  const observatory = buildObservatoryProgress(ensured);
+  return sanitizeObservatoryPayload({
+    ...ensured,
     productionId: production.productionId || production.id,
     brief: production.brief || production.creativeBrief || '',
     projectId: production.projectId || production.creativeProjectId || null,
@@ -88,13 +101,20 @@ export function publicizeProduction(production) {
     tasks,
     artifacts,
     voiceEnabled: false,
+    creativeControls: normalizeCreativeControls(ensured.creativeControls || {}),
+    creative: ensured.creative,
+    observatory,
+    activeWriter: observatory.activeWriter,
+    activeScene: observatory.activeScene,
+    visionStatus: observatory.visionStatus,
+    unresolvedProblems: observatory.unresolvedProblems,
     lineage: production.lineage || lineageView(production),
     assetDirector: {
       metrics: assetDirectorMetrics(production),
       manifest: production.productionResourceManifest || production.resourceManifest || production.episode?.productionResourceManifest || null,
       report: production.assetResolutionReport || null,
     },
-  };
+  });
 }
 
 function wrapJournal(journal) {
@@ -113,7 +133,23 @@ function wrapJournal(journal) {
         artifactRefs: Array.isArray(event.artifactRefs)
           ? event.artifactRefs
           : (event.artifactId ? [event.artifactId] : []),
-        metrics: event.metrics && typeof event.metrics === 'object' ? event.metrics : {},
+        metrics: sanitizeObservatoryPayload({
+          ...(event.metrics && typeof event.metrics === 'object' ? event.metrics : {}),
+          observatory: sanitizeObservatoryPayload({
+            ...(event.metrics?.observatory && typeof event.metrics.observatory === 'object' ? event.metrics.observatory : {}),
+            activeWriter: event.activeWriter || event.metrics?.observatory?.activeWriter || null,
+            activeScene: event.activeScene || event.metrics?.observatory?.activeScene || null,
+            screenplayDiff: event.screenplayDiff || event.metrics?.observatory?.screenplayDiff || null,
+            reviewFinding: event.reviewFinding || event.metrics?.observatory?.reviewFinding || null,
+            previewThumbnailUrl: event.previewThumbnailUrl || event.metrics?.observatory?.previewThumbnailUrl || event.metrics?.thumbnailUrl || null,
+            beforeThumbnailUrl: event.beforeThumbnailUrl || event.metrics?.observatory?.beforeThumbnailUrl || null,
+            afterThumbnailUrl: event.afterThumbnailUrl || event.metrics?.observatory?.afterThumbnailUrl || null,
+            visionStatus: event.visionStatus || event.metrics?.observatory?.visionStatus || null,
+            usage: event.usage || event.metrics?.observatory?.usage || event.metrics?.usage || null,
+            repairDecision: event.repairDecision || event.metrics?.observatory?.repairDecision || null,
+            unresolvedProblems: event.unresolvedProblems || event.metrics?.observatory?.unresolvedProblems || [],
+          }),
+        }),
         traceId: event.traceId,
         timestamp: event.timestamp,
       });
@@ -318,6 +354,10 @@ export function createSwarmRuntime({
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
+      ensureCreativeState(stub);
+      if (input.preset) stub.creativeControls = applyCreativePreset(input.preset, input.creativeControls || {});
+      else if (input.creativeControls) stub.creativeControls = normalizeCreativeControls(input.creativeControls);
+      stub.observatory = buildObservatoryProgress(stub);
       durable.saveProduction(stub);
       return publicizeProduction(stub);
     },
@@ -355,7 +395,18 @@ export function createSwarmRuntime({
         run: body.run === false ? false : undefined,
         creativeProjectId: body.projectId,
         parentConversation: body.conversationId,
+        creativeControls: body.creativeControls,
+        preset: body.preset,
       });
+      const live = durable.loadProduction(productionId);
+      if (live) {
+        ensureCreativeState(live);
+        if (body.preset) live.creativeControls = applyCreativePreset(body.preset, body.creativeControls || {});
+        else if (body.creativeControls) live.creativeControls = normalizeCreativeControls(body.creativeControls);
+        live.observatory = buildObservatoryProgress(live);
+        live.voiceEnabled = false;
+        durable.saveProduction(live);
+      }
       if (body.wait !== true && body.run !== false) {
         inflight.set(productionId, true);
       }
