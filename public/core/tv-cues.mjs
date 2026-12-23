@@ -315,7 +315,26 @@ function styledText(ctx, text, x, y, width, size, family, weight, color, align =
   ctx.textAlign = align;
   ctx.fillStyle = color;
   ctx.fillText(value, x, y, width);
-  return used;
+  return { used, overflow: measured > width + 0.5, measured, width };
+}
+
+export function cueTextOverflow(cue) {
+  const boxes = {
+    bumper: [{ field: 'title', width: 633, size: 34 }, { field: 'detail', width: 633, size: 23 }],
+    explainer: [{ field: 'title', width: 990, size: 31 }, { field: 'detail', width: 990, size: 24 }],
+    ticker: [{ field: 'title', width: 218, size: 24 }],
+    credits: [{ field: 'title', width: 381, size: 24 }, { field: 'detail', width: 668, size: 34 }],
+    'lower-third': [{ field: 'title', width: 802, size: 34 }, { field: 'detail', width: 802, size: 23 }],
+    location: [{ field: 'title', width: 534, size: 32 }, { field: 'detail', width: 534, size: 22 }],
+  }[cue?.type] ?? [{ field: 'title', width: 700, size: 30 }, { field: 'detail', width: 700, size: 22 }];
+  const hits = [];
+  for (const box of boxes) {
+    const text = String(cue?.[box.field] ?? '');
+    if (!text) continue;
+    const estimated = text.length * box.size * 0.56;
+    if (estimated > box.width) hits.push({ field: box.field, estimated: Math.round(estimated), width: box.width, text: text.slice(0, 80) });
+  }
+  return hits;
 }
 
 function solid(ctx, color, x, y, w, h) {
