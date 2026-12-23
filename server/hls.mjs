@@ -7,6 +7,7 @@ import {renderSnapshotMatches} from '../lib/render-source.mjs';
 import {current} from '../lib/schedule.mjs';
 import {broadcastable} from '../lib/editorial.mjs';
 import {drawFrame} from '../public/core/tv-frame.mjs';
+import {sanitizeStationForFrame} from './render.mjs';
 import {validatePlaylist} from '../lib/hls-validate.mjs';
 
 export {parsePlaylist, validatePlaylist, playlistTransition} from '../lib/hls-validate.mjs';
@@ -30,7 +31,7 @@ async function fallback(station) {
   const {createCanvas, Path2D} = await import('@napi-rs/canvas');
   globalThis.Path2D ??= Path2D;
   const canvas = createCanvas(640,360);
-  drawFrame(canvas.getContext('2d'), slate, station, 1);
+  drawFrame(canvas.getContext('2d'), slate, sanitizeStationForFrame(station), 1);
   return canvas.encode('png');
 }
 

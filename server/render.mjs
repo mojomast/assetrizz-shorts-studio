@@ -12,6 +12,26 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 const presets = { '720p': [1280, 720], '1080p': [1920, 1080], vertical: [1080, 1920], square: [1080, 1080] };
+
+export function sanitizeStationForFrame(station = {}) {
+  const clean = value => {
+    if (value == null) return '';
+    const text = String(value).trim();
+    return !text || text === 'undefined' || text === 'null' ? '' : text;
+  };
+  return {
+    ...station,
+    name: clean(station.name),
+    logo: clean(station.logo),
+    number: clean(station.number),
+    accent: /^#[\da-f]{6}$/i.test(station.accent) ? station.accent : '#56efdb',
+  };
+}
+
+function sanitizeEpisodeForFrame(episode = {}) {
+  const title = typeof episode.title === 'string' && episode.title.trim() && episode.title !== 'undefined' ? episode.title : 'Untitled episode';
+  return title === episode.title ? episode : { ...episode, title };
+}
 const maxAttempts = 3;
 
 export function plan(episode, station, options = {}) {
@@ -75,6 +95,8 @@ async function drawing(episode) {
 
 async function surface(episode, station, { width, height, start, end }) {
   const { createCanvas, drawFrame } = await drawing(episode);
+  episode = sanitizeEpisodeForFrame(episode);
+  station = sanitizeStationForFrame(station);
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   if (width > height) return { canvas, draw: t => drawFrame(ctx, episode, station, t) };
@@ -126,6 +148,8 @@ export async function frame(episode, station, t, options) {
 
 export async function storyboard(episode, station, options) {
   const { start, end } = plan(episode, station, options);
+  episode = sanitizeEpisodeForFrame(episode);
+  station = sanitizeStationForFrame(station);
   const { createCanvas, drawFrame } = await drawing(episode);
   const shots = selected(episode, start, end);
   const columns = Math.ceil(Math.sqrt(shots.length));

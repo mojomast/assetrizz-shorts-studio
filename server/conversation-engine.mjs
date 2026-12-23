@@ -27,7 +27,6 @@ import {
   extractCreativeIntent, verifyRequirements, correctLostRequirements,
 } from '../lib/creative-intent.mjs';
 import { detectWritingQualityIssues, polishScreenplay } from '../lib/conv-writing.mjs';
-import { inspectVisual } from '../lib/visual-critic.mjs';
 import { emotionPresets } from '../lib/performance.mjs';
 import { decomposeRevisionPrompt } from '../lib/swarm/runner.mjs';
 import { subtitles as episodeSubtitles, plan as planRender } from './render.mjs';
@@ -39,6 +38,12 @@ import { assignDistinctLooks, spreadCastPlacements } from '../lib/cast-looks.mjs
 import { sanitizeSpeakerChyron } from '../lib/speaker-chyron.mjs';
 import { clampEpisodeCamera } from '../lib/camera-safety.mjs';
 import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
+import {
+  dialoguePromptExtras, sceneWriteContext, ensureCreativeContracts, lineIsSilent,
+  compileAuthoredScreenplay, presentationLinesFromCompiled, applyStoryBlockingAndCamera,
+  isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals,
+} from '../lib/creative-runtime.mjs';
+import { runWritersRoomReview, integrateRevisions, blockingFindings } from '../lib/writers-room.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
 const CAST_EMOTIONS = Object.freeze([...new Set([...EMOTIONS, ...Object.keys(emotionPresets)])]);
@@ -53,20 +58,24 @@ export function maxTokensForTask(task, opts) {
   return DIRECTOR_MAX_TOKENS;
 }
 
-export function promptForDirectorTask(task) {
-  const shared = 'Return only the JSON object for this task. Use the structured INPUT (JSON) supplied with this request. Do not repeat the input. Ground characters, rigs and props in the real catalog. Keep spoken dialogue punchy and comedic when the brief is comic. Honor requested visual gags and payoffs. Never put stage or camera directions inside spoken dialogue text; use silent:true and action for those beats.';
+export function promptForDirectorTask(task, context = {}) {
+  const shared = 'Return only the JSON object for this task. Use the structured INPUT (JSON) supplied with this request. Do not repeat the input. Ground characters, rigs and props in the real catalog. Write motivated dialogue in each character\'s voice. Honor requested visual gags and payoffs. Never put stage or camera directions inside spoken dialogue text; use silent:true and action for those beats.';
+  const extras = [];
+  if (context.dialogueGuidance) extras.push(String(context.dialogueGuidance));
+  if (context.genreRecipeTitle) extras.push(`Match the ${context.genreRecipeTitle} creative recipe.`);
+  if (context.storyBibleQuestion) extras.push(`Keep the central question active: ${context.storyBibleQuestion}`);
   const byTask = {
     'brief.interpret': 'Task: brief.interpret. Parse the user brief into genre, tone, audience, durationSeconds, aspectRatio, artDirection, constraints and themes. Detect explicit duration. Treat "short"/"shorts" as format, not as 9:16, unless the brief also says vertical, portrait, TikTok or Reels.',
     concept: 'Task: concept. Invent an original title, logline and premise that can be staged with the available cast. Include a clear setup and a payoff.',
     cast: 'Task: cast. Create distinct characters with name, role, description, personality and appearance. Match gender and appearance cues in the description so a male character is not given a dress/skirt look.',
     visual: 'Task: visual. Choose one coherent palette, style, lighting, era and mood that fits the brief and catalog.',
-    outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene.',
-    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Keep spoken lines short and playable. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary.',
+    outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene. Prefer therefore/but causal links over and-then summaries.',
+    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Use actual preceding dialogue turns when they are supplied.',
     'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620.',
     'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
     'assistant.reply': 'Task: assistant.reply. Answer the user from the current episode context. Do not claim edits that were not applied.',
   };
-  return `${byTask[task] || `Task: ${task}.`} ${shared}`;
+  return `${byTask[task] || `Task: ${task}.`} ${shared}${extras.length ? ` ${extras.join(' ')}` : ''}`;
 }
 
 function verifyRevisionTookEffect({ request, planOps, before, after }) {
@@ -427,6 +436,27 @@ export function builtinMockTask(task, input = {}, project = null) {
     const closerBank = sceneProfile.closers;
     const middleBank = sceneProfile.middles;
     const openerBank = sceneProfile.openers;
+    const silentScene = isSilentBrief(rawBrief, briefStructured, project?.creative?.concept);
+    if (silentScene) {
+      const beats = [
+        `${chars.find(c => c.id === cast[0])?.name || 'Someone'} freezes as the ${word} shifts.`,
+        `${chars.find(c => c.id === cast[cast.length - 1])?.name || 'Someone'} hides the ${word} and waits.`,
+        `The ${word} rattles; both stare at it.`,
+      ];
+      const silentLines = [];
+      let left = target;
+      let n = 0;
+      while (left > 0.05 && n < 8) {
+        const d = clamp(round1(Math.min(left, n === 0 ? Math.min(3.2, left) : Math.min(3, left))), 1, 30);
+        silentLines.push({ speaker: null, text: '', duration: d, silent: true, kind: 'silent_action', action: beats[n % beats.length] });
+        left = round1(left - d);
+        n++;
+      }
+      return {
+        id: scene.id || `s${idx + 1}`, title: scene.title || `Scene ${idx + 1}`, location: scene.location, lighting: scene.lighting,
+        cast, lines: silentLines,
+      };
+    }
     const lines = [];
     let remaining = target;
     let i = 0;
@@ -598,7 +628,18 @@ export function builtinBuildEpisode(project) {
     castIds = [...new Set(castIds)];
     if (!castIds.length) castIds = characters.map(c => c.id);
     const lookedUp = castIds.map(roleFor);
-    const placements = spreadCastPlacements(lookedUp);
+    const actorForPlacement = value => {
+      const raw = value?.actorId || value?.id;
+      if (actorIds.includes(raw)) return raw;
+      const mapped = roleFor(raw);
+      return actorIds.includes(mapped) ? mapped : null;
+    };
+    const approvedRaw = arr(direction.placements).length ? arr(direction.placements) : (arr(direction.actors).length ? arr(direction.actors) : []);
+    const approvedPlacements = approvedRaw.map(p => {
+      const actorId = actorForPlacement(p);
+      return actorId ? { ...p, actorId } : null;
+    }).filter(Boolean);
+    const placements = approvedPlacements.length ? approvedPlacements : spreadCastPlacements(lookedUp);
     const props = [];
     for (const [pi, p] of arr(direction.props).entries()) {
       if (!isObject(p)) continue;
@@ -615,35 +656,60 @@ export function builtinBuildEpisode(project) {
       }
       props.push(prop);
     }
-    stageScenes.push({ id: sid, name: str(sc.title, 60) || STAGE_TITLES[si % STAGE_TITLES.length], location, lighting, ...(isObject(direction.backdrop) ? { backdrop: direction.backdrop } : {}), placements, props });
-    let sceneTotal = 0;
-    const sourceLines = arr(sc.lines).filter(l => isObject(l) && (str(l.text, 240) || l.silent === true || str(l.action, 200)));
+    const draftScene = { id: sid, name: str(sc.title, 60) || STAGE_TITLES[si % STAGE_TITLES.length], location, lighting, ...(isObject(direction.backdrop) ? { backdrop: direction.backdrop } : {}), placements, props };
+    const sourceLines = arr(sc.lines).filter(l => isObject(l) && (String(l.text || '').trim() || l.silent === true || l.kind === 'silent_action' || String(l.action || '').trim()));
     if (!sourceLines.length) warnings.push(`Scene ${sid} had no dialogue; skipped`);
-    sourceLines.forEach((line, li) => {
-      const speakerIndex = characters.findIndex(c => c.id === line.speaker || c.name.toLowerCase() === String(line.speaker).toLowerCase());
-      const actorIdx = speakerIndex >= 0 ? speakerIndex : characters.findIndex(c => c.id === castIds[0]);
-      const idx = actorIdx >= 0 ? actorIdx : 0;
-      const duration = clamp(round1(Number(line.duration) || 3), 1, 30);
-      const shotCycle = ['auto', 'wide', 'left', 'right'];
-      const silent = line.silent === true || isStageDirectionText(line.text) || (!str(line.text, 240) && str(line.action, 200));
+    const compiled = compileAuthoredScreenplay({
+      title: sc.title,
+      characters: characters.map(c => ({ id: c.id, name: c.name })),
+      scenes: [{
+        id: sid,
+        title: draftScene.name,
+        location,
+        lighting,
+        cast: castIds,
+        lines: sourceLines.map(line => ({
+          ...line,
+          speaker: line.speaker,
+          text: lineIsSilent(line) ? '' : String(line.text ?? line.dialogue ?? line.say ?? ''),
+          silent: lineIsSilent(line),
+          action: line.action,
+          duration: line.duration,
+        })),
+      }],
+    }, characters.map(c => ({ id: c.id, name: c.name })));
+    const presentation = presentationLinesFromCompiled(compiled);
+    const directed = applyStoryBlockingAndCamera(draftScene, presentation, {
+      recipe: creative.genreRecipe || {},
+      approved: direction,
+    });
+    stageScenes.push(directed.scene);
+    let sceneTotal = 0;
+    for (const cue of presentation) {
+      const duration = clamp(round1(Number(cue.duration) || 3), 1, 30);
+      const speakerIndex = Number.isInteger(cue.speaker) && cue.speaker >= 0 ? cue.speaker : -1;
       const out = {
-        speaker: silent ? -1 : idx, actorId: silent ? null : actorIds[idx], sceneId: sid,
-        text: silent ? '' : str(line.text, 240), duration,
-        shot: ['wide', 'left', 'right', 'auto'].includes(line.shot) ? line.shot : shotCycle[(lineIndex + si) % 4],
+        ...cue,
+        duration,
+        sceneId: sid,
+        speaker: cue.silent ? -1 : speakerIndex,
+        actorId: cue.silent || speakerIndex < 0 ? null : (actorIds[speakerIndex] || cue.actorId),
       };
-      if (silent) {
-        out.silent = true;
-        out.text = '';
-        out.action = str(line.action, 200) || str(line.text, 200) || 'A silent beat.';
-      }
-      out.focus = [actorIds[idx]];
-      out.zoom = [1, 1.15, 1.25, 1.1][(lineIndex + si) % 4];
+      const propIds = new Set(arr(directed.scene.props).map(p => p.id));
+      const mappedFocus = arr(out.focus).map(id => {
+        if (actorIds.includes(id) || propIds.has(id)) return id;
+        const mapped = roleFor(id);
+        return actorIds.includes(mapped) ? mapped : null;
+      }).filter(Boolean);
+      if (mappedFocus.length) out.focus = mappedFocus;
+      else if (!out.silent && out.speaker >= 0) out.focus = [actorIds[out.speaker] || actorIds[0]];
+      else delete out.focus;
       lines.push(out);
       sceneTotal = round1(sceneTotal + duration);
       cursor += duration;
       lineIndex++;
-    });
-    sceneMeta.push({ sceneId: sid, title: stageScenes[stageScenes.length - 1].name, location, duration: sceneTotal, cast: lookedUp });
+    }
+    sceneMeta.push({ sceneId: sid, title: directed.scene.name, location, duration: sceneTotal, cast: lookedUp, cameraPlan: directed.cameraPlan, continuity: directed.continuity });
   }
   if (!lines.length) throw new Error('Screenplay produced no dialogue lines');
   const total = round1(lines.reduce((s, l) => s + l.duration, 0));
@@ -715,8 +781,8 @@ export function builtinReviewScreenplay({ scenes, characters, targetDuration }) 
       if (!text && !l.silent) issues.push({ code: 'empty_line', severity: 'error', sceneId: sc.id, line: li, message: `Empty line in ${sc.id}` });
       if (!(Number(l.duration) >= 1 && Number(l.duration) <= 30)) issues.push({ code: 'bad_duration', severity: 'error', sceneId: sc.id, line: li, message: `Line duration out of range in ${sc.id}` });
       const sp = l.speaker;
-      if (!(ids.has(sp) || names.has(String(sp).toLowerCase()))) issues.push({ code: 'unknown_speaker', severity: 'error', sceneId: sc.id, line: li, message: `Unknown speaker ${sp} in ${sc.id}` });
-      if (text && text.length > 240) issues.push({ code: 'text_too_long', severity: 'error', sceneId: sc.id, line: li, message: `Line too long in ${sc.id}` });
+      if (!l.silent && !(ids.has(sp) || names.has(String(sp).toLowerCase()))) issues.push({ code: 'unknown_speaker', severity: 'error', sceneId: sc.id, line: li, message: `Unknown speaker ${sp} in ${sc.id}` });
+      if (text && text.length > 2000) issues.push({ code: 'text_too_long', severity: 'error', sceneId: sc.id, line: li, message: `Line too long in ${sc.id}` });
       if (text) {
         const key = text.toLowerCase();
         if (seenTexts.has(key)) issues.push({ code: 'duplicate_line', severity: 'warning', sceneId: sc.id, line: li, message: `Repeated line: ${text.slice(0, 40)}` });
@@ -732,12 +798,13 @@ export function builtinReviewScreenplay({ scenes, characters, targetDuration }) 
   return { verdict: issues.some(i => i.severity === 'error') ? 'revise' : 'accept', issues, stats };
 }
 
-export function builtinRepairScreenplay({ scenes, characters, targetDuration, brief, project }) {
+export function builtinRepairScreenplay({ scenes, characters, targetDuration, brief, project, allowSilentEpisode = false }) {
   const target = Number(targetDuration) || 60;
   const repairs = [];
   const chars = arr(characters);
   const ids = new Set(chars.map(c => c.id));
   const validSpeaker = sp => ids.has(sp) || chars.some(c => String(c.name).toLowerCase() === String(sp).toLowerCase());
+  const silentOk = allowSilentEpisode === true || isSilentBrief(brief || project?.brief?.raw, project?.brief?.structured, project?.creative?.concept);
   const out = arr(scenes).map(sc => ({ ...sc, lines: arr(sc.lines).map(l => ({ ...l })) }));
   // Remove empties, duplicate lines, fix speakers / durations / text length.
   const seen = new Set();
@@ -755,18 +822,27 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
       return true;
     });
     if (!sc.lines.length) {
-      sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
-      repairs.push({ code: 'added_minimum_line', sceneId: sc.id });
+      if (silentOk) {
+        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: 'A silent beat holds.', kind: 'silent_action' });
+        repairs.push({ code: 'added_silent_beat', sceneId: sc.id });
+      } else {
+        sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
+        repairs.push({ code: 'added_minimum_line', sceneId: sc.id });
+      }
     }
     for (const l of sc.lines) {
-      let speaker = l.speaker;
-      if (!validSpeaker(speaker)) {
-        const i = Number.isInteger(speaker) ? speaker : -1;
-        speaker = ids.has(cast[i]) ? cast[i] : fallback;
-        repairs.push({ code: 'fixed_speaker', sceneId: sc.id });
+      if (l.silent === true || l.kind === 'silent_action') {
+        l.silent = true;
+        l.speaker = null;
+        l.text = '';
+      } else {
+        let speaker = l.speaker;
+        if (!validSpeaker(speaker)) {
+          repairs.push({ code: 'unresolved_speaker', sceneId: sc.id });
+        } else {
+          l.speaker = speaker;
+        }
       }
-      l.speaker = speaker;
-      if (typeof l.text === 'string' && l.text.length > 240) { l.text = l.text.slice(0, 237) + '...'; repairs.push({ code: 'trimmed_text', sceneId: sc.id }); }
       const d = Number(l.duration);
       if (!Number.isFinite(d) || d < 1 || d > 30) { l.duration = clamp(round1(d || 3), 1, 30); repairs.push({ code: 'fixed_duration', sceneId: sc.id }); }
       else l.duration = round1(d);
@@ -1208,28 +1284,37 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
   for (const line of rawLines) {
     if (!isObject(line)) continue;
     if (lines.length >= 60) break;
-    const spoken = str(line.text ?? line.dialogue ?? line.say, 240);
+    const spoken = typeof (line.text ?? line.dialogue ?? line.say) === 'string' ? String(line.text ?? line.dialogue ?? line.say).trim() : '';
     const actionText = typeof line.action === 'string' ? line.action.trim().slice(0, 200) : '';
-    const stageDirection = isStageDirectionText(spoken) || isStageDirectionText(actionText);
-    const silent = line.silent === true || stageDirection || (!spoken && !!actionText);
+    const silent = lineIsSilent({ ...line, text: spoken, action: actionText });
     if (!spoken && !silent) continue;
-    const speaker = silent ? null : (resolveCharacterId(line.speaker ?? line.character ?? line.characterId ?? line.actor, characters) || cast[lines.length % cast.length]);
+    const resolved = resolveCharacterId(line.speaker ?? line.character ?? line.characterId ?? line.actor, characters);
+    const speaker = silent ? null : (resolved || null);
     const out = { speaker, text: silent ? '' : spoken, duration: round1(clamp(Number(line.duration ?? line.seconds ?? 3), 1, 30)) };
     if (silent) {
       out.silent = true;
+      out.kind = line.kind || 'silent_action';
       out.action = (actionText || spoken || 'A silent beat.').slice(0, 200);
     }
     if (typeof line.emotion === 'string' && CAST_EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
     if (!silent && actionText) out.action = actionText;
+    if (line.protected === true) out.protected = true;
     if (typeof line.gesture === 'string' && line.gesture.trim()) out.gesture = line.gesture.trim().slice(0, 40);
     lines.push(out);
   }
   if (!lines.length) {
+    const mockMode = opts.allowFixture === true || project?.provider?.kind === 'mock' || opts.fixture === true;
+    if (!mockMode) {
+      const err = new Error(`Scene ${outlineScene.id || 'unknown'} returned no usable lines; retry the live writer.`);
+      err.code = 'empty_live_scene';
+      err.retryable = true;
+      throw err;
+    }
     const generated = builtinMockTask('scene.write', {
       scene: { ...outlineScene, cast, location: scene.location || outlineScene.location, lighting: scene.lighting || outlineScene.lighting, title: scene.title || outlineScene.title },
       characters, sceneIndex: opts.sceneIndex ?? 0, sceneCount: opts.sceneCount ?? 1, targetSeconds, prompt: opts.prompt, tone: opts.tone,
     }, project);
-    for (const l of generated.lines) lines.push({ speaker: resolveCharacterId(l.speaker, characters) || cast[0], text: str(l.text, 240), duration: round1(clamp(l.duration, 1, 30)) });
+    for (const l of generated.lines) lines.push({ speaker: resolveCharacterId(l.speaker, characters) || cast[0], text: String(l.text || '').trim(), duration: round1(clamp(l.duration, 1, 30)) });
   }
   return {
     id: outlineScene.id,
@@ -1518,10 +1603,20 @@ export function createCreativeDirector(deps = {}) {
   function roleForTask(task) {
     return ({ 'brief.interpret': 'planning', concept: 'planning', outline: 'planning', 'revision.plan': 'planning', assistant: 'planning', cast: 'writing', visual: 'asset', 'scene.write': 'writing', 'scene.revise': 'writing', 'scene.direction': 'scene', 'scene.breakdown': 'scene' })[task] || 'writing';
   }
-  function promptForTask(task, _input) {
+  function promptForTask(task, _input, project = null) {
     // The adapter appends the structured input once as INPUT (JSON). Keep
     // instructions task-specific and never embed a second copy of the payload.
-    return promptForDirectorTask(task);
+    if (!project) return promptForDirectorTask(task);
+    try {
+      const extras = dialoguePromptExtras(project, _input || {});
+      return promptForDirectorTask(task, {
+        dialogueGuidance: extras.prompt,
+        genreRecipeTitle: extras.recipe?.title,
+        storyBibleQuestion: extras.storyBible?.centralQuestion,
+      });
+    } catch {
+      return promptForDirectorTask(task);
+    }
   }
   function schemaForTask(task) {
     switch (task) {
@@ -1530,7 +1625,7 @@ export function createCreativeDirector(deps = {}) {
       case 'cast': return { type: 'object', required: ['characters'], properties: { characters: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, role: { type: 'string' }, description: { type: 'string' }, personality: { type: 'string' }, appearance: { type: 'string' }, emotion: { type: 'string' } } } } } };
       case 'visual': return { type: 'object', properties: { palette: { type: 'array', items: { type: 'string' } }, style: { type: 'string' }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, era: { type: 'string' }, mood: { type: 'string' }, notes: { type: 'string' } } };
       case 'outline': return { type: 'object', required: ['scenes'], properties: { scenes: { type: 'array', items: { type: 'object', required: ['id', 'title', 'location', 'summary'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string', enum: STAGE_LOCATIONS }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, summary: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } } } } } } };
-      case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['speaker', 'text', 'duration'], properties: { speaker: { anyOf: [{ type: 'string' }, { type: 'null' }] }, text: { type: 'string', maxLength: 240 }, duration: { type: 'number', minimum: 1, maximum: 30 }, silent: { type: 'boolean' }, action: { type: 'string' }, emotion: { type: 'string' }, gesture: { type: 'string' }, prop: { type: 'string' } } } } } } } };
+      case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['duration'], properties: { speaker: { anyOf: [{ type: 'string' }, { type: 'null' }] }, text: { type: 'string', maxLength: 2000 }, duration: { type: 'number', minimum: 1, maximum: 30 }, silent: { type: 'boolean' }, action: { type: 'string' }, emotion: { type: 'string' }, gesture: { type: 'string' }, prop: { type: 'string' }, protected: { type: 'boolean' }, kind: { type: 'string' } } } } } } } };
       case 'scene.direction': return {
         type: 'object',
         properties: {
@@ -1581,7 +1676,7 @@ export function createCreativeDirector(deps = {}) {
         task, role: roleForTask(task),
         onAttempt: traceFor(project, stageId, input),
         system: `You are the creative team for a short animated TV episode. Task: ${task}. Return only valid JSON matching the requested shape. Be original, concise and production-ready.`,
-        prompt: promptForTask(task, input), input, schema: schemaForTask(task), validate, signal: ctx.signal,
+        prompt: promptForTask(task, input, project), input, schema: schemaForTask(task), validate, signal: ctx.signal,
         maxTokens: maxTokensForTask(task, { model: project.provider.model || undefined, settings: await getSettings() }), temperature: ['revision.plan','scene.direction'].includes(task) ? 0.3 : 0.7, model: project.provider.model || undefined,
       });
     } catch (error) {
@@ -2460,6 +2555,7 @@ export function createCreativeDirector(deps = {}) {
         }
       }
       project.creative.characters = characters;
+      ensureCreativeContracts(project);
       appendActivity(project, { type: 'artifact', stage: 'cast', status: 'done', message: `Created ${characters.length} character${characters.length === 1 ? '' : 's'}: ${characters.map(c => `${c.name} (${c.role})`).join(', ')}` });
     });
     await maybeCheckpoint(project, ctx, 'characters');
@@ -2486,6 +2582,7 @@ export function createCreativeDirector(deps = {}) {
       const scenes = normalizeOutlineValue(resp.value, project, bs.sceneCount);
       const rawInner = unwrap(resp.value, ['outline']);
       project.creative.outline = { ...(isObject(rawInner) ? rawInner : {}), scenes };
+      ensureCreativeContracts(project);
       appendActivity(project, { type: 'artifact', stage: 'outline', status: 'done', message: `Outlined ${scenes.length} scene${scenes.length === 1 ? '' : 's'}: ${scenes.map(s => s.title).slice(0, 4).join(', ')}` });
     });
 
@@ -2502,15 +2599,21 @@ export function createCreativeDirector(deps = {}) {
         const outlineScene = outline[i];
         const prev = existing[i];
         const prevValid = prev && prev.id === outlineScene.id && arr(prev.lines).length
-          && arr(prev.lines).every(l => isObject(l) && typeof l.text === 'string' && l.text.length <= 240 && Number.isFinite(l.duration) && l.duration >= 1 && l.duration <= 30)
-          && arr(prev.lines).every(l => resolveCharacterId(l.speaker, project.creative.characters));
+          && arr(prev.lines).every(l => isObject(l) && Number.isFinite(l.duration) && l.duration >= 1 && l.duration <= 30 && (l.silent === true || (typeof l.text === 'string' && l.text.length)))
+          && arr(prev.lines).every(l => l.silent === true || resolveCharacterId(l.speaker, project.creative.characters));
         if (prevValid) { scenes.push(prev); continue; }
         appendActivity(project, { type: 'progress', stage: 'screenplay.write', status: 'running', message: `Writing scene ${i + 1} of ${outline.length}: ${outlineScene.title}` });
+        ensureCreativeContracts(project);
+        const writeContext = sceneWriteContext(project, { sceneIndex: i, outline, writtenScenes: scenes });
         const resp = await callCreative(project, ctx, 'screenplay.write', 'scene.write', {
           brief: project.brief.raw, structured: bs, concept: project.creative.concept, characters: project.creative.characters,
           outline: project.creative.outline, scene: { ...outlineScene, index: i }, sceneIndex: i, sceneCount: outline.length, targetSeconds: targets[i],
+          draftingStrategy: writeContext.draftingStrategy, storyBible: writeContext.storyBible, causalOutline: writeContext.causalOutline,
+          genreRecipe: writeContext.genreRecipe, voiceProfiles: writeContext.voiceProfiles, dialogueGuidance: writeContext.dialogueGuidance,
+          precedingDialogueTurns: writeContext.precedingDialogueTurns, sequenceHandoff: writeContext.sequenceHandoff,
+          fullContextDraft: writeContext.fullContextDraft,
         }, { validate: v => { const sc = unwrap(v, ['scene']); const lines = Array.isArray(sc?.lines) ? sc.lines : (Array.isArray(v?.lines) ? v.lines : null); if (!lines) throw new Error(`Scene ${i + 1} output needs a lines array`); return true; } });
-        const scene = normalizeWrittenScene(resp.value, outlineScene, project, targets[i], { sceneIndex: i, sceneCount: outline.length });
+        const scene = normalizeWrittenScene(resp.value, outlineScene, project, targets[i], { sceneIndex: i, sceneCount: outline.length, allowFixture: project.provider?.kind === 'mock' });
         scenes.push(scene);
         project.creative.screenplay = { scenes: [...scenes] };
         persistCtx(project, ctx);
@@ -2530,7 +2633,12 @@ export function createCreativeDirector(deps = {}) {
       const reviewFn = typeof writing?.reviewScreenplay === 'function' ? args => writing.reviewScreenplay(args) : args => builtinReviewScreenplay(args);
       const repairFn = typeof writing?.repairScreenplay === 'function' ? args => writing.repairScreenplay(args) : args => builtinRepairScreenplay(args);
       const bs = project.brief.structured;
-      const argsFor = () => ({ scenes: project.creative.screenplay.scenes, characters: project.creative.characters, targetDuration: bs.durationSeconds, concept: project.creative.concept, outline: project.creative.outline });
+      const silentEpisode = isSilentBrief(project.brief.raw, bs, project.creative.concept);
+      const argsFor = () => ({
+        scenes: project.creative.screenplay.scenes, characters: project.creative.characters, targetDuration: bs.durationSeconds,
+        concept: project.creative.concept, outline: project.creative.outline, brief: project.brief.raw,
+        allowSilentEpisode: silentEpisode, preserveAuthored: project.provider?.kind !== 'mock', nonDestructive: project.provider?.kind !== 'mock',
+      });
       let review = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
       if (!Array.isArray(review.issues)) review.issues = [];
       const cycles = Math.max(0, project.provider.budgets?.maxRepairCycles ?? 2);
@@ -2539,11 +2647,11 @@ export function createCreativeDirector(deps = {}) {
         assertActive(ctx);
         const blocking = review.issues.filter(i => i.severity !== 'warning');
         if (!blocking.length) break;
-        const repaired = safeCallSync(repairFn, { ...argsFor(), issues: review.issues, brief: project.brief.raw, project }) || builtinRepairScreenplay({ ...argsFor(), issues: review.issues, brief: project.brief.raw, project });
+        const repaired = safeCallSync(repairFn, { ...argsFor(), issues: review.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode, preserveAuthored: project.provider?.kind !== 'mock' }) || builtinRepairScreenplay({ ...argsFor(), issues: review.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode });
         if (Array.isArray(repaired?.scenes) && repaired.scenes.length) {
           const outline = arr(project.creative.outline?.scenes);
           const targets = sceneTargets(bs.durationSeconds, outline.length);
-          project.creative.screenplay = { scenes: repaired.scenes.map((sc, i) => normalizeWrittenScene({ scene: sc }, outline[i] || { id: sc.id || `s${i + 1}`, title: sc.title || `Scene ${i + 1}`, location: sc.location, lighting: sc.lighting, cast: sc.cast || [], summary: sc.summary || '' }, project, targets[i] ?? 4, { sceneIndex: i, sceneCount: outline.length })) };
+          project.creative.screenplay = { scenes: repaired.scenes.map((sc, i) => normalizeWrittenScene({ scene: sc }, outline[i] || { id: sc.id || `s${i + 1}`, title: sc.title || `Scene ${i + 1}`, location: sc.location, lighting: sc.lighting, cast: sc.cast || [], summary: sc.summary || '' }, project, targets[i] ?? 4, { sceneIndex: i, sceneCount: outline.length, allowFixture: project.provider?.kind === 'mock' })) };
         }
         repairs++;
         review = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
@@ -2552,7 +2660,43 @@ export function createCreativeDirector(deps = {}) {
         appendActivity(project, { type: 'progress', stage: 'script.review', status: 'repair', message: `Script revision pass ${repairs}: ${review.verdict === 'accept' ? 'ready' : (blockerCodes.join(', ') || 'rechecking')}` });
         persistCtx(project, ctx);
       }
-      project.creative.review = { verdict: review.verdict, issues: review.issues.slice(0, 30), stats: review.stats || builtinScreenplayStats(project.creative.screenplay.scenes), repairs };
+      if (project.provider?.kind !== 'mock') {
+        const provider = await ensureProvider(project, ctx);
+        const beforeScenes = clone(project.creative.screenplay.scenes);
+        const room = await runWritersRoomReview({
+          screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes, characters: project.creative.characters },
+          bible: { brief: project.brief.raw, genre: project.creative.concept?.genre, tone: project.creative.concept?.tone, characters: project.creative.characters, protectedDialogue: arr(project.creative.protected?.dialogue) },
+          provider, mode: 'live', providerMode: 'live', signal: ctx.signal,
+        });
+        if (room.liveFailure || room.status === 'failed') {
+          throw errorWith(502, 'writers_room_failed', room.error || 'Live writers room review failed.', { retryable: true });
+        }
+        const blocking = blockingFindings(room.findings);
+        if (blocking.length) {
+          const revised = await integrateRevisions({
+            screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes },
+            findings: blocking, acceptedFindings: blocking, provider, mode: 'live', providerMode: 'live',
+            bible: { protectedDialogue: arr(project.creative.protected?.dialogue) }, signal: ctx.signal,
+          });
+          if (revised?.verification && revised.verification.ok === false) {
+            throw errorWith(422, 'revision_regressed', 'Head writer revision failed verification against protected dialogue.', { retryable: false });
+          }
+          if (revised?.revised && Array.isArray(revised.screenplay?.scenes)) {
+            project.creative.screenplay = { scenes: revised.screenplay.scenes };
+          }
+        }
+        if (!protectedDialogueIntact(beforeScenes, project.creative.screenplay.scenes) && arr(project.creative.protected?.dialogue).length) {
+          throw errorWith(422, 'protected_dialogue_regressed', 'Revision changed protected dialogue.', { retryable: false });
+        }
+        project.creative.writersRoom = { status: room.status, findings: arr(room.findings).slice(0, 30) };
+      }
+      const dialogueQuality = dialogueQualityReport(project);
+      const runtimeFit = runtimeFitReport(project);
+      project.creative.dialogueQuality = dialogueQuality;
+      project.creative.runtimeFit = runtimeFit;
+      review = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
+      if (!Array.isArray(review.issues)) review.issues = [];
+      project.creative.review = { verdict: review.verdict, issues: review.issues.slice(0, 30), stats: review.stats || builtinScreenplayStats(project.creative.screenplay.scenes), repairs, dialogueQuality, runtimeFit };
       project.creative.qa = { ...(project.creative.qa || {}), script: project.creative.review };
       const blockers = review.issues.filter(i => i.severity !== 'warning');
       if (review.verdict === 'revise' && blockers.length) {
@@ -2672,8 +2816,34 @@ export function createCreativeDirector(deps = {}) {
     await runStageWithRetries('qa.review', async () => {
       qaResult = await runQaFor(project, project.episode);
       try {
-        const visual = inspectVisual(project.episode, project, {});
-        qaResult = { ...qaResult, visual, visionModelUsed: false };
+        const settings = await getSettings();
+        const visual = await inspectEpisodeVisuals({
+          episode: project.episode,
+          project,
+          visionConfig: project.vision || settings?.vision || {},
+          visionInspector: deps.visionInspector || null,
+          visionEvidence: arr(project.creative?.visionEvidence),
+          renderFrames: renderer && typeof renderer.frame === 'function'
+            ? async (episode) => {
+              const frames = [];
+              let t = 0;
+              for (const line of arr(episode.lines).slice(0, 4)) {
+                const png = await renderer.frame(episode, creativeStation(), t + Math.min(0.4, (Number(line.duration) || 1) / 2), { preset: '720p' });
+                const bytes = Buffer.isBuffer(png) ? png : Buffer.from(png);
+                frames.push({ bytes, image: bytes, t });
+                t += Number(line.duration) || 0;
+              }
+              return frames;
+            }
+            : null,
+        });
+        qaResult = {
+          ...qaResult,
+          visual,
+          visionModelUsed: visual.visionModelUsed === true,
+          reviewKind: visual.visionModelUsed === true ? visual.reviewKind : 'geometry-only',
+          status: visual.visionModelUsed === true ? visual.status : 'geometry_only_reviewed',
+        };
       } catch { /* visual critic is additive */ }
       if (project.creative.creativeIntent) {
         const verified = verifyRequirements(project.creative.creativeIntent, {
