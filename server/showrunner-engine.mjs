@@ -134,6 +134,8 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
       { code: 'duration', ok: total >= 8 && total <= 120, severity: 'error', message: `Duration ${total}s` },
       { code: 'script', ok: scriptIssues.length === 0, severity: 'error', message: scriptIssues.length ? scriptIssues.map(i => i.code).join(', ') : 'Pacing, repeats and scene references pass' },
       { code: 'cues', ok: cues.every(cue => cue.start >= 0 && cue.start + cue.duration <= total + 0.001), severity: 'error', message: `${cues.length} cue(s) inside episode duration` },
+      { code: 'camera_headroom', ok: (episode.lines || []).every(line => !Number.isFinite(line.zoom) || line.zoom <= 2.2), severity: 'warning', message: 'Automated camera zoom stays within head-clearance bounds' },
+      { code: 'cast_rigs', ok: (episode.stage?.actors || []).every(actor => actor.rig?.base), severity: 'warning', message: 'Each staged actor has a distinct rig assignment' },
     ];
   }
 

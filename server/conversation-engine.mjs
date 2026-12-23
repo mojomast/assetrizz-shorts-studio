@@ -32,6 +32,11 @@ import { decomposeRevisionPrompt } from '../lib/swarm/runner.mjs';
 import { subtitles as episodeSubtitles, plan as planRender } from './render.mjs';
 import { isStageDirectionText } from '../lib/conv-writing.mjs';
 import { blockingForScene, resolvePropKind } from '../lib/conv-scene.mjs';
+import { createPropArt } from '../lib/conv-art.mjs';
+import { resolveHeroProp } from '../lib/hero-props.mjs';
+import { assignDistinctLooks, spreadCastPlacements } from '../lib/cast-looks.mjs';
+import { sanitizeSpeakerChyron } from '../lib/speaker-chyron.mjs';
+import { clampEpisodeCamera } from '../lib/camera-safety.mjs';
 import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
@@ -472,12 +477,8 @@ export function builtinMockTask(task, input = {}, project = null) {
     const chars = arr(input?.characters).length ? input.characters : arr(project?.creative?.characters);
     const sceneCast = arr(scene.cast).length ? scene.cast : chars.map(c => c.id);
     const cast = sceneCast.filter(id => chars.some(c => c.id === id));
-    const list = cast.length ? cast : chars.slice(0, 2).map(c => c.id);
-    const placements = list.map((id, i) => ({
-      actorId: id,
-      x: list.length === 1 ? 640 : Math.round(200 + (880 * i) / Math.max(1, list.length - 1)),
-      y: i % 2 === 0 ? 560 : 540, scale: list.length > 4 ? 0.72 : 0.88,
-    }));
+    const list = cast.length ? cast : chars.map(c => c.id);
+    const placements = spreadCastPlacements(list);
     const propBank = profile.props;
     const props = [];
     if (propBank.length) {
@@ -572,7 +573,7 @@ export function builtinBuildEpisode(project) {
     names.push(name);
     const actorId = `a${i + 1}`;
     actorIds.push(actorId);
-    const actor = { id: actorId, name, role: str(c.role, 40) || 'cast' };
+    const actor = { id: actorId, name, role: str(c.role, 100) || 'cast' };
     const emo = CAST_EMOTIONS.includes(c.emotion) ? c.emotion : (CAST_EMOTIONS.includes(c.emotion?.base) ? c.emotion.base : null);
     if (emo) actor.emotion = emo;
     if (isObject(c.rig) && typeof c.rig.base === 'string') actor.rig = c.rig;
@@ -594,22 +595,23 @@ export function builtinBuildEpisode(project) {
     const direction = isObject(creative.sceneDirections?.[sc.id]) ? creative.sceneDirections[sc.id] : {};
     let castIds = arr(sc.cast).map(id => { const c = characters.find(ch => ch.id === id || ch.name.toLowerCase() === String(id).toLowerCase()); return c?.id; }).filter(Boolean);
     castIds = [...new Set(castIds)];
-    if (!castIds.length) castIds = characters.length <= 2 ? characters.map(c => c.id) : [characters[0].id];
+    if (!castIds.length) castIds = characters.map(c => c.id);
     const lookedUp = castIds.map(roleFor);
-    const placements = lookedUp.map((actorId, i) => ({
-      actorId,
-      x: lookedUp.length === 1 ? 640 : Math.round(200 + (880 * i) / Math.max(1, lookedUp.length - 1)),
-      y: i % 2 === 0 ? 560 : 540,
-      scale: lookedUp.length > 4 ? 0.72 : 0.86,
-    }));
+    const placements = spreadCastPlacements(lookedUp);
     const props = [];
     for (const [pi, p] of arr(direction.props).entries()) {
       if (!isObject(p)) continue;
       const mapped = resolvePropKind(p);
-      const kind = mapped === 'vector' || mapped === 'coffee-machine' ? 'vector' : (GENRE_PROFILE_PROP_KINDS.has(mapped) ? mapped : 'box');
+      const hero = resolveHeroProp([p.kind, p.label, p.name, p.description].filter(Boolean).join(' '));
+      const kind = mapped === 'vector' || mapped === 'coffee-machine' || hero.kind === 'vector'
+        ? 'vector'
+        : (GENRE_PROFILE_PROP_KINDS.has(mapped) ? mapped : (hero.kind !== 'box' ? hero.kind : (mapped === 'box' ? 'box' : 'vector')));
       const prop = { id: `p${si + 1}-${pi + 1}`, kind, x: clamp(Number(p.x) || 1040, 60, W - 60), y: clamp(Number(p.y) || 590, 380, 690), scale: clamp(Number(p.scale) || 0.8, 0.2, 2) };
       if (p.label) prop.label = String(p.label).slice(0, 24);
-      if (kind === 'vector') { warnings.push('Skipped vector prop in fallback builder'); continue; }
+      if (kind === 'vector') {
+        try { prop.art = createPropArt(hero.art || mapped || 'generic-hero', { label: prop.label || p.name || p.kind }); }
+        catch { warnings.push('Vector prop art fallback used a generic hero drawing'); prop.art = createPropArt('generic-hero', { label: prop.label || 'PROP' }); }
+      }
       props.push(prop);
     }
     stageScenes.push({ id: sid, name: str(sc.title, 60) || STAGE_TITLES[si % STAGE_TITLES.length], location, lighting, ...(isObject(direction.backdrop) ? { backdrop: direction.backdrop } : {}), placements, props });
@@ -654,7 +656,7 @@ export function builtinBuildEpisode(project) {
   const creditsStart = round1(Math.max(0, total - Math.min(3, Math.max(0.5, total * 0.2))));
   const cues = [
     { type: 'bumper', start: 0, duration: bumperDur, title: title.slice(0, 48), detail: 'Original local programming' },
-    { type: 'lower-third', start: lowerStart, duration: lowerDur, title: names.slice(0, 2).join(' & ').slice(0, 48), detail: str(creative.concept?.logline, 80) || 'A new episode' },
+    { type: 'lower-third', start: lowerStart, duration: lowerDur, title: names.slice(0, 6).map(n => sanitizeSpeakerChyron(n)).join(' & ').slice(0, 48), detail: str(creative.concept?.logline, 80) || 'A new episode' },
     { type: 'credits', start: creditsStart, duration: clamp(round1(total - creditsStart), 0.2, 4), title: 'THE END'.slice(0, 48), detail: names.join(', ').slice(0, 80) },
   ];
   const raw = {
@@ -665,7 +667,7 @@ export function builtinBuildEpisode(project) {
     editorial: { mode: 'fiction' },
     lines,
   };
-  const episode = validateNetworkEpisode(raw);
+  const episode = validateNetworkEpisode(clampEpisodeCamera(raw));
   return {
     episode,
     report: {
@@ -675,7 +677,7 @@ export function builtinBuildEpisode(project) {
     },
   };
 }
-const GENRE_PROFILE_PROP_KINDS = new Set(['cup', 'table', 'chair', 'sign', 'mic', 'plant', 'counter', 'box', 'bench', 'lamp', 'cake', 'dishwasher', 'fridge', 'carton', 'tray', 'bouquet', 'balloons', 'podium', 'clipboard', 'pot', 'ladle', 'bowl', 'phone']);
+const GENRE_PROFILE_PROP_KINDS = new Set(['cup', 'table', 'chair', 'sign', 'mic', 'plant', 'counter', 'box', 'bench', 'lamp', 'cake', 'dishwasher', 'fridge', 'carton', 'tray', 'bouquet', 'balloons', 'podium', 'clipboard', 'pot', 'ladle', 'bowl', 'phone', 'clock', 'map', 'notebook', 'plate', 'book', 'console', 'viewport', 'planet', 'espresso', 'pothole']);
 
 // ---------------------------------------------------------------------------
 // Built-in deterministic review / repair / QA
@@ -937,7 +939,7 @@ export function builtinApplyRevision(project, plan, latestEpisode) {
       const prompt = str(op.prompt, 240) || 'a new scene beat';
       const hinted = matchLocationHint(prompt);
       const location = mapLocation(hinted || undefined, prompt, baseProfile.locations[scenes.length % baseProfile.locations.length]);
-      const cast = arr(last?.cast).length ? [...last.cast] : characters.slice(0, 2).map(c => c.id);
+      const cast = arr(last?.cast).length ? [...last.cast] : characters.map(c => c.id);
       const scene = { id: newId, title: SCENE_TITLES[(scenes.length + 1) % SCENE_TITLES.length], location, lighting: 'day', summary: str(op.summary, 200) || `A new scene: ${prompt.slice(0, 120)}`, cast, lines: [] };
       const fresh = builtinMockTask('scene.write', { scene, characters, sceneIndex: scenes.length, sceneCount: scenes.length + 1, targetSeconds: 4, prompt }, project);
       scene.lines = fresh.lines;
@@ -2430,6 +2432,7 @@ export function createCreativeDirector(deps = {}) {
           const allowCustomLooks = (await getSettings())?.allowCustomLooks === true;
           const resolved = await castMod.resolveCast(characters, { catalog, allowCustomLooks, existingCharacters: input.existingCharacters || [], seed: variationSeed });
           if (Array.isArray(resolved) && resolved.length) characters = characters.map((c, i) => ({ ...c, ...(isObject(resolved[i]) ? resolved[i] : {}) }));
+          characters = assignDistinctLooks(characters, { catalog, seed: variationSeed });
         } catch (error) {
           if (isAbortError(error)) throw error;
           appendActivity(project, { type: 'progress', stage: 'cast', status: 'warning', message: `Cast rig resolution fallback: ${String(error.message || error).slice(0, 140)}` });
@@ -2670,14 +2673,16 @@ export function createCreativeDirector(deps = {}) {
       qaResult = isObject(project.creative.qa?.review) ? project.creative.qa.review : await runQaFor(project, project.episode);
     }
     const qaRepairStage = project.stages.find(s => s.id === 'qa.repair');
-    if (qaResult.ok) {
+    const visualWarnings = arr(qaResult.issues).filter(i => /^(camera\.framing|props\.floating)/.test(i.id || i.code || ''));
+    if (qaResult.ok && !visualWarnings.length) {
       qaRepairStage.status = 'skipped'; qaRepairStage.note = 'No blocking QA issues';
       persist(project);
     } else {
       await runStageWithRetries('qa.repair', async () => {
         const maxCycles = Math.max(0, project.provider.budgets?.maxRepairCycles ?? 2);
         let qa = qaResult; let cycles = 0;
-        while (!qa.ok && cycles < maxCycles) {
+        const needsRepair = current => !current.ok || arr(current.issues).some(i => /^(camera\.framing|props\.floating)/.test(i.id || i.code || ''));
+        while (needsRepair(qa) && cycles < maxCycles) {
           assertActive(ctx);
           const repaired = await repairQaFor(project, project.episode, qa);
           if (isObject(repaired?.creative)) project.creative = normalizeCreative(repaired.creative);

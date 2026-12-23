@@ -7,6 +7,7 @@
 | Default creative `maxTokens` | 32000 |
 | Allowed range | 16–64000 |
 | Previous live provider | `opencode-go:deepseek-v4.1-flash` |
+| Wave 1 live sequential baseline | A 281.7s / $0.035; B 646.9s / $0.042; C 343.6s / $0.034 |
 | Voice generation | disabled |
 
 `lib/providers.mjs` now exports `maxTokensForTask(task, { model, settings, requested })`.

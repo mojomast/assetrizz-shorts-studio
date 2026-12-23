@@ -34,6 +34,21 @@ PR #9 landed the Director harness fixes: 32k creative `maxTokens`, non-destructi
 - Local `data/real-rigs` snapshots were absent in this environment at baseline.
 - Voice generation remains optional and disabled.
 
+## Wave 1 live DeepSeek sequential baseline (pre-Swarm)
+
+Live Flagship Productions A (*Opening Night*), B (*Eleven Forty-Seven*), and C
+(*The Town That Disappeared*) ran against `main` (`fd4aa63`) on
+`moltussy-1:8795` with live `opencode-go:deepseek-v4.1-flash`. These numbers
+are the pre-Swarm sequential baseline:
+
+| Production | Gen time | Render time | Cost |
+| --- | ---: | ---: | ---: |
+| A Opening Night | 281.7s | 236.6s | $0.035 |
+| B Eleven Forty-Seven | 646.9s | 244.9s | $0.042 |
+| C The Town That Disappeared | 343.6s | 177.4s | $0.034 |
+
+Observed cost band: `$0.034–$0.042` per episode. Truncations: 0.
+
 ## Test snapshot
 
 PR #9 reported `npm test` as 481 tests, 476 pass, 0 fail, 5 skipped when `.env` was absent and real-rig skips were the only skips. This environment initially lacked `@napi-rs/canvas`, which caused extra HTTP/render failures until the optional dependency was installed.

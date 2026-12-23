@@ -79,7 +79,7 @@ The language model is never the scheduler. Speech synthesis stays disabled.
 
 | Suite | Result |
 | --- | --- |
-| `npm test` | **575 tests, 575 pass, 0 fail, 0 skipped** |
+| `npm test` | **581 tests, 581 pass, 0 fail, 0 skipped** (includes Flagship visual-defect regressions) |
 | `test/swarm-integration-acceptance.test.mjs` | **13 tests, 13 pass, 0 fail, 0 skipped** (A–L and N) |
 | Duplicate `test/` vs `tests/` files | `npm test` discovers `tests/*.test.mjs` only; `tests/` wrappers re-export `test/` so each case runs once |
 
@@ -103,6 +103,25 @@ journal + scheduler + specialist runner + SSE API, with `TV_SWARM_FIXTURE=1`.
 | K Sequential fallback | PASS | `concurrency: 1` completes; `maxConcurrent` is 1 |
 | L Compound revision | PASS | Independent changes run concurrently with one undo boundary |
 | N No voice provider | PASS | Health, production, episode metadata and observatory work with speech synthesis disabled |
+
+## Wave 1 live DeepSeek sequential baseline (pre-Swarm)
+
+Recorded from live Flagship Productions A–C against `main` (`fd4aa63`) on
+`moltussy-1:8795` using live `opencode-go:deepseek-v4.1-flash`. These are
+real sequential generation / render / cost numbers, not fixture timings.
+Zero truncations were observed. Cost stayed in the `$0.034–$0.042` band.
+
+| Production | Title | Gen time | Render time | Cost |
+| --- | --- | ---: | ---: | ---: |
+| A | Opening Night | 281.7s | 236.6s | $0.035 |
+| B | Eleven Forty-Seven | 646.9s | 244.9s | $0.042 |
+| C | The Town That Disappeared | 343.6s | 177.4s | $0.034 |
+
+These runs also exposed six systemic visual / production defects (hero props
+collapsing to crates, camera head-cropping, a two-character cast cap, missing
+domain sets, stiff A-poses, and speaker-chyron metadata leaks). The Wave 2
+integration branch records the repairs and regression coverage for those
+defects. Flagship D / E / Holdout remain unproduced.
 
 ## Sequential vs parallel fixture benchmark
 

@@ -6,6 +6,7 @@ import { drawCues } from './tv-cues.mjs';
 import { drawStage, stageAt, stageCamera } from './tv-stage.mjs';
 import { disclosure } from '../../lib/editorial.mjs';
 import { resolveArtDirection, resolveEnvironment, frameTheme, relativeLuminance, pickTextColor, mixHex, toHex } from './tv-art.mjs';
+import { sanitizeSpeakerChyron } from '../../lib/speaker-chyron.mjs';
 
 const ink = "#080f20";
 const white = "#fff";
@@ -410,7 +411,7 @@ function drawStyledFrame(ctx, episode, station, t, look) {
     w.save();
     const actor = drawStage(w, episode, current);
     w.restore();
-    name = actor?.role ? `${actor.name}  /  ${actor.role}` : actor?.name ?? 'Narration';
+    name = sanitizeSpeakerChyron(actor?.name, actor?.role);
     drawContactShadows(w, items, view, look.grounding);
   } else {
     w.save();
@@ -453,7 +454,7 @@ export function drawFrame(ctx, episode, station, t, options) {
   let name;
   if(episode.stage){
     const actor=drawStage(ctx,episode,current);
-    name=actor?.role?`${actor.name}  /  ${actor.role}`:actor?.name??'Narration';
+    name=sanitizeSpeakerChyron(actor?.name, actor?.role);
   }else{
     if(current.line?.camera) applyCamera(ctx,current.line,current.progress);
     else camera(ctx, episode.kind, current.shot, current.elapsed);

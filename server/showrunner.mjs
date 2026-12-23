@@ -17,6 +17,14 @@ import {normalizeCues} from '../lib/graphics.mjs';
 import {harvest} from '../lib/harvest.mjs';
 import {broadcastable} from '../lib/editorial.mjs';
 import {applyItem} from '../lib/apply-item.mjs';
+import {assignDistinctLooks, spreadCastPlacements} from '../lib/cast-looks.mjs';
+import {applyPerformance} from '../lib/conv-performance.mjs';
+import {applyCinematography} from '../lib/camera-director.mjs';
+import {clampEpisodeCamera} from '../lib/camera-safety.mjs';
+import {createPropArt} from '../lib/conv-art.mjs';
+import {resolveHeroProp, upgradeHeroProp} from '../lib/hero-props.mjs';
+import {resolveSetId} from '../lib/sets.mjs';
+import {runQA, repairCreative} from '../lib/conv-qa.mjs';
 import {
   STAGE_DEFS, STAGE_IDS, STAGE_BY_ID, SCHEMAS, SHOWRUNNER_VERSION, DEFAULT_BUDGETS, BUDGET_LIMITS,
   TASK_ROLES, KINDS, EDITORIAL_MODES, TONES, AUDIENCES, EVIDENCE_MODES, MOCK_TASKS,
@@ -327,19 +335,31 @@ export function assembleEpisode({productionId, policy, briefArtifact, premise, s
   const byName = new Map(staging.actors.map(actor => [actor.name, actor.id]));
   const sceneById = new Map(staging.scenes.map(scene => [scene.id, scene]));
   const breakdownScenes = new Map(breakdown.scenes.map(scene => [scene.id, scene]));
-  const actors = staging.actors.map(actor => ({id: actor.id, name: actor.name, ...(actor.role ? {role: actor.role.slice(0, 100)} : {})}));
+  const looked = assignDistinctLooks(staging.actors.map(actor => ({
+    id: actor.id, name: actor.name, role: actor.role, description: actor.role,
+  })), {seed: productionId});
+  const lookById = new Map(looked.map(character => [character.id, character]));
+  const actors = staging.actors.map(actor => ({
+    id: actor.id, name: actor.name,
+    ...(actor.role ? {role: actor.role.slice(0, 100)} : {}),
+    ...(lookById.get(actor.id)?.rig ? {rig: lookById.get(actor.id).rig} : {}),
+  }));
   const scenes = staging.scenes.map(scene => {
     const info = breakdownScenes.get(scene.id) || {};
-    return {
-      id: scene.id,
-      name: info.title || scene.id,
-      location: info.location,
-      lighting: info.lighting || 'day',
-      placements: scene.placements.map(placement => ({
+    const location = resolveSetId(info.location || 'studio');
+    const placements = scene.placements.length
+      ? scene.placements.map(placement => ({
         actorId: placement.actorId, x: placement.x, y: placement.y,
         ...(placement.scale !== undefined ? {scale: placement.scale} : {}),
         ...(placement.flip !== undefined ? {flip: placement.flip} : {}),
-      })),
+      }))
+      : spreadCastPlacements(actors.map(actor => actor.id));
+    return {
+      id: scene.id,
+      name: info.title || scene.id,
+      location: locations.includes(location) ? location : 'studio',
+      lighting: info.lighting || 'day',
+      placements,
       props: [],
     };
   });
@@ -351,7 +371,7 @@ export function assembleEpisode({productionId, policy, briefArtifact, premise, s
     title: String(premise.title || briefArtifact.title).trim().slice(0, 120),
     kind: format.kind,
     cast: actors.map(actor => actor.name),
-    rigs: actors.map(() => null),
+    rigs: actors.map(actor => actor.rig ?? null),
     stage: {version: 1, actors, scenes},
     lines: buildStageLines(breakdown, screenplay, staging, cinematography),
     ...(cinematography.cues?.length ? {cues: cinematography.cues} : {}),
@@ -375,7 +395,26 @@ export function assembleEpisode({productionId, policy, briefArtifact, premise, s
   }
   // Stage ids/order may have been normalised by applyItem's syncStage; keep actor refs consistent.
   episode.cast = episode.stage.actors.map(actor => actor.name);
-  episode.rigs = episode.stage.actors.map(() => null);
+  episode.rigs = episode.stage.actors.map(actor => actor.rig ?? null);
+  for (const scene of episode.stage.scenes) {
+    scene.location = locations.includes(resolveSetId(scene.location)) ? resolveSetId(scene.location) : scene.location;
+    scene.props = (scene.props || []).map(prop => {
+      const upgraded = upgradeHeroProp(prop);
+      if (upgraded.kind === 'vector' && !upgraded.art) {
+        const hero = resolveHeroProp([prop.kind, prop.label, prop.name].filter(Boolean).join(' '));
+        upgraded.art = createPropArt(hero.art || upgraded.artKind || 'generic-hero', {label: prop.label || prop.name || ''});
+      }
+      delete upgraded.artKind;
+      return upgraded;
+    });
+  }
+  try {
+    episode = applyPerformance(episode, {creative: {characters: staging.actors, screenplay, sceneDirections: {}}}, {});
+  } catch { /* keep assembled performances if direction helpers reject a partial stage */ }
+  try {
+    episode = applyCinematography(episode, {format: format.kind === 'documentary' ? 'documentary' : format.kind === 'talk' ? 'interview' : undefined}).episode ?? episode;
+  } catch { /* keep authored coverage if the camera director cannot plan this stage */ }
+  clampEpisodeCamera(episode);
   // Verify speaker mapping by actorId (applyItem does not reorder actors, but be explicit).
   for (const line of episode.lines) {
     if (line.actorId === null) continue;
@@ -383,6 +422,16 @@ export function assembleEpisode({productionId, policy, briefArtifact, premise, s
     if (index < 0) throw new Error(`Episode line references unknown actor ${line.actorId}`);
     line.speaker = index;
   }
-  const clean = episodeValidator(episode);
+  let clean = episodeValidator(episode);
+  try {
+    let qa = runQA(clean, {creative: {characters: staging.actors}}, {});
+    let passes = 0;
+    while (passes < 2 && (qa.issues || []).some(issue => /^(camera\.framing|props\.floating)/.test(issue.id || ''))) {
+      const repaired = repairCreative({creative: {}}, clean, qa, {});
+      clean = episodeValidator(repaired.episode || clean);
+      qa = runQA(clean, {creative: {characters: staging.actors}}, {});
+      passes++;
+    }
+  } catch { /* visual repair is bounded and must not block a valid episode */ }
   return {episode: clean, applied};
 }
