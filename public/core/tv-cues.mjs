@@ -50,6 +50,12 @@ function drawLegacyCues(ctx, episode, station, t) {
     const { title, detail = '', type } = cue;
     const elapsed = t - cue.start, progress = elapsed / cue.duration;
     ctx.save();
+    if (type === 'lower-third' && CUE_LANES['lower-third']) {
+      const lane = CUE_LANES['lower-third'];
+      ctx.beginPath();
+      ctx.rect(lane.x, lane.y, lane.width, lane.height);
+      ctx.clip();
+    }
     ctx.textBaseline = 'middle';
     switch (type) {
       case 'scoreboard':

@@ -70,7 +70,10 @@ export function stageAt(episode,line,t) {
     const placed=owner?world(owner,p.x,p.y):p;
     const x=owner?placed.x:Math.max(24,Math.min(1256,placed.x));
     const y=owner?Math.max(0,placed.y):Math.max(140,Math.min(704,placed.y<0?560:placed.y));
-    const item={id:p.id,prop:p,x,y,z:p.z??owner?.z??y,
+    const tabletop=/\b(cup|mug|glass|plate|pie|bowl|phone|mic|lantern|tray)\b/i.test(`${p.kind||''} ${p.label||''} ${p.id||''}`)||p.held||p.ownerId;
+    const furnitureZ=Math.max(0,...(scene.props??[]).filter(item=>/\b(counter|table|desk|bench|chair)\b/i.test(`${item.kind||''} ${item.label||''} ${item.id||''}`)).map(item=>Number(item.z??item.y)||0));
+    const baseZ=p.z??owner?.z??y;
+    const item={id:p.id,prop:p,x,y,z:tabletop&&furnitureZ?Math.max(Number(baseZ)||0,furnitureZ+12):baseZ,
       scale:(p.scale??1)*(owner?.scale??1),flip:!!p.flip!==!!owner?.flip,
       rotation:(owner?.rotation??0)+(owner?.flip?-1:1)*(p.rotation??0)};
     propItems.push(item);

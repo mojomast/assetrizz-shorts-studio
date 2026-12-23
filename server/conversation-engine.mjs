@@ -521,7 +521,7 @@ export function builtinMockTask(task, input = {}, project = null) {
     }
     return {
       sceneId: scene.id, lighting: scene.lighting || 'day',
-      backdropHint: `${scene.location || 'studio'} for ${scene.title || 'scene'} (${genre})`,
+      backdropHint: `${mapLocation(scene.location, `${scene.setting || ''} ${scene.description || ''} ${scene.summary || ''} ${scene.title || ''}`, scene.location || 'apartment')} for ${scene.title || 'scene'} (${genre})`,
       placements, props,
       soundEvents: [{ at: 0.3, kind: 'ambience', label: `${scene.location || 'room'} ambience` }, { at: 1.0, kind: 'sfx', label: 'soft accent' }],
     };
@@ -530,7 +530,7 @@ export function builtinMockTask(task, input = {}, project = null) {
     const scenes = arr(input?.screenplay?.scenes);
     const needs = [];
     for (const sc of scenes) {
-      needs.push({ kind: 'scene', sceneId: sc.id, description: `${sc.location || 'studio'} — ${sc.title || sc.id}` });
+      needs.push({ kind: 'scene', sceneId: sc.id, description: `${mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${sc.title || ''}`, sc.location || 'apartment')} — ${sc.setting || sc.description || sc.location || sc.title || sc.id}` });
       const kinds = new Set(profile.props);
       for (const line of arr(sc.lines)) if (line.prop && kinds.has(line.prop)) needs.push({ kind: 'prop', sceneId: sc.id, description: `${line.prop} for scene ${sc.id}`, spec: { kind: line.prop } });
     }
@@ -624,7 +624,7 @@ export function builtinBuildEpisode(project) {
   for (let si = 0; si < scenes.length; si++) {
     const sc = scenes[si];
     const sid = `s${si + 1}`;
-    const location = mapLocation(sc.location, `${sc.summary || ''} ${project.brief?.raw || ''}`, 'studio');
+    const location = mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${project.brief?.raw || ''}`, 'apartment');
     const lighting = ['day', 'dusk', 'night'].includes(sc.lighting) ? sc.lighting : 'day';
     const direction = isObject(creative.sceneDirections?.[sc.id]) ? creative.sceneDirections[sc.id] : {};
     let castIds = arr(sc.cast).map(id => { const c = characters.find(ch => ch.id === id || ch.name.toLowerCase() === String(id).toLowerCase()); return c?.id; }).filter(Boolean);
@@ -826,7 +826,7 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
     });
     if (!sc.lines.length) {
       if (silentOk) {
-        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: `Light settles across the ${sc.location || 'set'} while the cast holds their marks.`, kind: 'silent_action' });
+        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`, kind: 'silent_action' });
         repairs.push({ code: 'added_silent_beat', sceneId: sc.id });
       } else {
         sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
@@ -845,7 +845,7 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
         l.speaker = null;
         l.text = '';
         if (!String(l.action || '').trim() || /a silent beat|the room holds while someone shifts|someone shifts their weight/i.test(String(l.action))) {
-          l.action = `Light settles across the ${sc.location || 'set'} while the cast holds their marks.`;
+          l.action = `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`;
         }
         l.action = String(l.action || '').replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
       } else {
@@ -1318,7 +1318,7 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
     if (silent) {
       out.silent = true;
       out.kind = line.kind || 'silent_action';
-      const fallbackAction = `Light settles across the ${outlineScene.location || 'set'} while the cast holds their marks.`;
+      const fallbackAction = `A practical object on the ${outlineScene.location || 'set'} set is nudged into clearer view.`;
       const cleanedAction = String(actionText || recovered || fallbackAction)
         .replace(/\brigchar_[a-z0-9_]+\b/gi, '')
         .replace(/\s{2,}/g, ' ')
@@ -2142,7 +2142,7 @@ export function createCreativeDirector(deps = {}) {
       const sceneForArt = {
         ...sc,
         title: sc.title || sc.id,
-        location: sc.location || 'studio',
+        location: mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${project.brief?.raw || ''}`, sc.location || 'apartment'),
         lighting: sc.lighting || 'day',
         description: artDescription,
       };
@@ -2761,8 +2761,16 @@ export function createCreativeDirector(deps = {}) {
     await runStageWithRetries('breakdown', async () => {
       const needs = [];
       for (const sc of arr(project.creative.screenplay.scenes)) {
-        needs.push({ kind: 'scene', sceneId: sc.id, description: `${sc.title || sc.id} — ${sc.location || 'studio'} (${sc.lighting || 'day'})`, spec: { location: sc.location, lighting: sc.lighting } });
+        const setting = mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${sc.title || ''} ${project.brief?.raw || ''}`, sc.location || 'apartment');
+        needs.push({ kind: 'scene', sceneId: sc.id, description: `${setting} ${sc.setting || sc.description || sc.location || ''}`.trim() + ` (${sc.lighting || 'day'})`, spec: { location: setting, lighting: sc.lighting, setting: sc.setting || sc.description || setting } });
         const seen = new Set();
+        const propNouns = `${arr(sc.lines).map(line => `${line.prop || ''} ${line.action || ''} ${line.text || ''}`).join(' ')} ${arr(project.creative.sceneDirections?.[sc.id]?.props).map(p => `${p.label || ''} ${p.kind || ''}`).join(' ')}`;
+        for (const noun of propNouns.match(/\b(drip coffee maker|coffee maker|espresso machine|coffee machine|coffee mug|dinner plate|apple pie|toolbox|mug|cup|plate|pie|kettle)\b/gi) || []) {
+          const key = noun.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          needs.push({ kind: 'prop', sceneId: sc.id, description: `${noun} for ${setting}`, spec: { kind: /mug|cup/.test(key) ? 'cup' : /plate|pie/.test(key) ? 'plate' : 'vector', label: noun } });
+        }
         for (const line of arr(sc.lines)) {
           if (typeof line.prop === 'string' && PROP_KIND_SET.has(line.prop) && line.prop !== 'vector' && !seen.has(line.prop)) {
             seen.add(line.prop); needs.push({ kind: 'prop', sceneId: sc.id, description: `${line.prop} for scene ${sc.id}`, spec: { kind: line.prop } });

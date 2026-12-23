@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(TEST_DIR, '..', '..');
-const SHA = '7450b582938bf871902fa9e8e73acd597b3296a7';
+const SHA = process.env.ASSETRIZZ_SHA || 'c003e669d2322719620bd8e6c7e1aa1258bf4904';
 const IDS = [
   'rigchar_001_average_workwear', 'rigchar_002_athletic_tailored',
   'rigchar_003_plussize_academic', 'rigchar_2001_tall_robot_service_butler',

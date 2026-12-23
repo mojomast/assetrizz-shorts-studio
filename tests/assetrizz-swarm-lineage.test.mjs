@@ -62,7 +62,7 @@ function fixtureResolver(overrides = {}) {
     availability: async () => overrides.availability || {
       catalogInstalled: true,
       status: 'ready',
-      manifestEntryCount: 14641,
+      manifestEntryCount: 17337,
       locallyAvailableFiles: 120,
     },
     resolve: async request => {

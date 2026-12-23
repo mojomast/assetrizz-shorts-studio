@@ -84,22 +84,22 @@ test.after(async () => {
 
 test('pinned upstream inventory counts match the verified snapshot', () => {
   const { rows, catalog } = shared;
-  assert.equal(rows.length, 14641);
-  assert.equal(new Set(rows.map((r) => r.slug)).size, 14641);
-  assert.equal(new Set(rows.map((r) => r.path)).size, 14641);
-  assert.equal(new Set(rows.map((r) => r.sha256)).size, 14641);
+  assert.equal(rows.length, 17337);
+  assert.equal(new Set(rows.map((r) => r.slug)).size, 17337);
+  assert.equal(new Set(rows.map((r) => r.path)).size, 17337);
+  assert.equal(new Set(rows.map((r) => r.sha256)).size, 17337);
   const styles = new Set(rows.map((r) => r.style_pack));
   const cats = new Set(rows.map((r) => r.category));
   assert.equal(styles.size, 23);
   assert.equal(cats.size, 18);
-  assert.equal(rows.filter((r) => r.category === 'backgrounds' && r.subcategory === 'scene').length, 230);
-  assert.equal(rows.filter((r) => r.category === 'backgrounds' && r.subcategory === 'parallax').length, 295);
+  assert.equal(rows.filter((r) => r.category === 'backgrounds' && r.subcategory === 'scene').length, 629);
+  assert.equal(rows.filter((r) => r.category === 'backgrounds' && r.subcategory === 'parallax').length, 359);
   const props = rows.filter((r) => r.category === 'props');
   const furniture = rows.filter((r) => r.category === 'furniture');
-  assert.equal(props.length, 550);
-  assert.equal(furniture.length, 669);
-  assert.equal(props.length + furniture.length, 1219);
-  assert.equal(new Set([...props, ...furniture].map((r) => r.subject)).size, 98);
+  assert.equal(props.length, 1838);
+  assert.equal(furniture.length, 818);
+  assert.equal(props.length + furniture.length, 2656);
+  assert.equal(new Set([...props, ...furniture].map((r) => r.subject)).size, 1534);
   assert.equal(catalog.characters.length, 1932);
   assert.equal(catalog.accessories.length, 580);
   assert.equal(catalog.clothing.length, 359);
@@ -196,7 +196,7 @@ test('availability reasons stay distinct and ASSETRIZZ_ROOT compatibility is pre
 test('SQLite FTS5 index builds once and serves repeated searches without reparsing', () => {
   const { index } = shared;
   const built = index.stats();
-  assert.equal(built.entryCount, 14641);
+  assert.equal(built.entryCount, 17337);
   assert.equal(built.parseCount, 1);
   const started = Date.now();
   for (let i = 0; i < 40; i += 1) {
