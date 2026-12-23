@@ -3,10 +3,14 @@ import {
   authForModel,
   buildRequest,
   collectSecrets,
+  encodeMessagesForWire,
   missingKeyMessage,
   providerReady,
   redactSecrets,
+  requestBodyHasImage,
 } from "../lib/providers.mjs";
+
+export { encodeContentForWire, encodeImageContentBlock, encodeMessagesForWire, requestBodyHasImage } from "../lib/providers.mjs";
 
 async function* sseEvents(readable) {
   const dec = new TextDecoder();
@@ -60,7 +64,11 @@ export async function streamModel({ catalog, model, system, messages, opts, sett
     auth.extraHeaders = { ...(auth.extraHeaders || {}), "x-opencode-session": "shorts-" + (opts.sessionId || "none") };
   }
   const secrets = collectSecrets(catalog, settings, env);
-  const { url, headers, body } = buildRequest(model, system, messages, opts, auth);
+  const encodedMessages = encodeMessagesForWire(model.api || "cc", messages);
+  const { url, headers, body } = buildRequest(model, system, encodedMessages, opts, auth);
+  if (opts?.requireImage === true && !requestBodyHasImage(body, model.api || "cc")) {
+    throw new Error("Vision request is missing an image-bearing content block.");
+  }
   const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal });
   if (!res.ok) {
     const t = await res.text();
