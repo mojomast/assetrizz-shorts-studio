@@ -171,7 +171,7 @@ test("capability probe caches verified results, rejects unsupported models, and 
       ok: true,
       status: 200,
       text: async () => JSON.stringify({
-        choices: [{ message: { content: JSON.stringify({ acceptedImage: true, sawPattern: true }) } }],
+        choices: [{ message: { content: JSON.stringify({ topLeft: "red", bottomRight: "green" }) } }],
       }),
     };
   };
@@ -223,7 +223,7 @@ test("probe cache TTL expires and a name-only candidate stays unverified", async
     return {
       ok: true,
       status: 200,
-      text: async () => JSON.stringify({ choices: [{ message: { content: "{\"acceptedImage\":true}" } }] }),
+      text: async () => JSON.stringify({ choices: [{ message: { content: "{\"topLeft\":\"red\",\"bottomRight\":\"green\"}" } }] }),
     };
   };
   await probeVisionCapability({ model, provider: { id: "xai" }, wire: "cc", fetcher, cache });

@@ -42,10 +42,11 @@ import {
   dialoguePromptExtras, sceneWriteContext, ensureCreativeContracts, lineIsSilent,
   compileAuthoredScreenplay, presentationLinesFromCompiled, applyStoryBlockingAndCamera,
   isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals,
-  resolveVisionConfig, normalizeCreativeControls,
+  resolveVisionConfig, normalizeCreativeControls, protectedDialogueIntact,
 } from '../lib/creative-runtime.mjs';
 import { applyCreativePreset } from '../lib/creative-controls.mjs';
 import { runWritersRoomReview, integrateRevisions, blockingFindings } from '../lib/writers-room.mjs';
+import { createLiveVisionInspector } from '../lib/vision-provider.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
 const CAST_EMOTIONS = Object.freeze([...new Set([...EMOTIONS, ...Object.keys(emotionPresets)])]);
@@ -72,7 +73,7 @@ export function promptForDirectorTask(task, context = {}) {
     cast: 'Task: cast. Create distinct characters with name, role, description, personality and appearance. Match gender and appearance cues in the description so a male character is not given a dress/skirt look.',
     visual: 'Task: visual. Choose one coherent palette, style, lighting, era and mood that fits the brief and catalog.',
     outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene. Prefer therefore/but causal links over and-then summaries.',
-    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Use actual preceding dialogue turns when they are supplied.',
+    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Write natural human speech with varied cadence and real conversational turns; never telegram or colon-note phrasing. Keep spoken sentences in text with a speaker and silent:false. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Use actual preceding dialogue turns when they are supplied.',
     'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620.',
     'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
     'assistant.reply': 'Task: assistant.reply. Answer the user from the current episode context. Do not claim edits that were not applied.',
@@ -825,7 +826,7 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
     });
     if (!sc.lines.length) {
       if (silentOk) {
-        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: 'A silent beat holds.', kind: 'silent_action' });
+        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: 'Someone shifts their weight and glances toward the door.', kind: 'silent_action' });
         repairs.push({ code: 'added_silent_beat', sceneId: sc.id });
       } else {
         sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
@@ -833,10 +834,19 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
       }
     }
     for (const l of sc.lines) {
-      if (l.silent === true || l.kind === 'silent_action') {
+      const spoken = String(l.text || l.dialogue || '').trim();
+      const hasSpeaker = l.speaker != null && l.speaker !== '' && validSpeaker(l.speaker);
+      if (hasSpeaker && spoken) {
+        l.silent = false;
+        l.kind = 'dialogue';
+        l.text = spoken;
+      } else if (l.silent === true || l.kind === 'silent_action') {
         l.silent = true;
         l.speaker = null;
         l.text = '';
+        if (!String(l.action || '').trim() || /a silent beat/i.test(String(l.action))) {
+          l.action = 'Someone shifts their weight and glances toward the door.';
+        }
       } else {
         let speaker = l.speaker;
         if (!validSpeaker(speaker)) {
@@ -1286,17 +1296,28 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
   for (const line of rawLines) {
     if (!isObject(line)) continue;
     if (lines.length >= 60) break;
-    const spoken = typeof (line.text ?? line.dialogue ?? line.say) === 'string' ? String(line.text ?? line.dialogue ?? line.say).trim() : '';
+    const spoken = [line.text, line.dialogue, line.say, line.line]
+      .map(value => (typeof value === 'string' ? value.trim() : ''))
+      .find(Boolean) || '';
     const actionText = typeof line.action === 'string' ? line.action.trim().slice(0, 200) : '';
-    const silent = lineIsSilent({ ...line, text: spoken, action: actionText });
-    if (!spoken && !silent) continue;
+    const recovered = spoken || (
+      (line.speaker ?? line.character ?? line.characterId ?? line.actor) != null
+      && actionText
+      && !isStageDirectionText(actionText)
+      && /[A-Za-z]/.test(actionText)
+        ? actionText
+        : ''
+    );
+    const silent = lineIsSilent({ ...line, text: recovered, action: actionText });
+    if (!recovered && !silent) continue;
     const resolved = resolveCharacterId(line.speaker ?? line.character ?? line.characterId ?? line.actor, characters);
-    const speaker = silent ? null : (resolved || null);
-    const out = { speaker, text: silent ? '' : spoken, duration: round1(clamp(Number(line.duration ?? line.seconds ?? 3), 1, 30)) };
+    const speaker = silent ? null : (resolved || (typeof (line.speaker ?? line.character ?? line.characterId ?? line.actor) === 'string' ? String(line.speaker ?? line.character ?? line.characterId ?? line.actor) : null));
+    const out = { speaker, text: silent ? '' : recovered, duration: round1(clamp(Number(line.duration ?? line.seconds ?? 3), 1, 30)) };
+    if (!silent) out.kind = 'dialogue';
     if (silent) {
       out.silent = true;
       out.kind = line.kind || 'silent_action';
-      out.action = (actionText || spoken || 'A silent beat.').slice(0, 200);
+      out.action = (actionText || recovered || 'The room holds while someone shifts their weight.').slice(0, 200);
     }
     if (typeof line.emotion === 'string' && CAST_EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
     if (!silent && actionText) out.action = actionText;
@@ -2819,16 +2840,25 @@ export function createCreativeDirector(deps = {}) {
       qaResult = await runQaFor(project, project.episode);
       try {
         const settings = await getSettings();
+        const visionConfig = resolveVisionConfig({
+            project,
+            settings,
+            visionConfig: project.creative?.vision || project.vision || settings?.vision || {},
+          });
+        const catalog = await getCatalog(settings);
+        const visionInspector = deps.visionInspector || (
+          visionConfig.mode !== 'disabled'
+            ? createLiveVisionInspector({
+              catalog, settings, env, fetcher: deps.fetcher, sessionId: project.id, visionConfig,
+            })
+            : null
+        );
         const visual = await inspectEpisodeVisuals({
           episode: project.episode,
           project,
           settings,
-          visionConfig: resolveVisionConfig({
-            project,
-            settings,
-            visionConfig: project.creative?.vision || project.vision || settings?.vision || {},
-          }),
-          visionInspector: deps.visionInspector || null,
+          visionConfig,
+          visionInspector,
           visionEvidence: arr(project.creative?.visionEvidence),
           renderFrames: renderer && typeof renderer.frame === 'function'
             ? async (episode) => {

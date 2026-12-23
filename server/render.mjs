@@ -28,9 +28,35 @@ export function sanitizeStationForFrame(station = {}) {
   };
 }
 
-function sanitizeEpisodeForFrame(episode = {}) {
+function stripDebugPropLabels(props) {
+  if (!Array.isArray(props)) return props;
+  return props.map(prop => {
+    if (!prop || typeof prop !== 'object') return prop;
+    const next = { ...prop };
+    delete next.label;
+    delete next.debugLabel;
+    delete next.nameLabel;
+    return next;
+  });
+}
+
+export function sanitizeEpisodeForFrame(episode = {}) {
   const title = typeof episode.title === 'string' && episode.title.trim() && episode.title !== 'undefined' ? episode.title : 'Untitled episode';
-  return title === episode.title ? episode : { ...episode, title };
+  const scenes = Array.isArray(episode.stage?.scenes)
+    ? episode.stage.scenes.map(scene => ({ ...scene, props: stripDebugPropLabels(scene.props) }))
+    : null;
+  const cues = Array.isArray(episode.cues)
+    ? episode.cues.map(cue => cue?.type === 'lower-third'
+      ? { ...cue, compact: true, y: 496, height: 48 }
+      : cue)
+    : episode.cues;
+  return {
+    ...episode,
+    title,
+    hidePropLabels: true,
+    ...(scenes ? { stage: { ...episode.stage, scenes } } : {}),
+    ...(Array.isArray(episode.cues) ? { cues } : {}),
+  };
 }
 const maxAttempts = 3;
 
@@ -94,9 +120,9 @@ async function drawing(episode) {
 }
 
 async function surface(episode, station, { width, height, start, end }) {
-  const { createCanvas, drawFrame } = await drawing(episode);
   episode = sanitizeEpisodeForFrame(episode);
   station = sanitizeStationForFrame(station);
+  const { createCanvas, drawFrame } = await drawing(episode);
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   if (width > height) return { canvas, draw: t => drawFrame(ctx, episode, station, t) };
