@@ -82,7 +82,7 @@ test('CLI and queue encode playable video, restart preserves verified output', a
   writeFileSync(input, JSON.stringify({ episode, station }));
   const cli = spawnSync(process.execPath, ['scripts/render.mjs', input, output, output + '.png', output + '.srt',
     '--start', '0.1', '--end', '0.18', '--frame', '0.12', '--preset', 'vertical', '--fps', '25',
-    '--manifest', output + '.json'], { encoding: 'utf8' });
+    '--manifest', output + '.json', '--no-audio', '1'], { encoding: 'utf8' });
   assert.equal(cli.status, 0, cli.stderr);
   assert.match(cli.stderr, /100%/);
   const manifest = JSON.parse(readFileSync(output + '.json', 'utf8'));

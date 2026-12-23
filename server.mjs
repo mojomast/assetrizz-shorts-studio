@@ -39,6 +39,7 @@ import {
 } from "./lib/providers.mjs";
 import { discoverOllamaModels, streamModel } from "./server/llm.mjs";
 import { createSwarmRuntime } from "./server/swarm-runtime.mjs";
+import { detectAudioCapabilities } from "./lib/assetrizz-audio.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -488,6 +489,20 @@ async function handle(req, res, viewer = false) {
   if (/^\/api\/series(\/|$)/.test(p)) return series(req,res,u);
   const pluginHit = matchRoute(registry.routes, method, p);
   if (method === 'GET' && p === '/api/capabilities') return send(res,200,{capabilities,tools:nativeTools()});
+  if (method === 'GET' && p === '/api/audio/capabilities') {
+    const audio = detectAudioCapabilities();
+    return send(res, 200, {
+      ...audio,
+      voiceEnabled: false,
+      defaults: {
+        sfxEnabled: Boolean(audio.sfxAvailable || audio.ffmpegAvailable),
+        musicEnabled: Boolean(audio.fluidsynthAvailable && audio.soundfontPath),
+        musicVolume: 0.35,
+        sfxVolume: 0.75,
+        voiceEnabled: false,
+      },
+    });
+  }
   if (pluginHit) return pluginHit.route.handler(req, res, { send, readBody, assets, registry });
   if (p.startsWith("/api/swarm/")) {
     const handled = await swarmRuntime.handle(req, res, p, u);

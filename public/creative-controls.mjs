@@ -74,6 +74,12 @@ function renderControls(controls) {
   if ($("ccPresetPick") && controls.preset) $("ccPresetPick").value = controls.preset;
   if ($("ccWritingStyle")) $("ccWritingStyle").value = controls.writingStyle || "natural";
   if ($("ccVisionMode")) $("ccVisionMode").value = controls.visionMode || "automatic";
+  if ($("ccSfxToggle")) $("ccSfxToggle").checked = controls.sfxEnabled !== false;
+  if ($("ccMusicToggle")) $("ccMusicToggle").checked = controls.musicEnabled !== false;
+  const exportSfx = document.getElementById("sfxToggle");
+  const exportMusic = document.getElementById("musicToggle");
+  if (exportSfx) exportSfx.checked = controls.sfxEnabled !== false;
+  if (exportMusic) exportMusic.checked = controls.musicEnabled !== false;
   for (const [key] of SLIDERS) {
     const input = $(`cc-${key}`);
     const label = $(`cc-${key}-val`);
@@ -95,6 +101,8 @@ function readControlsFromForm() {
     visionMode: $("ccVisionMode")?.value || "automatic",
     roleRouting: {},
     voiceEnabled: false,
+    sfxEnabled: $("ccSfxToggle") ? $("ccSfxToggle").checked : true,
+    musicEnabled: $("ccMusicToggle") ? $("ccMusicToggle").checked : true,
   };
   for (const [key] of SLIDERS) controls[key] = Number($(`cc-${key}`)?.value || 50);
   for (const role of Object.keys(ROLE_LABELS)) {

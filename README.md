@@ -50,6 +50,31 @@ The primary product path is one screen: a conversation, a live production previe
 
 **Optional better-looking cast:** Chat episodes work without the upstream artwork snapshot (built-in stage presenters and original procedural vector backdrops/props render). For AssetRizz rigs/wardrobe, run `node scripts/snapshot-rigs.mjs` (or point `ASSETRIZZ_ROOT` at a local snapshot) and restart with `ASSETRIZZ_ROOT=data/real-rigs`. Backdrops, sets, props and sound cues are generated automatically; voice synthesis stays disabled and sound is non-speech only.
 
+## AssetRizz Audio (SFX & Music)
+
+Director exports, Control room jobs and `npm run render` can mux an original underscore and timed sound effects into the MP4. Speech synthesis stays **`voiceEnabled: false`** by default: no paid voice, no automatic dialogue synthesis.
+
+The bridge in `lib/assetrizz-audio.mjs` looks for the MIT `sfx-skill` and `music-skill` trees from [assetrizz-hermes](https://github.com/mojomast/assetrizz-hermes) (`skills/sound-effects`, `skills/music-production`) via:
+
+- `ASSETRIZZ_AUDIO_ROOT` or `ASSETRIZZ_HERMES_ROOT`
+- `/workspace/assetrizz-hermes`
+- sibling `../assetrizz-hermes`
+- `~/.hermes/plugins/assetrizz-hermes`
+
+Music uses FluidSynth and a General MIDI SoundFont. Detection order: `RIZZTV_SOUNDFONT_PATH`, `SOUND_FONT`, then `FluidR3_GM.sf2` / `/usr/share/sounds/sf2/*.sf2`. Scores stay on warm acoustic, jazz, orchestral and broadcast instruments (upright bass, Rhodes, piano, cello, nylon guitar, pizzicato, marimba, pads) with `clock.tail_seconds >= 4`. Underscore is mastered around −18 LUFS; SFX cues around −12 to −14 LUFS; music ducks under dialogue beats.
+
+```sh
+sudo apt install fluidsynth fluid-soundfont-gm ffmpeg
+git clone https://github.com/mojomast/assetrizz-hermes.git ../assetrizz-hermes
+export ASSETRIZZ_HERMES_ROOT="$PWD/../assetrizz-hermes"
+export RIZZTV_SOUNDFONT_PATH=/usr/share/sounds/sf2/FluidR3_GM.sf2
+npm start
+```
+
+`GET /api/audio/capabilities` reports `sfxAvailable`, `musicAvailable`, `fluidsynthAvailable`, `soundfontPath` and `ffmpegAvailable`. Studio export and Creative Controls expose **SFX** and **Music** toggles (human and agent renders share the same flags). Defaults: `sfxEnabled` / `musicEnabled` on when the matching tools exist, `musicVolume` 0.35, `sfxVolume` 0.75, `voiceEnabled` false.
+
+If the skills, FluidSynth or the SoundFont are missing, renders fall back to the built-in procedural library or skip the new mix. Existing silent exports keep working.
+
 **Conversational release docs:** [contract](docs/conversational-release.md) · [ledger](docs/conversational-ledger.md) · [engine/API](docs/conversational-engine.md) · [providers](docs/conversation-providers.md) · [writing](docs/conversation-writing.md) · [casting/art/resources](docs/conversation-cast-art.md) · [scene/performance/sound](docs/conversation-scene.md) · [QA/revision](docs/conversation-revision.md) · [workspace](docs/conversation-workspace.md) · [acceptance](docs/conversation-acceptance.md) · [model-path end-to-end](docs/conversation-model-e2e.md) · [quality review](docs/conversation-quality-review.md).
 
 > Real-provider acceptance requires your own configured model/key and is not run by the automated test suite. Automated provider tests use a local fake endpoint and the engine tests use the explicit mock writer; neither is represented as real inference.
