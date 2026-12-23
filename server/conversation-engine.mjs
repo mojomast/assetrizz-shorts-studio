@@ -1843,6 +1843,17 @@ export function createCreativeDirector(deps = {}) {
   async function saveEpisodeToNetwork(project, episode, { baseEpisode } = {}) {
     const episodeId = project.episodeId || episode.id || `ce-${String(project.id).replace(/^cp-/, '')}`;
     let episodeToSave = { ...clone(episode), id: episodeId };
+    if (episodeToSave?.studio?.assetrizz?.provenance) {
+      episodeToSave.studio = {
+        ...episodeToSave.studio,
+        version: 1,
+        assetrizz: {
+          ...episodeToSave.studio.assetrizz,
+          immutable: true,
+          publishedAt: episodeToSave.studio.assetrizz.publishedAt || new Date().toISOString(),
+        },
+      };
+    }
     if (!changeNetwork || !getNetwork) {
       return {
         saved: false, episode: validateNetworkEpisode(episodeToSave), revision: project.episodeRevision,
@@ -2036,7 +2047,11 @@ export function createCreativeDirector(deps = {}) {
     if (typeof sceneMod?.buildEpisode === 'function') {
       try {
         const built = await sceneMod.buildEpisode(project, {});
-        const ep = isObject(built) && isObject(built.episode) ? built.episode : (isObject(built) && Array.isArray(built.lines) ? built : null);
+        let ep = isObject(built) && isObject(built.episode) ? built.episode : (isObject(built) && Array.isArray(built.lines) ? built : null);
+        if (ep && typeof sceneMod.bindEpisodeAssets === 'function') {
+          try { ep = await sceneMod.bindEpisodeAssets(ep, { allowRemote: true }); }
+          catch (bindError) { console.warn(`[creative] AssetRizz scene bind failed: ${bindError.message}`); }
+        }
         if (ep) result = { episode: ep, report: isObject(built?.report) ? built.report : {} };
       } catch (error) {
         if (isAbortError(error) || error?.code === 'cancelled') throw error;

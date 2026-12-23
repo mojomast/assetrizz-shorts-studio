@@ -8,6 +8,12 @@ import { createSwarmApiHandler } from '../lib/swarm/api.mjs';
 import { createSwarmRunner, decomposeRevisionPrompt } from '../lib/swarm/runner.mjs';
 import { createFixtureProvider, createLiveProvider } from '../lib/swarm/specialists.mjs';
 import { createDefaultBudgets } from '../lib/swarm/runner.mjs';
+import {
+  ProductionLineageTracker,
+  verifySwarmLineage,
+  exportManifestFromProject,
+} from '../lib/swarm/lineage.mjs';
+import { assemblePlayableEpisode } from '../lib/swarm/assemble-episode.mjs';
 
 const DEFAULT_DELAY_MS = 8;
 
@@ -19,6 +25,50 @@ function asArray(value) {
   if (Array.isArray(value)) return value;
   if (value && typeof value === 'object') return Object.values(value);
   return [];
+}
+
+function lineageView(production) {
+  if (!production) return null;
+  try {
+    const assembled = production.episode?.playable ? production.episode : assemblePlayableEpisode(production);
+    const exported = exportManifestFromProject(assembled, production);
+    const verification = verifySwarmLineage(production, assembled, exported);
+    const tracker = new ProductionLineageTracker(production.productionId);
+    for (const artifact of production.submittedArtifacts || []) tracker.recordSubmission(artifact);
+    for (const artifact of production.approvedArtifacts || []) tracker.recordAcceptance(artifact);
+    tracker.recordAssembly(assembled);
+    tracker.recordExport(exported);
+    return {
+      ok: verification.ok,
+      checks: verification.checks,
+      failed: verification.failed,
+      overwrite: verification.overwrite,
+      lineage: verification.lineage,
+      tracker: tracker.snapshot(),
+    };
+  } catch (error) {
+    return { ok: false, error: String(error.message || error) };
+  }
+}
+
+function assetDirectorMetrics(production) {
+  const metrics = production?.assetDirectorMetrics
+    || production?.resourceManifest?.metrics
+    || production?.productionResourceManifest?.metrics
+    || production?.episode?.studio?.assetrizz?.metrics
+    || {};
+  return {
+    assetrizzHits: metrics.assetrizzHits || 0,
+    creativeLibraryHits: metrics.creativeLibraryHits || metrics.libraryHits || 0,
+    compositions: metrics.compositions || 0,
+    generatedSvgs: metrics.generatedSvgs || 0,
+    duplicatesAvoided: metrics.duplicatesAvoided || metrics.dedupAvoided || 0,
+    crossSceneReuses: metrics.crossSceneReuses || 0,
+    cacheHitRate: metrics.cacheHitRate || 0,
+    missingLocalFiles: metrics.missingLocalFiles || 0,
+    unavailableCatalogs: metrics.unavailableCatalogs || 0,
+    failedSearches: metrics.failedSearches || 0,
+  };
 }
 
 export function publicizeProduction(production) {
@@ -38,6 +88,12 @@ export function publicizeProduction(production) {
     tasks,
     artifacts,
     voiceEnabled: false,
+    lineage: production.lineage || lineageView(production),
+    assetDirector: {
+      metrics: assetDirectorMetrics(production),
+      manifest: production.productionResourceManifest || production.resourceManifest || production.episode?.productionResourceManifest || null,
+      report: production.assetResolutionReport || null,
+    },
   };
 }
 

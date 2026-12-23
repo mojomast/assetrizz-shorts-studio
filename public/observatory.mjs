@@ -442,6 +442,7 @@ function renderTechnical(prod) {
     ["Conversation", prod.conversationId],
     ["Trace", visibleEvents().at(-1)?.traceId],
   ]);
+  const metrics = prod.assetDirector?.metrics || {};
   kv($("obsTechUsage"), [
     ["Requests", prod.usage?.requests],
     ["Input tokens", prod.usage?.inputTokens],
@@ -449,6 +450,16 @@ function renderTechnical(prod) {
     ["Cost USD", prod.usage?.costUsd],
     ["Concurrency", prod.concurrency?.maxConcurrentInference],
     ["Locks", `scenes ${(prod.locks?.scenes || []).join(", ") || "none"}`],
+    ["Lineage", prod.lineage?.ok === true ? "verified" : (prod.lineage?.ok === false ? "failed" : "pending")],
+    ["AssetRizz hits", metrics.assetrizzHits],
+    ["Library hits", metrics.creativeLibraryHits],
+    ["Compositions", metrics.compositions],
+    ["Generated SVGs", metrics.generatedSvgs],
+    ["Dedup avoided", metrics.duplicatesAvoided],
+    ["Cross-scene reuse", metrics.crossSceneReuses],
+    ["Cache hit rate", metrics.cacheHitRate],
+    ["Missing locally", metrics.missingLocalFiles],
+    ["Catalog unavailable", metrics.unavailableCatalogs],
   ]);
   $("obsReportBtn").href = `/api/swarm/productions/${encodeURIComponent(prod.productionId)}/report?download=1`;
   const filter = $("obsEventFilter").value.trim().toLowerCase();

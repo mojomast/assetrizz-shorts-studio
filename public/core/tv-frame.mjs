@@ -4,6 +4,7 @@ import { drawBackdrop } from './tv-sets.mjs';
 import { applyCamera } from './tv-camera.mjs';
 import { drawCues } from './tv-cues.mjs';
 import { drawStage, stageAt, stageCamera } from './tv-stage.mjs';
+import { ensureEpisodeAssetImages } from './assetrizz-images.mjs';
 import { disclosure } from '../../lib/editorial.mjs';
 import { resolveArtDirection, resolveEnvironment, frameTheme, relativeLuminance, pickTextColor, mixHex, toHex } from './tv-art.mjs';
 import { sanitizeSpeakerChyron } from '../../lib/speaker-chyron.mjs';
@@ -448,6 +449,7 @@ function drawStyledFrame(ctx, episode, station, t, look) {
 
 export function drawFrame(ctx, episode, station, t, options) {
   ensureCast(ctx,episode,()=>drawFrame(ctx,episode,station,t,options));
+  ensureEpisodeAssetImages(episode,()=>drawFrame(ctx,episode,station,t,options));
   const look = resolveArtDirection(options?.artDirection, episode?.artDirection, station?.artDirection);
   if (look) return drawStyledFrame(ctx, episode, station, t, look);
   const current = cue(episode, Math.max(0, t));

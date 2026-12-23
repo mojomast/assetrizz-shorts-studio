@@ -15,6 +15,8 @@ import { projectSummary } from "./lib/summary.mjs";
 import { stageSnapshot } from "./lib/stage-context.mjs";
 import { buildTemplate, listTemplates } from "./lib/templates.mjs";
 import { createAssetService } from "./server/assets.mjs";
+import { createAssetRizzApi } from "./server/assetrizz-api.mjs";
+import { PINNED_ASSETRIZZ_COMMIT, resolveAssetRoots } from "./lib/assetrizz/availability.mjs";
 import { loadServerPlugins, matchRoute } from "./server/plugins.mjs";
 import { createRoomHub } from "./server/rooms.mjs";
 import { handleUpgrade } from "./server/ws.mjs";
@@ -62,7 +64,7 @@ const SETTINGS_FILE = path.join(DATA, "settings.json");
 const PUBLIC = path.join(ROOT, "public");
 const PLUGINS = path.join(ROOT, "plugins");
 const LIB = path.join(ROOT, "lib");
-const PIN_SHA = process.env.ASSETRIZZ_SHA || "";
+const PIN_SHA = process.env.ASSETRIZZ_SHA || PINNED_ASSETRIZZ_COMMIT;
 
 const FILES = ["SYSTEM.md", "SOUL.md", "MEMORY.md", "USER.md", "NOTES.md"];
 const DEFAULTS = {
@@ -176,7 +178,14 @@ const STAGE_PROTOCOL = [
   "If validation fails you will receive a stage_error and one repair turn.",
 ].join("\n");
 
-const assets = createAssetService({ cacheDir: CACHE, pinSha: PIN_SHA });
+const assetRoots = resolveAssetRoots({ cacheDir: process.env.ASSETRIZZ_CACHE_DIR || path.join(DATA, "assetrizz-cache") });
+const assets = createAssetService({
+  cacheDir: CACHE,
+  pinSha: PIN_SHA,
+  root: assetRoots.characterRigRoot || process.env.ASSETRIZZ_ROOT,
+  staticRoot: assetRoots.staticRoot,
+});
+
 const registry = createRegistry();
 
 async function ensureData() {
@@ -449,6 +458,7 @@ function serveFile(res, file, cache = "no-cache") {
   fs.createReadStream(file).pipe(res);
   return true;
 }
+const handleAssetRizz = createAssetRizzApi({ send, readBody, serveFile });
 
 function sameOrigin(req) {
   if (!req.headers.origin) return true;
@@ -462,7 +472,15 @@ async function handle(req, res, viewer = false) {
   if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls|ops|showrunner|director|sound|creative)(\/|$)/.test(p)) return tv(req,res,u,viewer);
   if (viewer) {
     if(method==='GET' && p.startsWith('/assets/rizz/'))return tv(req,res,u,true);
+    if (method === 'GET' && p.startsWith('/api/assetrizz/file')) {
+      const handled = await handleAssetRizz(req, res, u);
+      if (handled) return;
+    }
     if (method === 'GET' && viewerFiles.has(p) && serveFile(res,viewerFiles.get(p))) return;
+    if (method === 'GET' && (p.startsWith('/lib/assetrizz/') || p.startsWith('/core/assetrizz-'))) {
+      const file = p.startsWith('/lib/') ? path.join(ROOT, p.slice(1)) : path.join(PUBLIC, p.slice(1));
+      if (serveFile(res, file)) return;
+    }
     return send(res,404,{error:'Viewer only'});
   }
   if (req.headers.authorization?.startsWith('Bearer ') && process.env.TV_AGENT_TOKEN && req.headers.authorization === `Bearer ${process.env.TV_AGENT_TOKEN}`) return send(res,403,{error:'TV only'});
@@ -473,6 +491,10 @@ async function handle(req, res, viewer = false) {
   if (pluginHit) return pluginHit.route.handler(req, res, { send, readBody, assets, registry });
   if (p.startsWith("/api/swarm/")) {
     const handled = await swarmRuntime.handle(req, res, p, u);
+    if (handled) return;
+  }
+  if (p.startsWith("/api/assetrizz/")) {
+    const handled = await handleAssetRizz(req, res, u);
     if (handled) return;
   }
 
@@ -664,7 +686,8 @@ async function handle(req, res, viewer = false) {
     const filters = Object.fromEntries(u.searchParams.entries());
     const results = await assets.searchSprites(q, { ...filters, limit: Number(filters.limit) || 60 });
     const man = await assets.loadManifest();
-    return send(res, 200, { count: man.length, results });
+    const status = await assets.manifestStatus();
+    return send(res, 200, { count: man.length, results, reason: status.reason, catalogInstalled: status.installed });
   }
   if (p === "/api/assets/search" && method === "GET") {
     const filters = Object.fromEntries(u.searchParams.entries());
@@ -962,7 +985,8 @@ viewerFiles.set('/',path.join(PUBLIC,'watch.html'));
 viewerFiles.set('/lib/schedule.mjs',path.join(LIB,'schedule.mjs'));
 viewerFiles.set('/lib/branching.mjs',path.join(LIB,'branching.mjs'));
 for(const module of ['motions','visemes','stage','scenery-vocabulary','performance','vector-art'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
-for(const module of ['rig','assets','rig-animation','tv-rigs','tv-stage','scenery'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
+for(const module of ['rig','assets','rig-animation','tv-rigs','tv-stage','scenery','assetrizz-renderer','assetrizz-images'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
+for(const module of ['backgrounds','parallax','props'])viewerFiles.set(`/lib/assetrizz/${module}.mjs`,path.join(LIB,'assetrizz',module+'.mjs'));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['sound-library','sound-cues','sound-episode']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));

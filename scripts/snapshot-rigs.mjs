@@ -5,8 +5,8 @@ import { dirname, join } from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { RigInstance } from '../public/core/rig.mjs';
 
-const sha = '7450b582938bf871902fa9e8e73acd597b3296a7';
-const root = 'data/real-rigs';
+const sha = process.env.ASSETRIZZ_SHA || '7450b582938bf871902fa9e8e73acd597b3296a7';
+const root = process.env.ASSETRIZZ_RIGS_ROOT || process.env.ASSETRIZZ_SNAPSHOT_ROOT || process.env.ASSETRIZZ_ROOT || 'data/real-rigs';
 const ids = [
   'rigchar_001_average_workwear', 'rigchar_002_athletic_tailored',
   'rigchar_003_plussize_academic', 'rigchar_2001_tall_robot_service_butler',

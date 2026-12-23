@@ -67,6 +67,8 @@ async function drawing(episode) {
   const { createCanvas, Path2D } = await import('@napi-rs/canvas');
   globalThis.Path2D ??= Path2D;
   await prepareRenderCast(episode);
+  const { preloadEpisodeAssetsHeadless } = await import('../lib/assetrizz/preload.mjs');
+  await preloadEpisodeAssetsHeadless(episode);
   const { drawFrame } = await import('../public/core/tv-frame.mjs');
   return { createCanvas, drawFrame };
 }

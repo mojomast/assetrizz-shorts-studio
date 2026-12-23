@@ -597,6 +597,44 @@ export async function resolveResources({project = null, needs = [], library = nu
     const spec = forgeSpecForNeed(type, need, kind);
     const tokens = needScoringTokens(need, spec ?? rawSpec);
 
+    // 0) AssetRizz-first: human pins, then suitable AssetRizz artwork.
+    if ((assets || need.humanSelection || need.pinned) && (need.humanSelection || need.pinned || kind === 'prop' || kind === 'scene' || kind === 'vector')) {
+      try {
+        const { resolveRuntime } = await import('../lib/assetrizz/runtime.mjs');
+        const resolved = await resolveRuntime({
+          query: label,
+          humanSelection: need.humanSelection || need.pinned,
+          category: kind === 'scene' ? 'backgrounds' : 'props',
+        }, { allowRemote: true });
+        if (resolved.ok && (resolved.source === 'human_pinned' || resolved.source === 'assetrizz')) {
+          const entry = {
+            ...base,
+            status: 'reused',
+            source: resolved.source,
+            item: resolved.resource,
+            data: resolved.resource,
+            id: resolved.resource?.slug || resolved.resource?.id,
+            version: resolved.provenance?.version || null,
+            pin: null,
+            applied: true,
+            reused: true,
+            created: false,
+            fallback: false,
+            matchedBy: 'assetrizz-director',
+            provenance: resolved.provenance,
+            fallbackReason: resolved.fallbackReason || null,
+          };
+          out.items.push(entry); out.reused++; pushApplied(entry, sceneId);
+          continue;
+        }
+        if (resolved.reason && resolved.reason !== 'no_semantic_match') {
+          warn(`AssetRizz ${resolved.reason} for "${label}"; continuing through library and Forge.`);
+        }
+      } catch (error) {
+        warn(`AssetRizz lookup failed for "${label}": ${String(error.message || error).slice(0, 160)}`);
+      }
+    }
+
     // 1) Published library reuse
     const candidates = hasLibrary ? searchPublished({library, type, tokens, needIndex: index, sceneId, kind, queries: out.queries, warnings: out.warnings}) : [];
     let reusedItem = null;

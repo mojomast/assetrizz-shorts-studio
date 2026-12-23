@@ -15,9 +15,10 @@ const PAGE_PREFIXES = [
   "gallery/",
 ];
 
-export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZZ_ROOT }) {
+export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZZ_RIGS_ROOT || process.env.ASSETRIZZ_RIG_ROOT || process.env.ASSETRIZZ_ROOT, staticRoot=process.env.ASSETRIZZ_STATIC_ROOT } = {}) {
   let catalog = null;
   let manifest = null;
+  let manifestReason = null;
   let indexReady = null;
   let localPromise = null;
 
@@ -73,12 +74,18 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
   async function fetchCached(rel) {
     const safe = safeRel(rel);
     if (!safe) throw new Error("bad asset path");
-    if(root){
-      const base=await fsp.realpath(root);
-      const file=await fsp.realpath(path.resolve(base,safe));
-      const relative=path.relative(base,file);
-      if(relative.startsWith('..')||path.isAbsolute(relative)||!(await fsp.stat(file)).isFile())throw new Error('Invalid library path');
-      return {file,rel:safe,cached:true};
+    const localRoots = [root, staticRoot].filter(Boolean);
+    for (const localRoot of localRoots) {
+      try {
+        const base = await fsp.realpath(localRoot);
+        const candidate = path.resolve(base, safe);
+        const file = await fsp.realpath(candidate);
+        const relative = path.relative(base, file);
+        if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Invalid library path');
+        if ((await fsp.stat(file)).isFile()) return { file, rel: safe, cached: true };
+      } catch (error) {
+        if (String(error.message || error) === 'Invalid library path') throw error;
+      }
     }
     const dest = cachePath(safe);
     await fsp.mkdir(path.dirname(dest), { recursive: true });
@@ -110,19 +117,20 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
       const { file } = await fetchCached("assets/manifest.jsonl");
       text = await fsp.readFile(file, "utf8");
     } catch (error) {
-      // A local rig-only library (data/catalog.json + selected rig files) need
-      // not contain the optional static-sprite manifest. Do not turn that into
-      // a 500 for every Studio screen; remote mode still reports upstream errors.
-      if (!root) throw error;
+      // A missing static manifest is diagnosed, never treated as "no artwork".
+      // Callers that need sprites receive an empty list plus manifestStatus().
       manifest = [];
+      manifestReason = root || staticRoot ? 'catalog_not_installed' : (error.reason || 'catalog_unavailable');
       return manifest;
     }
     manifest = [];
+    manifestReason = null;
     for (const line of text.split("\n")) {
       const s = line.trim();
       if (!s) continue;
       try { manifest.push(JSON.parse(s)); } catch {}
     }
+    if (!manifest.length) manifestReason = 'catalog_unavailable';
     return manifest;
   }
 
@@ -246,6 +254,14 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
     hasRoot: !!root,
     fetchCached, loadCatalog, loadManifest, searchCharacters, searchSprites,
     searchAccessories, searchClothing, searchAssets, catalogWithAvailability, safeRel, upstreamUrl, expandSearchTokens,
+    manifestStatus: async () => {
+      await loadManifest();
+      return {
+        installed: Array.isArray(manifest) && manifest.length > 0,
+        reason: manifestReason || (manifest.length ? null : 'catalog_not_installed'),
+        entryCount: manifest.length,
+      };
+    },
     stats: async () => {
       await ensureIndex();
       return {
@@ -253,6 +269,7 @@ export function createAssetService({ cacheDir, pinSha, root=process.env.ASSETRIZ
         accessories: catalog.accessories.length,
         clothing: catalog.clothing.length,
         sprites: manifest.length,
+        manifestReason,
       };
     },
   };

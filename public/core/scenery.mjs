@@ -3,6 +3,8 @@ import {drawVectorArt, DEFAULT_VECTOR_ART} from '../../lib/vector-art.mjs'
 import {resolveSetId} from '../../lib/sets.mjs'
 import {createPropArt} from '../../lib/conv-art.mjs'
 import {artKindFromText, isGenericHeroArt} from '../../lib/hero-props.mjs'
+import {drawBackground, drawParallax, drawProp as drawAssetRizzProp} from './assetrizz-renderer.mjs'
+import {getAssetImage} from './assetrizz-images.mjs'
 const {sin, cos, PI} = Math
 const ink='#243147', cream='#fff3cc', gold='#ffbe55', red='#e85243', sea='#17646b', shade='#25194044'
 const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library,
@@ -111,6 +113,37 @@ function resolveLocationName(location){
   if(Object.hasOwn(sets,resolved))return resolved
   if(Object.hasOwn(sets,location))return location
   return DOMAIN_SETS.has(String(location||''))?'town-hall':'street'
+}
+
+export function drawAssetRizzSceneBackground(ctx, scene, episode, lighting='day') {
+  const binding = episode?.studio?.assetrizz?.scenes?.[scene?.id];
+  if (!binding) return false;
+  if (binding.parallax?.layers?.length) {
+    const images = {};
+    for (const layer of binding.parallax.layers) {
+      const image = getAssetImage(layer.path);
+      if (image) images[layer.layer || layer.slug || layer.path] = image;
+    }
+    if (Object.keys(images).length) {
+      drawParallax(ctx, images, binding.parallax.plan || binding.parallax, { lighting });
+      return true;
+    }
+  }
+  const path = binding.background?.path;
+  const image = path ? getAssetImage(path) : null;
+  if (image && (binding.background.source === 'assetrizz' || binding.background.source === 'human_pinned' || binding.background.path)) {
+    drawBackground(ctx, image, binding.background.entry || binding.background, { lighting });
+    return true;
+  }
+  return false;
+}
+
+export function drawAssetRizzBoundProp(ctx, prop, episode, scene, t=0) {
+  const bound = episode?.studio?.assetrizz?.scenes?.[scene?.id]?.props?.[prop?.id];
+  const image = bound?.path ? getAssetImage(bound.path) : null;
+  if (!image) return false;
+  drawAssetRizzProp(ctx, image, bound.entry || bound, { ...prop, x: 0, y: 0 }, t);
+  return true;
 }
 
 export function drawLocation(ctx,location,lighting='day',t=0) {

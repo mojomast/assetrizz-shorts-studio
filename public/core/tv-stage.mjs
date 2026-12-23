@@ -3,7 +3,8 @@ import { sampleMotion } from '../../lib/motions.mjs';
 import { cameraAt } from './tv-camera.mjs';
 import { drawPresenter } from './tv-art.mjs';
 import { drawRigSeat, rigGeometry } from './tv-rigs.mjs';
-import { drawLocation, drawProp } from './scenery.mjs';
+import { drawLocation, drawProp, drawAssetRizzSceneBackground, drawAssetRizzBoundProp } from './scenery.mjs';
+import { ensureEpisodeAssetImages } from './assetrizz-images.mjs';
 import { drawVectorBackdrop } from '../../lib/vector-art.mjs';
 import { constrainCameraToHeads } from '../../lib/camera-safety.mjs';
 import { resolveSetId } from '../../lib/sets.mjs';
@@ -122,10 +123,12 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
   ctx.scale(zoom,zoom);
   ctx.translate(-x,-y);
   ctx.save();
-  drawLocation(ctx,scene.location,scene.lighting??'day',t);
+  if(!drawAssetRizzSceneBackground(ctx,scene,episode,scene.lighting??'day')){
+    drawLocation(ctx,scene.location,scene.lighting??'day',t);
+  }
   ctx.restore();
   const domain=new Set(['railway','mining-town','town-hall','spacecraft','submarine','archive']);
-  if(scene.backdrop&&!domain.has(resolveSetId(scene.location)))drawVectorBackdrop(ctx,scene.backdrop,t);
+  if(scene.backdrop&&!domain.has(resolveSetId(scene.location))&&!episode?.studio?.assetrizz?.scenes?.[scene.id]?.background?.path)drawVectorBackdrop(ctx,scene.backdrop,t);
   for(const item of items){
     const radius=(item.actor?550:850)*item.scale;
     if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;
@@ -140,7 +143,9 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
     ctx.rotate(item.rotation*radians);
     ctx.scale(item.flip?-item.scale:item.scale,item.scale);
     if(item.prop){
-      drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false},t);
+      if(!drawAssetRizzBoundProp(ctx,item.prop,episode,scene,t)){
+        drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false},t);
+      }
     }else if(!drawRigSeat(ctx,episode,item.seat,line,progress,t,item,world)){
       const motion=episode.motions?.find(m=>m.id===item.selected);
       drawPresenter(ctx,episode.kind,item,line,progress,t,motion&&sampleMotion(motion,line.duration*progress));

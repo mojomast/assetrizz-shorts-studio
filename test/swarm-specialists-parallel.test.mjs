@@ -18,9 +18,10 @@ import { buildEpisodePlan, createSwarmRunner, detectCycles } from '../lib/swarm/
 const FIVE_MINUTE_BRIEF = 'A five-minute warm comedy at the Lantern Bay diner where Mara, Jo and Pim pass a brass lantern through five independent scenes before the ferry leaves.';
 
 test('specialist roster covers every logical role with focused bible slices', () => {
-  assert.equal(SPECIALIST_ROLES.length, 17);
+  assert.equal(SPECIALIST_ROLES.length, 18);
   const listed = listSpecialists();
-  assert.equal(listed.length, 17);
+  assert.equal(listed.length, 18);
+  assert.ok(SPECIALIST_ROLES.includes('asset_director'));
   for (const role of SPECIALIST_ROLES) {
     const spec = getSpecialist(role);
     assert.equal(spec.role, role);
