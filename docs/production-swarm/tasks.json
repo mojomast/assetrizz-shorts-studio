@@ -1,0 +1,38 @@
+{
+  "program": "production-swarm",
+  "owner": "swarm-core",
+  "base": "fd4aa63",
+  "speechSynthesis": false,
+  "scheduler": "deterministic",
+  "workstreams": [
+    { "id": "S01", "title": "Production job schema and task contracts", "status": "implemented", "files": ["lib/swarm/schema.mjs"] },
+    { "id": "S02", "title": "Dependency graph and deterministic scheduler", "status": "implemented", "files": ["lib/swarm/scheduler.mjs"] },
+    { "id": "S03", "title": "Runtime specialist agent execution", "status": "pending-other-team" },
+    { "id": "S04", "title": "Model routing and concurrency controls", "status": "implemented", "files": ["lib/swarm/budgets.mjs"] },
+    { "id": "S05", "title": "Creative artifact isolation and assembly", "status": "implemented", "files": ["lib/swarm/schema.mjs", "lib/swarm/scheduler.mjs"] },
+    { "id": "S06", "title": "Production observability event journal", "status": "implemented", "files": ["lib/swarm/journal.mjs", "lib/swarm/store.mjs"] },
+    { "id": "S07", "title": "Live production observatory interface", "status": "pending-other-team" },
+    { "id": "S08", "title": "Incremental storyboard and asset previews", "status": "pending-other-team" },
+    { "id": "S09", "title": "Creative brief and screenplay decomposition", "status": "pending-other-team" },
+    { "id": "S10", "title": "Parallel scene production", "status": "contract-ready", "notes": "planSceneProduction DAG; runtime specialists pending" },
+    { "id": "S11", "title": "Character, asset and environment specialists", "status": "pending-other-team" },
+    { "id": "S12", "title": "Animation and cinematography specialists", "status": "pending-other-team" },
+    { "id": "S13", "title": "Independent review and automatic repair", "status": "pending-other-team" },
+    { "id": "S14", "title": "Resource budgets and performance instrumentation", "status": "implemented", "files": ["lib/swarm/budgets.mjs"] },
+    { "id": "S15", "title": "Cancellation, restart and recovery", "status": "implemented", "files": ["lib/swarm/store.mjs", "lib/swarm/scheduler.mjs"] },
+    { "id": "S16", "title": "Conversational changes during active generation", "status": "contract-ready", "notes": "applyCreativeChange + stale rejection" },
+    { "id": "S17", "title": "Integration and regression verification", "status": "core-tests-passing" },
+    { "id": "S18", "title": "Independent production benchmarking", "status": "baseline-recorded", "files": ["docs/production-swarm/baseline.md"] }
+  ],
+  "acceptance": {
+    "B": "pass",
+    "C": "pass",
+    "D": "pass",
+    "E": "pass",
+    "F": "pass",
+    "G": "pass",
+    "H": "pass",
+    "K": "pass",
+    "N": "pass"
+  }
+}
