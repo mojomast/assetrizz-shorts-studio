@@ -1,0 +1,541 @@
+{
+  "version": 1,
+  "animations": [
+    "idle",
+    "speaking",
+    "typing",
+    "walk",
+    "wave"
+  ],
+  "characters": [
+    {
+      "id": "rigchar_001_average_workwear",
+      "name": "23-year-old East African woman (indie game developer)",
+      "full_name": "23-year-old East African woman (indie game developer), avera",
+      "group": "human",
+      "body_type": "average",
+      "skin": "#744A37",
+      "theme": "workwear",
+      "tags": [
+        "human",
+        "average",
+        "workwear",
+        "23-year-old",
+        "east",
+        "african",
+        "woman",
+        "indie",
+        "game",
+        "developer",
+        "avera"
+      ]
+    },
+    {
+      "id": "rigchar_002_athletic_tailored",
+      "name": "34-year-old Mediterranean man (film editor)",
+      "full_name": "34-year-old Mediterranean man (film editor), athletic toned ",
+      "group": "human",
+      "body_type": "athletic",
+      "skin": "#DC8F5E",
+      "theme": "tailored",
+      "tags": [
+        "human",
+        "athletic",
+        "tailored",
+        "34-year-old",
+        "mediterranean",
+        "man",
+        "film",
+        "editor"
+      ]
+    },
+    {
+      "id": "rigchar_003_plussize_academic",
+      "name": "63-year-old Central European androgynous person (industrial ",
+      "full_name": "63-year-old Central European androgynous person (industrial ",
+      "group": "human",
+      "body_type": "plus-size",
+      "skin": "#ECB391",
+      "theme": "academic",
+      "tags": [
+        "human",
+        "plus-size",
+        "academic",
+        "63-year-old",
+        "central",
+        "european",
+        "androgynous",
+        "person",
+        "industrial"
+      ]
+    },
+    {
+      "id": "rigchar_0213_petite_fantasy",
+      "name": "25-year-old Central Asian woman (furniture restorer)",
+      "full_name": "25-year-old Central Asian woman (furniture restorer), petite",
+      "group": "human",
+      "body_type": "petite",
+      "skin": "#E4A86F",
+      "theme": "fantasy",
+      "tags": [
+        "human",
+        "petite",
+        "fantasy",
+        "25-year-old",
+        "central",
+        "asian",
+        "woman",
+        "furniture",
+        "restorer"
+      ]
+    },
+    {
+      "id": "rigchar_0249_slim_aviation",
+      "name": "25-year-old Pacific Islander woman (tailor)",
+      "full_name": "25-year-old Pacific Islander woman (tailor), slim slender bu",
+      "group": "human",
+      "body_type": "slim",
+      "skin": "#CD7439",
+      "theme": "aviation",
+      "tags": [
+        "human",
+        "slim",
+        "aviation",
+        "25-year-old",
+        "pacific",
+        "islander",
+        "woman",
+        "tailor",
+        "slender",
+        "bu"
+      ]
+    },
+    {
+      "id": "rigchar_0306_tall_barista",
+      "name": "82-year-old Pacific Islander man (pastry chef)",
+      "full_name": "82-year-old Pacific Islander man (pastry chef), tall lanky b",
+      "group": "human",
+      "body_type": "tall",
+      "skin": "#B47440",
+      "theme": "barista",
+      "tags": [
+        "human",
+        "tall",
+        "barista",
+        "82-year-old",
+        "pacific",
+        "islander",
+        "man",
+        "pastry",
+        "chef"
+      ]
+    },
+    {
+      "id": "rigchar_0364_average_barista",
+      "name": "19-year-old Southern African androgynous person (robotics re",
+      "full_name": "19-year-old Southern African androgynous person (robotics re",
+      "group": "human",
+      "body_type": "average",
+      "skin": "#8D542F",
+      "theme": "barista",
+      "tags": [
+        "human",
+        "average",
+        "barista",
+        "19-year-old",
+        "southern",
+        "african",
+        "androgynous",
+        "person",
+        "robotics",
+        "re"
+      ]
+    },
+    {
+      "id": "rigchar_0434_average_retrofuturist",
+      "name": "25-year-old West African woman (investigative journalist)",
+      "full_name": "25-year-old West African woman (investigative journalist), a",
+      "group": "human",
+      "body_type": "average",
+      "skin": "#85482C",
+      "theme": "retrofuturist",
+      "tags": [
+        "human",
+        "average",
+        "retrofuturist",
+        "25-year-old",
+        "west",
+        "african",
+        "woman",
+        "investigative",
+        "journalist"
+      ]
+    },
+    {
+      "id": "rigchar_0724_athletic_fantasy",
+      "name": "21-year-old Eastern European man (audio engineer)",
+      "full_name": "21-year-old Eastern European man (audio engineer), athletic ",
+      "group": "human",
+      "body_type": "athletic",
+      "skin": "#C69379",
+      "theme": "fantasy",
+      "tags": [
+        "human",
+        "athletic",
+        "fantasy",
+        "21-year-old",
+        "eastern",
+        "european",
+        "man",
+        "audio",
+        "engineer"
+      ]
+    },
+    {
+      "id": "rigchar_2001_tall_robot_service_butler",
+      "name": "art deco service butler robot",
+      "full_name": "art deco service butler robot, tall lanky build with long li",
+      "group": "robot",
+      "body_type": "tall",
+      "skin": "#BCB5B1",
+      "theme": "service butler",
+      "tags": [
+        "robot",
+        "tall",
+        "robot service butler",
+        "service",
+        "butler",
+        "art",
+        "deco",
+        "li"
+      ]
+    },
+    {
+      "id": "rigchar_2103_stocky_monster_bog_witch",
+      "name": "bog witch",
+      "full_name": "bog witch, stocky sturdy build with solid frame, muddy olive",
+      "group": "monster",
+      "body_type": "stocky",
+      "skin": "#6E563D",
+      "theme": "bog witch",
+      "tags": [
+        "monster",
+        "stocky",
+        "monster bog witch",
+        "bog",
+        "witch",
+        "sturdy",
+        "solid",
+        "frame",
+        "muddy",
+        "olive"
+      ]
+    },
+    {
+      "id": "rigchar_2202_petite_alien_cyclops",
+      "name": "single-eyed alien humanoid",
+      "full_name": "single-eyed alien humanoid, petite compact build with smalle",
+      "group": "alien",
+      "body_type": "petite",
+      "skin": "#E7D690",
+      "theme": "cyclops",
+      "tags": [
+        "alien",
+        "petite",
+        "alien cyclops",
+        "cyclops",
+        "single-eyed",
+        "humanoid",
+        "smalle"
+      ]
+    }
+  ],
+  "clothing": [
+    {
+      "id": "bottom_exp_black_cargo_plus-size",
+      "name": "Black Cargo",
+      "slot": "bottom",
+      "body_type": "plus-size",
+      "tags": [
+        "bottom",
+        "plus-size",
+        "black",
+        "cargo"
+      ],
+      "w": 807,
+      "h": 1568,
+      "bbox": [
+        40,
+        158,
+        847,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp_black_cargo_plus-size.webp"
+    },
+    {
+      "id": "bottom_exp2_black_leggings_athletic",
+      "name": "Black Leggings",
+      "slot": "bottom",
+      "body_type": "athletic",
+      "tags": [
+        "bottom",
+        "athletic",
+        "black",
+        "leggings"
+      ],
+      "w": 571,
+      "h": 1677,
+      "bbox": [
+        158,
+        49,
+        729,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp2_black_leggings_athletic.webp"
+    },
+    {
+      "id": "bottom_exp_black_skinny_jeans_average",
+      "name": "Black Skinny Jeans",
+      "slot": "bottom",
+      "body_type": "average",
+      "tags": [
+        "bottom",
+        "average",
+        "black",
+        "skinny",
+        "jeans"
+      ],
+      "w": 516,
+      "h": 1677,
+      "bbox": [
+        185,
+        49,
+        701,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp_black_skinny_jeans_average.webp"
+    },
+    {
+      "id": "bottom_exp2_black_wide_trousers_tall",
+      "name": "Black Wide Trousers",
+      "slot": "bottom",
+      "body_type": "tall",
+      "tags": [
+        "bottom",
+        "tall",
+        "black",
+        "wide",
+        "trousers"
+      ],
+      "w": 740,
+      "h": 1678,
+      "bbox": [
+        73,
+        48,
+        813,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp2_black_wide_trousers_tall.webp"
+    },
+    {
+      "id": "bottom_exp2_brown_leather_trousers_average",
+      "name": "Brown Leather Trousers",
+      "slot": "bottom",
+      "body_type": "average",
+      "tags": [
+        "bottom",
+        "average",
+        "brown",
+        "leather",
+        "trousers"
+      ],
+      "w": 647,
+      "h": 1677,
+      "bbox": [
+        120,
+        49,
+        767,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp2_brown_leather_trousers_average.webp"
+    },
+    {
+      "id": "bottom_exp2_burgundy_corduroy_skirt_athletic",
+      "name": "Burgundy Corduroy Skirt",
+      "slot": "bottom",
+      "body_type": "athletic",
+      "tags": [
+        "bottom",
+        "athletic",
+        "burgundy",
+        "corduroy",
+        "skirt"
+      ],
+      "w": 807,
+      "h": 1055,
+      "bbox": [
+        40,
+        671,
+        847,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp2_burgundy_corduroy_skirt_athletic.webp"
+    },
+    {
+      "id": "bottom_exp2_camo_cargo_shorts_tall",
+      "name": "Camo Cargo Shorts",
+      "slot": "bottom",
+      "body_type": "tall",
+      "tags": [
+        "bottom",
+        "tall",
+        "camo",
+        "cargo",
+        "shorts"
+      ],
+      "w": 807,
+      "h": 947,
+      "bbox": [
+        40,
+        779,
+        847,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp2_camo_cargo_shorts_tall.webp"
+    },
+    {
+      "id": "bottom_exp_cargo_shorts_tall",
+      "name": "Cargo Shorts",
+      "slot": "bottom",
+      "body_type": "tall",
+      "tags": [
+        "bottom",
+        "tall",
+        "cargo",
+        "shorts"
+      ],
+      "w": 807,
+      "h": 1435,
+      "bbox": [
+        40,
+        291,
+        847,
+        1726
+      ],
+      "path": "assets/clothing/bottom_exp_cargo_shorts_tall.webp"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "art_portfolio_tube_back",
+      "name": "Art Portfolio Tube",
+      "slot": "back",
+      "tags": [
+        "art",
+        "portfolio",
+        "tube",
+        "back"
+      ],
+      "w": 143,
+      "h": 439,
+      "path": "assets/accessories/art_portfolio_tube_back.webp"
+    },
+    {
+      "id": "black_hooded_cloak_back",
+      "name": "Black Hooded Cloak",
+      "slot": "back",
+      "tags": [
+        "black",
+        "hooded",
+        "cloak",
+        "back"
+      ],
+      "w": 512,
+      "h": 512,
+      "path": "assets/accessories/black_hooded_cloak_back.webp"
+    },
+    {
+      "id": "black_leather_briefcase_back",
+      "name": "Black Leather Briefcase",
+      "slot": "back",
+      "tags": [
+        "black",
+        "leather",
+        "briefcase",
+        "back"
+      ],
+      "w": 512,
+      "h": 512,
+      "path": "assets/accessories/black_leather_briefcase_back.webp"
+    },
+    {
+      "id": "brown_leather_satchel_buckle_back",
+      "name": "Brown Leather Satchel Buckle",
+      "slot": "back",
+      "tags": [
+        "brown",
+        "leather",
+        "satchel",
+        "buckle",
+        "back"
+      ],
+      "w": 512,
+      "h": 512,
+      "path": "assets/accessories/brown_leather_satchel_buckle_back.webp"
+    },
+    {
+      "id": "canvas_backpack_back",
+      "name": "Canvas Backpack",
+      "slot": "back",
+      "tags": [
+        "canvas",
+        "backpack",
+        "back"
+      ],
+      "w": 512,
+      "h": 512,
+      "path": "assets/accessories/canvas_backpack_back.webp"
+    },
+    {
+      "id": "canvas_tote_bag_back",
+      "name": "Canvas Tote Bag",
+      "slot": "back",
+      "tags": [
+        "canvas",
+        "tote",
+        "bag",
+        "back"
+      ],
+      "w": 331,
+      "h": 427,
+      "path": "assets/accessories/canvas_tote_bag_back.webp"
+    },
+    {
+      "id": "cape_mantle_back",
+      "name": "Cape Mantle",
+      "slot": "back",
+      "tags": [
+        "cape",
+        "mantle",
+        "back"
+      ],
+      "w": 429,
+      "h": 425,
+      "path": "assets/accessories/cape_mantle_back.webp"
+    },
+    {
+      "id": "clear_vinyl_backpack_back",
+      "name": "Clear Vinyl Backpack",
+      "slot": "back",
+      "tags": [
+        "clear",
+        "vinyl",
+        "backpack",
+        "back"
+      ],
+      "w": 512,
+      "h": 512,
+      "path": "assets/accessories/clear_vinyl_backpack_back.webp"
+    }
+  ]
+}

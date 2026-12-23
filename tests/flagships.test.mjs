@@ -12,7 +12,8 @@ import {normalizeMotion} from '../lib/motions.mjs';
 import {starterItems} from '../lib/starter.mjs';
 import {createLibrary} from '../server/library.mjs';
 
-const root = process.env.ASSETRIZZ_ROOT;
+import {ensureRealRigsRoot} from './helpers/real-rigs.mjs';
+const root = await ensureRealRigsRoot({images: true});
 const hasRealRigs = !!root && existsSync(join(root, 'selection.json'));
 const ids = hasRealRigs ? JSON.parse(readFileSync(join(root, 'selection.json'), 'utf8')) : ['base-1', 'base-2', 'base-3', 'base-4', 'base-5', 'base-6'];
 const eps = flagships(ids);

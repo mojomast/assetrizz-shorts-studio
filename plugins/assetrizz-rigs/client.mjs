@@ -4,7 +4,11 @@ export default function registerPlugin(api) {
     kinds: ["character", "accessory", "clothing"],
     async search(query, filters = {}) {
       const u = new URL("/api/assets/characters", location.origin);
-      if (query) u.searchParams.set("q", query);
+      const expanded = String(query || "")
+        .replace(/\b(wizard|mage|sorcerer)\b/gi, "wizard mage fantasy robe")
+        .replace(/\b(astronaut|cosmonaut)\b/gi, "astronaut aviation retrofuturist techwear")
+        .replace(/\b(barista|chef|waiter)\b/gi, "$& culinary cafe");
+      if (expanded) u.searchParams.set("q", expanded);
       for (const [k, v] of Object.entries(filters)) if (v) u.searchParams.set(k, v);
       const data = await fetch(u).then((r) => r.json());
       return data.results || data.characters || [];

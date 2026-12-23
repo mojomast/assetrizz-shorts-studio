@@ -25,26 +25,14 @@ import {normalizeVectorArt, inspectVectorArt, drawVectorBackdrop} from '../lib/v
 import {normalizeStage} from '../lib/stage.mjs';
 import {normalizeRig} from '../lib/motions.mjs';
 import {propKinds, locations} from '../lib/scenery-vocabulary.mjs';
+import {findRealRigsRoot} from './helpers/real-rigs.mjs';
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TEST_DIR, '..');
 
-// Resolve the local real-rigs snapshot: prefer the contract path
-// ASSETRIZZ_ROOT=data/real-rigs (present in the worktree's ignored data/),
-// then the sibling checkout used during development.
-function findRealRigs() {
-  const candidates = [];
-  const cwdDefault = path.resolve(process.cwd(), 'data', 'real-rigs');
-  candidates.push(cwdDefault, path.join(ROOT, 'data', 'real-rigs'));
-  if (process.env.ASSETRIZZ_ROOT) candidates.unshift(path.resolve(process.env.ASSETRIZZ_ROOT));
-  candidates.push(path.resolve(ROOT, '..', '..', 'assetrizz-shorts-studio', 'data', 'real-rigs'));
-  for (const dir of new Set(candidates)) {
-    if (fs.existsSync(path.join(dir, 'data', 'catalog.json')) && fs.existsSync(path.join(dir, 'assets', 'characters'))) return dir;
-  }
-  return null;
-}
-const REAL_RIGS = findRealRigs();
-if (REAL_RIGS && !process.env.ASSETRIZZ_ROOT) process.env.ASSETRIZZ_ROOT = 'data/real-rigs';
+// Prefer a full local snapshot, then the committed metadata fixture.
+const REAL_RIGS = findRealRigsRoot({images: false});
+if (REAL_RIGS && !process.env.ASSETRIZZ_ROOT) process.env.ASSETRIZZ_ROOT = REAL_RIGS;
 
 let createCanvas = null;
 try { ({createCanvas} = await import('@napi-rs/canvas')); } catch { createCanvas = null; }
