@@ -12,6 +12,16 @@ import {
 import { assembleEpisode, extractJson, stageError, createMockAdapter, createModelAdapter } from './showrunner.mjs';
 import { episode as validateEpisode } from '../lib/network.mjs';
 import { broadcastable } from '../lib/editorial.mjs';
+import {
+  developShowrunnerStory, selectDraftingStrategy, buildSequenceContextHandoff,
+  validateStoryBible, validateCausalOutline,
+} from '../lib/story-development.mjs';
+import { lookupGenreRecipe } from '../lib/creative-pack.mjs';
+
+export {
+  developShowrunnerStory, selectDraftingStrategy, buildSequenceContextHandoff,
+  validateStoryBible, validateCausalOutline,
+};
 
 const TERMINAL = new Set(['succeeded', 'failed', 'cancelled', 'awaiting_approval']);
 const nowIso = () => new Date().toISOString();
@@ -167,8 +177,44 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         ? await deps.research({ brief: prod.brief, briefArtifact, policy })
         : { universe: { characters: [], relationships: [], publishedEvents: [], knowledge: {} }, library: { hits: [], counts: {}, queries: [] }, notes: ['No external retrieval configured; deterministic mock research.'] });
       const premise = await runStage(prod, 'premise', 'premise', { brief: prod.brief, briefArtifact, research, policy }, SCHEMAS.premise, adapter, rt);
+      const storyAfterPremise = developShowrunnerStory({ brief: prod.brief, briefArtifact, premise, research });
+      prod.artifacts.storyBible = storyAfterPremise.storyBible;
+      prod.artifacts.storyDevelopment = {
+        storyBible: storyAfterPremise.storyBible,
+        bibleValidation: storyAfterPremise.bibleValidation,
+        genreRecipe: lookupGenreRecipe(briefArtifact.format.kind),
+      };
+      save(prod);
       const outline = await runStage(prod, 'outline', 'outline', { brief: prod.brief, premise, briefArtifact }, SCHEMAS.outline, adapter, rt);
-      let screenplay = await runStage(prod, 'screenplay', 'screenplay', { brief: prod.brief, format: briefArtifact.format, premise, outline, research, briefArtifact }, SCHEMAS.screenplay, adapter, rt);
+      const storyAfterOutline = developShowrunnerStory({ brief: prod.brief, briefArtifact, premise, outline, research });
+      const drafting = selectDraftingStrategy({
+        sceneCount: outline.scenes.length,
+        durationSeconds: briefArtifact.format.durationSeconds,
+      });
+      prod.artifacts.causalOutline = storyAfterOutline.causalOutline;
+      prod.artifacts.storyDevelopment = {
+        ...prod.artifacts.storyDevelopment,
+        causalOutline: storyAfterOutline.causalOutline,
+        outlineValidation: storyAfterOutline.outlineValidation,
+        drafting,
+      };
+      save(prod);
+      const screenplayInput = {
+        brief: prod.brief, format: briefArtifact.format, premise, outline, research, briefArtifact,
+        storyBible: storyAfterOutline.storyBible,
+        causalOutline: storyAfterOutline.causalOutline,
+        draftingStrategy: drafting.strategy,
+      };
+      if (drafting.strategy === 'hierarchical_sequence_handoff') {
+        screenplayInput.sequenceHandoff = buildSequenceContextHandoff({
+          sequenceIndex: 0,
+          storyBible: storyAfterOutline.storyBible,
+          causalOutline: storyAfterOutline.causalOutline,
+          precedingDialogueTurns: [],
+          emotionalState: { intendedEmotion: storyAfterOutline.storyBible.intendedEmotion },
+        });
+      }
+      let screenplay = await runStage(prod, 'screenplay', 'screenplay', screenplayInput, SCHEMAS.screenplay, adapter, rt);
       // Script critique + bounded revision loop.
       let revisions = 0, critique, history = [];
       for (;;) {
@@ -179,6 +225,24 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         screenplay = await runStage(prod, 'script.review', 'screenplay.revise', { brief: prod.brief, format: briefArtifact.format, premise, outline, research, briefArtifact, screenplay, critique }, SCHEMAS.screenplay, adapter, rt, { reuse: false });
         revisions++;
       }
+      const storyAfterScreenplay = developShowrunnerStory({
+        brief: prod.brief, briefArtifact, premise, outline, research, screenplay,
+      });
+      prod.artifacts.storyDevelopment = {
+        ...prod.artifacts.storyDevelopment,
+        tracker: storyAfterScreenplay.tracker,
+        audit: storyAfterScreenplay.audit,
+        handoff: drafting.strategy === 'hierarchical_sequence_handoff'
+          ? buildSequenceContextHandoff({
+            sequenceIndex: 1,
+            storyBible: storyAfterScreenplay.storyBible,
+            causalOutline: storyAfterScreenplay.causalOutline,
+            precedingDialogueTurns: screenplay.lines,
+            tracker: storyAfterScreenplay.tracker,
+            emotionalState: { intendedEmotion: storyAfterScreenplay.storyBible.intendedEmotion },
+          })
+          : storyAfterScreenplay.handoff,
+      };
       prod.artifacts['script.review'] = { screenplay, critique, revisions, history };
       const reviewStage = prod.stages.find(s => s.id === 'script.review');
       reviewStage.artifact = prod.artifacts['script.review']; reviewStage.status = 'succeeded'; reviewStage.finishedAt = nowIso(); save(prod);
