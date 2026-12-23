@@ -44,6 +44,7 @@ import {
   isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals,
   resolveVisionConfig, normalizeCreativeControls, protectedDialogueIntact,
 } from '../lib/creative-runtime.mjs';
+import { silentBeatAction, isMissingOrGenericAction } from '../lib/silent-beats.mjs';
 import { applyCreativePreset } from '../lib/creative-controls.mjs';
 import { runWritersRoomReview, integrateRevisions, blockingFindings } from '../lib/writers-room.mjs';
 import { createLiveVisionInspector } from '../lib/vision-provider.mjs';
@@ -826,7 +827,7 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
     });
     if (!sc.lines.length) {
       if (silentOk) {
-        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`, kind: 'silent_action' });
+        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: silentBeatAction('', sc, 0, `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`), kind: 'silent_action' });
         repairs.push({ code: 'added_silent_beat', sceneId: sc.id });
       } else {
         sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
@@ -845,7 +846,7 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
         l.speaker = null;
         l.text = '';
         if (!String(l.action || '').trim() || /a silent beat|the room holds while someone shifts|someone shifts their weight/i.test(String(l.action))) {
-          l.action = `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`;
+          l.action = silentBeatAction('', sc, sc.lines.indexOf(l), `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`);
         }
         l.action = String(l.action || '').replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
       } else {
@@ -1294,13 +1295,15 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
   cast = [...new Set(cast.map(s => resolveCharacterId(s, characters)).filter(Boolean))];
   if (!cast.length) cast = characters.slice(0, 1).map(c => c.id);
   const lines = [];
+  let silentBeatIndex = 0;
   for (const line of rawLines) {
     if (!isObject(line)) continue;
     if (lines.length >= 60) break;
     const spoken = [line.text, line.dialogue, line.say, line.line]
       .map(value => (typeof value === 'string' ? value.trim() : ''))
       .find(Boolean) || '';
-    const actionText = typeof line.action === 'string' ? line.action.trim().slice(0, 200) : '';
+    const actionText = [line.action, line.description, line.direction, line.stageDirection, line.stage_direction, line.visual, line.beat]
+      .map(v => (typeof v === 'string' ? v.trim() : '')).find(Boolean)?.slice(0, 200) || '';
     const recovered = spoken || (
       (line.speaker ?? line.character ?? line.characterId ?? line.actor) != null
       && actionText
@@ -1324,9 +1327,12 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
         .replace(/\s{2,}/g, ' ')
         .trim()
         .slice(0, 200);
-      out.action = !cleanedAction || /a silent beat|the room holds while someone shifts|someone shifts their weight|a glance passes between the characters/i.test(cleanedAction)
-        ? fallbackAction
+      // Missing/generic silent actions recover the scene's own summary beats
+      // (the payoff) instead of repeating one generic filler sentence.
+      out.action = isMissingOrGenericAction(cleanedAction) || cleanedAction === fallbackAction
+        ? silentBeatAction('', outlineScene, silentBeatIndex, fallbackAction)
         : cleanedAction;
+      silentBeatIndex++;
     }
     if (typeof line.emotion === 'string' && CAST_EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
     if (!silent && actionText) out.action = actionText.replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
@@ -2176,7 +2182,7 @@ export function createCreativeDirector(deps = {}) {
         const built = await sceneMod.buildEpisode(project, {});
         let ep = isObject(built) && isObject(built.episode) ? built.episode : (isObject(built) && Array.isArray(built.lines) ? built : null);
         if (ep && typeof sceneMod.bindEpisodeAssets === 'function') {
-          try { ep = await sceneMod.bindEpisodeAssets(ep, { allowRemote: true }); }
+          try { ep = await sceneMod.bindEpisodeAssets(ep, { allowRemote: true, brief: project.brief?.raw || '', title: project.title || ep?.title || '' }); }
           catch (bindError) { console.warn(`[creative] AssetRizz scene bind failed: ${bindError.message}`); }
         }
         if (ep) result = { episode: ep, report: isObject(built?.report) ? built.report : {} };
