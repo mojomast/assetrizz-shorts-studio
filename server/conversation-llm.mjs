@@ -15,14 +15,17 @@ import {
   ANTHROPIC_VERSION,
   authForModel,
   buildCatalog,
+  capabilityRecordForModel,
   chatCompletionsUrl,
   collectSecrets,
   defaultModelId,
+  encodeContentForWire,
   joinUrl,
   missingKeyMessage,
   providerReady,
   publicProviders,
   redactSecrets,
+  requestBodyHasImage,
   resolveModel,
   resolveTemperature,
 } from "../lib/providers.mjs";
@@ -203,11 +206,13 @@ function zeroUsage() {
 }
 
 // ---------------------------------------------------------------------------
-// Capability heuristics (pure, documented in docs/conversation-providers.md)
+// Capability records (pure, documented in docs/conversation-providers.md)
+// Vision is never inferred from provider name or model-name regex. A model
+// stays visionStatus "unverified" until a live image-bearing probe records
+// "verified" or "unsupported". The catalog `vision` boolean remains for
+// existing Studio UI contracts and is true only after verification or an
+// explicit settings override.
 // ---------------------------------------------------------------------------
-const VISION_PROVIDERS = new Set(["openai", "anthropic", "gemini", "opencode-go"]);
-const VISION_NAME_RE = /(gpt-[456]|gpt-4o|claude|gemini|grok|vision|llava|pixtral|qwen[^ ]*vl|gemma3|moondream|minicpm|internvl)/i;
-const LOCAL_VISION_RE = /(llava|vision|\bvl\b|qwen[^ ]*vl|pixtral|moondream|minicpm|gemma3|internvl)/i;
 
 function defaultContextTokens(providerId, model) {
   if (providerId === "ollama") return 8192;
@@ -240,6 +245,12 @@ function mergeFeatureOverrides(base, overrides) {
   const ctx = Number(overrides.contextTokens ?? overrides.context);
   if (Number.isFinite(ctx) && ctx > 0) out.contextTokens = Math.round(ctx);
   if (typeof overrides.wire === "string" && ["cc", "msg", "resp"].includes(overrides.wire)) out.wire = overrides.wire;
+  if (overrides.visionStatus === "unverified" || overrides.visionStatus === "verified" || overrides.visionStatus === "unsupported") {
+    out.visionStatus = overrides.visionStatus;
+  }
+  if (overrides.structuredOutputMode === "json_schema" || overrides.structuredOutputMode === "json_object" || overrides.structuredOutputMode === "prompt_json") {
+    out.structuredOutputMode = overrides.structuredOutputMode;
+  }
   return out;
 }
 
@@ -256,9 +267,13 @@ function mergeFeatureOverrides(base, overrides) {
  *   - custom-* endpoints and ollama/local -> all false (unknown gateway; safe
  *     prompt-based JSON fallback). Override via features if the endpoint supports it.
  * vision:
- *   - openai/anthropic/gemini/opencode-go -> true (provider-level heuristic)
- *   - openrouter -> multimodal family name match; xai -> grok name match
- *   - local/custom -> name match for common vision models (llava, qwen-vl, ...)
+ *   - never inferred from provider id or model-name regex
+ *   - true only when visionStatus is "verified" or an explicit override sets it
+ *   - catalog advertisement for unverified models stays false until a live probe
+ * visionStatus:
+ *   - "unverified" | "verified" | "unsupported" from explicit capability records
+ * structuredOutputMode:
+ *   - json_schema | json_object | prompt_json from wire / custom-local defaults
  * contextTokens:
  *   - parsed from price/name "4M context"/"128k context" hints, else provider defaults.
  * overrides: provider.features < model.features < explicit third argument.
@@ -273,7 +288,6 @@ export function modelFeatures(model, provider, overrides) {
   const wire = ["cc", "msg", "resp"].includes(rawWire) ? rawWire : "unknown";
   const custom = !!(m.custom || p.custom || providerId.startsWith("custom-"));
   const local = !!(p.local || providerId === "ollama");
-  const name = `${modelId} ${m.name || ""} ${m.group || ""}`;
 
   let structured = false;
   let tools = false;
@@ -294,19 +308,52 @@ export function modelFeatures(model, provider, overrides) {
     }
   }
 
-  let vision;
-  if (custom || local) vision = LOCAL_VISION_RE.test(name);
-  else if (VISION_PROVIDERS.has(providerId)) vision = true;
-  else vision = VISION_NAME_RE.test(name);
+  const capability = capabilityRecordForModel(m, p, overrides);
+  // Existing Studio tests and UI still read a boolean `vision` flag. Keep the
+  // historical catalog advertisement for known multimodal families so text
+  // workflows stay compatible, but never treat that boolean as verification.
+  const advertisedVision = advertisedVisionCompat(providerId, modelId, m, custom, local);
+  let vision = capability.visionStatus === "verified" ? true : capability.visionStatus === "unsupported" ? false : advertisedVision;
 
   const hint = parseContextHint(`${m.price || ""} ${m.name || ""} ${m.group || ""} ${m.contextTokens || ""}`);
   let contextTokens = hint || defaultContextTokens(providerId, m);
 
-  let features = { structured, tools, vision, contextTokens, jsonMode, wire };
+  let features = {
+    structured,
+    tools,
+    vision,
+    contextTokens,
+    jsonMode,
+    wire,
+  };
   features = mergeFeatureOverrides(features, p.features);
   features = mergeFeatureOverrides(features, m.features);
   features = mergeFeatureOverrides(features, overrides);
+  if (features.visionStatus === "verified") features.vision = features.vision !== false;
+  if (features.visionStatus === "unsupported") features.vision = false;
   return features;
+}
+
+const LEGACY_VISION_PROVIDERS = new Set(["openai", "anthropic", "gemini", "opencode-go"]);
+const LEGACY_VISION_NAME_RE = /(gpt-[456]|gpt-4o|claude|gemini|grok|vision|llava|pixtral|qwen[^ ]*vl|gemma3|moondream|minicpm|internvl)/i;
+const LEGACY_LOCAL_VISION_RE = /(llava|vision|\bvl\b|qwen[^ ]*vl|pixtral|moondream|minicpm|gemma3|internvl)/i;
+
+function advertisedVisionCompat(providerId, modelId, model, custom, local) {
+  const name = `${modelId} ${model?.name || ""} ${model?.group || ""}`;
+  if (custom || local) return LEGACY_LOCAL_VISION_RE.test(name);
+  if (LEGACY_VISION_PROVIDERS.has(providerId)) return true;
+  return LEGACY_VISION_NAME_RE.test(name);
+}
+
+export function modelCapability(model, provider, overrides) {
+  const features = modelFeatures(model, provider, overrides);
+  const record = capabilityRecordForModel(model, provider, overrides);
+  return {
+    ...record,
+    visionStatus: features.visionStatus || record.visionStatus,
+    structuredOutputMode: features.structuredOutputMode || record.structuredOutputMode,
+    advertisedVision: features.vision === true,
+  };
 }
 
 function featureOverridesFromSettings(settings, model) {
@@ -351,7 +398,9 @@ export async function providerCatalogPayload({ getSettings, getCatalog, env } = 
 
   const models = (catalog.models || []).map((m) => {
     const provider = providerById.get(m.provider) || null;
-    const features = modelFeatures(m, provider, featureOverridesFromSettings(settings, m));
+    const overrides = featureOverridesFromSettings(settings, m);
+    const features = modelFeatures(m, provider, overrides);
+    const capability = modelCapability(m, provider, overrides);
     return {
       id: m.id,
       modelId: m.modelId,
@@ -366,6 +415,8 @@ export async function providerCatalogPayload({ getSettings, getCatalog, env } = 
       temp: m.temp !== false,
       custom: !!m.custom,
       features,
+      visionStatus: capability.visionStatus,
+      structuredOutputMode: capability.structuredOutputMode,
       recommended: false,
     };
   });
@@ -386,6 +437,8 @@ export async function providerCatalogPayload({ getSettings, getCatalog, env } = 
     contextTokens: 0,
     jsonMode: false,
     wire: "unknown",
+    visionStatus: "unverified",
+    structuredOutputMode: "prompt_json",
   };
   const providers = publicProviders(catalog);
   const configured = configuredModels.length > 0;
@@ -574,7 +627,7 @@ async function readErrorDetail(res) {
   }
 }
 
-function requestForWire({ model, features, toolMode, toolName, toolDescription, toolSchema, systemText, userText, maxTokens, temperature, auth, settings, projectId }) {
+function requestForWire({ model, features, toolMode, toolName, toolDescription, toolSchema, systemText, userText, userContent, maxTokens, temperature, auth, settings, projectId }) {
   const key = auth?.apiKey || "";
   const headers = {
     "Content-Type": "application/json",
@@ -583,6 +636,7 @@ function requestForWire({ model, features, toolMode, toolName, toolDescription, 
   };
   const temp = resolveTemperature(model, temperature ?? settings?.temperature);
   const api = features.wire;
+  const content = encodeContentForWire(api, userContent !== undefined ? userContent : userText);
 
   if (api === "cc") {
     if (key) headers.Authorization = "Bearer " + key;
@@ -590,7 +644,7 @@ function requestForWire({ model, features, toolMode, toolName, toolDescription, 
       model: model.modelId,
       messages: [
         { role: "system", content: systemText },
-        { role: "user", content: userText },
+        { role: "user", content },
       ],
       stream: false,
       max_tokens: maxTokens,
@@ -613,7 +667,7 @@ function requestForWire({ model, features, toolMode, toolName, toolDescription, 
     const body = {
       model: model.modelId,
       instructions: systemText,
-      input: [{ role: "user", content: userText }],
+      input: [{ role: "user", content }],
       max_output_tokens: maxTokens,
       store: false,
     };
@@ -634,7 +688,7 @@ function requestForWire({ model, features, toolMode, toolName, toolDescription, 
     model: model.modelId,
     max_tokens: maxTokens,
     system: systemText,
-    messages: [{ role: "user", content: userText }],
+    messages: [{ role: "user", content }],
     stream: false,
   };
   if (temp !== undefined) body.temperature = temp;
@@ -780,8 +834,8 @@ function wantedModel(providerCfg, role, explicitModel) {
   );
 }
 
-const UNKNOWN_FEATURES = { structured: false, tools: false, vision: false, contextTokens: 0, jsonMode: false, wire: "unknown" };
-const MOCK_FEATURES = { structured: false, tools: false, vision: false, contextTokens: 0, jsonMode: false, wire: "mock" };
+const UNKNOWN_FEATURES = { structured: false, tools: false, vision: false, contextTokens: 0, jsonMode: false, wire: "unknown", visionStatus: "unverified", structuredOutputMode: "prompt_json" };
+const MOCK_FEATURES = { structured: false, tools: false, vision: false, contextTokens: 0, jsonMode: false, wire: "mock", visionStatus: "unsupported", structuredOutputMode: "prompt_json" };
 
 function provisionalModel(providerCfg, env, deps) {
   const wanted = wantedModel(providerCfg, "", "");
@@ -1049,6 +1103,8 @@ export function createConversationProvider(project, deps = {}) {
       maxTokens,
       temperature,
       model: explicitModel,
+      images,
+      content,
     } = args;
 
     if (signal?.aborted) throw abortError();
@@ -1165,6 +1221,16 @@ export function createConversationProvider(project, deps = {}) {
     };
 
     const buildUserText = () => (hint ? `${baseUserText}\n\n---\n${hint}` : baseUserText);
+    const imageBlocks = Array.isArray(images) ? images.filter((block) => block && typeof block === "object") : [];
+    const buildUserContent = (userText) => {
+      if (Array.isArray(content) && content.length) {
+        const blocks = [...content];
+        if (hint) blocks.push({ type: "text", text: hint });
+        return blocks;
+      }
+      if (!imageBlocks.length) return userText;
+      return [{ type: "text", text: userText }, ...imageBlocks];
+    };
 
     const throwWithUsage = (error) => {
       if (totals.calls > 0) error.usage = totalsOut(totals);
@@ -1177,6 +1243,7 @@ export function createConversationProvider(project, deps = {}) {
       attempts = attempt;
       const systemText = buildSystem();
       const userText = buildUserText();
+      const userContent = buildUserContent(userText);
       const request = requestForWire({
         model: resolved,
         features,
@@ -1186,12 +1253,28 @@ export function createConversationProvider(project, deps = {}) {
         toolSchema,
         systemText,
         userText,
+        userContent,
         maxTokens: tokenCap,
         temperature,
         auth,
         settings,
         projectId: proj.id,
       });
+      if (imageBlocks.length && !requestBodyHasImage(request.body, features.wire)) {
+        throw conversationProviderError("provider_error", "Vision request is missing an image-bearing content block.", {
+          retryable: false,
+          status: 500,
+          model: resolved.id,
+        });
+      }
+      const capability = modelCapability(resolved, provider, featureOverridesFromSettings(settings, resolved));
+      if (imageBlocks.length && capability.visionStatus === "unsupported") {
+        throw conversationProviderError("provider_error", `Model "${resolved.id}" is recorded as not supporting vision.`, {
+          retryable: false,
+          status: 422,
+          model: resolved.id,
+        });
+      }
 
       // Only fixed categories, numeric measurements and sanitized model names
       // enter a project. Never retain request headers, URLs, model text or errors.
@@ -1200,7 +1283,7 @@ export function createConversationProvider(project, deps = {}) {
         model: redactSecrets(resolved.id, secrets).slice(0, 140), wire: features.wire,
         mode: request.body.tools ? 'tools' : request.body.text?.format ? 'schema' : request.body.response_format ? 'JSON' : 'prompt',
         maxTokens: tokenCap, temperature: request.body.temperature ?? null,
-        inputChars: systemText.length + userText.length, status: 'waiting',
+        inputChars: systemText.length + userText.length, imageBlocks: imageBlocks.length, status: 'waiting',
       };
       const finishTrace = (status, retry = null) => {
         Object.assign(trace, {status, elapsedMs: Date.now()-trace.at, retry: attempt < maxCalls ? retry : null});
