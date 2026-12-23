@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { episodeHash, renderSnapshotMatches } from '../lib/render-source.mjs';
+import { genreTagFor } from '../lib/conversation-contract.mjs';
 import { closeSync, openSync, readSync } from 'node:fs';
 import { createReadStream } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
@@ -11,6 +12,66 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 const presets = { '720p': [1280, 720], '1080p': [1920, 1080], vertical: [1080, 1920], square: [1080, 1080] };
+
+export function sanitizeStationForFrame(station = {}) {
+  const clean = value => {
+    if (value == null) return '';
+    const text = String(value).trim();
+    return !text || text === 'undefined' || text === 'null' ? '' : text;
+  };
+  return {
+    ...station,
+    name: clean(station.name),
+    logo: clean(station.logo),
+    number: clean(station.number),
+    accent: /^#[\da-f]{6}$/i.test(station.accent) ? station.accent : '#56efdb',
+  };
+}
+
+function stripDebugPropLabels(props) {
+  if (!Array.isArray(props)) return props;
+  return props.map(prop => {
+    if (!prop || typeof prop !== 'object') return prop;
+    const next = { ...prop };
+    delete next.label;
+    delete next.debugLabel;
+    delete next.nameLabel;
+    return next;
+  });
+}
+
+function raiseTabletopPropLayers(props) {
+  if (!Array.isArray(props)) return props;
+  const furnitureZ = Math.max(0, ...props
+    .filter(prop => /\b(counter|table|desk|bench|chair)\b/i.test(`${prop?.kind || ''} ${prop?.label || ''} ${prop?.id || ''}`))
+    .map(prop => Number(prop?.z ?? prop?.y) || 0));
+  return props.map(prop => {
+    if (!prop || typeof prop !== 'object') return prop;
+    const tabletop = /\b(cup|mug|glass|plate|pie|bowl|phone|mic|lantern|tray)\b/i.test(`${prop.kind || ''} ${prop.label || ''} ${prop.id || ''}`) || prop.held || prop.ownerId;
+    if (!tabletop) return prop;
+    if (!furnitureZ) return prop;
+    return { ...prop, z: Math.max(Number(prop.z) || 0, furnitureZ + 12) };
+  });
+}
+
+export function sanitizeEpisodeForFrame(episode = {}) {
+  const title = typeof episode.title === 'string' && episode.title.trim() && episode.title !== 'undefined' ? episode.title : 'Untitled episode';
+  const scenes = Array.isArray(episode.stage?.scenes)
+    ? episode.stage.scenes.map(scene => ({ ...scene, props: raiseTabletopPropLayers(stripDebugPropLabels(scene.props)) }))
+    : null;
+  const cues = Array.isArray(episode.cues)
+    ? episode.cues.map(cue => cue?.type === 'lower-third'
+      ? { ...cue, compact: true, y: 508, height: 36 }
+      : cue)
+    : episode.cues;
+  return {
+    ...episode,
+    title,
+    hidePropLabels: true,
+    ...(scenes ? { stage: { ...episode.stage, scenes } } : {}),
+    ...(Array.isArray(episode.cues) ? { cues } : {}),
+  };
+}
 const maxAttempts = 3;
 
 export function plan(episode, station, options = {}) {
@@ -28,6 +89,9 @@ export function plan(episode, station, options = {}) {
     throw new Error('Invalid export range: expected 0 <= start < end <= episode duration');
   }
   if (options.soundMix !== undefined) normalizeSoundMix(options.soundMix);
+  if (options.sfxEnabled !== undefined && typeof options.sfxEnabled !== 'boolean') throw new Error('sfxEnabled must be true or false');
+  if (options.musicEnabled !== undefined && typeof options.musicEnabled !== 'boolean') throw new Error('musicEnabled must be true or false');
+  if (options.voiceEnabled === true) throw new Error('voiceEnabled stays false; speech synthesis is optional and disabled');
   const [width, height] = presets[preset];
   const frames = Math.ceil((end - start) * fps - 1e-9);
   return { preset, fps, start, end, width, height, frames, duration: frames / fps };
@@ -62,15 +126,20 @@ import { prepareRenderCast } from './rig-assets.mjs';
 import {
   mixEpisodeSoundtrack, resolveEpisodeSound, normalizeSoundMix,
 } from '../lib/sound-mix.mjs';
+import { maybeRenderEpisodeAudio, resolveAudioControls } from '../lib/assetrizz-audio.mjs';
 async function drawing(episode) {
   const { createCanvas, Path2D } = await import('@napi-rs/canvas');
   globalThis.Path2D ??= Path2D;
   await prepareRenderCast(episode);
+  const { preloadEpisodeAssetsHeadless } = await import('../lib/assetrizz/preload.mjs');
+  await preloadEpisodeAssetsHeadless(episode);
   const { drawFrame } = await import('../public/core/tv-frame.mjs');
   return { createCanvas, drawFrame };
 }
 
 async function surface(episode, station, { width, height, start, end }) {
+  episode = sanitizeEpisodeForFrame(episode);
+  station = sanitizeStationForFrame(station);
   const { createCanvas, drawFrame } = await drawing(episode);
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
@@ -92,7 +161,10 @@ async function surface(episode, station, { width, height, start, end }) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 36px sans-serif';
-  ctx.fillText(`${station.name}  /  ${episode.kind.toUpperCase()}`, width / 2, y - 135, width - 120);
+  const genreTag = (typeof episode.studio?.genreTag === 'string' && episode.studio.genreTag.trim())
+    ? episode.studio.genreTag.trim().toUpperCase()
+    : genreTagFor(episode.kind, `${episode.title || ''} ${episode.studio?.brief || ''}`);
+  ctx.fillText(`${station.name}  /  ${genreTag}`, width / 2, y - 135, width - 120);
   ctx.font = 'bold 64px sans-serif';
   ctx.fillText(episode.title, width / 2, y - 55, width - 120);
   ctx.fillStyle = accent;
@@ -120,6 +192,8 @@ export async function frame(episode, station, t, options) {
 
 export async function storyboard(episode, station, options) {
   const { start, end } = plan(episode, station, options);
+  episode = sanitizeEpisodeForFrame(episode);
+  station = sanitizeStationForFrame(station);
   const { createCanvas, drawFrame } = await drawing(episode);
   const shots = selected(episode, start, end);
   const columns = Math.ceil(Math.sqrt(shots.length));
@@ -192,6 +266,7 @@ function audioArgs(episode, dir, { start, end, duration }, soundtrack) {
       duration: soundtrack.duration, range: soundtrack.range, lufs: soundtrack.lufs, peakDb: soundtrack.peakDb,
       targetLufs: soundtrack.targetLufs, ceilingDb: soundtrack.ceilingDb, masterGain: soundtrack.masterGain,
       buses: soundtrack.buses, warnings: soundtrack.warnings,
+      audioProvenance: soundtrack.audioProvenance ?? null,
     };
   } else info = { mode: 'line', lineClips: clips.length, cues: 0, voice: 'disabled' };
   return {
@@ -218,16 +293,55 @@ async function measureLoudness(file, signal) {
   }
 }
 
+function soundtrackFromAssetRizz(rendered, spec) {
+  const wav = rendered.wav;
+  return {
+    wav,
+    sampleRate: 48000,
+    channels: 2,
+    duration: spec.duration,
+    range: { start: spec.start, end: spec.start + spec.duration },
+    cues: rendered.provenance?.sfxCount ?? 0,
+    source: 'assetrizz-audio',
+    voice: 'disabled',
+    lufs: null,
+    peakDb: null,
+    targetLufs: -16,
+    ceilingDb: -1.5,
+    masterGain: 1,
+    buses: { music: rendered.provenance?.musicUsed ? 1 : 0, sfx: rendered.provenance?.sfxCount ?? 0 },
+    warnings: rendered.provenance?.fallback ? [{ message: 'AssetRizz audio used a fallback renderer.' }] : [],
+    audioProvenance: rendered.provenance,
+  };
+}
+
 export async function renderMp4(episode, station, output, signal, options, onProgress, onManifest) {
   const spec = plan(episode, station, options);
   const hasLines = episode.lines.some(l => l.audio);
   // Silent default: no soundtrack WAV unless cues/settings resolve to audible cues.
-  const soundtrack = resolveEpisodeSound(episode, { station, soundMix: options?.soundMix }).enabled
+  let soundtrack = resolveEpisodeSound(episode, { station, soundMix: options?.soundMix }).enabled
     ? mixEpisodeSoundtrack(episode, { station, soundMix: options?.soundMix, from: spec.start, to: spec.start + spec.duration })
     : null;
+  const controls = resolveAudioControls(options, episode);
+  const voiceOnly = hasLines && options?.soundMix === false && !controls.sfxEnabled && !controls.musicEnabled;
+  if (!voiceOnly && (controls.sfxEnabled || controls.musicEnabled)) {
+    try {
+      const rendered = await maybeRenderEpisodeAudio(episode, station, { ...options, ...controls, voiceEnabled: false }, spec);
+      if (rendered?.wav) {
+        const assetrizz = soundtrackFromAssetRizz(rendered, spec);
+        soundtrack = soundtrack
+          ? { ...soundtrack, wav: rendered.wav, source: 'assetrizz-audio+procedural', audioProvenance: rendered.provenance, cues: (soundtrack.cues || 0) + (rendered.provenance?.sfxCount || 0) }
+          : assetrizz;
+        if (soundtrack !== assetrizz) soundtrack.audioProvenance = rendered.provenance;
+      }
+    } catch {
+      // Missing skills or FluidSynth must never crash an otherwise valid render.
+    }
+  }
   const dir = hasLines || soundtrack ? mkdtempSync(join(tmpdir(), 'tv-wav-')) : null;
   try {
     const result = await encode(episode, station, output, signal, spec, audioArgs(episode, dir, spec, soundtrack), onProgress);
+    if (soundtrack?.audioProvenance) result.manifest.audioProvenance = soundtrack.audioProvenance;
     onManifest?.(result.manifest);
     onProgress?.(1);
     return result.target;
@@ -290,6 +404,7 @@ async function encode(episode, station, output, signal, spec, audio, onProgress)
     } : null;
     const manifest = { episodeId: episode.id, stationId: station.id, ...spec, video: video.codec_name,
       audio: sound?.codec_name ?? null, audioStream, sound: audio.info,
+      audioProvenance: audio.info?.audioProvenance ?? null,
       loudness: sound ? { mixer, measured } : null,
       size: lstatSync(temp).size, sha256: hash.digest('hex') };
     signal?.throwIfAborted();
@@ -411,9 +526,12 @@ export function createRenderer(dataDir) {
       for (const line of episode.lines) if (line.audio) wav(line.audio);
       const soundMix = options?.soundMix === undefined ? undefined : normalizeSoundMix(options.soundMix);
       resolveEpisodeSound(episode, { station, soundMix });
+      const audioKeys = ['sfxEnabled', 'musicEnabled', 'musicVolume', 'sfxVolume', 'musicMood', 'genre', 'audioDefaults', 'audioControls', 'voiceEnabled'];
+      const audioOptions = {};
+      for (const key of audioKeys) if (options?.[key] !== undefined) audioOptions[key] = options[key];
       const job = { id: randomUUID(), episodeId: episode.id, stationId: station.id, title: episode.title,
         episodeHash: episodeHash(episode), cutId,
-        options: { preset, fps, start, end, ...(soundMix !== undefined ? { soundMix } : {}) }, preset, fps, start, end, width, height, frames, progress: 0,
+        options: { preset, fps, start, end, ...(soundMix !== undefined ? { soundMix } : {}), ...audioOptions }, preset, fps, start, end, width, height, frames, progress: 0,
         status: 'queued', createdAt: Date.now(), readyAt: Date.now(), attempts: 0,
         episode: structuredClone(episode), station: structuredClone(station) };
       save(job);

@@ -134,7 +134,7 @@ export const CUE_LANES = Object.freeze({
   location: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
   weather: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
   countdown: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  'lower-third': Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  'lower-third': Object.freeze({ layer: 'strap', x: 64, y: 508, width: 760, height: 36 }),
 });
 
 // Text boxes per template: width available to each copy field and the nominal
@@ -330,9 +330,34 @@ export const ART_DIRECTIONS = Object.freeze([
 export const artDirectionIds = Object.freeze(ART_DIRECTIONS.map(look => look.id));
 const byId = new Map(ART_DIRECTIONS.map(look => [look.id, look]));
 
+// Conversational profile names requested by production. Canonical ids stay the
+// twelve looks already stored on episodes; aliases resolve onto those looks.
+export const VISUAL_DIRECTION_ALIASES = Object.freeze({
+  'illustrated-cartoon': 'cartoon',
+  'retro-scifi': 'science-fiction',
+  'retro-sci-fi': 'science-fiction',
+  'noir-mystery': 'noir',
+  'local-tv': 'retro-1990s-tv',
+  sitcom: 'illustrated-sitcom',
+  'childrens-tv': 'cartoon',
+  'childrens-television': 'cartoon',
+});
+export const visualDirectionIds = Object.freeze([
+  'illustrated-cartoon', 'retro-scifi', 'noir-mystery', 'local-tv', 'documentary',
+  'sitcom', 'educational', 'graphic-novel', 'childrens-tv', 'cinematic-drama',
+]);
+
+export function canonicalArtDirection(id) {
+  if (typeof id !== 'string') return id;
+  const key = id.trim().toLowerCase();
+  return VISUAL_DIRECTION_ALIASES[key] ?? key;
+}
+
 export function getArtDirection(id) {
   if (id === undefined || id === null || id === '' || id === 'default' || id === 'none') return null;
-  return typeof id === 'string' ? byId.get(id) ?? null : null;
+  if (typeof id !== 'string') return null;
+  const canonical = canonicalArtDirection(id);
+  return byId.get(canonical) ?? null;
 }
 
 // Resolve the active look. Precedence: explicit option, episode, station.
@@ -342,7 +367,7 @@ export function resolveArtDirection(...candidates) {
     if (candidate === undefined || candidate === null) continue;
     const id = typeof candidate === 'string' ? candidate : candidate.artDirection;
     if (id === undefined || id === null || id === '' || id === 'default' || id === 'none') continue;
-    const look = getArtDirection(id);
+    const look = getArtDirection(canonicalArtDirection(id));
     if (look) return look;
   }
   return null;
@@ -350,10 +375,15 @@ export function resolveArtDirection(...candidates) {
 
 export function normalizeArtDirection(value) {
   if (value === undefined) return undefined;
-  if (typeof value !== 'string' || !(value === 'default' || byId.has(value))) {
+  if (typeof value !== 'string') {
     throw new Error(`Unknown art direction: expected default or ${artDirectionIds.join(', ')}`);
   }
-  return value;
+  if (value === 'default') return 'default';
+  const canonical = canonicalArtDirection(value);
+  if (!byId.has(canonical)) {
+    throw new Error(`Unknown art direction: expected default or ${artDirectionIds.join(', ')}`);
+  }
+  return canonical;
 }
 
 // Resolve broadcast graphics tokens for a look + station accent. Every text
@@ -422,7 +452,7 @@ export function frameTheme(look, station = {}) {
 
 // Location/lighting coherence: nudges the grade and overlays so a look reads
 // naturally in each stage environment without touching scenery artwork.
-const WARM_LOCATIONS = new Set(['kitchen', 'banquet', 'restaurant', 'cafe', 'apartment', 'library']);
+const WARM_LOCATIONS = new Set(['kitchen', 'banquet', 'restaurant', 'cafe', 'apartment', 'library', 'dining-room', 'archive', 'detective-office', 'town-hall']);
 export function resolveEnvironment(look, { location, lighting = 'day' } = {}) {
   if (!look) return null;
   const warm = location ? WARM_LOCATIONS.has(location) : null;
@@ -1260,4 +1290,75 @@ export function drawEnvironmentOverlay(ctx, look, env, t) {
     ctx.restore()
   }
   ctx.restore()
+}
+
+export function productionPalette(lookOrId) {
+  const look = typeof lookOrId === 'string' ? getArtDirection(lookOrId) : lookOrId;
+  if (!look) {
+    return { key: '#ffe2b0', fill: '#8fb4d8', shadow: '#1a1424', floor: '#3a3348', accent: '#56efdb', paper: '#fff6df' };
+  }
+  return {
+    key: look.lighting.color,
+    fill: look.lighting.color2 ?? look.grade.tint,
+    shadow: look.grounding.color,
+    floor: mixHex(look.grounding.color, look.graphics.panel, 0.35),
+    accent: look.graphics.stroke,
+    paper: look.graphics.paper,
+    tint: look.grade.tint,
+  };
+}
+
+export function depthLayers(lookOrId) {
+  const look = typeof lookOrId === 'string' ? getArtDirection(lookOrId) : lookOrId;
+  const haze = look?.atmosphere?.opacity ?? 0.08;
+  return Object.freeze({
+    background: { parallax: 0.18, haze: Math.min(0.28, haze + 0.06), contrast: 0.92 },
+    midground: { parallax: 0.55, haze: haze * 0.5, contrast: 1 },
+    foreground: { parallax: 1, haze: 0, contrast: 1.04 },
+  });
+}
+
+export function characterHarmonize(lookOrId) {
+  const look = typeof lookOrId === 'string' ? getArtDirection(lookOrId) : lookOrId;
+  return {
+    preserveArtwork: true,
+    distort: false,
+    washOut: false,
+    ambientTint: look ? mixHex('#ffffff', look.grade.tint, 0.12) : '#ffffff',
+    tintStrength: look ? Math.min(0.12, (look.grade.tintStrength ?? 0.08) * 0.7) : 0,
+    floorShadow: look?.grounding ?? { opacity: 0.3, width: 1.3, height: 1.3, color: '#101018' },
+  };
+}
+
+export function reviseArtDirection(current, request = '') {
+  const text = String(request ?? '').toLowerCase();
+  const rules = [
+    [/illustrated[- ]cartoon|saturday[- ]morning|cartoon/, 'illustrated-cartoon'],
+    [/retro[- ]sci-?fi|retro science/, 'retro-scifi'],
+    [/noir|mystery/, 'noir-mystery'],
+    [/local[- ]tv|community television|public access/, 'local-tv'],
+    [/documentary|observational/, 'documentary'],
+    [/sitcom|multi-?cam/, 'sitcom'],
+    [/educational|classroom|explainer/, 'educational'],
+    [/graphic[- ]novel|comic/, 'graphic-novel'],
+    [/children'?s|kids tv/, 'childrens-tv'],
+    [/cinematic|prestige drama/, 'cinematic-drama'],
+  ];
+  for (const [pattern, id] of rules) if (pattern.test(text)) return normalizeArtDirection(id);
+  if (typeof current === 'string' && current) return normalizeArtDirection(current);
+  return 'default';
+}
+
+export function visualDirectionPack() {
+  return {
+    version: '1.0.0',
+    kind: 'visual-direction-pack',
+    profiles: visualDirectionIds.map(id => {
+      const look = getArtDirection(id);
+      return {
+        id, canonical: look.id, name: look.name, tagline: look.tagline,
+        palette: productionPalette(look), depth: depthLayers(look), harmonize: characterHarmonize(look),
+      };
+    }),
+  };
 }

@@ -11,42 +11,75 @@ import {
   normalizeProvider, normalizeCheckpoints, normalizeStages, normalizeCreative, emptyCreative,
   normalizeUsage, normalizeProtected, normalizeJob, normalizeRender, normalizeVersion,
   normalizeBriefObject, normalizeBuiltinPlan, buildBuiltinPlan, detectRevisionIntentBuiltin,
-  isQuestionBuiltin, genreFromText, episodeKindFor, mapLocation, nowMs, makeId, slugId, str, arr, isObject,
+  isQuestionBuiltin, genreFromText, episodeKindFor, genreTagFor, mapLocation, nowMs, makeId, slugId, str, arr, isObject,
   clone, clamp, round1, uniqueStrings, errorWith, appendActivity, addMessage, summarizeActivity,
   projectSummary, creativeSummary, formatDuration, providerStatusLabel, ENDPOINTS,
 } from '../lib/conversation-contract.mjs';
 import { createConversationStore } from './conversation-store.mjs';
 import { editSceneCast } from '../lib/scene-cast.mjs';
 import { episode as validateNetworkEpisode } from '../lib/network.mjs';
+import { telemetrySummary } from '../lib/telemetry-summary.mjs';
 import {
   resolveModel, providerReady, defaultModelId, publicModels, publicProviders,
-  collectSecrets, redactSecrets,
+  collectSecrets, redactSecrets, maxTokensForTask as providerMaxTokensForTask,
 } from '../lib/providers.mjs';
+import {
+  extractCreativeIntent, verifyRequirements, correctLostRequirements,
+} from '../lib/creative-intent.mjs';
+import { detectWritingQualityIssues, polishScreenplay } from '../lib/conv-writing.mjs';
+import { emotionPresets } from '../lib/performance.mjs';
+import { decomposeRevisionPrompt } from '../lib/swarm/runner.mjs';
 import { subtitles as episodeSubtitles, plan as planRender } from './render.mjs';
 import { isStageDirectionText } from '../lib/conv-writing.mjs';
 import { blockingForScene, resolvePropKind } from '../lib/conv-scene.mjs';
+import { createPropArt } from '../lib/conv-art.mjs';
+import { resolveHeroProp } from '../lib/hero-props.mjs';
+import { assignDistinctLooks, spreadCastPlacements } from '../lib/cast-looks.mjs';
+import { sanitizeSpeakerChyron } from '../lib/speaker-chyron.mjs';
+import { clampEpisodeCamera } from '../lib/camera-safety.mjs';
 import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
+import {
+  dialoguePromptExtras, sceneWriteContext, ensureCreativeContracts, lineIsSilent,
+  compileAuthoredScreenplay, presentationLinesFromCompiled, applyStoryBlockingAndCamera,
+  isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals,
+  resolveVisionConfig, normalizeCreativeControls, protectedDialogueIntact,
+} from '../lib/creative-runtime.mjs';
+import { silentBeatAction, isMissingOrGenericAction } from '../lib/silent-beats.mjs';
+import { applyCreativePreset } from '../lib/creative-controls.mjs';
+import { runWritersRoomReview, integrateRevisions, blockingFindings } from '../lib/writers-room.mjs';
+import { createLiveVisionInspector } from '../lib/vision-provider.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
+const CAST_EMOTIONS = Object.freeze([...new Set([...EMOTIONS, ...Object.keys(emotionPresets)])]);
 
-export function maxTokensForTask(_task) {
+export function maxTokensForTask(task, opts) {
+  // PR #9 harness callers still receive the 32k creative default. Live engine
+  // calls pass model/settings so classification can use a tighter task budget
+  // while complex screenplay stages stay at 32000 on reasoning models.
+  if (opts && (opts.model || opts.settings || opts.requested)) {
+    return providerMaxTokensForTask(task, opts);
+  }
   return DIRECTOR_MAX_TOKENS;
 }
 
-export function promptForDirectorTask(task) {
-  const shared = 'Return only the JSON object for this task. Use the structured INPUT (JSON) supplied with this request. Do not repeat the input. Ground characters, rigs and props in the real catalog. Keep spoken dialogue punchy and comedic when the brief is comic. Honor requested visual gags and payoffs. Never put stage or camera directions inside spoken dialogue text; use silent:true and action for those beats.';
+export function promptForDirectorTask(task, context = {}) {
+  const shared = 'Return only the JSON object for this task. Use the structured INPUT (JSON) supplied with this request. Do not repeat the input. Ground characters, rigs and props in the real catalog. Write motivated dialogue in each character\'s voice. Honor requested visual gags and payoffs. Never put stage or camera directions inside spoken dialogue text; use silent:true and action for those beats.';
+  const extras = [];
+  if (context.dialogueGuidance) extras.push(String(context.dialogueGuidance));
+  if (context.genreRecipeTitle) extras.push(`Match the ${context.genreRecipeTitle} creative recipe.`);
+  if (context.storyBibleQuestion) extras.push(`Keep the central question active: ${context.storyBibleQuestion}`);
   const byTask = {
     'brief.interpret': 'Task: brief.interpret. Parse the user brief into genre, tone, audience, durationSeconds, aspectRatio, artDirection, constraints and themes. Detect explicit duration. Treat "short"/"shorts" as format, not as 9:16, unless the brief also says vertical, portrait, TikTok or Reels.',
     concept: 'Task: concept. Invent an original title, logline and premise that can be staged with the available cast. Include a clear setup and a payoff.',
     cast: 'Task: cast. Create distinct characters with name, role, description, personality and appearance. Match gender and appearance cues in the description so a male character is not given a dress/skirt look.',
     visual: 'Task: visual. Choose one coherent palette, style, lighting, era and mood that fits the brief and catalog.',
-    outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene.',
-    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Keep spoken lines short and playable. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary.',
+    outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene. Prefer therefore/but causal links over and-then summaries.',
+    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Write natural human speech with varied cadence and real conversational turns; never telegram or colon-note phrasing. Keep spoken sentences in text with a speaker and silent:false. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Use actual preceding dialogue turns when they are supplied.',
     'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620.',
     'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
     'assistant.reply': 'Task: assistant.reply. Answer the user from the current episode context. Do not claim edits that were not applied.',
   };
-  return `${byTask[task] || `Task: ${task}.`} ${shared}`;
+  return `${byTask[task] || `Task: ${task}.`} ${shared}${extras.length ? ` ${extras.join(' ')}` : ''}`;
 }
 
 function verifyRevisionTookEffect({ request, planOps, before, after }) {
@@ -407,6 +440,27 @@ export function builtinMockTask(task, input = {}, project = null) {
     const closerBank = sceneProfile.closers;
     const middleBank = sceneProfile.middles;
     const openerBank = sceneProfile.openers;
+    const silentScene = isSilentBrief(rawBrief, briefStructured, project?.creative?.concept);
+    if (silentScene) {
+      const beats = [
+        `${chars.find(c => c.id === cast[0])?.name || 'Someone'} freezes as the ${word} shifts.`,
+        `${chars.find(c => c.id === cast[cast.length - 1])?.name || 'Someone'} hides the ${word} and waits.`,
+        `The ${word} rattles; both stare at it.`,
+      ];
+      const silentLines = [];
+      let left = target;
+      let n = 0;
+      while (left > 0.05 && n < 8) {
+        const d = clamp(round1(Math.min(left, n === 0 ? Math.min(3.2, left) : Math.min(3, left))), 1, 30);
+        silentLines.push({ speaker: null, text: '', duration: d, silent: true, kind: 'silent_action', action: beats[n % beats.length] });
+        left = round1(left - d);
+        n++;
+      }
+      return {
+        id: scene.id || `s${idx + 1}`, title: scene.title || `Scene ${idx + 1}`, location: scene.location, lighting: scene.lighting,
+        cast, lines: silentLines,
+      };
+    }
     const lines = [];
     let remaining = target;
     let i = 0;
@@ -458,12 +512,8 @@ export function builtinMockTask(task, input = {}, project = null) {
     const chars = arr(input?.characters).length ? input.characters : arr(project?.creative?.characters);
     const sceneCast = arr(scene.cast).length ? scene.cast : chars.map(c => c.id);
     const cast = sceneCast.filter(id => chars.some(c => c.id === id));
-    const list = cast.length ? cast : chars.slice(0, 2).map(c => c.id);
-    const placements = list.map((id, i) => ({
-      actorId: id,
-      x: list.length === 1 ? 640 : Math.round(200 + (880 * i) / Math.max(1, list.length - 1)),
-      y: i % 2 === 0 ? 560 : 540, scale: list.length > 4 ? 0.72 : 0.88,
-    }));
+    const list = cast.length ? cast : chars.map(c => c.id);
+    const placements = spreadCastPlacements(list);
     const propBank = profile.props;
     const props = [];
     if (propBank.length) {
@@ -472,7 +522,7 @@ export function builtinMockTask(task, input = {}, project = null) {
     }
     return {
       sceneId: scene.id, lighting: scene.lighting || 'day',
-      backdropHint: `${scene.location || 'studio'} for ${scene.title || 'scene'} (${genre})`,
+      backdropHint: `${mapLocation(scene.location, `${scene.setting || ''} ${scene.description || ''} ${scene.summary || ''} ${scene.title || ''}`, scene.location || 'apartment')} for ${scene.title || 'scene'} (${genre})`,
       placements, props,
       soundEvents: [{ at: 0.3, kind: 'ambience', label: `${scene.location || 'room'} ambience` }, { at: 1.0, kind: 'sfx', label: 'soft accent' }],
     };
@@ -481,7 +531,7 @@ export function builtinMockTask(task, input = {}, project = null) {
     const scenes = arr(input?.screenplay?.scenes);
     const needs = [];
     for (const sc of scenes) {
-      needs.push({ kind: 'scene', sceneId: sc.id, description: `${sc.location || 'studio'} — ${sc.title || sc.id}` });
+      needs.push({ kind: 'scene', sceneId: sc.id, description: `${mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${sc.title || ''}`, sc.location || 'apartment')} — ${sc.setting || sc.description || sc.location || sc.title || sc.id}` });
       const kinds = new Set(profile.props);
       for (const line of arr(sc.lines)) if (line.prop && kinds.has(line.prop)) needs.push({ kind: 'prop', sceneId: sc.id, description: `${line.prop} for scene ${sc.id}`, spec: { kind: line.prop } });
     }
@@ -558,8 +608,8 @@ export function builtinBuildEpisode(project) {
     names.push(name);
     const actorId = `a${i + 1}`;
     actorIds.push(actorId);
-    const actor = { id: actorId, name, role: str(c.role, 40) || 'cast' };
-    const emo = EMOTIONS.includes(c.emotion) ? c.emotion : (EMOTIONS.includes(c.emotion?.base) ? c.emotion.base : null);
+    const actor = { id: actorId, name, role: str(c.role, 100) || 'cast' };
+    const emo = CAST_EMOTIONS.includes(c.emotion) ? c.emotion : (CAST_EMOTIONS.includes(c.emotion?.base) ? c.emotion.base : null);
     if (emo) actor.emotion = emo;
     if (isObject(c.rig) && typeof c.rig.base === 'string') actor.rig = c.rig;
     return actor;
@@ -575,63 +625,104 @@ export function builtinBuildEpisode(project) {
   for (let si = 0; si < scenes.length; si++) {
     const sc = scenes[si];
     const sid = `s${si + 1}`;
-    const location = mapLocation(sc.location, `${sc.summary || ''} ${project.brief?.raw || ''}`, 'studio');
+    const location = mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${project.brief?.raw || ''}`, 'apartment');
     const lighting = ['day', 'dusk', 'night'].includes(sc.lighting) ? sc.lighting : 'day';
     const direction = isObject(creative.sceneDirections?.[sc.id]) ? creative.sceneDirections[sc.id] : {};
     let castIds = arr(sc.cast).map(id => { const c = characters.find(ch => ch.id === id || ch.name.toLowerCase() === String(id).toLowerCase()); return c?.id; }).filter(Boolean);
     castIds = [...new Set(castIds)];
-    if (!castIds.length) castIds = characters.length <= 2 ? characters.map(c => c.id) : [characters[0].id];
+    if (!castIds.length) castIds = characters.map(c => c.id);
     const lookedUp = castIds.map(roleFor);
-    const placements = lookedUp.map((actorId, i) => ({
-      actorId,
-      x: lookedUp.length === 1 ? 640 : Math.round(200 + (880 * i) / Math.max(1, lookedUp.length - 1)),
-      y: i % 2 === 0 ? 560 : 540,
-      scale: lookedUp.length > 4 ? 0.72 : 0.86,
-    }));
+    const actorForPlacement = value => {
+      const raw = value?.actorId || value?.id;
+      if (actorIds.includes(raw)) return raw;
+      const mapped = roleFor(raw);
+      return actorIds.includes(mapped) ? mapped : null;
+    };
+    const approvedRaw = arr(direction.placements).length ? arr(direction.placements) : (arr(direction.actors).length ? arr(direction.actors) : []);
+    const approvedPlacements = approvedRaw.map(p => {
+      const actorId = actorForPlacement(p);
+      return actorId ? { ...p, actorId } : null;
+    }).filter(Boolean);
+    const placements = approvedPlacements.length ? approvedPlacements : spreadCastPlacements(lookedUp);
     const props = [];
     for (const [pi, p] of arr(direction.props).entries()) {
       if (!isObject(p)) continue;
       const mapped = resolvePropKind(p);
-      const kind = mapped === 'vector' || mapped === 'coffee-machine' ? 'vector' : (GENRE_PROFILE_PROP_KINDS.has(mapped) ? mapped : 'box');
+      const hero = resolveHeroProp([p.kind, p.label, p.name, p.description].filter(Boolean).join(' '));
+      const kind = mapped === 'vector' || mapped === 'coffee-machine' || hero.kind === 'vector'
+        ? 'vector'
+        : (GENRE_PROFILE_PROP_KINDS.has(mapped) ? mapped : (hero.kind !== 'box' ? hero.kind : (mapped === 'box' ? 'box' : 'vector')));
       const prop = { id: `p${si + 1}-${pi + 1}`, kind, x: clamp(Number(p.x) || 1040, 60, W - 60), y: clamp(Number(p.y) || 590, 380, 690), scale: clamp(Number(p.scale) || 0.8, 0.2, 2) };
       if (p.label) prop.label = String(p.label).slice(0, 24);
-      if (kind === 'vector') { warnings.push('Skipped vector prop in fallback builder'); continue; }
+      if (kind === 'vector') {
+        try { prop.art = createPropArt(hero.art || mapped || 'generic-hero', { label: prop.label || p.name || p.kind }); }
+        catch { warnings.push('Vector prop art fallback used a generic hero drawing'); prop.art = createPropArt('generic-hero', { label: prop.label || 'PROP' }); }
+      }
       props.push(prop);
     }
-    stageScenes.push({ id: sid, name: str(sc.title, 60) || STAGE_TITLES[si % STAGE_TITLES.length], location, lighting, ...(isObject(direction.backdrop) ? { backdrop: direction.backdrop } : {}), placements, props });
-    let sceneTotal = 0;
-    const sourceLines = arr(sc.lines).filter(l => isObject(l) && (str(l.text, 240) || l.silent === true || str(l.action, 200)));
+    const draftScene = { id: sid, name: str(sc.title, 60) || STAGE_TITLES[si % STAGE_TITLES.length], location, lighting, ...(isObject(direction.backdrop) ? { backdrop: direction.backdrop } : {}), placements, props };
+    const sourceLines = arr(sc.lines).filter(l => isObject(l) && (String(l.text || '').trim() || l.silent === true || l.kind === 'silent_action' || String(l.action || '').trim()));
     if (!sourceLines.length) warnings.push(`Scene ${sid} had no dialogue; skipped`);
-    sourceLines.forEach((line, li) => {
-      const speakerIndex = characters.findIndex(c => c.id === line.speaker || c.name.toLowerCase() === String(line.speaker).toLowerCase());
-      const actorIdx = speakerIndex >= 0 ? speakerIndex : characters.findIndex(c => c.id === castIds[0]);
-      const idx = actorIdx >= 0 ? actorIdx : 0;
-      const duration = clamp(round1(Number(line.duration) || 3), 1, 30);
-      const shotCycle = ['auto', 'wide', 'left', 'right'];
-      const silent = line.silent === true || isStageDirectionText(line.text) || (!str(line.text, 240) && str(line.action, 200));
+    const compiled = compileAuthoredScreenplay({
+      title: sc.title,
+      characters: characters.map(c => ({ id: c.id, name: c.name })),
+      scenes: [{
+        id: sid,
+        title: draftScene.name,
+        location,
+        lighting,
+        cast: castIds,
+        lines: sourceLines.map(line => ({
+          ...line,
+          speaker: line.speaker,
+          text: lineIsSilent(line) ? '' : String(line.text ?? line.dialogue ?? line.say ?? ''),
+          silent: lineIsSilent(line),
+          action: line.action,
+          duration: line.duration,
+        })),
+      }],
+    }, characters.map(c => ({ id: c.id, name: c.name })));
+    const presentation = presentationLinesFromCompiled(compiled);
+    const directed = applyStoryBlockingAndCamera(draftScene, presentation, {
+      recipe: creative.genreRecipe || {},
+      approved: direction,
+    });
+    stageScenes.push(directed.scene);
+    let sceneTotal = 0;
+    for (const cue of presentation) {
+      const duration = clamp(round1(Number(cue.duration) || 3), 1, 30);
+      const speakerIndex = Number.isInteger(cue.speaker) && cue.speaker >= 0 ? cue.speaker : -1;
       const out = {
-        speaker: silent ? -1 : idx, actorId: silent ? null : actorIds[idx], sceneId: sid,
-        text: silent ? '' : str(line.text, 240), duration,
-        shot: ['wide', 'left', 'right', 'auto'].includes(line.shot) ? line.shot : shotCycle[(lineIndex + si) % 4],
+        ...cue,
+        duration,
+        sceneId: sid,
+        speaker: cue.silent ? -1 : speakerIndex,
+        actorId: cue.silent || speakerIndex < 0 ? null : (actorIds[speakerIndex] || cue.actorId),
       };
-      if (silent) {
-        out.silent = true;
-        out.text = '';
-        out.action = str(line.action, 200) || str(line.text, 200) || 'A silent beat.';
-      }
-      out.focus = [actorIds[idx]];
-      out.zoom = [1, 1.15, 1.25, 1.1][(lineIndex + si) % 4];
+      const propIds = new Set(arr(directed.scene.props).map(p => p.id));
+      const mappedFocus = arr(out.focus).map(id => {
+        if (actorIds.includes(id) || propIds.has(id)) return id;
+        const mapped = roleFor(id);
+        return actorIds.includes(mapped) ? mapped : null;
+      }).filter(Boolean);
+      if (mappedFocus.length) out.focus = mappedFocus;
+      else if (!out.silent && out.speaker >= 0) out.focus = [actorIds[out.speaker] || actorIds[0]];
+      else delete out.focus;
       lines.push(out);
       sceneTotal = round1(sceneTotal + duration);
       cursor += duration;
       lineIndex++;
-    });
-    sceneMeta.push({ sceneId: sid, title: stageScenes[stageScenes.length - 1].name, location, duration: sceneTotal, cast: lookedUp });
+    }
+    sceneMeta.push({ sceneId: sid, title: directed.scene.name, location, duration: sceneTotal, cast: lookedUp, cameraPlan: directed.cameraPlan, continuity: directed.continuity });
   }
   if (!lines.length) throw new Error('Screenplay produced no dialogue lines');
   const total = round1(lines.reduce((s, l) => s + l.duration, 0));
   const title = str(creative.concept?.title || project.title || 'Untitled episode', 120) || 'Untitled episode';
-  const kind = EPISODE_KINDS.includes(creative.concept?.kind) ? creative.concept.kind : episodeKindFor(creative.concept?.genre || creative.brief?.genre || genreFromText(project.brief?.raw || ''), project.brief?.raw || '');
+  const briefText = project.brief?.raw || '';
+  const detectedGenre = creative.concept?.genre || creative.brief?.genre || genreFromText(briefText);
+  let kind = EPISODE_KINDS.includes(creative.concept?.kind) ? creative.concept.kind : episodeKindFor(detectedGenre, briefText);
+  if (/\b(thriller|mystery|suspense|detective|whodunit)\b/i.test(`${detectedGenre} ${briefText}`) && kind === 'comedy') kind = 'documentary';
+  const genreTag = genreTagFor(detectedGenre, briefText);
   const first = lines[0];
   const last = lines[lines.length - 1];
   const bumperDur = clamp(round1(Math.min(3, Math.max(0.5, total * 0.12))), 0.2, 4);
@@ -640,7 +731,7 @@ export function builtinBuildEpisode(project) {
   const creditsStart = round1(Math.max(0, total - Math.min(3, Math.max(0.5, total * 0.2))));
   const cues = [
     { type: 'bumper', start: 0, duration: bumperDur, title: title.slice(0, 48), detail: 'Original local programming' },
-    { type: 'lower-third', start: lowerStart, duration: lowerDur, title: names.slice(0, 2).join(' & ').slice(0, 48), detail: str(creative.concept?.logline, 80) || 'A new episode' },
+    { type: 'lower-third', start: lowerStart, duration: lowerDur, title: names.slice(0, 6).map(n => sanitizeSpeakerChyron(n)).join(' & ').slice(0, 48), detail: str(creative.concept?.logline, 80) || 'A new episode' },
     { type: 'credits', start: creditsStart, duration: clamp(round1(total - creditsStart), 0.2, 4), title: 'THE END'.slice(0, 48), detail: names.join(', ').slice(0, 80) },
   ];
   const raw = {
@@ -650,8 +741,9 @@ export function builtinBuildEpisode(project) {
     cues,
     editorial: { mode: 'fiction' },
     lines,
+    studio: { version: 1, genreTag, brief: str(briefText, 240) },
   };
-  const episode = validateNetworkEpisode(raw);
+  const episode = validateNetworkEpisode(clampEpisodeCamera(raw));
   return {
     episode,
     report: {
@@ -661,7 +753,7 @@ export function builtinBuildEpisode(project) {
     },
   };
 }
-const GENRE_PROFILE_PROP_KINDS = new Set(['cup', 'table', 'chair', 'sign', 'mic', 'plant', 'counter', 'box', 'bench', 'lamp', 'cake', 'dishwasher', 'fridge', 'carton', 'tray', 'bouquet', 'balloons', 'podium', 'clipboard', 'pot', 'ladle', 'bowl', 'phone']);
+const GENRE_PROFILE_PROP_KINDS = new Set(['cup', 'table', 'chair', 'sign', 'mic', 'plant', 'counter', 'box', 'bench', 'lamp', 'cake', 'dishwasher', 'fridge', 'carton', 'tray', 'bouquet', 'balloons', 'podium', 'clipboard', 'pot', 'ladle', 'bowl', 'phone', 'clock', 'map', 'notebook', 'plate', 'book', 'console', 'viewport', 'planet', 'espresso', 'pothole']);
 
 // ---------------------------------------------------------------------------
 // Built-in deterministic review / repair / QA
@@ -693,8 +785,8 @@ export function builtinReviewScreenplay({ scenes, characters, targetDuration }) 
       if (!text && !l.silent) issues.push({ code: 'empty_line', severity: 'error', sceneId: sc.id, line: li, message: `Empty line in ${sc.id}` });
       if (!(Number(l.duration) >= 1 && Number(l.duration) <= 30)) issues.push({ code: 'bad_duration', severity: 'error', sceneId: sc.id, line: li, message: `Line duration out of range in ${sc.id}` });
       const sp = l.speaker;
-      if (!(ids.has(sp) || names.has(String(sp).toLowerCase()))) issues.push({ code: 'unknown_speaker', severity: 'error', sceneId: sc.id, line: li, message: `Unknown speaker ${sp} in ${sc.id}` });
-      if (text && text.length > 240) issues.push({ code: 'text_too_long', severity: 'error', sceneId: sc.id, line: li, message: `Line too long in ${sc.id}` });
+      if (!l.silent && !(ids.has(sp) || names.has(String(sp).toLowerCase()))) issues.push({ code: 'unknown_speaker', severity: 'error', sceneId: sc.id, line: li, message: `Unknown speaker ${sp} in ${sc.id}` });
+      if (text && text.length > 2000) issues.push({ code: 'text_too_long', severity: 'error', sceneId: sc.id, line: li, message: `Line too long in ${sc.id}` });
       if (text) {
         const key = text.toLowerCase();
         if (seenTexts.has(key)) issues.push({ code: 'duplicate_line', severity: 'warning', sceneId: sc.id, line: li, message: `Repeated line: ${text.slice(0, 40)}` });
@@ -710,12 +802,13 @@ export function builtinReviewScreenplay({ scenes, characters, targetDuration }) 
   return { verdict: issues.some(i => i.severity === 'error') ? 'revise' : 'accept', issues, stats };
 }
 
-export function builtinRepairScreenplay({ scenes, characters, targetDuration, brief, project }) {
+export function builtinRepairScreenplay({ scenes, characters, targetDuration, brief, project, allowSilentEpisode = false }) {
   const target = Number(targetDuration) || 60;
   const repairs = [];
   const chars = arr(characters);
   const ids = new Set(chars.map(c => c.id));
   const validSpeaker = sp => ids.has(sp) || chars.some(c => String(c.name).toLowerCase() === String(sp).toLowerCase());
+  const silentOk = allowSilentEpisode === true || isSilentBrief(brief || project?.brief?.raw, project?.brief?.structured, project?.creative?.concept);
   const out = arr(scenes).map(sc => ({ ...sc, lines: arr(sc.lines).map(l => ({ ...l })) }));
   // Remove empties, duplicate lines, fix speakers / durations / text length.
   const seen = new Set();
@@ -733,18 +826,37 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
       return true;
     });
     if (!sc.lines.length) {
-      sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
-      repairs.push({ code: 'added_minimum_line', sceneId: sc.id });
+      if (silentOk) {
+        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: silentBeatAction('', sc, 0, `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`), kind: 'silent_action' });
+        repairs.push({ code: 'added_silent_beat', sceneId: sc.id });
+      } else {
+        sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
+        repairs.push({ code: 'added_minimum_line', sceneId: sc.id });
+      }
     }
     for (const l of sc.lines) {
-      let speaker = l.speaker;
-      if (!validSpeaker(speaker)) {
-        const i = Number.isInteger(speaker) ? speaker : -1;
-        speaker = ids.has(cast[i]) ? cast[i] : fallback;
-        repairs.push({ code: 'fixed_speaker', sceneId: sc.id });
+      const spoken = String(l.text || l.dialogue || '').trim();
+      const hasSpeaker = l.speaker != null && l.speaker !== '' && validSpeaker(l.speaker);
+      if (hasSpeaker && spoken) {
+        l.silent = false;
+        l.kind = 'dialogue';
+        l.text = spoken;
+      } else if (l.silent === true || l.kind === 'silent_action') {
+        l.silent = true;
+        l.speaker = null;
+        l.text = '';
+        if (!String(l.action || '').trim() || /a silent beat|the room holds while someone shifts|someone shifts their weight/i.test(String(l.action))) {
+          l.action = silentBeatAction('', sc, sc.lines.indexOf(l), `A practical object on the ${sc.location || 'set'} set is nudged into clearer view.`);
+        }
+        l.action = String(l.action || '').replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+      } else {
+        let speaker = l.speaker;
+        if (!validSpeaker(speaker)) {
+          repairs.push({ code: 'unresolved_speaker', sceneId: sc.id });
+        } else {
+          l.speaker = speaker;
+        }
       }
-      l.speaker = speaker;
-      if (typeof l.text === 'string' && l.text.length > 240) { l.text = l.text.slice(0, 237) + '...'; repairs.push({ code: 'trimmed_text', sceneId: sc.id }); }
       const d = Number(l.duration);
       if (!Number.isFinite(d) || d < 1 || d > 30) { l.duration = clamp(round1(d || 3), 1, 30); repairs.push({ code: 'fixed_duration', sceneId: sc.id }); }
       else l.duration = round1(d);
@@ -923,7 +1035,7 @@ export function builtinApplyRevision(project, plan, latestEpisode) {
       const prompt = str(op.prompt, 240) || 'a new scene beat';
       const hinted = matchLocationHint(prompt);
       const location = mapLocation(hinted || undefined, prompt, baseProfile.locations[scenes.length % baseProfile.locations.length]);
-      const cast = arr(last?.cast).length ? [...last.cast] : characters.slice(0, 2).map(c => c.id);
+      const cast = arr(last?.cast).length ? [...last.cast] : characters.map(c => c.id);
       const scene = { id: newId, title: SCENE_TITLES[(scenes.length + 1) % SCENE_TITLES.length], location, lighting: 'day', summary: str(op.summary, 200) || `A new scene: ${prompt.slice(0, 120)}`, cast, lines: [] };
       const fresh = builtinMockTask('scene.write', { scene, characters, sceneIndex: scenes.length, sceneCount: scenes.length + 1, targetSeconds: 4, prompt }, project);
       scene.lines = fresh.lines;
@@ -965,7 +1077,7 @@ export function builtinApplyRevision(project, plan, latestEpisode) {
       let id = `ch-${base}`; let k = 2; while (characters.some(c => c.id === id)) id = `ch-${base}-${k++}`;
       const role = str(spec.role, 40) || 'supporting';
       const name = str(spec.name, 48) || 'Newcomer';
-      const character = { id, name, role, description: str(spec.description, 400) || `${name} joins the story as the ${role}.`, personality: str(spec.personality, 300) || 'curious and outspoken', appearance: str(spec.appearance, 300) || 'distinctive everyday clothes', emotion: EMOTIONS.includes(spec.emotion) ? spec.emotion : 'neutral' };
+      const character = { id, name, role, description: str(spec.description, 400) || `${name} joins the story as the ${role}.`, personality: str(spec.personality, 300) || 'curious and outspoken', appearance: str(spec.appearance, 300) || 'distinctive everyday clothes', emotion: CAST_EMOTIONS.includes(spec.emotion) ? spec.emotion : 'neutral' };
       characters.push(character);
       const last = scenes[scenes.length - 1];
       if (last && !arr(last.cast).includes(id)) { last.cast = [...arr(last.cast), id]; delete creative.sceneDirections[last.id]; affectedScenes.add(last.id); }
@@ -1133,7 +1245,7 @@ function normalizeCharactersValue(value, project, count) {
       description: str(raw.description, 400) || fallback[out.length]?.description || '',
       personality: str(raw.personality, 300) || fallback[out.length]?.personality || '',
       appearance: str(raw.appearance, 300) || fallback[out.length]?.appearance || '',
-      emotion: EMOTIONS.includes(raw.emotion) ? raw.emotion : (fallback[out.length]?.emotion || 'neutral'),
+      emotion: CAST_EMOTIONS.includes(raw.emotion) ? raw.emotion : (fallback[out.length]?.emotion || 'neutral'),
       ...(isObject(raw.rig) ? { rig: raw.rig } : {}),
     });
   }
@@ -1183,31 +1295,64 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
   cast = [...new Set(cast.map(s => resolveCharacterId(s, characters)).filter(Boolean))];
   if (!cast.length) cast = characters.slice(0, 1).map(c => c.id);
   const lines = [];
+  let silentBeatIndex = 0;
   for (const line of rawLines) {
     if (!isObject(line)) continue;
     if (lines.length >= 60) break;
-    const spoken = str(line.text ?? line.dialogue ?? line.say, 240);
-    const actionText = typeof line.action === 'string' ? line.action.trim().slice(0, 200) : '';
-    const stageDirection = isStageDirectionText(spoken) || isStageDirectionText(actionText);
-    const silent = line.silent === true || stageDirection || (!spoken && !!actionText);
-    if (!spoken && !silent) continue;
-    const speaker = silent ? null : (resolveCharacterId(line.speaker ?? line.character ?? line.characterId ?? line.actor, characters) || cast[lines.length % cast.length]);
-    const out = { speaker, text: silent ? '' : spoken, duration: round1(clamp(Number(line.duration ?? line.seconds ?? 3), 1, 30)) };
+    const spoken = [line.text, line.dialogue, line.say, line.line]
+      .map(value => (typeof value === 'string' ? value.trim() : ''))
+      .find(Boolean) || '';
+    const actionText = [line.action, line.description, line.direction, line.stageDirection, line.stage_direction, line.visual, line.beat]
+      .map(v => (typeof v === 'string' ? v.trim() : '')).find(Boolean)?.slice(0, 200) || '';
+    const recovered = spoken || (
+      (line.speaker ?? line.character ?? line.characterId ?? line.actor) != null
+      && actionText
+      && !isStageDirectionText(actionText)
+      && /[A-Za-z]/.test(actionText)
+        ? actionText
+        : ''
+    );
+    const silent = lineIsSilent({ ...line, text: recovered, action: actionText });
+    if (!recovered && !silent) continue;
+    const resolved = resolveCharacterId(line.speaker ?? line.character ?? line.characterId ?? line.actor, characters);
+    const speaker = silent ? null : (resolved || (typeof (line.speaker ?? line.character ?? line.characterId ?? line.actor) === 'string' ? String(line.speaker ?? line.character ?? line.characterId ?? line.actor) : null));
+    const out = { speaker, text: silent ? '' : recovered, duration: round1(clamp(Number(line.duration ?? line.seconds ?? 3), 1, 30)) };
+    if (!silent) out.kind = 'dialogue';
     if (silent) {
       out.silent = true;
-      out.action = (actionText || spoken || 'A silent beat.').slice(0, 200);
+      out.kind = line.kind || 'silent_action';
+      const fallbackAction = `A practical object on the ${outlineScene.location || 'set'} set is nudged into clearer view.`;
+      const cleanedAction = String(actionText || recovered || fallbackAction)
+        .replace(/\brigchar_[a-z0-9_]+\b/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim()
+        .slice(0, 200);
+      // Missing/generic silent actions recover the scene's own summary beats
+      // (the payoff) instead of repeating one generic filler sentence.
+      out.action = isMissingOrGenericAction(cleanedAction) || cleanedAction === fallbackAction
+        ? silentBeatAction('', outlineScene, silentBeatIndex, fallbackAction)
+        : cleanedAction;
+      silentBeatIndex++;
     }
-    if (typeof line.emotion === 'string' && EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
-    if (!silent && actionText) out.action = actionText;
+    if (typeof line.emotion === 'string' && CAST_EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
+    if (!silent && actionText) out.action = actionText.replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+    if (line.protected === true) out.protected = true;
     if (typeof line.gesture === 'string' && line.gesture.trim()) out.gesture = line.gesture.trim().slice(0, 40);
     lines.push(out);
   }
   if (!lines.length) {
+    const mockMode = opts.allowFixture === true || project?.provider?.kind === 'mock' || opts.fixture === true;
+    if (!mockMode) {
+      const err = new Error(`Scene ${outlineScene.id || 'unknown'} returned no usable lines; retry the live writer.`);
+      err.code = 'empty_live_scene';
+      err.retryable = true;
+      throw err;
+    }
     const generated = builtinMockTask('scene.write', {
       scene: { ...outlineScene, cast, location: scene.location || outlineScene.location, lighting: scene.lighting || outlineScene.lighting, title: scene.title || outlineScene.title },
       characters, sceneIndex: opts.sceneIndex ?? 0, sceneCount: opts.sceneCount ?? 1, targetSeconds, prompt: opts.prompt, tone: opts.tone,
     }, project);
-    for (const l of generated.lines) lines.push({ speaker: resolveCharacterId(l.speaker, characters) || cast[0], text: str(l.text, 240), duration: round1(clamp(l.duration, 1, 30)) });
+    for (const l of generated.lines) lines.push({ speaker: resolveCharacterId(l.speaker, characters) || cast[0], text: String(l.text || '').trim(), duration: round1(clamp(l.duration, 1, 30)) });
   }
   return {
     id: outlineScene.id,
@@ -1302,6 +1447,7 @@ export function createCreativeDirector(deps = {}) {
   const renderer = deps.renderer || null;
   const getSettings = typeof deps.getSettings === 'function' ? deps.getSettings : async () => ({});
   const getCatalog = typeof deps.getCatalog === 'function' ? deps.getCatalog : async () => ({ models: [], providers: [] });
+  const swarmRuntime = deps.swarmRuntime || null;
   const getNetwork = typeof deps.getNetwork === 'function' ? deps.getNetwork : null;
   const changeNetwork = typeof deps.change === 'function' ? deps.change : null;
   const getLocks = typeof deps.getLocks === 'function' ? deps.getLocks : () => [];
@@ -1495,10 +1641,20 @@ export function createCreativeDirector(deps = {}) {
   function roleForTask(task) {
     return ({ 'brief.interpret': 'planning', concept: 'planning', outline: 'planning', 'revision.plan': 'planning', assistant: 'planning', cast: 'writing', visual: 'asset', 'scene.write': 'writing', 'scene.revise': 'writing', 'scene.direction': 'scene', 'scene.breakdown': 'scene' })[task] || 'writing';
   }
-  function promptForTask(task, _input) {
+  function promptForTask(task, _input, project = null) {
     // The adapter appends the structured input once as INPUT (JSON). Keep
     // instructions task-specific and never embed a second copy of the payload.
-    return promptForDirectorTask(task);
+    if (!project) return promptForDirectorTask(task);
+    try {
+      const extras = dialoguePromptExtras(project, _input || {});
+      return promptForDirectorTask(task, {
+        dialogueGuidance: extras.prompt,
+        genreRecipeTitle: extras.recipe?.title,
+        storyBibleQuestion: extras.storyBible?.centralQuestion,
+      });
+    } catch {
+      return promptForDirectorTask(task);
+    }
   }
   function schemaForTask(task) {
     switch (task) {
@@ -1507,7 +1663,7 @@ export function createCreativeDirector(deps = {}) {
       case 'cast': return { type: 'object', required: ['characters'], properties: { characters: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, role: { type: 'string' }, description: { type: 'string' }, personality: { type: 'string' }, appearance: { type: 'string' }, emotion: { type: 'string' } } } } } };
       case 'visual': return { type: 'object', properties: { palette: { type: 'array', items: { type: 'string' } }, style: { type: 'string' }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, era: { type: 'string' }, mood: { type: 'string' }, notes: { type: 'string' } } };
       case 'outline': return { type: 'object', required: ['scenes'], properties: { scenes: { type: 'array', items: { type: 'object', required: ['id', 'title', 'location', 'summary'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string', enum: STAGE_LOCATIONS }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, summary: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } } } } } } };
-      case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['speaker', 'text', 'duration'], properties: { speaker: { anyOf: [{ type: 'string' }, { type: 'null' }] }, text: { type: 'string', maxLength: 240 }, duration: { type: 'number', minimum: 1, maximum: 30 }, silent: { type: 'boolean' }, action: { type: 'string' }, emotion: { type: 'string' }, gesture: { type: 'string' }, prop: { type: 'string' } } } } } } } };
+      case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['duration'], properties: { speaker: { anyOf: [{ type: 'string' }, { type: 'null' }] }, text: { type: 'string', maxLength: 2000 }, duration: { type: 'number', minimum: 1, maximum: 30 }, silent: { type: 'boolean' }, action: { type: 'string' }, emotion: { type: 'string' }, gesture: { type: 'string' }, prop: { type: 'string' }, protected: { type: 'boolean' }, kind: { type: 'string' } } } } } } } };
       case 'scene.direction': return {
         type: 'object',
         properties: {
@@ -1558,8 +1714,8 @@ export function createCreativeDirector(deps = {}) {
         task, role: roleForTask(task),
         onAttempt: traceFor(project, stageId, input),
         system: `You are the creative team for a short animated TV episode. Task: ${task}. Return only valid JSON matching the requested shape. Be original, concise and production-ready.`,
-        prompt: promptForTask(task, input), input, schema: schemaForTask(task), validate, signal: ctx.signal,
-        maxTokens: maxTokensForTask(task), temperature: ['revision.plan','scene.direction'].includes(task) ? 0.3 : 0.7, model: project.provider.model || undefined,
+        prompt: promptForTask(task, input, project), input, schema: schemaForTask(task), validate, signal: ctx.signal,
+        maxTokens: maxTokensForTask(task, { model: project.provider.model || undefined, settings: await getSettings() }), temperature: ['revision.plan','scene.direction'].includes(task) ? 0.3 : 0.7, model: project.provider.model || undefined,
       });
     } catch (error) {
       if (isAbortError(error) || ctx.cancelRequested || ctx.signal?.aborted) throw cancelled();
@@ -1820,6 +1976,17 @@ export function createCreativeDirector(deps = {}) {
   async function saveEpisodeToNetwork(project, episode, { baseEpisode } = {}) {
     const episodeId = project.episodeId || episode.id || `ce-${String(project.id).replace(/^cp-/, '')}`;
     let episodeToSave = { ...clone(episode), id: episodeId };
+    if (episodeToSave?.studio?.assetrizz?.provenance) {
+      episodeToSave.studio = {
+        ...episodeToSave.studio,
+        version: 1,
+        assetrizz: {
+          ...episodeToSave.studio.assetrizz,
+          immutable: true,
+          publishedAt: episodeToSave.studio.assetrizz.publishedAt || new Date().toISOString(),
+        },
+      };
+    }
     if (!changeNetwork || !getNetwork) {
       return {
         saved: false, episode: validateNetworkEpisode(episodeToSave), revision: project.episodeRevision,
@@ -1981,7 +2148,7 @@ export function createCreativeDirector(deps = {}) {
       const sceneForArt = {
         ...sc,
         title: sc.title || sc.id,
-        location: sc.location || 'studio',
+        location: mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${project.brief?.raw || ''}`, sc.location || 'apartment'),
         lighting: sc.lighting || 'day',
         description: artDescription,
       };
@@ -2013,7 +2180,11 @@ export function createCreativeDirector(deps = {}) {
     if (typeof sceneMod?.buildEpisode === 'function') {
       try {
         const built = await sceneMod.buildEpisode(project, {});
-        const ep = isObject(built) && isObject(built.episode) ? built.episode : (isObject(built) && Array.isArray(built.lines) ? built : null);
+        let ep = isObject(built) && isObject(built.episode) ? built.episode : (isObject(built) && Array.isArray(built.lines) ? built : null);
+        if (ep && typeof sceneMod.bindEpisodeAssets === 'function') {
+          try { ep = await sceneMod.bindEpisodeAssets(ep, { allowRemote: true, brief: project.brief?.raw || '', title: project.title || ep?.title || '' }); }
+          catch (bindError) { console.warn(`[creative] AssetRizz scene bind failed: ${bindError.message}`); }
+        }
         if (ep) result = { episode: ep, report: isObject(built?.report) ? built.report : {} };
       } catch (error) {
         if (isAbortError(error) || error?.code === 'cancelled') throw error;
@@ -2233,7 +2404,18 @@ export function createCreativeDirector(deps = {}) {
     }
     end = Math.min(end, total);
     if (!(start >= 0) || !(end > start) || end - start < 0.05) throw errorWith(400, 'invalid_range', `Invalid render range: expected 0 <= start < end <= ${total}s`);
-    const options = { preset, fps, start, end, ...(body.soundMix !== undefined ? { soundMix: body.soundMix } : {}) };
+    const creativeAudio = project.creative?.creativeControls || {};
+    const options = {
+      preset, fps, start, end, audioDefaults: true, voiceEnabled: false,
+      ...(body.soundMix !== undefined ? { soundMix: body.soundMix } : {}),
+      ...(body.sfxEnabled !== undefined ? { sfxEnabled: body.sfxEnabled === true } : (creativeAudio.sfxEnabled !== undefined ? { sfxEnabled: creativeAudio.sfxEnabled !== false } : {})),
+      ...(body.musicEnabled !== undefined ? { musicEnabled: body.musicEnabled === true } : (creativeAudio.musicEnabled !== undefined ? { musicEnabled: creativeAudio.musicEnabled !== false } : {})),
+      ...(body.musicVolume !== undefined ? { musicVolume: Number(body.musicVolume) } : {}),
+      ...(body.sfxVolume !== undefined ? { sfxVolume: Number(body.sfxVolume) } : {}),
+      ...(typeof body.musicMood === 'string' ? { musicMood: body.musicMood } : {}),
+      ...(typeof body.genre === 'string' ? { genre: body.genre } : {}),
+      ...(body.audioControls && typeof body.audioControls === 'object' ? { audioControls: body.audioControls } : {}),
+    };
     let submitted;
     try { submitted = renderer.submit(clone(episode), creativeStation(), options); }
     catch (error) { throw errorWith(400, 'invalid_render', String(error.message || error)); }
@@ -2268,6 +2450,23 @@ export function createCreativeDirector(deps = {}) {
       if (hasPrior) project.creative = normalizeCreative(seeds.length ? { characters: clone(seeds) } : {});
     }
     if (!resume) project.episode = project.episode && ctx.options.variation ? null : project.episode;
+    try {
+      const settings = await getSettings();
+      const swarmWanted = ctx.options.swarm === true || settings.conversationSwarmEnabled === true;
+      if (swarmWanted && swarmRuntime && typeof swarmRuntime.startFromConversation === 'function') {
+        const swarm = await swarmRuntime.startFromConversation(project.brief.raw, {
+          profile: ctx.options.swarmProfile || 'balanced',
+          concurrency: ctx.options.concurrency ?? settings.productionSwarmConcurrency,
+          conversationId: project.id,
+          projectId: project.id,
+          wait: false,
+        });
+        project.creative.swarmProductionId = swarm?.productionId || swarm?.id || null;
+        appendActivity(project, { type: 'progress', stage: 'brief.interpret', status: 'running', message: `Production Swarm started (${project.creative.swarmProductionId || 'pending'}); sequential Director path remains available.` });
+      }
+    } catch (error) {
+      appendActivity(project, { type: 'progress', stage: 'brief.interpret', status: 'warning', message: `Production Swarm opt-in skipped: ${String(error.message || error).slice(0, 140)}` });
+    }
     project.lastError = null;
     persist(project);
 
@@ -2324,6 +2523,11 @@ export function createCreativeDirector(deps = {}) {
       const merged = normalizeStructured({ ...hints, ...value, durationSeconds: hints.durationSeconds, sceneCount: hints.sceneCount, castCount: hints.castCount, editorialMode: 'fiction' }, project.brief.raw);
       project.brief.structured = merged;
       project.creative.brief = clone(value);
+      const creativeIntent = extractCreativeIntent(project.brief.raw, { durationSeconds: merged.durationSeconds });
+      project.creative.creativeIntent = creativeIntent;
+      project.creative.requirementReport = verifyRequirements(creativeIntent, {
+        brief: project.brief.raw, structured: merged, creative: project.creative,
+      });
       appendActivity(project, { type: 'artifact', stage: 'brief.interpret', status: 'done', message: `Brief: ${merged.genre} · ${merged.tone} · ${formatDuration(merged.durationSeconds)} · ${merged.sceneCount} scene${merged.sceneCount === 1 ? '' : 's'} · ${merged.castCount} character${merged.castCount === 1 ? '' : 's'}` });
     });
 
@@ -2376,7 +2580,7 @@ export function createCreativeDirector(deps = {}) {
             description: str(raw.description, 400) || fb.description || '',
             personality: str(raw.personality, 300) || fb.personality || '',
             appearance: str(raw.appearance, 300) || fb.appearance || '',
-            emotion: EMOTIONS.includes(raw.emotion) ? raw.emotion : (EMOTIONS.includes(fb.emotion) ? fb.emotion : 'neutral'),
+            emotion: CAST_EMOTIONS.includes(raw.emotion) ? raw.emotion : (CAST_EMOTIONS.includes(fb.emotion) ? fb.emotion : 'neutral'),
           };
           if (isObject(raw.rig)) out.rig = clone(raw.rig);
           else if (isObject(fb.rig)) out.rig = clone(fb.rig);
@@ -2393,12 +2597,14 @@ export function createCreativeDirector(deps = {}) {
           const allowCustomLooks = (await getSettings())?.allowCustomLooks === true;
           const resolved = await castMod.resolveCast(characters, { catalog, allowCustomLooks, existingCharacters: input.existingCharacters || [], seed: variationSeed });
           if (Array.isArray(resolved) && resolved.length) characters = characters.map((c, i) => ({ ...c, ...(isObject(resolved[i]) ? resolved[i] : {}) }));
+          characters = assignDistinctLooks(characters, { catalog, seed: variationSeed });
         } catch (error) {
           if (isAbortError(error)) throw error;
           appendActivity(project, { type: 'progress', stage: 'cast', status: 'warning', message: `Cast rig resolution fallback: ${String(error.message || error).slice(0, 140)}` });
         }
       }
       project.creative.characters = characters;
+      ensureCreativeContracts(project);
       appendActivity(project, { type: 'artifact', stage: 'cast', status: 'done', message: `Created ${characters.length} character${characters.length === 1 ? '' : 's'}: ${characters.map(c => `${c.name} (${c.role})`).join(', ')}` });
     });
     await maybeCheckpoint(project, ctx, 'characters');
@@ -2425,6 +2631,7 @@ export function createCreativeDirector(deps = {}) {
       const scenes = normalizeOutlineValue(resp.value, project, bs.sceneCount);
       const rawInner = unwrap(resp.value, ['outline']);
       project.creative.outline = { ...(isObject(rawInner) ? rawInner : {}), scenes };
+      ensureCreativeContracts(project);
       appendActivity(project, { type: 'artifact', stage: 'outline', status: 'done', message: `Outlined ${scenes.length} scene${scenes.length === 1 ? '' : 's'}: ${scenes.map(s => s.title).slice(0, 4).join(', ')}` });
     });
 
@@ -2441,20 +2648,30 @@ export function createCreativeDirector(deps = {}) {
         const outlineScene = outline[i];
         const prev = existing[i];
         const prevValid = prev && prev.id === outlineScene.id && arr(prev.lines).length
-          && arr(prev.lines).every(l => isObject(l) && typeof l.text === 'string' && l.text.length <= 240 && Number.isFinite(l.duration) && l.duration >= 1 && l.duration <= 30)
-          && arr(prev.lines).every(l => resolveCharacterId(l.speaker, project.creative.characters));
+          && arr(prev.lines).every(l => isObject(l) && Number.isFinite(l.duration) && l.duration >= 1 && l.duration <= 30 && (l.silent === true || (typeof l.text === 'string' && l.text.length)))
+          && arr(prev.lines).every(l => l.silent === true || resolveCharacterId(l.speaker, project.creative.characters));
         if (prevValid) { scenes.push(prev); continue; }
         appendActivity(project, { type: 'progress', stage: 'screenplay.write', status: 'running', message: `Writing scene ${i + 1} of ${outline.length}: ${outlineScene.title}` });
+        ensureCreativeContracts(project);
+        const writeContext = sceneWriteContext(project, { sceneIndex: i, outline, writtenScenes: scenes });
         const resp = await callCreative(project, ctx, 'screenplay.write', 'scene.write', {
           brief: project.brief.raw, structured: bs, concept: project.creative.concept, characters: project.creative.characters,
           outline: project.creative.outline, scene: { ...outlineScene, index: i }, sceneIndex: i, sceneCount: outline.length, targetSeconds: targets[i],
+          draftingStrategy: writeContext.draftingStrategy, storyBible: writeContext.storyBible, causalOutline: writeContext.causalOutline,
+          genreRecipe: writeContext.genreRecipe, voiceProfiles: writeContext.voiceProfiles, dialogueGuidance: writeContext.dialogueGuidance,
+          precedingDialogueTurns: writeContext.precedingDialogueTurns, sequenceHandoff: writeContext.sequenceHandoff,
+          fullContextDraft: writeContext.fullContextDraft,
         }, { validate: v => { const sc = unwrap(v, ['scene']); const lines = Array.isArray(sc?.lines) ? sc.lines : (Array.isArray(v?.lines) ? v.lines : null); if (!lines) throw new Error(`Scene ${i + 1} output needs a lines array`); return true; } });
-        const scene = normalizeWrittenScene(resp.value, outlineScene, project, targets[i], { sceneIndex: i, sceneCount: outline.length });
+        const scene = normalizeWrittenScene(resp.value, outlineScene, project, targets[i], { sceneIndex: i, sceneCount: outline.length, allowFixture: project.provider?.kind === 'mock' });
         scenes.push(scene);
         project.creative.screenplay = { scenes: [...scenes] };
         persistCtx(project, ctx);
       }
       project.creative.screenplay = { scenes };
+      const qualityIssues = detectWritingQualityIssues({ scenes, characters: project.creative.characters, concept: project.creative.concept });
+      const polished = polishScreenplay({ scenes, characters: project.creative.characters, concept: project.creative.concept, issues: qualityIssues });
+      if (Array.isArray(polished?.scenes) && polished.scenes.length) project.creative.screenplay = { scenes: polished.scenes };
+      project.creative.writingQuality = { issues: qualityIssues.slice(0, 30), repairs: arr(polished?.repairs).slice(0, 20) };
       const total = scenes.reduce((s, sc) => s + arr(sc.lines).reduce((a, l) => a + l.duration, 0), 0);
       appendActivity(project, { type: 'artifact', stage: 'screenplay.write', status: 'done', message: `Wrote ${scenes.length} scene${scenes.length === 1 ? '' : 's'}, ${scenes.reduce((s, sc) => s + arr(sc.lines).length, 0)} lines, ${formatDuration(total)}` });
     });
@@ -2465,7 +2682,12 @@ export function createCreativeDirector(deps = {}) {
       const reviewFn = typeof writing?.reviewScreenplay === 'function' ? args => writing.reviewScreenplay(args) : args => builtinReviewScreenplay(args);
       const repairFn = typeof writing?.repairScreenplay === 'function' ? args => writing.repairScreenplay(args) : args => builtinRepairScreenplay(args);
       const bs = project.brief.structured;
-      const argsFor = () => ({ scenes: project.creative.screenplay.scenes, characters: project.creative.characters, targetDuration: bs.durationSeconds, concept: project.creative.concept, outline: project.creative.outline });
+      const silentEpisode = isSilentBrief(project.brief.raw, bs, project.creative.concept);
+      const argsFor = () => ({
+        scenes: project.creative.screenplay.scenes, characters: project.creative.characters, targetDuration: bs.durationSeconds,
+        concept: project.creative.concept, outline: project.creative.outline, brief: project.brief.raw,
+        allowSilentEpisode: silentEpisode, preserveAuthored: project.provider?.kind !== 'mock', nonDestructive: project.provider?.kind !== 'mock',
+      });
       let review = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
       if (!Array.isArray(review.issues)) review.issues = [];
       const cycles = Math.max(0, project.provider.budgets?.maxRepairCycles ?? 2);
@@ -2474,11 +2696,11 @@ export function createCreativeDirector(deps = {}) {
         assertActive(ctx);
         const blocking = review.issues.filter(i => i.severity !== 'warning');
         if (!blocking.length) break;
-        const repaired = safeCallSync(repairFn, { ...argsFor(), issues: review.issues, brief: project.brief.raw, project }) || builtinRepairScreenplay({ ...argsFor(), issues: review.issues, brief: project.brief.raw, project });
+        const repaired = safeCallSync(repairFn, { ...argsFor(), issues: review.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode, preserveAuthored: project.provider?.kind !== 'mock' }) || builtinRepairScreenplay({ ...argsFor(), issues: review.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode });
         if (Array.isArray(repaired?.scenes) && repaired.scenes.length) {
           const outline = arr(project.creative.outline?.scenes);
           const targets = sceneTargets(bs.durationSeconds, outline.length);
-          project.creative.screenplay = { scenes: repaired.scenes.map((sc, i) => normalizeWrittenScene({ scene: sc }, outline[i] || { id: sc.id || `s${i + 1}`, title: sc.title || `Scene ${i + 1}`, location: sc.location, lighting: sc.lighting, cast: sc.cast || [], summary: sc.summary || '' }, project, targets[i] ?? 4, { sceneIndex: i, sceneCount: outline.length })) };
+          project.creative.screenplay = { scenes: repaired.scenes.map((sc, i) => normalizeWrittenScene({ scene: sc }, outline[i] || { id: sc.id || `s${i + 1}`, title: sc.title || `Scene ${i + 1}`, location: sc.location, lighting: sc.lighting, cast: sc.cast || [], summary: sc.summary || '' }, project, targets[i] ?? 4, { sceneIndex: i, sceneCount: outline.length, allowFixture: project.provider?.kind === 'mock' })) };
         }
         repairs++;
         review = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
@@ -2487,7 +2709,50 @@ export function createCreativeDirector(deps = {}) {
         appendActivity(project, { type: 'progress', stage: 'script.review', status: 'repair', message: `Script revision pass ${repairs}: ${review.verdict === 'accept' ? 'ready' : (blockerCodes.join(', ') || 'rechecking')}` });
         persistCtx(project, ctx);
       }
-      project.creative.review = { verdict: review.verdict, issues: review.issues.slice(0, 30), stats: review.stats || builtinScreenplayStats(project.creative.screenplay.scenes), repairs };
+      if (project.provider?.kind !== 'mock') {
+        const provider = await ensureProvider(project, ctx);
+        const beforeScenes = clone(project.creative.screenplay.scenes);
+        const room = await runWritersRoomReview({
+          screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes, characters: project.creative.characters },
+          bible: { brief: project.brief.raw, genre: project.creative.concept?.genre, tone: project.creative.concept?.tone, characters: project.creative.characters, protectedDialogue: arr(project.creative.protected?.dialogue) },
+          provider, mode: 'live', providerMode: 'live', signal: ctx.signal,
+        });
+        if (room.liveFailure || room.status === 'failed') {
+          throw errorWith(502, 'writers_room_failed', room.error || 'Live writers room review failed.', { retryable: true });
+        }
+        const blocking = blockingFindings(room.findings);
+        if (blocking.length) {
+          const revised = await integrateRevisions({
+            screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes },
+            findings: blocking, acceptedFindings: blocking, provider, mode: 'live', providerMode: 'live',
+            bible: { protectedDialogue: arr(project.creative.protected?.dialogue) }, signal: ctx.signal,
+          });
+          if (revised?.verification && revised.verification.ok === false) {
+            throw errorWith(422, 'revision_regressed', 'Head writer revision failed verification against protected dialogue.', { retryable: false });
+          }
+          if (revised?.revised && Array.isArray(revised.screenplay?.scenes)) {
+            project.creative.screenplay = { scenes: revised.screenplay.scenes };
+          }
+        }
+        if (!protectedDialogueIntact(beforeScenes, project.creative.screenplay.scenes) && arr(project.creative.protected?.dialogue).length) {
+          throw errorWith(422, 'protected_dialogue_regressed', 'Revision changed protected dialogue.', { retryable: false });
+        }
+        const postRoomReview = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
+        if (Array.isArray(postRoomReview?.issues) && postRoomReview.issues.some(issue => issue.code === 'duration_mismatch')) {
+          const retimed = safeCallSync(repairFn, { ...argsFor(), issues: postRoomReview.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode, preserveAuthored: project.provider?.kind !== 'mock' }) || builtinRepairScreenplay({ ...argsFor(), issues: postRoomReview.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode });
+          if (Array.isArray(retimed?.scenes) && retimed.scenes.length) {
+            project.creative.screenplay = { scenes: retimed.scenes };
+          }
+        }
+        project.creative.writersRoom = { status: room.status, findings: arr(room.findings).slice(0, 30) };
+      }
+      const dialogueQuality = dialogueQualityReport(project);
+      const runtimeFit = runtimeFitReport(project);
+      project.creative.dialogueQuality = dialogueQuality;
+      project.creative.runtimeFit = runtimeFit;
+      review = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
+      if (!Array.isArray(review.issues)) review.issues = [];
+      project.creative.review = { verdict: review.verdict, issues: review.issues.slice(0, 30), stats: review.stats || builtinScreenplayStats(project.creative.screenplay.scenes), repairs, dialogueQuality, runtimeFit };
       project.creative.qa = { ...(project.creative.qa || {}), script: project.creative.review };
       const blockers = review.issues.filter(i => i.severity !== 'warning');
       if (review.verdict === 'revise' && blockers.length) {
@@ -2502,8 +2767,16 @@ export function createCreativeDirector(deps = {}) {
     await runStageWithRetries('breakdown', async () => {
       const needs = [];
       for (const sc of arr(project.creative.screenplay.scenes)) {
-        needs.push({ kind: 'scene', sceneId: sc.id, description: `${sc.title || sc.id} — ${sc.location || 'studio'} (${sc.lighting || 'day'})`, spec: { location: sc.location, lighting: sc.lighting } });
+        const setting = mapLocation(sc.location, `${sc.setting || ''} ${sc.description || ''} ${sc.summary || ''} ${sc.title || ''} ${project.brief?.raw || ''}`, sc.location || 'apartment');
+        needs.push({ kind: 'scene', sceneId: sc.id, description: `${setting} ${sc.setting || sc.description || sc.location || ''}`.trim() + ` (${sc.lighting || 'day'})`, spec: { location: setting, lighting: sc.lighting, setting: sc.setting || sc.description || setting } });
         const seen = new Set();
+        const propNouns = `${arr(sc.lines).map(line => `${line.prop || ''} ${line.action || ''} ${line.text || ''}`).join(' ')} ${arr(project.creative.sceneDirections?.[sc.id]?.props).map(p => `${p.label || ''} ${p.kind || ''}`).join(' ')}`;
+        for (const noun of propNouns.match(/\b(drip coffee maker|coffee maker|espresso machine|coffee machine|coffee mug|dinner plate|apple pie|toolbox|mug|cup|plate|pie|kettle)\b/gi) || []) {
+          const key = noun.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          needs.push({ kind: 'prop', sceneId: sc.id, description: `${noun} for ${setting}`, spec: { kind: /mug|cup/.test(key) ? 'cup' : /plate|pie/.test(key) ? 'plate' : 'vector', label: noun } });
+        }
         for (const line of arr(sc.lines)) {
           if (typeof line.prop === 'string' && PROP_KIND_SET.has(line.prop) && line.prop !== 'vector' && !seen.has(line.prop)) {
             seen.add(line.prop); needs.push({ kind: 'prop', sceneId: sc.id, description: `${line.prop} for scene ${sc.id}`, spec: { kind: line.prop } });
@@ -2606,6 +2879,80 @@ export function createCreativeDirector(deps = {}) {
     let qaResult = null;
     await runStageWithRetries('qa.review', async () => {
       qaResult = await runQaFor(project, project.episode);
+      try {
+        const settings = await getSettings();
+        const visionConfig = resolveVisionConfig({
+            project,
+            settings,
+            visionConfig: project.creative?.vision || project.vision || settings?.vision || {},
+          });
+        const catalog = await getCatalog(settings);
+        const visionInspector = deps.visionInspector || (
+          visionConfig.mode !== 'disabled'
+            ? createLiveVisionInspector({
+              catalog, settings, env, fetcher: deps.fetcher, sessionId: project.id, visionConfig,
+            })
+            : null
+        );
+        const visual = await inspectEpisodeVisuals({
+          episode: project.episode,
+          project,
+          settings,
+          visionConfig,
+          visionInspector,
+          visionEvidence: arr(project.creative?.visionEvidence),
+          renderFrames: renderer && typeof renderer.frame === 'function'
+            ? async (episode) => {
+              const frames = [];
+              let t = 0;
+              for (const line of arr(episode.lines).slice(0, 4)) {
+                const png = await renderer.frame(episode, creativeStation(), t + Math.min(0.4, (Number(line.duration) || 1) / 2), { preset: '720p' });
+                const bytes = Buffer.isBuffer(png) ? png : Buffer.from(png);
+                frames.push({ bytes, image: bytes, t });
+                t += Number(line.duration) || 0;
+              }
+              return frames;
+            }
+            : null,
+        });
+        qaResult = {
+          ...qaResult,
+          visual,
+          visionModelUsed: visual.visionModelUsed === true,
+          reviewKind: visual.visionModelUsed === true ? visual.reviewKind : 'geometry-only',
+          status: visual.visionModelUsed === true ? visual.status : 'geometry_only_reviewed',
+        };
+        if (visual.episode && Array.isArray(visual.appliedRepairs) && visual.appliedRepairs.length) {
+          project.episode = visual.episode;
+        }
+        project.creative.visionFindings = [{
+          findingId: 'qa-visual',
+          status: visual.visionModelUsed === true ? (visual.status || 'multimodal_verified') : 'geometry_only_reviewed',
+          summary: visual.visionModelUsed === true
+            ? 'Multimodal visual inspection completed with verified image evidence.'
+            : 'Geometry and continuity checks completed. Image model not used.',
+          publicReason: visual.visionModelUsed === true
+            ? 'Verified vision evidence inspected rendered frames.'
+            : 'Awaiting multimodal image review.',
+          evidence: {
+            visionModelUsed: visual.visionModelUsed === true,
+            imageInspected: visual.visionModelUsed === true,
+            geometryReviewed: true,
+            multimodalVerified: visual.visionModelUsed === true,
+          },
+        }];
+        project.creative.vision = resolveVisionConfig({ project, settings });
+      } catch { /* visual critic is additive */ }
+      if (project.creative.creativeIntent) {
+        const verified = verifyRequirements(project.creative.creativeIntent, {
+          brief: project.brief.raw, structured: project.brief.structured, creative: project.creative, episode: project.episode,
+        });
+        const corrected = correctLostRequirements(project.creative.creativeIntent, {
+          brief: project.brief.raw, creative: project.creative, episode: project.episode,
+        });
+        project.creative.requirementReport = verified;
+        if (corrected?.production?.creative) project.creative = { ...project.creative, ...corrected.production.creative, requirementReport: verified };
+      }
       project.creative.qa = { ...(project.creative.qa || {}), review: qaResult };
       const blocking = arr(qaResult.issues).filter(i => i.severity !== 'warning');
       appendActivity(project, { type: 'artifact', stage: 'qa.review', status: qaResult.ok ? 'done' : 'issues', message: qaResult.ok ? `Quality checks passed (${arr(qaResult.checks).length} check${arr(qaResult.checks).length === 1 ? '' : 's'})` : `Quality checks found: ${blocking.slice(0, 4).map(i => i.id || i.code).join(', ') || 'issues'}` });
@@ -2615,14 +2962,16 @@ export function createCreativeDirector(deps = {}) {
       qaResult = isObject(project.creative.qa?.review) ? project.creative.qa.review : await runQaFor(project, project.episode);
     }
     const qaRepairStage = project.stages.find(s => s.id === 'qa.repair');
-    if (qaResult.ok) {
+    const visualWarnings = arr(qaResult.issues).filter(i => /^(camera\.framing|props\.floating|overlap\.actors|visual\.asset\.missing)/.test(i.id || i.code || ''));
+    if (qaResult.ok && !visualWarnings.length) {
       qaRepairStage.status = 'skipped'; qaRepairStage.note = 'No blocking QA issues';
       persist(project);
     } else {
       await runStageWithRetries('qa.repair', async () => {
         const maxCycles = Math.max(0, project.provider.budgets?.maxRepairCycles ?? 2);
         let qa = qaResult; let cycles = 0;
-        while (!qa.ok && cycles < maxCycles) {
+        const needsRepair = current => !current.ok || arr(current.issues).some(i => /^(camera\.framing|props\.floating|overlap\.actors|visual\.asset\.missing)/.test(i.id || i.code || ''));
+        while (needsRepair(qa) && cycles < maxCycles) {
           assertActive(ctx);
           const repaired = await repairQaFor(project, project.episode, qa);
           if (isObject(repaired?.creative)) project.creative = normalizeCreative(repaired.creative);
@@ -3150,6 +3499,23 @@ export function createCreativeDirector(deps = {}) {
       applied = builtinApplyRevision(project, plan, latestEpisode);
     }
     if (!isObject(applied) || !isObject(applied.creative)) throw errorWith(500, 'revision_failed', 'The revision planner did not return creative state.');
+    try {
+      const settings = await getSettings();
+      const swarmWanted = ctx.options.swarm === true || settings.conversationSwarmEnabled === true;
+      const assignments = decomposeRevisionPrompt(text, { bible: { characters: project.creative.characters || [] } });
+      if (swarmWanted && swarmRuntime && assignments.length >= 5 && project.creative.swarmProductionId) {
+        const revision = await swarmRuntime.runCompoundRevision(project.creative.swarmProductionId, text);
+        project.creative.lastSwarmRevision = {
+          summary: revision.summary,
+          undoBoundary: revision.undoBoundary,
+          maxConcurrent: revision.maxConcurrent,
+          assignments: assignments.length,
+        };
+        appendActivity(project, { type: 'progress', stage: 'revision.apply', status: 'running', message: `Compound revision swarm applied ${assignments.length} independent changes with one undo boundary.` });
+      }
+    } catch (error) {
+      appendActivity(project, { type: 'progress', stage: 'revision.apply', status: 'warning', message: `Compound revision swarm skipped: ${String(error.message || error).slice(0, 140)}` });
+    }
     const changed = arr(applied.changed); const preserved = arr(applied.preserved);
     let affectedScenes = new Set(arr(applied.affectedScenes).map(String));
     const warnings = [...arr(applied.warnings)];
@@ -3929,6 +4295,12 @@ export function createCreativeDirector(deps = {}) {
       provider: { kind, model, features, budgets: providerInput.budgets },
       checkpoints, creative: emptyCreative(), stages: normalizeStages(), usage: normalizeUsage(),
     });
+    if (body.preset || body.creativeControls || body.visionMode) {
+      project.creative.creativeControls = body.preset
+        ? applyCreativePreset(body.preset, body.creativeControls || {})
+        : normalizeCreativeControls({ ...(body.creativeControls || {}), ...(body.visionMode ? { visionMode: body.visionMode } : {}) });
+      project.creative.vision = { mode: project.creative.creativeControls.visionMode };
+    }
     store.create(project);
     appendActivity(project, { type: 'project', status: 'created', message: `Project created — ${mode === 'quick' ? 'Quick Create' : mode === 'collaborative' ? 'Collaborative' : 'Full Control'} mode · ${providerStatusLabel(project.provider)}` });
     store.save(project);
@@ -4070,6 +4442,7 @@ export function createCreativeDirector(deps = {}) {
       qa: project.creative.qa,
       episode: project.episode,
       usage: project.usage,
+      telemetrySummary: telemetrySummary(project),
       versions: arr(project.versions).map(v => ({ id: v.id, label: v.label, at: v.at, reason: v.reason })),
       renders,
       manifests: renders.filter(r => r.manifest).map(r => ({ renderId: r.id, kind: r.kind, ...r.manifest })),

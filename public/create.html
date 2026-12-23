@@ -8,7 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
 <link rel="stylesheet" href="/create.css">
 <link rel="stylesheet" href="/unification.css">
+<link rel="stylesheet" href="/creative-controls.css">
 <script type="module" src="/create.mjs"></script>
+<script type="module" src="/creative-controls.mjs"></script>
 </head>
 <body>
 <a class="skipLink" href="#composerInput">Skip to composer</a>
@@ -56,6 +58,7 @@
       <button type="button" id="toggleSidePane" aria-controls="sidePanel" aria-expanded="true" title="Toggle production and export (Shift+I)">Inspector</button>
       <button type="button" id="focusBtn" aria-pressed="false" title="Focus preview (F)" aria-keyshortcuts="F">Focus</button>
       <button type="button" id="layoutBtn" class="ghost" aria-expanded="false" aria-controls="layoutPopover">Layout</button>
+      <button type="button" id="ccLaunchBtn" class="rz-cc-launch" aria-expanded="false" aria-controls="ccDrawer">Creative controls</button>
     </span>
   </nav>
   </div>
@@ -259,6 +262,11 @@
           <button type="button" id="renderPreviewBtn">Preview clip</button>
           <button type="button" id="renderFinalBtn" class="primary">Render MP4</button>
         </div>
+        <div class="row exportAudio" role="group" aria-label="Episode audio">
+          <label><input type="checkbox" id="sfxToggle" checked> SFX</label>
+          <label><input type="checkbox" id="musicToggle" checked> Music</label>
+          <span class="muted small">Voice stays off.</span>
+        </div>
         <div class="renderList" id="renderList"></div>
         <p class="empty small muted" id="renderEmpty">No renders yet. A preview renders a short clip from the first scene.</p>
         <div class="linkRow" role="group" aria-label="Downloads and links">
@@ -362,6 +370,82 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div class="rz-cc-backdrop" id="ccBackdrop" hidden></div>
+<aside class="rz-cc-drawer" id="ccDrawer" hidden aria-labelledby="ccHeading">
+  <div class="rz-cc-head">
+    <h2 id="ccHeading">Creative Controls &amp; Vision Settings</h2>
+    <button type="button" id="ccCloseBtn">Close</button>
+  </div>
+  <p class="rz-cc-status">Choose a preset, then open advanced sliders if you want finer control. Voice stays off.</p>
+  <div class="rz-cc-row">
+    <label class="rz-cc-field">Preset
+      <select id="ccPresetPick" aria-label="Creative preset"></select>
+    </label>
+    <button type="button" id="ccApplyPresetBtn">Apply preset</button>
+  </div>
+  <label class="rz-cc-field">Writing style
+    <select id="ccWritingStyle">
+      <option value="plain">Plain</option>
+      <option value="natural" selected>Natural</option>
+      <option value="witty">Witty</option>
+      <option value="dramatic">Dramatic</option>
+      <option value="documentary">Documentary</option>
+      <option value="news">News</option>
+      <option value="poetic">Poetic</option>
+      <option value="childlike">Childlike</option>
+      <option value="silent">Silent</option>
+    </select>
+  </label>
+  <details class="rz-cc-advanced" id="ccAdvanced">
+    <summary>Advanced sliders</summary>
+    <div class="rz-cc-sliders">
+      <label class="rz-cc-field">Dialogue density <span id="cc-dialogueDensity-val">55</span><input id="cc-dialogueDensity" type="range" min="0" max="100" value="55"></label>
+      <label class="rz-cc-field">Conversational naturalism <span id="cc-conversationalNaturalism-val">60</span><input id="cc-conversationalNaturalism" type="range" min="0" max="100" value="60"></label>
+      <label class="rz-cc-field">Narrative complexity <span id="cc-narrativeComplexity-val">50</span><input id="cc-narrativeComplexity" type="range" min="0" max="100" value="50"></label>
+      <label class="rz-cc-field">Comedy intensity <span id="cc-comedyIntensity-val">45</span><input id="cc-comedyIntensity" type="range" min="0" max="100" value="45"></label>
+      <label class="rz-cc-field">Subtext <span id="cc-subtext-val">40</span><input id="cc-subtext" type="range" min="0" max="100" value="40"></label>
+      <label class="rz-cc-field">Emotional intensity <span id="cc-emotionalIntensity-val">50</span><input id="cc-emotionalIntensity" type="range" min="0" max="100" value="50"></label>
+      <label class="rz-cc-field">Pacing <span id="cc-pacing-val">50</span><input id="cc-pacing" type="range" min="0" max="100" value="50"></label>
+      <label class="rz-cc-field">Silence and reaction <span id="cc-silenceAndReactionFrequency-val">40</span><input id="cc-silenceAndReactionFrequency" type="range" min="0" max="100" value="40"></label>
+      <label class="rz-cc-field">Character consistency <span id="cc-characterConsistency-val">70</span><input id="cc-characterConsistency" type="range" min="0" max="100" value="70"></label>
+      <label class="rz-cc-field">Cinematic movement <span id="cc-cinematicMovement-val">45</span><input id="cc-cinematicMovement" type="range" min="0" max="100" value="45"></label>
+      <label class="rz-cc-field">Visual review depth <span id="cc-visualReviewDepth-val">50</span><input id="cc-visualReviewDepth" type="range" min="0" max="100" value="50"></label>
+      <label class="rz-cc-field">Revision effort <span id="cc-revisionEffort-val">50</span><input id="cc-revisionEffort" type="range" min="0" max="100" value="50"></label>
+      <label class="rz-cc-field">Quality vs speed <span id="cc-qualityVsSpeed-val">50</span><input id="cc-qualityVsSpeed" type="range" min="0" max="100" value="50"></label>
+      <label class="rz-cc-field">Production budget <span id="cc-productionBudget-val">50</span><input id="cc-productionBudget" type="range" min="0" max="100" value="50"></label>
+    </div>
+  </details>
+  <details class="rz-cc-advanced" id="ccVision">
+    <summary>Vision mode and role routing</summary>
+    <label class="rz-cc-field">Vision mode
+      <select id="ccVisionMode">
+        <option value="disabled">Disabled</option>
+        <option value="automatic" selected>Automatic</option>
+        <option value="required">Required</option>
+        <option value="review_only">Review only</option>
+        <option value="review_and_repair">Review and repair</option>
+      </select>
+    </label>
+    <label class="rz-cc-field">Writing model<input id="cc-route-writing" type="text" placeholder="Default route"></label>
+    <label class="rz-cc-field">Creative review model<input id="cc-route-creative_review" type="text" placeholder="Default route"></label>
+    <label class="rz-cc-field">Asset selection model<input id="cc-route-asset_selection" type="text" placeholder="Default route"></label>
+    <label class="rz-cc-field">Visual direction model<input id="cc-route-visual_direction" type="text" placeholder="Default route"></label>
+    <label class="rz-cc-field">Final multimodal inspection model<input id="cc-route-final_multimodal_inspection" type="text" placeholder="Default route"></label>
+  </details>
+  <label class="rz-cc-field">Conversational creative request
+    <input id="ccOperationInput" type="text" maxlength="400" placeholder="Let those two actually argue for a while.">
+  </label>
+  <div class="rz-cc-actions">
+    <button type="button" id="ccSaveBtn" class="primary">Save controls</button>
+    <button type="button" id="ccApplyOpBtn">Apply request</button>
+    <button type="button" id="ccUndoOpBtn">Undo creative edit</button>
+  </div>
+  <div class="rz-cc-row" role="group" aria-label="Episode soundtrack">
+    <label class="rz-cc-field"><input type="checkbox" id="ccSfxToggle" checked> SFX</label>
+    <label class="rz-cc-field"><input type="checkbox" id="ccMusicToggle" checked> Music</label>
+  </div>
+  <p class="rz-cc-status" id="ccStatus" role="status">Voice synthesis stays off. Manual edits remain undoable.</p>
+</aside>
 <script type="module" src="/unification-shell.mjs"></script>
 </body>
 </html>

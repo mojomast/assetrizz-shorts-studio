@@ -185,6 +185,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
     dataDir:dir, getNetwork:get, change, getLocks:()=>state.locks||[],
     renderer, factory, library:(query,body,scopes)=>openLibrary()(query,body,scopes), forge, assets,
     getSettings:settings?.getSettings, getCatalog:settings?.getCatalog, env:process.env,
+    swarmRuntime: settings?.swarmRuntime || null,
   });
   async function route(req,res,url,viewer=false) {
     const p=url.pathname, post=req.method==='POST';
@@ -354,7 +355,8 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
         const station=get().stations.find(s=>s.id===body.stationId);
         if(!episode||!station) return reply({error:'Select episode and station'},400);
         if(!broadcastable(episode)) return reply({error:'Editorial review required'},400);
-        return reply(await renderer.submit(episode,station,body.options,body.cutId),202);
+        const renderOptions = { audioDefaults: true, voiceEnabled: false, ...(body.options || {}) };
+        return reply(await renderer.submit(episode,station,renderOptions,body.cutId),202);
       }
       if(!post && p.startsWith('/api/tv/media/')) {
         if(!scopes.includes('render')) return denied();

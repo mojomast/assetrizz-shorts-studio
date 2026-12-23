@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   emotions, listeningStyles, gazeTargets, emotionPresets, emotionPreset, normalizeEmotion, normalizeGaze,
   normalizeListening, normalizeDirection, normalizeHandTarget, expandMask, composeLayers, listenAt,
-  signatureAt, performanceLayers, gestureScale, blinkAt, breathAt, swayAt, speechBeats, seedOf,
+  signatureAt, performanceLayers, gestureScale, blinkAt, breathAt, swayAt, speechBeats, seedOf, restingPose,
 } from '../lib/performance.mjs';
 import {
   RIG_REST, solveTwoBone, grounding, alignedStep, placementSegments, walkFootOffsets,
@@ -11,7 +11,8 @@ import {
 } from '../public/core/rig-animation.mjs';
 
 test('performance presets, direction validation and deterministic layers are well-formed', () => {
-  assert.equal(emotions.length, 8);
+  assert.equal(emotions.length, 12);
+  assert.ok(emotions.includes('confident') && emotions.includes('exhausted') && emotions.includes('angry') && emotions.includes('excited'));
   assert.equal(listeningStyles.includes('nod'), true);
   assert.equal(gazeTargets.includes('speaker'), true);
   for (const name of emotions) {
@@ -46,7 +47,11 @@ test('listening, signatures, breathing and speech beats are deterministic and di
   const skeptical = listenAt(1.2, { duration: 4, seed: 7, style: 'skeptical' });
   assert.notDeepEqual(attentive, skeptical);
   const signatures = emotions.map((name, i) => JSON.stringify(signatureAt(0.7, { seed: i, em: emotionPresets[name] })));
-  assert.equal(new Set(signatures).size >= 6, true);
+  assert.equal(new Set(signatures).size >= 8, true);
+  const restA = restingPose(0.4, 1, 'confident');
+  const restB = restingPose(0.4, 2, 'exhausted');
+  assert.notDeepEqual(restA.left_wrist, restB.left_wrist);
+  assert.notEqual(restA.weightSide, undefined);
   assert.deepEqual(blinkAt(1.0, 3), blinkAt(1.0, 3));
   assert.deepEqual(breathAt(1.0, 3), breathAt(1.0, 3));
   assert.deepEqual(swayAt(1.0, 3), swayAt(1.0, 3));

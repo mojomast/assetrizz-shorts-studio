@@ -4,8 +4,10 @@ import { drawBackdrop } from './tv-sets.mjs';
 import { applyCamera } from './tv-camera.mjs';
 import { drawCues } from './tv-cues.mjs';
 import { drawStage, stageAt, stageCamera } from './tv-stage.mjs';
+import { ensureEpisodeAssetImages } from './assetrizz-images.mjs';
 import { disclosure } from '../../lib/editorial.mjs';
 import { resolveArtDirection, resolveEnvironment, frameTheme, relativeLuminance, pickTextColor, mixHex, toHex } from './tv-art.mjs';
+import { sanitizeSpeakerChyron } from '../../lib/speaker-chyron.mjs';
 
 const ink = "#080f20";
 const white = "#fff";
@@ -17,6 +19,15 @@ const genres = {
   game: { label: "GAME SHOW", hold: .9, push: .13 },
   documentary: { label: "DOCUMENTARY", hold: 2.6, push: .085 },
 };
+
+function genreLabel(episode) {
+  const tagged = episode?.studio?.genreTag;
+  if (typeof tagged === 'string' && tagged.trim()) return tagged.trim().toUpperCase();
+  const text = `${episode?.kind || ''} ${episode?.title || ''} ${episode?.studio?.brief || ''}`;
+  if (/\bthriller\b/i.test(text)) return 'THRILLER';
+  if (/\b(mystery|detective|whodunit|clue)\b/i.test(text)) return 'MYSTERY';
+  return genres[episode.kind].label;
+}
 
 const duration = line => Math.max(.001, Number(line.duration) || 0);
 const ease = p => p * p * (3 - 2 * p);
@@ -126,7 +137,7 @@ function label(ctx, text, x, y, width, color = white) {
 function masthead(ctx, episode, station, t, accent, onAccent) {
   box(ctx, mastheadShade(ctx), 0, 0, 1280, 182);
 
-  const genre = genres[episode.kind].label + '   /   ' + disclosure(episode);
+  const genre = genreLabel(episode) + '   /   ' + disclosure(episode);
   ctx.font = `bold 19px ${sans}`;
   const width = Math.ceil(measure(ctx, genre)) + 32;
   box(ctx, accent, 64, 37, width, 30);
@@ -300,7 +311,7 @@ function styledMasthead(ctx, episode, station, t, theme, look) {
   const weightLabel = theme.weightLabel === '900' ? '900' : 'bold';
   const weightHeading = theme.weightHeading === '900' ? '900' : 'bold';
   const chipFont = `${weightLabel} 19px ${theme.label}`;
-  const genre = (look.typography.upper ? (genres[episode.kind].label + '   /   ' + disclosure(episode)).toUpperCase() : genres[episode.kind].label + '   /   ' + disclosure(episode));
+  const genre = (look.typography.upper ? (genreLabel(episode) + '   /   ' + disclosure(episode)).toUpperCase() : genreLabel(episode) + '   /   ' + disclosure(episode));
   const width = Math.ceil(styledMeasure(ctx, chipFont, genre)) + 32;
   roundedPath(ctx, 64, 37, width, 30, Math.min(6, theme.radius));
   ctx.fillStyle = palette.chip; ctx.fill();
@@ -410,7 +421,7 @@ function drawStyledFrame(ctx, episode, station, t, look) {
     w.save();
     const actor = drawStage(w, episode, current);
     w.restore();
-    name = actor?.role ? `${actor.name}  /  ${actor.role}` : actor?.name ?? 'Narration';
+    name = sanitizeSpeakerChyron(actor?.name, actor?.role);
     drawContactShadows(w, items, view, look.grounding);
   } else {
     w.save();
@@ -438,6 +449,7 @@ function drawStyledFrame(ctx, episode, station, t, look) {
 
 export function drawFrame(ctx, episode, station, t, options) {
   ensureCast(ctx,episode,()=>drawFrame(ctx,episode,station,t,options));
+  ensureEpisodeAssetImages(episode,()=>drawFrame(ctx,episode,station,t,options));
   const look = resolveArtDirection(options?.artDirection, episode?.artDirection, station?.artDirection);
   if (look) return drawStyledFrame(ctx, episode, station, t, look);
   const current = cue(episode, Math.max(0, t));
@@ -453,7 +465,7 @@ export function drawFrame(ctx, episode, station, t, options) {
   let name;
   if(episode.stage){
     const actor=drawStage(ctx,episode,current);
-    name=actor?.role?`${actor.name}  /  ${actor.role}`:actor?.name??'Narration';
+    name=sanitizeSpeakerChyron(actor?.name, actor?.role);
   }else{
     if(current.line?.camera) applyCamera(ctx,current.line,current.progress);
     else camera(ctx, episode.kind, current.shot, current.elapsed);

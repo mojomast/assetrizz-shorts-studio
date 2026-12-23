@@ -1,9 +1,19 @@
 // Compose for a two-shot: faces at (420,295) and (860,295), tabletop at y=527.
 const { PI, sin, cos } = Math
 const cream = '#fff5d7', ink = '#242042', brass = '#efb860'
-const scenes = { kitchen, classroom, laboratory, park, library, courtroom, retro, aquarium, orbital, beach, canyon, music }
+const scenes = { kitchen, classroom, laboratory, park, library, courtroom, retro, aquarium, orbital, beach, canyon, music,
+  'dining-room': diningRoom, railway, 'mining-town': miningTown, archive, 'town-hall': townHall, spacecraft, orbit: orbitExterior, 'detective-office': detectiveOffice, submarine }
+
+function submarine({box,oval,path,t}) {
+  box(0,0,1280,720,'#1a2428'); box(0,0,1280,430,'#243238')
+  for(let y=36;y<420;y+=46) box(0,y,1280,8,'#3a4a50')
+  oval(280,220,92,92,'#0d2a22','#5be3a1'); oval(980,176,48,48,'#d9dde4','#1b2430'); oval(1100,176,48,48,'#d9dde4','#1b2430')
+  box(0,430,1280,290,'#2a3338'); path(`M280 220L${280+40*Math.cos(t)} ${220+40*Math.sin(t)}`,null,'#b8ffd4',3)
+}
 
 export function drawBackdrop(ctx,id,t=0) {
+  const aliases={town_hall:'town-hall',debate_stage:'town-hall',train_station:'railway',railway_platform:'railway',mining_town:'mining-town',observatory:'spacecraft',retro_scifi_lab:'spacecraft',submarine_interior:'submarine'}
+  id=aliases[id]||id
   if (!Object.hasOwn(scenes,id)) return false
   ctx.save()
   ctx.lineJoin=ctx.lineCap='round'
@@ -327,4 +337,62 @@ function laboratory({sky,box,path,oval,at,grad,t}) {
     }
     for(let i=0;i<4;i++) box(23,-196+i*15,11,4,cream)
   })
+}
+
+function diningRoom({sky,box,oval,path,grad,t}) {
+  sky('#f0c9a0','#ffe8c8'); box(0,0,1280,438,'#c46a55')
+  for(let x=40;x<1240;x+=160) box(x,70,124,230,'#7a3040',12,'#3a1820')
+  box(0,300,1280,48,'#5a2430'); box(0,438,1280,282,grad(438,282,'#8a4a38','#5a2e24'))
+  for(const x of [280,640,1000]) { oval(x,560,150,18,'#00000033'); box(x-90,500,180,18,'#d8b48a',6,'#3a2018') }
+  oval(640,96+4*sin(t),22,22,cream)
+}
+
+function railway({sky,box,oval,path,t}) {
+  sky('#7eb6d8','#e8f4ff'); box(0,250,1280,190,'#6a7380')
+  path('M0 430H1280M0 458H1280',null,'#2a3138',10)
+  for(let x=0;x<1280;x+=48) box(x,424,28,40,'#8a6238')
+  box(0,478,1280,242,'#c8b89a'); box(80,120,280,250,'#8a4038',8,'#2a1814')
+  oval(640,168,78,78,'#f4efe0','#243147'); path(`M640 168L${640+40*sin(t)} ${168-40*cos(t)}`,null,'#b42318',4)
+  box(200,500,180,18,'#6b4a32',6); box(900,500,180,18,'#6b4a32',6)
+}
+
+function miningTown({sky,box,path,oval,t}) {
+  sky('#d8a070','#f4e0b8'); path('M0 300L180 240L360 290L560 210L780 280L1020 220L1280 270V438H0Z','#8a5a40')
+  box(0,438,1280,282,'#c4a070')
+  for(const [x,h,c] of [[80,220,'#6a4030'],[280,180,'#7a4a34'],[900,200,'#5a3828'],[1100,170,'#6e4632']]) box(x,438-h,160,h,c,4,'#2a1810')
+  path('M620 438V180H700V438',null,'#3a3030',10); oval(200+(t*30)%900,520,18,8,'#c4a07088')
+}
+
+function archive({sky,box,oval,t}) {
+  sky('#6a5340','#c4a882'); box(0,438,1280,282,'#6a4a32')
+  for(const base of [0,980]) { box(base,40,300,400,'#3a281c'); for(let y=70;y<420;y+=50) for(let x=base+16;x<base+280;x+=28) box(x,y,22,40,'#8a3040',3) }
+  box(430,470,420,24,'#8a6238',6); oval(500+(t*20)%280,180,4,4,cream)
+}
+
+function townHall({sky,box,oval,t}) {
+  sky('#3a4a78','#d8c8a0'); box(80,60,1120,300,'#2a3458',8); oval(640,160,70,70,'#d9a441')
+  box(0,438,1280,282,'#6a4a38'); box(540,430,200,90,'#5a3a28',8)
+  for(let i=0;i<8;i++) oval(160+i*140,640,28,18,'#1a1420')
+  oval(640,160,10+4*sin(t*2),10,cream)
+}
+
+function spacecraft({sky,box,oval,stars,t}) {
+  sky('#050b1c','#12305a'); stars(); oval(860,180,120,120,'#4fb3d9','#8fd4f0')
+  box(0,300,1280,40,'#1b2c47'); box(0,438,1280,282,'#0d1729')
+  box(180,400,280,90,'#1b2c47',10,'#5d7ea3'); box(820,400,280,90,'#1b2c47',10,'#5d7ea3')
+  box(200,420,40+10*Math.abs(sin(t)),8,'#7df3ff',2)
+}
+
+function orbitExterior({sky,oval,path,stars,t}) {
+  sky('#040817','#12203f'); stars(); oval(780,280,210,210,'#3d8ec4','#9ad8f0')
+  path('M0 520Q320 470 640 530T1280 500V720H0Z','#1a2438')
+  oval(780+240*cos(t*.3),280+80*sin(t*.3),10,10,'#ffe9b0')
+}
+
+function detectiveOffice({sky,box,path,t}) {
+  sky('#4a4038','#c4b49a'); box(80,70,420,280,'#2a2420')
+  for(let y=80;y<340;y+=18) box(90,y,400,8,'#1a1612')
+  box(760,90,420,240,'#d8c8a0',6); path('M800 140H1120M820 190H1080',null,'#8a3040',3)
+  box(0,438,1280,282,'#5a4030'); box(430,490,420,28,'#6a4a32',6)
+  box(500,200,16+4*sin(t*3),16,'#fff3cc',8)
 }

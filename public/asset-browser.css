@@ -1,0 +1,147 @@
+/* Unified AssetRizz / creative-library browser. Additive layout on the RizzTV
+   design system tokens from unification.css. */
+
+.rz-ab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rz-s4, 16px);
+  min-width: 0;
+  color: var(--rz-text, #eef2f6);
+  font-family: var(--rz-font-sans, system-ui, sans-serif);
+}
+
+.rz-ab-head,
+.rz-ab-head-actions,
+.rz-ab-toolbar,
+.rz-ab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rz-s2, 8px);
+}
+
+.rz-ab-head {
+  justify-content: space-between;
+}
+
+.rz-ab-title {
+  margin: 0;
+  font-size: var(--rz-fs-20, 20px);
+  font-weight: var(--rz-fw-semibold, 600);
+  line-height: var(--rz-lh-tight, 1.25);
+}
+
+.rz-ab-sub,
+.rz-ab-status,
+.rz-ab-meta,
+.rz-ab-empty {
+  margin: 0;
+  color: var(--rz-text-secondary, #b8c1cd);
+  font-size: var(--rz-fs-13, 13px);
+}
+
+.rz-ab-toolbar {
+  padding: var(--rz-s3, 12px);
+  background: var(--rz-surface, #1a1e24);
+  border: 1px solid var(--rz-border, #343b46);
+  border-radius: var(--rz-r3, 8px);
+}
+
+.rz-ab-search {
+  flex: 1 1 240px;
+  min-width: 180px;
+}
+
+.rz-ab-toolbar .rz-input,
+.rz-ab-toolbar select,
+.rz-ab-toolbar input {
+  min-height: var(--rz-hit, 32px);
+}
+
+.rz-ab-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: var(--rz-s4, 16px);
+  min-height: 0;
+}
+
+.rz-ab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: var(--rz-s3, 12px);
+  align-content: start;
+  min-height: 240px;
+  max-height: min(70vh, 820px);
+  overflow: auto;
+  padding: 2px;
+}
+
+.rz-ab-card {
+  position: relative;
+  cursor: grab;
+}
+
+.rz-ab-card:active {
+  cursor: grabbing;
+}
+
+.rz-ab-fav {
+  position: absolute;
+  top: var(--rz-s2, 8px);
+  right: var(--rz-s2, 8px);
+  min-width: var(--rz-hit, 32px);
+  min-height: var(--rz-hit, 32px);
+}
+
+.rz-ab-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rz-s3, 12px);
+  padding: var(--rz-s4, 16px);
+  background: var(--rz-surface, #1a1e24);
+  border: 1px solid var(--rz-border, #343b46);
+  border-radius: var(--rz-r3, 8px);
+  min-width: 0;
+}
+
+.rz-ab-preview[hidden] {
+  display: none;
+}
+
+.rz-ab-preview-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--rz-bg-raised, #14171c);
+  border-radius: var(--rz-r2, 6px);
+}
+
+.rz-ab-preview h3 {
+  margin: 0;
+  font-size: var(--rz-fs-16, 16px);
+}
+
+.rz-ab-empty {
+  grid-column: 1 / -1;
+  padding: var(--rz-s6, 24px);
+  border: 1px dashed var(--rz-border, #343b46);
+  border-radius: var(--rz-r3, 8px);
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .rz-ab-body {
+    grid-template-columns: 1fr;
+  }
+
+  .rz-ab-grid {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rz-ab-card,
+  .rz-ab-preview-image {
+    transition: none;
+  }
+}

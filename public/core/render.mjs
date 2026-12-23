@@ -37,6 +37,9 @@ export async function preloadProject(project, catalog) {
   }
   await Promise.all(jobs);
   if (document.fonts?.ready) await document.fonts.ready;
+  const { preloadEpisodeAssetImages } = await import('./assetrizz-images.mjs');
+  const { loadImage } = await import('./assets.mjs');
+  await preloadEpisodeAssetImages(project, (path) => loadImage(`/api/assetrizz/file/${String(path).split('/').map(encodeURIComponent).join('/')}`));
 }
 
 async function loadSprite(slug) {

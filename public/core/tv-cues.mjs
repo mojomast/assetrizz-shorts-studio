@@ -50,6 +50,12 @@ function drawLegacyCues(ctx, episode, station, t) {
     const { title, detail = '', type } = cue;
     const elapsed = t - cue.start, progress = elapsed / cue.duration;
     ctx.save();
+    if (type === 'lower-third' && CUE_LANES['lower-third']) {
+      const lane = CUE_LANES['lower-third'];
+      ctx.beginPath();
+      ctx.rect(lane.x, lane.y, lane.width, lane.height);
+      ctx.clip();
+    }
     ctx.textBaseline = 'middle';
     switch (type) {
       case 'scoreboard':
@@ -180,11 +186,11 @@ function drawLegacyCues(ctx, episode, station, t) {
         box(gold, 218, 527, 600 * (1 - progress), 7);
         break;
       case 'lower-third':
-        box(ink, 64, 445, 860, 88);
-        box(accent, 64, 445, 12, 88);
-        box(accent, 76, 445, 848 * Math.min(1, elapsed * 3), 4);
-        label(title, 98, detail ? 474 : 490, 802, 34);
-        label(detail, 98, 511, 802, 23, mint);
+        box(ink, 64, 508, 720, 36);
+        box(accent, 64, 508, 10, 36);
+        box(accent, 74, 508, 710 * Math.min(1, elapsed * 3), 3);
+        label(title, 88, detail ? 518 : 526, 680, 16);
+        label(detail, 88, 534, 680, 12, mint);
         break;
     }
     ctx.restore();
@@ -315,7 +321,26 @@ function styledText(ctx, text, x, y, width, size, family, weight, color, align =
   ctx.textAlign = align;
   ctx.fillStyle = color;
   ctx.fillText(value, x, y, width);
-  return used;
+  return { used, overflow: measured > width + 0.5, measured, width };
+}
+
+export function cueTextOverflow(cue) {
+  const boxes = {
+    bumper: [{ field: 'title', width: 633, size: 34 }, { field: 'detail', width: 633, size: 23 }],
+    explainer: [{ field: 'title', width: 990, size: 31 }, { field: 'detail', width: 990, size: 24 }],
+    ticker: [{ field: 'title', width: 218, size: 24 }],
+    credits: [{ field: 'title', width: 381, size: 24 }, { field: 'detail', width: 668, size: 34 }],
+    'lower-third': [{ field: 'title', width: 802, size: 34 }, { field: 'detail', width: 802, size: 23 }],
+    location: [{ field: 'title', width: 534, size: 32 }, { field: 'detail', width: 534, size: 22 }],
+  }[cue?.type] ?? [{ field: 'title', width: 700, size: 30 }, { field: 'detail', width: 700, size: 22 }];
+  const hits = [];
+  for (const box of boxes) {
+    const text = String(cue?.[box.field] ?? '');
+    if (!text) continue;
+    const estimated = text.length * box.size * 0.56;
+    if (estimated > box.width) hits.push({ field: box.field, estimated: Math.round(estimated), width: box.width, text: text.slice(0, 80) });
+  }
+  return hits;
 }
 
 function solid(ctx, color, x, y, w, h) {
@@ -500,11 +525,11 @@ function drawStyledCues(ctx, episode, station, t, look) {
         break;
       }
       case 'lower-third': {
-        styledPanel(ctx, 64, 445, 860, 88, th);
-        solid(ctx, th.block, 64, 445, 12, 88);
-        solid(ctx, th.block, 76, 445, 848 * Math.min(1, elapsed * 3), 4);
-        styledText(ctx, up(title), 98, detail ? 474 : 490, 802, 34, fam.heading, W.heading, th.text);
-        styledText(ctx, up(detail), 98, 511, 802, 23, fam.label, W.label, th.textAlt);
+        styledPanel(ctx, 64, 508, 720, 36, th);
+        solid(ctx, th.block, 64, 508, 10, 36);
+        solid(ctx, th.block, 74, 508, 710 * Math.min(1, elapsed * 3), 3);
+        styledText(ctx, up(title), 88, detail ? 518 : 526, 680, 16, fam.heading, W.heading, th.text);
+        styledText(ctx, up(detail), 88, 534, 680, 12, fam.label, W.label, th.textAlt);
         break;
       }
     }

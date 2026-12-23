@@ -414,9 +414,22 @@ function computePose(J, animName, t, clipSample) {
     v.head_variant = clipSample.head_variant || "neutral";
     v.left_projection = clipSample.left_projection ?? 1;
     v.right_projection = clipSample.right_projection ?? 1;
+    if (animName === "idle" || !animName) {
+      const leftOut = clipSample.left_wrist[0] - rest.left_wrist[0];
+      const rightOut = clipSample.right_wrist[0] - rest.right_wrist[0];
+      if (Math.abs(leftOut) < 8 && Math.abs(rightOut) < 8) {
+        v.left_wrist = [v.left_wrist[0] + 42, v.left_wrist[1] + 16];
+        v.right_wrist = [v.right_wrist[0] - 42, v.right_wrist[1] + 18];
+      }
+    }
     return v;
   }
   if (animName === "apose") v.head_angle = 0;
+  else if (animName === "idle" || !animName) {
+    v.left_wrist = [lw0[0] + 42, lw0[1] + 16];
+    v.right_wrist = [rw0[0] - 42, rw0[1] + 18];
+    v.head_angle = 1.1 * s;
+  }
   else if (animName === "walk") {
     v.left_ankle = [la0[0] + 24 * s, la0[1] - 14 * Math.max(0, s)];
     v.right_ankle = [ra0[0] - 24 * s, ra0[1] - 14 * Math.max(0, -s)];
@@ -444,6 +457,12 @@ function computePose(J, animName, t, clipSample) {
     v.right_wrist = [530.0 + 9.0 * right, 845.0 + 4.0 * right];
     v.head_angle = 0.6 * s;
     v.left_projection = 0.88; v.right_projection = 0.88;
+  } else if (animName === "sit" || animName === "sit-down" || animName === "seated") {
+    v.left_ankle = [la0[0] + 52, la0[1] - 168];
+    v.right_ankle = [ra0[0] - 52, ra0[1] - 168];
+    v.left_wrist = [lw0[0] + 28, lw0[1] + 36];
+    v.right_wrist = [rw0[0] - 28, rw0[1] + 38];
+    v.head_angle = 0.8 * s;
   } else if (t > 0.48 && t < 0.52) v.head_variant = "blink";
   return v;
 }

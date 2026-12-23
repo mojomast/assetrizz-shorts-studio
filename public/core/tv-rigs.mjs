@@ -3,7 +3,7 @@ import { buildVisemeTrack,visemeAt,idleBlinkAt } from '../../lib/visemes.mjs';
 import { sampleMotion,generateMotion,normalizeRig } from '../../lib/motions.mjs';
 import {
   performanceLayers,composeLayers,gestureScale,emotionPreset,expandMask,
-  seedOf,smoothstep,clamp as pclamp,
+  seedOf,smoothstep,clamp as pclamp,restProfile,
 } from '../../lib/performance.mjs';
 import {
   skeletonOf,basePose,blendPoses,resolvePose,drawActor,dist,
@@ -201,13 +201,20 @@ function rawGaze(env,at){
     if(em.signature==='deadpan'&&!talking)return aud;
     if(talking){
       if(!others.length)return deskPeer??aud;
-      if(progress<.13||progress>.9||/\?\s*$/.test(text??'')===false&&progress<.13)return aud;
+      // Speakers address the partner after a short audience beat, then return.
+      if(progress<.08||progress>.92)return others.length?{...actorFace(others[0]),id:others[0].id}:aud;
       if(/\?\s*$/.test(text??'')){const p=actorFace(others[0]);return {...p,id:others[0].id};}
       const pool=others.slice(0,Math.min(2,others.length));
       const pick=Math.floor(at/2.3+seed*3+progress*.5)%pool.length;
       const p=actorFace(pool[pick]);return {...p,id:pool[pick].id};
     }
     if(speakerActive){
+      const rest=restProfile(dir.emotion);
+      const glance=rest.glanceAway>0.2 && ((Math.sin(at*2.1+seed*13)+1)/2)<rest.glanceAway;
+      if(glance){
+        const away=others.find(a=>a.id!==world?.speakerId)??aud;
+        return away.id?{...actorFace(away),id:away.id}:away;
+      }
       const sp=world?.speakerId?others.find(a=>a.id===world.speakerId):null;
       if(sp)return {...actorFace(sp),id:sp.id};
       if(deskPeer)return deskPeer;
@@ -333,8 +340,10 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
   const selected=stage?.selected??(line.clips?.[seat]||'auto');
   const custom=episode.motions?.find(m=>m.id===selected);
   const action=(stage?.active??talking)?line.acting?.action:line.acting?.reaction;
-  const clip=custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':action==='deadpan'?'apose':talking?'speaking':'idle';
+  const seated=/^(sit|sit-down|seated)(?:$|[-_])/i.test(String(selected||'')) || !!(custom && /\bsit/i.test(`${custom.id} ${custom.name||''}`));
+  const clip=seated?'sit':custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':talking?'speaking':'idle';
   const dir=mergeDirection(actorDef,line,custom);
+  if (clip === 'sit') dir.footPlant = false;
   const em=emotionPreset(dir.emotion);
   const scale=gestureScale(dir.emotion,dir);
   const intensity=(line.acting?.intensity??1)*(action==='present'?.6:1);
@@ -374,12 +383,13 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
   const visPass=talking?viseme:(perf.blink?'blink':'neutral');
   const pose=basePose(actor,{clip,time:placement.time,custom:!!custom,poseDelta:delta??undefined,viseme:visPass,talking});
   if(!pose)return null;
+  if (clip === 'sit') pose.torso = [0, 42 * (sk.unit || 1)];
   // 4. Procedural layers + gaze tracking.
   const deskPeer=stage?null:(seat?{x:420,y:250,id:'desk-peer'}:{x:860,y:250,id:'desk-peer'});
   const gaze=gazeAt({item,world:stage?world:null,dir,em,talking,speakerActive,progress,seed,text:line.text??'',deskPeer,duration:line.duration},seconds);
   const layers=perf.layers.slice();
   if(gaze.targetId) layers.push({name:'gaze',mask:['head_angle','head','torso'],offsets:{
-    head_angle:gaze.angle,head:[gaze.angle*0.16,gaze.down*6*sk.unit],torso:[gaze.angle*0.05,0]}});
+    head_angle:gaze.angle*1.35,head:[gaze.angle*0.28,gaze.down*8*sk.unit],torso:[gaze.angle*0.08,0]}});
   const proc=composeLayers(layers);
   for(const key of ['left_wrist','right_wrist','left_ankle','right_ankle']) pose[key]=[pose[key][0]+proc[key][0],pose[key][1]+proc[key][1]];
   pose.torso=[(pose.torso?.[0]??0)+proc.torso[0],(pose.torso?.[1]??0)+proc.torso[1]];
@@ -393,10 +403,20 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
     if(stage?.moving&&stage.place&&geometry) walk=walkFootOffsets(stage.place,stage,geometry,sk,t);
     if(walk?.moving){
       for(const side of ['left','right']){ const rest=sk.J[side+'_ankle']; pose[side+'_ankle']=[rest[0]+walk[side][0],rest[1]+walk[side][1]]; }
+      // Anticipation crouch at walk start and follow-through settle at the stop.
+      const u=walk.total>0?walk.cumulative/walk.total:0;
+      const crouch=(u<0.12?(1-u/0.12)*7:0)+(u>0.88?((u-0.88)/0.12)*5:0);
+      pose.torso=[pose.torso[0], (pose.torso[1]??0)+crouch*sk.unit];
     }else{
+      const restOff=perf.rest??{};
       for(const side of ['left','right']){
         const rest=sk.J[side+'_ankle'],lift=pclamp(rest[1]-pose[side+'_ankle'][1],0,sk.legLength*0.085);
-        pose[side+'_ankle']=[rest[0],rest[1]-lift];
+        const shift=(restOff[side+'_ankle']?.[0]??0);
+        pose[side+'_ankle']=[rest[0]+shift,rest[1]-lift];
+        const wrist=restOff[side+'_wrist'];
+        if(Array.isArray(wrist)&&!talking){
+          pose[side+'_wrist']=[pose[side+'_wrist'][0]+wrist[0]*0.55,pose[side+'_wrist'][1]+wrist[1]*0.35];
+        }
       }
     }
   }
@@ -450,7 +470,8 @@ function drawRigSeatLegacy(ctx,episode,seat,line,progress,t,stage){
   const selected=stage?.selected??(line.clips?.[seat]||'auto');
   const custom=episode.motions?.find(m=>m.id===selected);
   const action=(stage?.active??talking)?line.acting?.action:line.acting?.reaction;
-  const clip=custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':action==='deadpan'?'apose':talking?'speaking':'idle';
+  const seated=/^(sit|sit-down|seated)(?:$|[-_])/i.test(String(selected||'')) || !!(custom && /\bsit/i.test(`${custom.id} ${custom.name||''}`));
+  const clip=seated?'sit':custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':talking?'speaking':'idle';
   const poseDelta=custom?sampleMotion(custom,seconds):selected==='auto'?automatic(line,action,stage?0:seat,seconds):undefined;
   let viseme;
   if(talking){

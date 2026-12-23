@@ -10,7 +10,8 @@ import {WAVE2_ACTOR_EMOTIONS} from '../lib/flagships-wave2.mjs';
 import {episode} from '../lib/network.mjs';
 import {auditGraphics} from '../lib/art-direction.mjs';
 
-const root = process.env.ASSETRIZZ_ROOT;
+import {ensureRealRigsRoot} from './helpers/real-rigs.mjs';
+const root = await ensureRealRigsRoot({images: true});
 const hasRealRigs = !!root && existsSync(join(root, 'selection.json'));
 const ids = hasRealRigs ? JSON.parse(readFileSync(join(root, 'selection.json'), 'utf8')) : ['base-1', 'base-2', 'base-3', 'base-4', 'base-5', 'base-6'];
 const legacy = flagships(ids);

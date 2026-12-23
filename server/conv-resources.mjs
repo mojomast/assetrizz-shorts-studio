@@ -129,7 +129,7 @@ function vectorArtKindForText(text) {
 // ---------------------------------------------------------------------------
 // Description helpers (generic heuristics, shared by Forge specs + fallbacks)
 // ---------------------------------------------------------------------------
-export function locationForDescription(description, fallback = 'studio') {
+export function locationForDescription(description, fallback = 'apartment') {
   const {set, variant} = detectBackdropSet({description});
   if (set === 'library') return 'library';
   if (set === 'restaurant') return 'restaurant';
@@ -288,7 +288,10 @@ export function forgeSpecForNeed(type, need, kind) {
     if (spec.color !== undefined && !HEX6.test(String(spec.color))) delete spec.color;
   } else if (type === 'scene') {
     if (!spec.location) spec.location = locationForDescription(description);
-    if (!locations.includes(spec.location)) spec.location = 'studio';
+    if (!locations.includes(spec.location)) spec.location = locationForDescription(description, 'apartment');
+    if (spec.location === 'studio' && !/\b(studio|broadcast|news|anchor)\b/i.test(description)) {
+      spec.location = locationForDescription(description, 'apartment');
+    }
     if (!spec.lighting) spec.lighting = parseLighting(need?.lighting, 'day');
     if (!['day', 'dusk', 'night'].includes(spec.lighting)) spec.lighting = 'day';
     if (!spec.name) spec.name = clip(need?.name ?? titleFromText(need?.description ?? '', 'Scene'), 100);
@@ -596,6 +599,51 @@ export async function resolveResources({project = null, needs = [], library = nu
     const rawSpec = record(need.spec) ? need.spec : {};
     const spec = forgeSpecForNeed(type, need, kind);
     const tokens = needScoringTokens(need, spec ?? rawSpec);
+
+    // 0) AssetRizz-first: human pins, then suitable AssetRizz artwork.
+    if ((assets || need.humanSelection || need.pinned) && (need.humanSelection || need.pinned || kind === 'prop' || kind === 'scene' || kind === 'vector')) {
+      try {
+        const { resolveRuntime } = await import('../lib/assetrizz/runtime.mjs');
+        const locationQuery = kind === 'scene'
+          ? [need.spec?.location, need.location, need.setting, need.description, project?.brief?.raw].filter(Boolean).join(' ')
+          : [need.spec?.label, need.spec?.kind, need.label, need.description].filter(Boolean).join(' ');
+        const resolved = await resolveRuntime({
+          query: locationQuery || label,
+          humanSelection: need.humanSelection || need.pinned,
+          category: kind === 'scene' ? 'backgrounds' : undefined,
+          categories: kind === 'prop' ? ['props', 'furniture'] : undefined,
+          excludeCategories: kind === 'scene' ? undefined : ['backgrounds'],
+          subcategory: kind === 'scene' ? 'scene' : undefined,
+          role: kind === 'scene' ? 'background' : kind,
+        }, { allowRemote: true });
+        if (resolved.ok && (resolved.source === 'human_pinned' || resolved.source === 'assetrizz')) {
+          const entry = {
+            ...base,
+            status: 'reused',
+            source: resolved.source,
+            item: resolved.resource,
+            data: resolved.resource,
+            id: resolved.resource?.slug || resolved.resource?.id,
+            version: resolved.provenance?.version || null,
+            pin: null,
+            applied: true,
+            reused: true,
+            created: false,
+            fallback: false,
+            matchedBy: 'assetrizz-director',
+            provenance: resolved.provenance,
+            fallbackReason: resolved.fallbackReason || null,
+          };
+          out.items.push(entry); out.reused++; pushApplied(entry, sceneId);
+          continue;
+        }
+        if (resolved.reason && resolved.reason !== 'no_semantic_match') {
+          warn(`AssetRizz ${resolved.reason} for "${label}"; continuing through library and Forge.`);
+        }
+      } catch (error) {
+        warn(`AssetRizz lookup failed for "${label}": ${String(error.message || error).slice(0, 160)}`);
+      }
+    }
 
     // 1) Published library reuse
     const candidates = hasLibrary ? searchPublished({library, type, tokens, needIndex: index, sceneId, kind, queries: out.queries, warnings: out.warnings}) : [];

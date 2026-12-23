@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {drawFrame} from '../public/core/tv-frame.mjs';
 import {stageAt,stageCamera} from '../public/core/tv-stage.mjs';
 import {prepareCast,rigGeometry} from '../public/core/tv-rigs.mjs';
+import {ensureRealRigsRoot} from './helpers/real-rigs.mjs';
 
 const canvas=await import('@napi-rs/canvas').catch(()=>null);
 const station={name:'Studio',logo:'TV',number:8,accent:'#fca'};
@@ -81,7 +82,7 @@ test('silent gestures change pixels without captions, empty scene can carry narr
   assert.ok(!hold.equals(pixels(ep,1.5)));
 });
 
-const root=process.env.ASSETRIZZ_ROOT;
+const root=await ensureRealRigsRoot({images:true});
 test('local rig snapshot: one skeleton across transforms, automatic walking and gesture layers',
   {skip:!canvas||!root},async()=>{
     const ep=fixture(),line=ep.lines[0];

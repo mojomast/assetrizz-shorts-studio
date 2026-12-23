@@ -1,10 +1,34 @@
 // Lantern Bay. Coordinates stay in stage space; the caller owns the camera.
 import {drawVectorArt, DEFAULT_VECTOR_ART} from '../../lib/vector-art.mjs'
+import {resolveSetId} from '../../lib/sets.mjs'
+import {createPropArt} from '../../lib/conv-art.mjs'
+import {artKindFromText, isGenericHeroArt} from '../../lib/hero-props.mjs'
+import {drawBackground, drawParallax, drawProp as drawAssetRizzProp} from './assetrizz-renderer.mjs'
+import {getAssetImage} from './assetrizz-images.mjs'
+import {planParallaxComposition} from '../../lib/assetrizz/parallax.mjs'
 const {sin, cos, PI} = Math
 const ink='#243147', cream='#fff3cc', gold='#ffbe55', red='#e85243', sea='#17646b', shade='#25194044'
-const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library}
+// Procedural fallback set for a garage / workshop: concrete floor, pegboard of
+// tools and a roll-up garage door, distinct from the apartment living room.
+function garage(b){
+  const {rect,path,grad}=b
+  rect(0,0,1280,520,grad(0,510,'#8d939c','#c9c3b4'))
+  rect(0,520,1280,200,'#6f7278')
+  for(let x=0;x<1280;x+=160) rect(x,520,4,200,'#5b5e64')
+  rect(700,90,470,430,'#b9bec6',6,ink)
+  for(let y=110;y<520;y+=40) rect(700,y,470,6,'#8b9099')
+  rect(690,80,490,16,'#555a62',4,ink)
+  rect(80,110,480,300,'#a9784f',6,ink)
+  for(let i=0;i<6;i++){ const x=120+i*75; rect(x,150,8,120,'#3b3f46',3); rect(x-10,150,28,14,'#d9a441',3,ink) }
+  rect(110,320,420,18,'#7a5234',3,ink)
+  rect(120,338,400,120,'#8a5f3c',4,ink)
+}
+
+const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library,
+  'dining-room':diningRoom,railway,'mining-town':miningTown,archive,'town-hall':townHall,spacecraft,orbit,'detective-office':detectiveOffice,submarine,garage}
 const objects={cup,table,chair,sign,mic,plant,counter,box,bench,lamp,
-  cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone,vector:null}
+  cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone,
+  clock,map,notebook,plate,book,console:spacecraftConsole,viewport,planet,espresso,pothole,vector:null}
 export const locations=Object.freeze(Object.keys(sets))
 export const propKinds=Object.freeze(Object.keys(objects))
 
@@ -100,8 +124,51 @@ function acquireLayer(ctx,set,lighting,phase,W,H,sx,sy){
   return layer
 }
 
+const DOMAIN_SETS=new Set(['railway','mining-town','town-hall','spacecraft','submarine','archive','orbit','detective-office'])
+function resolveLocationName(location){
+  const resolved=resolveSetId(location)
+  if(Object.hasOwn(sets,resolved))return resolved
+  if(Object.hasOwn(sets,location))return location
+  return DOMAIN_SETS.has(String(location||''))?'town-hall':'street'
+}
+
+export function drawAssetRizzSceneBackground(ctx, scene, episode, lighting='day', camera=null) {
+  const binding = episode?.studio?.assetrizz?.scenes?.[scene?.id];
+  if (!binding) return false;
+  if (binding.parallax?.layers?.length) {
+    const images = {};
+    for (const layer of binding.parallax.layers) {
+      const image = getAssetImage(layer.path);
+      if (image) images[layer.layer || layer.slug || layer.path] = image;
+    }
+    if (Object.keys(images).length) {
+      const group = binding.parallax.plan?.group || binding.parallax.group || null;
+      const live = group
+        ? planParallaxComposition({ group, camera: camera || binding.parallax.plan?.camera || { x: 640, y: 360, zoom: 1 } })
+        : (binding.parallax.plan || binding.parallax);
+      drawParallax(ctx, images, live, { lighting, camera });
+      return true;
+    }
+  }
+  const path = binding.background?.path;
+  const image = path ? getAssetImage(path) : null;
+  if (image && (binding.background.source === 'assetrizz' || binding.background.source === 'human_pinned' || binding.background.path)) {
+    drawBackground(ctx, image, binding.background.entry || binding.background, { lighting });
+    return true;
+  }
+  return false;
+}
+
+export function drawAssetRizzBoundProp(ctx, prop, episode, scene, t=0) {
+  const bound = episode?.studio?.assetrizz?.scenes?.[scene?.id]?.props?.[prop?.id];
+  const image = bound?.path ? getAssetImage(bound.path) : null;
+  if (!image) return false;
+  drawAssetRizzProp(ctx, image, bound.entry || bound, { ...prop, x: 0, y: 0 }, t);
+  return true;
+}
+
 export function drawLocation(ctx,location,lighting='day',t=0) {
-  const name=Object.hasOwn(sets,location)?location:'street', set=sets[name]
+  const name=resolveLocationName(location), set=sets[name]
   const phase=lighting==='night'?2:lighting==='dusk'?1:0
   const fit=cacheEnabled?cacheTransform(ctx):null
   const layer=fit&&acquireLayer(ctx,set,lighting,phase,fit.W,fit.H,fit.sx,fit.sy)
@@ -118,7 +185,7 @@ export function drawLocation(ctx,location,lighting='day',t=0) {
 }
 
 export function drawLocationReference(ctx,location,lighting='day',t=0) {
-  const set=Object.hasOwn(sets,location)?sets[location]:street
+  const set=sets[resolveLocationName(location)]||street
   runLocation(ctx,brushes(ctx,t,lighting),set)
 }
 
@@ -137,14 +204,23 @@ export function setSceneryCacheEnabled(enabled){
   cacheEnabled=!!enabled
 }
 
+function proceduralArtFor(prop){
+  const label=[prop.artKind,prop.label,prop.name,prop.kind].filter(Boolean).join(' ')
+  const kind=artKindFromText(label)
+  try { return createPropArt(kind==='generic-hero'?(prop.label||prop.artKind||'prop'):kind,{label:prop.label||prop.name||''}) }
+  catch { return DEFAULT_VECTOR_ART }
+}
+
 export function drawProp(ctx,prop,t=0) {
+  const x=prop.x??0, y=prop.y??0
   if(prop.kind==='vector'){
     // Original vector artwork (lib/vector-art.mjs): bottom-center anchored,
-    // with optional ground shadow. Legacy props keep their existing path.
-    const art=prop.art??DEFAULT_VECTOR_ART
+    // with optional ground shadow. Generic cream cards are replaced with
+    // procedural silhouettes derived from the prop label.
+    const art=(!prop.art||isGenericHeroArt(prop.art))?proceduralArtFor(prop):(prop.art??DEFAULT_VECTOR_ART)
     ctx.save()
     try {
-      ctx.translate(prop.x??0,prop.y??0)
+      ctx.translate(x,y)
       if(prop.rotation)ctx.rotate(prop.rotation*PI/180)
       const scale=prop.scale??1
       ctx.scale(prop.flip?-scale:scale,scale)
@@ -154,7 +230,7 @@ export function drawProp(ctx,prop,t=0) {
   }
   if(!Object.hasOwn(objects,prop.kind)) return
   const b=brushes(ctx,t)
-  b.at(prop.x,prop.y,()=>{
+  b.at(x,y,()=>{
     ctx.lineJoin=ctx.lineCap='round'
     objects[prop.kind](b,prop.color||undefined,prop.label)
   },prop.scale??1)
@@ -883,11 +959,235 @@ function phone({oval,rect,path,text,t},color='#5f7f8f',label){
   path('M-46 -25Q-74 -4 -46 8Q-92 25 -66 42Q-98 58 -72 69',null,ink,5)
 }
 
+function parseClockLabel(label){
+  const match=/^(\d{1,2}):(\d{2})$/.exec(String(label??'').trim())
+  if(!match)return {h:11,m:47}
+  return {h:Number(match[1])%12,m:Math.min(59,Number(match[2]))}
+}
+
+function clock({oval,rect,path,text,t,dyn},color='#f4efe0',label){
+  const time=parseClockLabel(label||'11:47')
+  oval(0,-5,78,10,shade); rect(-8,-168,16,164,'#6b4a32',5,ink,4)
+  oval(0,-214,78,78,color,ink,6); oval(0,-214,68,68,'#fffaf0',ink,3)
+  for(let i=0;i<12;i++){
+    const a=i*PI/6, x=Math.sin(a)*54, y=-214-Math.cos(a)*54
+    oval(x,y,3,3,ink)
+  }
+  const hour=(time.h+time.m/60)*PI/6, minute=time.m*PI/30
+  path(`M0 -214L${Math.sin(hour)*32} ${-214-Math.cos(hour)*32}`,null,ink,5)
+  path(`M0 -214L${Math.sin(minute)*48} ${-214-Math.cos(minute)*48}`,null,'#b42318',4)
+  dyn(()=>path(`M0 -214L${Math.sin(t)*58} ${-214-Math.cos(t)*58}`,null,'#d97706',2))
+  oval(0,-214,5,5,ink)
+  text(label||'11:47',0,-128,16,ink,70)
+}
+
+function map({oval,rect,path,text},color='#e8d7a8',label){
+  oval(0,-5,110,10,shade); rect(-118,-168,236,160,color,8,ink,6)
+  path('M-90 -140Q-20 -150 10 -110T90 -128',null,'#3f6f8f',4)
+  path('M-80 -70Q-10 -40 40 -78T100 -50',null,'#8a5a32',4)
+  oval(-20,-100,10,10,'#b42318')
+  if(label) text(label,0,-28,14,ink,180)
+}
+
+function notebook({oval,rect,text},color='#3d4f6f',label){
+  oval(0,-4,54,8,shade); rect(-48,-118,96,114,color,6,ink,5)
+  rect(-40,-110,80,98,'#f4efe0',4,ink,3)
+  for(const y of [-92,-76,-60,-44]) rect(-32,y,64,3,'#c9b48a')
+  if(label) text(label,0,-28,11,ink,70)
+}
+
+function plate({oval,text},color='#f7f2e5',label){
+  oval(0,-6,92,12,shade); oval(0,-18,88,22,color,ink,5); oval(0,-18,62,14,'#efe4cc',ink,3)
+  if(label) text(label,0,-18,12,ink,70)
+}
+
+function book({oval,rect,text},color='#7a3040',label){
+  oval(0,-4,62,8,shade); rect(-52,-96,104,90,color,5,ink,5)
+  rect(-46,-90,10,78,'#f4efe0'); rect(-30,-78,68,8,'#f4efe0')
+  if(label) text(label,8,-48,12,cream,64)
+}
+
+function spacecraftConsole({oval,rect,text,glow,t,dyn},color='#1b2c47',label){
+  oval(0,-5,120,10,shade); rect(-118,-128,236,120,color,12,ink,6)
+  rect(-100,-112,200,62,'#061320',8,ink,4)
+  text(label||'NAV',0,-80,18,'#8ef7e8',160)
+  glow(0,-80,70,'#37d6e055')
+  for(const [x,c] of [[-60,'#ffd166'],[-20,'#ff6b5e'],[20,'#5be3a1'],[60,'#37d6e0']]) oval(x,-32,10,10,c,ink,3)
+  dyn(()=>rect(-96,-108,18+8*Math.abs(Math.sin(t)),6,'#7df3ff',2))
+}
+
+function viewport({oval,rect,glow,t,dyn},color='#8fb2d4'){
+  oval(0,-5,100,10,shade); oval(0,-110,92,78,color,ink,7); oval(0,-110,78,64,'#071226',ink,4)
+  glow(0,-110,70,'#4fb3d955')
+  dyn(()=>oval(18*Math.sin(t),-118,10,10,'#ffe9b0'))
+}
+
+function planet({oval,glow,t,dyn},color='#4fb3d9'){
+  oval(0,-5,70,9,shade); oval(0,-78,64,64,color,ink,5)
+  oval(-18,-92,18,12,'#2a6f97'); oval(22,-64,14,10,'#6dbf67')
+  glow(0,-78,80,'#7df3ff33')
+  dyn(()=>oval(40*Math.cos(t*.4),-78,8,70,null,'#ffd79b',3))
+}
+
+function espresso({oval,rect,path,text,t,dyn},color='#c8d3da',label){
+  oval(0,-5,88,10,shade); rect(-78,-168,156,160,color,16,ink,6)
+  rect(-60,-152,120,36,'#eef3f6',8,ink,4)
+  for(const [x,c] of [[-28,'#5be3a1'],[0,'#ffd166'],[28,'#ff6b5e']]) oval(x,-134,8,8,c,ink,2)
+  rect(-36,-104,72,24,'#10231f',6,ink,3); text(label||'BREW',0,-91,12,'#8ef0c0',64)
+  path('M-40 -70H40L32 -18H-32Z','#5b3a2a',ink,4)
+  dyn(()=>path(`M-8 -78q${6*Math.sin(t*2)} -16 0 -28`,null,'#ffffffaa',4))
+}
+
+function pothole({oval,rect,text},color='#d9a441',label){
+  oval(0,-5,70,9,shade); rect(-8,-150,16,146,'#5b3a2e',4,ink,4)
+  rect(-78,-198,156,70,color,8,ink,5)
+  text(label||'POTHOLE',0,-162,16,ink,130)
+}
+
+function floorBand(rect,grad,phase,day,dusk,night){
+  const colors=phase===2?night:phase===1?dusk:day
+  rect(0,438,1280,282,grad(438,282,...colors))
+}
+
+function diningRoom({rect,oval,path,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,438,...(phase===2?['#2a1830','#6a3040']:phase===1?['#c46a4a','#f0c48a']:['#f0c9a0','#ffe8c8'])))
+  for(let x=40;x<1280;x+=160) rect(x,80,120,220,'#7a3040',10,'#3a1820',5)
+  rect(0,300,1280,40,'#5a2430')
+  floorBand(rect,grad,phase,['#8a4a38','#5a2e24'],['#6a382c','#3e2018'],['#3a201c','#1c1010'])
+  for(const x of [280,640,1000]){
+    oval(x,560,150,18,'#00000033'); rect(x-90,500,180,18,'#d8b48a',6,'#3a2018',4)
+    rect(x-70,518,16,70,'#5a3020'); rect(x+54,518,16,70,'#5a3020')
+  }
+  glow(640,90,120,'#ffe6a855')
+  dyn(()=>oval(640,96+Math.sin(t)*3,18,18,'#fff3cc'))
+}
+
+function railway({rect,oval,path,grad,phase,t,dyn,text}){
+  rect(0,0,1280,720,grad(0,360,...(phase===2?['#10182c','#2a3a58']:phase===1?['#6a4a78','#f0a070']:['#7eb6d8','#e8f4ff'])))
+  path('M0 250Q160 70 340 210T680 150T1040 200T1280 160V280H0Z',null,'#4a5560',18)
+  path('M40 250Q180 90 340 230M360 230Q520 80 680 220M700 220Q860 90 1040 230M1060 230Q1180 110 1260 200',null,'#2a3138',8)
+  rect(0,250,1280,190,'#6a7380')
+  path('M0 430H1280',null,'#2a3138',10)
+  path('M0 458H1280',null,'#2a3138',10)
+  for(let x=0;x<1280;x+=48) rect(x,424,28,40,'#8a6238')
+  floorBand(rect,grad,phase,['#c8b89a','#8a7a62'],['#a89078','#6a5848'],['#5a5460','#2e2a34'])
+  rect(80,120,280,250,'#8a4038',8,'#2a1814',6)
+  text('PLATFORM 2',220,250,28,'#f4efe0',220)
+  rect(980,120,240,160,'#1b2430',8,'#0b1218',6)
+  text('DEPARTURES',1100,150,18,'#f2c14e',180)
+  text('11:47  NORTH',1100,186,16,'#8ef7e8',180)
+  oval(640,168,78,78,'#f4efe0','#243147',6)
+  text('11:47',640,176,28,'#243147',90)
+  dyn(()=>path(`M640 168L${640+Math.sin(t)*40} ${168-Math.cos(t)*40}`,null,'#b42318',3))
+  rect(200,500,180,18,'#6b4a32',6); rect(900,500,180,18,'#6b4a32',6)
+}
+
+function miningTown({rect,oval,path,grad,phase,t,dyn}){
+  rect(0,0,1280,720,grad(0,380,...(phase===2?['#1a1420','#3a2a28']:phase===1?['#c46a48','#f0c090']:['#d8a070','#f4e0b8'])))
+  path('M0 300L180 240L360 290L560 210L780 280L1020 220L1280 270V438H0Z','#8a5a40')
+  floorBand(rect,grad,phase,['#c4a070','#8a6a48'],['#a07850','#6a4a30'],['#5a4030','#2e2018'])
+  for(const [x,h,c] of [[80,220,'#6a4030'],[280,180,'#7a4a34'],[900,200,'#5a3828'],[1100,170,'#6e4632']]){
+    rect(x,438-h,160,h,c,4,'#2a1810',5)
+    rect(x+30,438-h+30,36,40,'#d8c090'); rect(x+90,438-h+30,36,40,'#d8c090')
+  }
+  path('M620 438V180H700V438','#3a3030','#1a1410',6)
+  path('M600 180H720L660 120Z','#4a4038','#1a1410',5)
+  dyn(()=>oval(200+((t*30)%900),520,18,8,'#c4a07088'))
+}
+
+function archive({rect,oval,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,438,...(phase===2?['#1c1814','#3a3028']:['#6a5340','#c4a882'])))
+  for(const base of [0,980]){
+    rect(base,40,300,400,'#3a281c')
+    for(let y=70;y<420;y+=50) for(let x=base+16;x<base+280;x+=28) rect(x,y,22,40,['#8a3040','#2e5a70','#c4a050'][(x+y)%3],3)
+  }
+  floorBand(rect,grad,phase,['#6a4a32','#3e2a1c'],['#5a3c28','#322016'],['#2e2218','#18120e'])
+  rect(430,470,420,24,'#8a6238',6,'#2a1810',4)
+  glow(640,200,90,'#ffe6a844')
+  dyn(()=>oval(500+(t*20)%280,180,3,3,'#fff3cc88'))
+}
+
+function townHall({rect,oval,path,grad,phase,t,dyn,glow,text}){
+  rect(0,0,1280,720,grad(0,400,...(phase===2?['#1a2038','#3a3050']:['#3a4a78','#d8c8a0'])))
+  for(let x=40;x<1280;x+=90) rect(x,40,70,360,'#5a3a28',4,'#2a1810',3)
+  rect(80,48,1120,70,'#2a3458',8,'#12182c',6)
+  text('MUNICIPAL HALL',640,92,28,'#f4efe0',420)
+  oval(640,160,54,54,'#d9a441','#12182c',5)
+  floorBand(rect,grad,phase,['#6a4a38','#3e2a20'],['#5a3c2c','#322018'],['#2e2430','#18141c'])
+  rect(540,400,200,110,'#5a3a28',8,'#2a1810',5)
+  rect(220,430,160,90,'#5a3a28',8,'#2a1810',5)
+  rect(900,430,160,90,'#5a3a28',8,'#2a1810',5)
+  for(const x of [180,320,960,1100]) rect(x,500,90,36,'#3a2a40',6)
+  for(let i=0;i<8;i++) oval(160+i*140,640,28,18,'#1a1420')
+  glow(640,80,100,'#ffe6a833')
+  dyn(()=>oval(640,160,10+4*Math.sin(t*2),10,'#fff3cc'))
+}
+
+function spacecraft({rect,oval,path,grad,phase,t,dyn,glow,text}){
+  rect(0,0,1280,720,grad(0,360,...['#050b1c','#12305a']))
+  path('M0 300Q640 10 1280 300V0H0Z','#0a1830')
+  for(let i=1;i<70;i++) dyn(()=>oval(i*197%1280,i*i*43%260,1.6,1.6,'#eaf6ff'))
+  oval(980,150,110,110,'#07101f','#8fd4f0',6)
+  path('M900 210L1040 120',null,'#c9d6e8',10)
+  oval(1048,112,16,16,'#d9a441')
+  rect(0,300,1280,40,'#1b2c47')
+  floorBand(rect,grad,phase,['#0d1729','#060d18'],['#0d1729','#060d18'],['#08101c','#04080f'])
+  rect(180,400,280,90,'#1b2c47',10,'#5d7ea3',4)
+  rect(820,400,280,90,'#1b2c47',10,'#5d7ea3',4)
+  text('OBSERVATORY',640,360,22,'#8ef7e8',220)
+  glow(640,200,140,'#37d6e033')
+  dyn(()=>rect(200,420,40+10*Math.abs(Math.sin(t)),8,'#7df3ff',2))
+}
+
+function submarine({rect,oval,path,grad,phase,t,dyn,glow,text}){
+  rect(0,0,1280,720,'#1a2428')
+  rect(0,0,1280,430,'#243238')
+  for(let y=36;y<420;y+=46) rect(0,y,1280,8,'#3a4a50')
+  for(let x=40;x<1280;x+=70) oval(x,58,6,6,'#8a9aa0')
+  path('M80 40H1200',null,'#6a7a80',10)
+  path('M120 40V120M400 40V110M860 40V130M1120 40V100',null,'#6a7a80',8)
+  oval(280,220,92,92,'#0d2a22','#5be3a1',8)
+  oval(280,220,48,48,null,'#7dffb0',3)
+  dyn(()=>path(`M280 220L${280+Math.cos(t)*40} ${220+Math.sin(t)*40}`,null,'#b8ffd4',3))
+  oval(980,176,48,48,'#d9dde4','#1b2430',5)
+  oval(1100,176,48,48,'#d9dde4','#1b2430',5)
+  path('M980 176L1004 154',null,'#b42318',3)
+  path('M1100 176L1122 158',null,'#b42318',3)
+  floorBand(rect,grad,phase,['#2a3338','#1a2226'],['#2a3338','#1a2226'],['#161c20','#0c1012'])
+  text('SONAR',280,330,18,'#7dffb0',120)
+  glow(280,220,120,'#5be3a133')
+}
+
+function orbit({rect,oval,path,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,720,...['#040817','#12203f']))
+  for(let i=1;i<90;i++) dyn(()=>oval(i*331%1280,i*i*37%500,1.7,1.7,'#eaf6ff'))
+  oval(780,280,210,210,'#3d8ec4','#9ad8f0',6)
+  oval(720,230,50,34,'#2a6f97'); oval(860,330,40,28,'#6dbf67')
+  path('M0 520Q320 470 640 530T1280 500V720H0Z','#1a2438')
+  glow(780,280,260,'#6ee4ff33')
+  dyn(()=>oval(780+Math.cos(t*.3)*240,280+Math.sin(t*.3)*80,10,10,'#ffe9b0'))
+}
+
+function detectiveOffice({rect,oval,path,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,438,...(phase===2?['#12141a','#2a2c34']:['#4a4038','#c4b49a'])))
+  rect(80,70,420,280,'#2a2420')
+  for(let y=80;y<340;y+=18) rect(90,y,400,8,'#1a1612')
+  rect(760,90,420,240,'#d8c8a0',6,'#2a2018',5)
+  path('M800 140H1120M820 190H1080M840 240H1100',null,'#8a3040',3)
+  floorBand(rect,grad,phase,['#5a4030','#322018'],['#4a3428','#281810'],['#241c18','#120e0c'])
+  rect(430,490,420,28,'#6a4a32',6,'#2a1810',4)
+  glow(520,200,80,'#ffe6a855')
+  dyn(()=>oval(520,210,8+2*Math.sin(t*3),8,'#fff3cc'))
+}
+
 export const propCatalog=Object.freeze([
   ['cup','Warm drink'],['table','Table'],['chair','Chair'],['sign','Sign board'],['mic','Microphone'],
   ['plant','Potted plant'],['counter','Counter'],['box','Delivery box'],['bench','Park bench'],['lamp','Floor lamp'],
   ['cake','Celebration cake'],['dishwasher','Dishwasher'],['fridge','Refrigerator'],['carton','Carton'],
   ['tray','Serving tray'],['bouquet','Flower bouquet'],['balloons','Balloon bundle'],['podium','Podium'],
   ['clipboard','Clipboard'],['pot','Stockpot'],['ladle','Ladle'],['bowl','Serving bowl'],['phone','Desk phone'],
+  ['clock','Station clock'],['map','Historical map'],['notebook','Detective notebook'],['plate','Serving plate'],
+  ['book','Bound book'],['console','Spacecraft console'],['viewport','Viewport'],['planet','Planet'],
+  ['espresso','Espresso machine'],['pothole','Pothole marker'],
   ['vector','Original vector artwork']
 ])

@@ -53,7 +53,7 @@ test('scenery cache frames match uncached vectors for every location, lighting, 
         checked++;
       }
     }
-    assert.equal(checked, 195);
+    assert.equal(checked, locations.length * 3 * 4 + 5 * 5 * 3);
   } finally { clearSceneryCache(); setSceneryCacheEnabled(true); }
 });
 

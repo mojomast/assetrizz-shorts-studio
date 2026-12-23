@@ -1,5 +1,5 @@
 export const framings = ['wide', 'two-shot', 'left', 'right', 'speaker', 'listener', 'close-up'];
-export const motions = ['static', 'push', 'pull', 'pan-left', 'pan-right', 'rise', 'pulse'];
+export const motions = ['static', 'push', 'pull', 'pan-left', 'pan-right', 'rise', 'pulse', 'track'];
 export const easings = ['smooth', 'linear', 'hold'];
 export const maxKeys = 32;
 
@@ -28,6 +28,15 @@ export function cameraKeys(line) {
       return [{ ...start, y: y + 42, zoom: z }, { ...end, y: y - 42, zoom: z }];
     }
     case 'pulse': return [start, { ...start, at: .5, zoom: zoom * 1.18 }, end];
+    case 'track': {
+      const z = Math.max(1.15, zoom);
+      const travel = side >= 0 ? 96 : -96;
+      return [
+        { ...start, x: x - travel, zoom: z },
+        { ...start, at: .5, x, y: y - 8, zoom: z },
+        { ...end, x: x + travel, zoom: z },
+      ];
+    }
     default: return [start, end];
   }
 }

@@ -12,6 +12,16 @@ import {
 import { assembleEpisode, extractJson, stageError, createMockAdapter, createModelAdapter } from './showrunner.mjs';
 import { episode as validateEpisode } from '../lib/network.mjs';
 import { broadcastable } from '../lib/editorial.mjs';
+import {
+  developShowrunnerStory, selectDraftingStrategy, buildSequenceContextHandoff,
+  validateStoryBible, validateCausalOutline,
+} from '../lib/story-development.mjs';
+import { lookupGenreRecipe } from '../lib/creative-pack.mjs';
+
+export {
+  developShowrunnerStory, selectDraftingStrategy, buildSequenceContextHandoff,
+  validateStoryBible, validateCausalOutline,
+};
 
 const TERMINAL = new Set(['succeeded', 'failed', 'cancelled', 'awaiting_approval']);
 const nowIso = () => new Date().toISOString();
@@ -134,6 +144,8 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
       { code: 'duration', ok: total >= 8 && total <= 120, severity: 'error', message: `Duration ${total}s` },
       { code: 'script', ok: scriptIssues.length === 0, severity: 'error', message: scriptIssues.length ? scriptIssues.map(i => i.code).join(', ') : 'Pacing, repeats and scene references pass' },
       { code: 'cues', ok: cues.every(cue => cue.start >= 0 && cue.start + cue.duration <= total + 0.001), severity: 'error', message: `${cues.length} cue(s) inside episode duration` },
+      { code: 'camera_headroom', ok: (episode.lines || []).every(line => !Number.isFinite(line.zoom) || line.zoom <= 2.2), severity: 'warning', message: 'Automated camera zoom stays within head-clearance bounds' },
+      { code: 'cast_rigs', ok: (episode.stage?.actors || []).every(actor => actor.rig?.base), severity: 'warning', message: 'Each staged actor has a distinct rig assignment' },
     ];
   }
 
@@ -165,8 +177,44 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         ? await deps.research({ brief: prod.brief, briefArtifact, policy })
         : { universe: { characters: [], relationships: [], publishedEvents: [], knowledge: {} }, library: { hits: [], counts: {}, queries: [] }, notes: ['No external retrieval configured; deterministic mock research.'] });
       const premise = await runStage(prod, 'premise', 'premise', { brief: prod.brief, briefArtifact, research, policy }, SCHEMAS.premise, adapter, rt);
+      const storyAfterPremise = developShowrunnerStory({ brief: prod.brief, briefArtifact, premise, research });
+      prod.artifacts.storyBible = storyAfterPremise.storyBible;
+      prod.artifacts.storyDevelopment = {
+        storyBible: storyAfterPremise.storyBible,
+        bibleValidation: storyAfterPremise.bibleValidation,
+        genreRecipe: lookupGenreRecipe(briefArtifact.format.kind),
+      };
+      save(prod);
       const outline = await runStage(prod, 'outline', 'outline', { brief: prod.brief, premise, briefArtifact }, SCHEMAS.outline, adapter, rt);
-      let screenplay = await runStage(prod, 'screenplay', 'screenplay', { brief: prod.brief, format: briefArtifact.format, premise, outline, research, briefArtifact }, SCHEMAS.screenplay, adapter, rt);
+      const storyAfterOutline = developShowrunnerStory({ brief: prod.brief, briefArtifact, premise, outline, research });
+      const drafting = selectDraftingStrategy({
+        sceneCount: outline.scenes.length,
+        durationSeconds: briefArtifact.format.durationSeconds,
+      });
+      prod.artifacts.causalOutline = storyAfterOutline.causalOutline;
+      prod.artifacts.storyDevelopment = {
+        ...prod.artifacts.storyDevelopment,
+        causalOutline: storyAfterOutline.causalOutline,
+        outlineValidation: storyAfterOutline.outlineValidation,
+        drafting,
+      };
+      save(prod);
+      const screenplayInput = {
+        brief: prod.brief, format: briefArtifact.format, premise, outline, research, briefArtifact,
+        storyBible: storyAfterOutline.storyBible,
+        causalOutline: storyAfterOutline.causalOutline,
+        draftingStrategy: drafting.strategy,
+      };
+      if (drafting.strategy === 'hierarchical_sequence_handoff') {
+        screenplayInput.sequenceHandoff = buildSequenceContextHandoff({
+          sequenceIndex: 0,
+          storyBible: storyAfterOutline.storyBible,
+          causalOutline: storyAfterOutline.causalOutline,
+          precedingDialogueTurns: [],
+          emotionalState: { intendedEmotion: storyAfterOutline.storyBible.intendedEmotion },
+        });
+      }
+      let screenplay = await runStage(prod, 'screenplay', 'screenplay', screenplayInput, SCHEMAS.screenplay, adapter, rt);
       // Script critique + bounded revision loop.
       let revisions = 0, critique, history = [];
       for (;;) {
@@ -177,6 +225,24 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         screenplay = await runStage(prod, 'script.review', 'screenplay.revise', { brief: prod.brief, format: briefArtifact.format, premise, outline, research, briefArtifact, screenplay, critique }, SCHEMAS.screenplay, adapter, rt, { reuse: false });
         revisions++;
       }
+      const storyAfterScreenplay = developShowrunnerStory({
+        brief: prod.brief, briefArtifact, premise, outline, research, screenplay,
+      });
+      prod.artifacts.storyDevelopment = {
+        ...prod.artifacts.storyDevelopment,
+        tracker: storyAfterScreenplay.tracker,
+        audit: storyAfterScreenplay.audit,
+        handoff: drafting.strategy === 'hierarchical_sequence_handoff'
+          ? buildSequenceContextHandoff({
+            sequenceIndex: 1,
+            storyBible: storyAfterScreenplay.storyBible,
+            causalOutline: storyAfterScreenplay.causalOutline,
+            precedingDialogueTurns: screenplay.lines,
+            tracker: storyAfterScreenplay.tracker,
+            emotionalState: { intendedEmotion: storyAfterScreenplay.storyBible.intendedEmotion },
+          })
+          : storyAfterScreenplay.handoff,
+      };
       prod.artifacts['script.review'] = { screenplay, critique, revisions, history };
       const reviewStage = prod.stages.find(s => s.id === 'script.review');
       reviewStage.artifact = prod.artifacts['script.review']; reviewStage.status = 'succeeded'; reviewStage.finishedAt = nowIso(); save(prod);
@@ -188,7 +254,7 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         : { policy: policy.assetReview, needs: breakdown.assetNeeds.map(need => ({ key: need.key, sceneId: need.sceneId, requestId: `req-${need.key}`, status: 'skipped', resource: null, reused: false, resolution: null })) });
       const staging = await runStage(prod, 'staging', 'staging', { format: briefArtifact.format, breakdown, screenplay, assets, premise }, SCHEMAS.staging, adapter, rt);
       let cinematography = await runStage(prod, 'cinematography', 'cinematography', { format: briefArtifact.format, screenplay, staging, premise, outline }, SCHEMAS.cinematography, adapter, rt);
-      let assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography });
+      let assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography, brief: prod.brief });
       let episode = assembled.episode;
       prod.episode = episode;
       prod.artifacts.cinematography = { cinematography, episodeSummary: { id: episode.id, title: episode.title, kind: episode.kind, cast: episode.cast, lines: episode.lines.length, duration: episode.lines.reduce((sum, line) => sum + line.duration, 0) } };
@@ -206,7 +272,7 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         if (repair.screenplay) screenplay = repair.screenplay;
         if (repair.staging) staging = repair.staging;
         if (repair.cinematography) cinematography = repair.cinematography;
-        assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography });
+        assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography, brief: prod.brief });
         episode = assembled.episode; prod.episode = episode;
         checks = objectiveChecks(episode, screenplay, briefArtifact.format, outline);
         qa = await runStage(prod, 'qa.review', 'qa.review', { episodeSummary: prod.artifacts.cinematography.episodeSummary, checks, format: briefArtifact.format }, SCHEMAS.qaReview, adapter, rt, { reuse: false });

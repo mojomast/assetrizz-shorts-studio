@@ -328,10 +328,10 @@ test('QA + repair: injected bundle is repaired, bounded, and honest about what r
   // Creative placements mirrored.
   const cHero = result.creative.sceneDirections['scene-2'].placements.find(p => p.actorId === 'char-hero');
   assert.equal(cHero.x, hero.x);
-  // Camera line fixed to wide.
-  assert.equal(valid.lines[0].shot, 'wide');
-  assert.equal(valid.lines[0].focus, undefined);
-  assert.equal(valid.lines[0].zoom, undefined);
+  // Camera line reframed around the active speaker with head-clearance zoom.
+  assert.equal(valid.lines[0].shot, 'auto');
+  assert.deepEqual(valid.lines[0].focus, [valid.lines[0].actorId]);
+  assert.ok(valid.lines[0].zoom <= 2.2);
   // Input objects were not mutated.
   assert.equal(ep.stage.scenes[1].placements.find(p => p.actorId === 'char-hero').x, 470);
   assert.equal(project.creative.screenplay.scenes[0].lines[2].text, 'Then we launch at dawn.');

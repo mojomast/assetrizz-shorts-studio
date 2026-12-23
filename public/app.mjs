@@ -6,6 +6,7 @@ import { createHistory, applyOps } from "/lib/reducer.mjs";
 import { repairProject } from "/lib/schema.mjs";
 import { bindAuthoring } from "./core/authoring.mjs";
 import { renderTimeline as renderMultiTrackTimeline, PPS } from "./core/timeline.mjs";
+import { mountAssetBrowser } from "./asset-browser.mjs";
 
 const $ = (id) => document.getElementById(id);
 const api = async (url, opts = {}) => {
@@ -265,7 +266,7 @@ async function applyLocal(ops) {
     if (!saved) return;
     state.project = saved;
     state.history.replace(saved);
-    if (ops.some((o) => o.op === "set_stage" || o.op === "add_cast" || o.op === "update_cast" || o.op === "attach_prop" || o.op === "equip_clothing")) {
+    if (ops.some((o) => o.op === "set_stage" || o.op === "add_cast" || o.op === "update_cast" || o.op === "attach_prop" || o.op === "equip_clothing" || o.op === "set_background" || o.op === "add_sprite")) {
       await preloadProject(state.project, state.catalog).catch(() => {});
       resetRenderer();
       await preloadProject(state.project, state.catalog).catch(() => {});
@@ -994,6 +995,16 @@ window.addEventListener("resize", () => {
     const health = await api("/api/health");
     const ready = (health.providers || []).filter((p) => p.configured).map((p) => p.name);
     $("keyHint").textContent = ready.length ? "· " + ready.join(", ") + " ready" : "· no provider key (demos still play)";
+    const observatoryLink = $("observatoryLink");
+    if (observatoryLink) {
+      try {
+        const swarm = await api("/api/swarm/productions");
+        const active = (swarm.productions || []).find((item) => ["running", "paused", "queued"].includes(item.status)) || (swarm.productions || [])[0];
+        observatoryLink.href = active?.productionId ? `/observatory.html?productionId=${encodeURIComponent(active.productionId)}` : "/observatory.html";
+      } catch {
+        observatoryLink.href = "/observatory.html";
+      }
+    }
     const projects = await refreshProjectList();
     if (wanted && projects.some((p) => p.id === wanted)) state.projectId = wanted;
     else {
@@ -1008,6 +1019,25 @@ window.addEventListener("resize", () => {
     setDrawer(null);
     await loadProjectId(state.projectId);
     await refreshWorkspace();
+    const browserRoot = $("assetBrowserMount");
+    if (browserRoot && !browserRoot.dataset.mounted) {
+      browserRoot.dataset.mounted = "1";
+      mountAssetBrowser(browserRoot, {
+        onApplyBackground: ({ asset }) => {
+          const slug = asset.path || asset.slug;
+          applyLocal([{ op: "set_background", scene: state.selectedScene, slug }]);
+        },
+        onAddProp: ({ asset }) => {
+          applyLocal([{ op: "add_sprite", scene: state.selectedScene, slug: asset.path || asset.slug, kind: "sprite" }]);
+        },
+        onReplaceProp: ({ asset }) => {
+          applyLocal([{ op: "add_sprite", scene: state.selectedScene, slug: asset.path || asset.slug, kind: "sprite" }]);
+        },
+        onUndoBoundary: (detail) => {
+          if (detail?.undo) $("undoBtn")?.click();
+        },
+      });
+    }
     requestAnimationFrame(tick);
   } catch (e) {
     showError("Failed to load: " + e.message);
