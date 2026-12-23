@@ -301,7 +301,12 @@ async function loadProjectId(id) {
   await refreshProjectList().catch(() => {});
   syncProjectChrome();
   connectRoom();
-  if (state.session) await api("/api/sessions/" + state.session.id, { method: "PATCH", body: { projectId: state.projectId } }).catch(() => {});
+  if (state.session) {
+    try {
+      const patched = await api("/api/sessions/" + state.session.id, { method: "PATCH", body: { projectId: state.projectId } });
+      if (patched?.id) state.session = { ...state.session, ...patched };
+    } catch {}
+  }
   renderCast();
   loadHistory();
 }

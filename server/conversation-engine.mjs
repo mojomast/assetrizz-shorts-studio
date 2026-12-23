@@ -23,6 +23,58 @@ import {
   collectSecrets, redactSecrets,
 } from '../lib/providers.mjs';
 import { subtitles as episodeSubtitles, plan as planRender } from './render.mjs';
+import { isStageDirectionText } from '../lib/conv-writing.mjs';
+import { blockingForScene, resolvePropKind } from '../lib/conv-scene.mjs';
+import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
+
+export const DIRECTOR_MAX_TOKENS = 32000;
+
+export function maxTokensForTask(_task) {
+  return DIRECTOR_MAX_TOKENS;
+}
+
+export function promptForDirectorTask(task) {
+  const shared = 'Return only the JSON object for this task. Use the structured INPUT (JSON) supplied with this request. Do not repeat the input. Ground characters, rigs and props in the real catalog. Keep spoken dialogue punchy and comedic when the brief is comic. Honor requested visual gags and payoffs. Never put stage or camera directions inside spoken dialogue text; use silent:true and action for those beats.';
+  const byTask = {
+    'brief.interpret': 'Task: brief.interpret. Parse the user brief into genre, tone, audience, durationSeconds, aspectRatio, artDirection, constraints and themes. Detect explicit duration. Treat "short"/"shorts" as format, not as 9:16, unless the brief also says vertical, portrait, TikTok or Reels.',
+    concept: 'Task: concept. Invent an original title, logline and premise that can be staged with the available cast. Include a clear setup and a payoff.',
+    cast: 'Task: cast. Create distinct characters with name, role, description, personality and appearance. Match gender and appearance cues in the description so a male character is not given a dress/skirt look.',
+    visual: 'Task: visual. Choose one coherent palette, style, lighting, era and mood that fits the brief and catalog.',
+    outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene.',
+    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Keep spoken lines short and playable. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary.',
+    'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620.',
+    'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
+    'assistant.reply': 'Task: assistant.reply. Answer the user from the current episode context. Do not claim edits that were not applied.',
+  };
+  return `${byTask[task] || `Task: ${task}.`} ${shared}`;
+}
+
+function verifyRevisionTookEffect({ request, planOps, before, after }) {
+  const misses = [];
+  const ops = arr(planOps);
+  if (ops.some(o => (o?.op || o?.type) === 'character.replace')) {
+    const beforeChars = arr(before?.characters);
+    const afterChars = arr(after?.characters);
+    for (const op of ops.filter(o => (o?.op || o?.type) === 'character.replace')) {
+      const prev = beforeChars.find(c => c.id === op.characterId);
+      const next = afterChars.find(c => c.id === op.characterId);
+      if (!next) { misses.push(`Character ${op.characterId} is missing after the swap.`); continue; }
+      const descChanged = String(next.description || next.appearance || next.name || '') !== String(prev?.description || prev?.appearance || prev?.name || '');
+      const rigChanged = (next.rig?.base || null) !== (prev?.rig?.base || null);
+      if (!descChanged && !rigChanged && op.character?.name && next.name === prev?.name) {
+        misses.push(`Character swap for ${prev?.name || op.characterId} did not change description or rig.`);
+      }
+    }
+  }
+  if (wantsAnimatedZoom(request) || ops.some(o => wantsAnimatedZoom(o?.instruction || ''))) {
+    const animated = arr(after?.episode?.lines).some(line => {
+      const keys = line?.camera?.keyframes;
+      return Array.isArray(keys) && keys.length >= 2 && Number(keys[keys.length - 1].zoom) > Number(keys[0].zoom);
+    });
+    if (!animated) misses.push('The requested camera zoom did not produce animated zoom keyframes.');
+  }
+  return { ok: misses.length === 0, misses };
+}
 
 // ---------------------------------------------------------------------------
 // Optional integration modules (owned by other agents; absent on this branch)
@@ -539,7 +591,8 @@ export function builtinBuildEpisode(project) {
     const props = [];
     for (const [pi, p] of arr(direction.props).entries()) {
       if (!isObject(p)) continue;
-      const kind = p.kind === 'vector' ? 'vector' : (GENRE_PROFILE_PROP_KINDS.has(p.kind) ? p.kind : 'box');
+      const mapped = resolvePropKind(p);
+      const kind = mapped === 'vector' || mapped === 'coffee-machine' ? 'vector' : (GENRE_PROFILE_PROP_KINDS.has(mapped) ? mapped : 'box');
       const prop = { id: `p${si + 1}-${pi + 1}`, kind, x: clamp(Number(p.x) || 1040, 60, W - 60), y: clamp(Number(p.y) || 590, 380, 690), scale: clamp(Number(p.scale) || 0.8, 0.2, 2) };
       if (p.label) prop.label = String(p.label).slice(0, 24);
       if (kind === 'vector') { warnings.push('Skipped vector prop in fallback builder'); continue; }
@@ -547,7 +600,7 @@ export function builtinBuildEpisode(project) {
     }
     stageScenes.push({ id: sid, name: str(sc.title, 60) || STAGE_TITLES[si % STAGE_TITLES.length], location, lighting, ...(isObject(direction.backdrop) ? { backdrop: direction.backdrop } : {}), placements, props });
     let sceneTotal = 0;
-    const sourceLines = arr(sc.lines).filter(l => isObject(l) && str(l.text, 240));
+    const sourceLines = arr(sc.lines).filter(l => isObject(l) && (str(l.text, 240) || l.silent === true || str(l.action, 200)));
     if (!sourceLines.length) warnings.push(`Scene ${sid} had no dialogue; skipped`);
     sourceLines.forEach((line, li) => {
       const speakerIndex = characters.findIndex(c => c.id === line.speaker || c.name.toLowerCase() === String(line.speaker).toLowerCase());
@@ -555,11 +608,17 @@ export function builtinBuildEpisode(project) {
       const idx = actorIdx >= 0 ? actorIdx : 0;
       const duration = clamp(round1(Number(line.duration) || 3), 1, 30);
       const shotCycle = ['auto', 'wide', 'left', 'right'];
+      const silent = line.silent === true || isStageDirectionText(line.text) || (!str(line.text, 240) && str(line.action, 200));
       const out = {
-        speaker: idx, actorId: actorIds[idx], sceneId: sid, text: str(line.text, 240), duration,
+        speaker: silent ? -1 : idx, actorId: silent ? null : actorIds[idx], sceneId: sid,
+        text: silent ? '' : str(line.text, 240), duration,
         shot: ['wide', 'left', 'right', 'auto'].includes(line.shot) ? line.shot : shotCycle[(lineIndex + si) % 4],
       };
-      if (line.silent === true) { out.silent = true; if (!out.text) out.text = ''; }
+      if (silent) {
+        out.silent = true;
+        out.text = '';
+        out.action = str(line.action, 200) || str(line.text, 200) || 'A silent beat.';
+      }
       out.focus = [actorIds[idx]];
       out.zoom = [1, 1.15, 1.25, 1.1][(lineIndex + si) % 4];
       lines.push(out);
@@ -1115,7 +1174,7 @@ function normalizeOutlineValue(value, project, count) {
   return out;
 }
 
-function normalizeWrittenScene(value, outlineScene, project, targetSeconds, opts = {}) {
+export function normalizeWrittenScene(value, outlineScene, project, targetSeconds, opts = {}) {
   const characters = project.creative.characters;
   const raw = unwrap(value, ['scene', 'screenplay']);
   const scene = isObject(raw) ? raw : {};
@@ -1127,14 +1186,19 @@ function normalizeWrittenScene(value, outlineScene, project, targetSeconds, opts
   for (const line of rawLines) {
     if (!isObject(line)) continue;
     if (lines.length >= 60) break;
-    const text = str(line.text ?? line.dialogue ?? line.say, 240);
-    const silent = line.silent === true;
-    if (!text && !silent) continue;
-    const speaker = resolveCharacterId(line.speaker ?? line.character ?? line.characterId ?? line.actor, characters) || cast[lines.length % cast.length];
-    const out = { speaker, text, duration: round1(clamp(Number(line.duration ?? line.seconds ?? 3), 1, 30)) };
-    if (silent) out.silent = true;
+    const spoken = str(line.text ?? line.dialogue ?? line.say, 240);
+    const actionText = typeof line.action === 'string' ? line.action.trim().slice(0, 200) : '';
+    const stageDirection = isStageDirectionText(spoken) || isStageDirectionText(actionText);
+    const silent = line.silent === true || stageDirection || (!spoken && !!actionText);
+    if (!spoken && !silent) continue;
+    const speaker = silent ? null : (resolveCharacterId(line.speaker ?? line.character ?? line.characterId ?? line.actor, characters) || cast[lines.length % cast.length]);
+    const out = { speaker, text: silent ? '' : spoken, duration: round1(clamp(Number(line.duration ?? line.seconds ?? 3), 1, 30)) };
+    if (silent) {
+      out.silent = true;
+      out.action = (actionText || spoken || 'A silent beat.').slice(0, 200);
+    }
     if (typeof line.emotion === 'string' && EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
-    if (typeof line.action === 'string' && line.action.trim()) out.action = line.action.trim().slice(0, 200);
+    if (!silent && actionText) out.action = actionText;
     if (typeof line.gesture === 'string' && line.gesture.trim()) out.gesture = line.gesture.trim().slice(0, 40);
     lines.push(out);
   }
@@ -1431,22 +1495,10 @@ export function createCreativeDirector(deps = {}) {
   function roleForTask(task) {
     return ({ 'brief.interpret': 'planning', concept: 'planning', outline: 'planning', 'revision.plan': 'planning', assistant: 'planning', cast: 'writing', visual: 'asset', 'scene.write': 'writing', 'scene.revise': 'writing', 'scene.direction': 'scene', 'scene.breakdown': 'scene' })[task] || 'writing';
   }
-  function maxTokensForTask(task) {
-    // Let the adapter read the current server setting, including on resume.
-    if (task === 'scene.direction') return undefined;
-    return task === 'assistant.reply' ? 900 : ['concept', 'revision.plan', 'brief.interpret'].includes(task) ? 1600 : 2400;
-  }
-  function promptForTask(task, input) {
-    // The adapter appends input as JSON. Don't duplicate (and potentially cut
-    // through) the screenplay in the instructions.
-    if (task === 'scene.direction') return [
-      'Task: scene.direction. Stage only the supplied scene. Return one compact JSON object, not a screenplay.',
-      'Use sceneId, lighting, a short backdropHint, and one placement per on-stage actor (actorId, x, y, scale).',
-      'Keep actors separated, x 160–1120, y 480–620 on a 1280×720 stage.',
-      'Use at most four simple props (kind, x, y, scale) and four short soundEvents (at, kind).',
-      'Do not repeat dialogue, character biographies, artwork, geometry, per-frame animation or the input. Omit unnecessary fields.',
-    ].join(' ');
-    return `Task: ${task}. Use the structured input below and return only the JSON object.\n${JSON.stringify(input ?? {}).slice(0, 6000)}`;
+  function promptForTask(task, _input) {
+    // The adapter appends the structured input once as INPUT (JSON). Keep
+    // instructions task-specific and never embed a second copy of the payload.
+    return promptForDirectorTask(task);
   }
   function schemaForTask(task) {
     switch (task) {
@@ -1456,10 +1508,18 @@ export function createCreativeDirector(deps = {}) {
       case 'visual': return { type: 'object', properties: { palette: { type: 'array', items: { type: 'string' } }, style: { type: 'string' }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, era: { type: 'string' }, mood: { type: 'string' }, notes: { type: 'string' } } };
       case 'outline': return { type: 'object', required: ['scenes'], properties: { scenes: { type: 'array', items: { type: 'object', required: ['id', 'title', 'location', 'summary'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string', enum: STAGE_LOCATIONS }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, summary: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } } } } } } };
       case 'scene.write': return { type: 'object', required: ['scene'], properties: { scene: { type: 'object', required: ['id', 'lines'], properties: { id: { type: 'string' }, title: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' }, cast: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: { type: 'object', required: ['speaker', 'text', 'duration'], properties: { speaker: { anyOf: [{ type: 'string' }, { type: 'null' }] }, text: { type: 'string', maxLength: 240 }, duration: { type: 'number', minimum: 1, maximum: 30 }, silent: { type: 'boolean' }, action: { type: 'string' }, emotion: { type: 'string' }, gesture: { type: 'string' }, prop: { type: 'string' } } } } } } } };
-      case 'scene.direction': return { type: 'object', properties: { sceneId: { type: 'string' }, lighting: { type: 'string' }, backdropHint: { type: 'string' }, placements: { type: 'array', items: { type: 'object' } }, props: { type: 'array', items: { type: 'object' } }, soundEvents: { type: 'array', items: { type: 'object' } } } };
+      case 'scene.direction': return {
+        type: 'object',
+        properties: {
+          sceneId: { type: 'string' }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, backdropHint: { type: 'string' },
+          placements: { type: 'array', items: { type: 'object', required: ['actorId'], properties: { actorId: { type: 'string' }, characterId: { type: 'string' }, name: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, scale: { type: 'number' }, flip: { type: 'boolean' } } } },
+          props: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, label: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, scale: { type: 'number' }, ownerId: { type: 'string' } } } },
+          soundEvents: { type: 'array', items: { type: 'object', properties: { at: { type: 'number' }, line: { type: 'integer' }, kind: { type: 'string' }, label: { type: 'string' } } } },
+        },
+      };
       case 'revision.plan': return {
         type: 'object', required: ['summary', 'operations'], properties: {
-          intent: { type: 'string' }, summary: { type: 'string' }, reply: { type: 'string' },
+          intent: { type: 'string', maxLength: 120 }, summary: { type: 'string', maxLength: 240 }, reply: { type: 'string', maxLength: 400 },
           action: { type: 'string', enum: ['undo'] },
           preserve: { type: 'object', properties: { ending: { type: 'boolean' }, scenes: { type: 'array', items: { type: 'string' } }, characters: { type: 'array', items: { type: 'string' } } } },
           operations: { type: 'array', items: { type: 'object', required: ['op'], properties: {
@@ -1467,8 +1527,8 @@ export function createCreativeDirector(deps = {}) {
             sceneId: { type: 'string' }, sceneIndex: { type: 'integer' }, characterId: { type: 'string' },
             title: { type: 'string' }, description: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' },
             instruction: { type: 'string' }, lines: { type: 'array', items: { type: 'object' } },
-            name: { type: 'string' }, role: { type: 'string' }, appearance: { type: 'string' }, personality: { type: 'string' },
-            character: { type: 'object' }, tone: { type: 'string' }, genre: { type: 'string' }, audience: { type: 'string' },
+            name: { type: 'string', maxLength: 48 }, role: { type: 'string', maxLength: 60 }, appearance: { type: 'string', maxLength: 300 }, personality: { type: 'string', maxLength: 300 },
+            character: { type: 'object', properties: { name: { type: 'string', maxLength: 48 }, role: { type: 'string', maxLength: 60 }, description: { type: 'string', maxLength: 300 }, appearance: { type: 'string', maxLength: 300 }, personality: { type: 'string', maxLength: 300 } } }, tone: { type: 'string' }, genre: { type: 'string' }, audience: { type: 'string' },
             background: { type: 'string' }, artDirection: { type: 'string' }, era: { type: 'string' }, palette: { type: 'string' },
             target: { type: 'string' }, action: { type: 'string' }, recipe: { type: 'string' }, gain: { type: 'number' },
             factor: { type: 'number' }, lineRange: { type: 'object' }, mode: { type: 'string' }, text: { type: 'string' },
@@ -1876,12 +1936,25 @@ export function createCreativeDirector(deps = {}) {
       if (isObject(creative.sceneDirections[sc.id])) continue;
       assertActive(ctx);
       appendActivity(project, { type: 'progress', stage: 'scenes.direction', status: 'running', message: `Staging scene ${i + 1} of ${scenes.length}: ${sc.title || sc.id}` });
-      const resp = await callCreative(project, ctx, 'scenes.direction', 'scene.direction', {
-        scene: sc, sceneIndex: i, sceneCount: scenes.length, characters: creative.characters, visual: creative.visual,
-        concept: creative.concept, brief: project.brief.raw, variationSeed: hashSeed(project.brief.raw || ''),
-      }, {});
-      const value = isObject(resp.value) ? resp.value : {};
-      const inner = isObject(value.direction) ? value.direction : value;
+      let inner = {};
+      try {
+        const resp = await callCreative(project, ctx, 'scenes.direction', 'scene.direction', {
+          scene: sc, sceneIndex: i, sceneCount: scenes.length, characters: creative.characters, visual: creative.visual,
+          concept: creative.concept, brief: project.brief.raw, variationSeed: hashSeed(project.brief.raw || ''),
+        }, {});
+        const value = isObject(resp.value) ? resp.value : {};
+        inner = isObject(value.direction) ? value.direction : value;
+      } catch (error) {
+        if (isAbortError(error) || ctx.cancelRequested) throw error;
+        if (!['invalid_output', 'provider_error'].includes(error?.code) && error?.retryable === false) throw error;
+        const castIds = arr(sc.cast).map(id => {
+          const ch = arr(creative.characters).find(c => c.id === id || String(c.name).toLowerCase() === String(id).toLowerCase());
+          return ch?.actorId || ch?.id || id;
+        }).filter(Boolean);
+        const blocked = blockingForScene(sc, castIds.length ? castIds : arr(creative.characters).map(c => c.actorId || c.id), { sceneIndex: i, actors: arr(creative.characters).map(c => ({ id: c.actorId || c.id, name: c.name, role: c.role || '' })) });
+        inner = { lighting: sc.lighting || 'day', backdropHint: sc.summary || sc.title || sc.id, placements: blocked.placements, props: blocked.props, soundEvents: [], fallback: 'blockingForScene' };
+        appendActivity(project, { type: 'progress', stage: 'scenes.direction', status: 'fallback', message: `Scene ${i + 1} used deterministic blocking after invalid staging output.` });
+      }
       creative.sceneDirections[sc.id] = { ...clone(inner), sceneId: sc.id };
       project.creative = creative;
       persistCtx(project, ctx);
@@ -2232,7 +2305,9 @@ export function createCreativeDirector(deps = {}) {
         try { return await runStage(id, fn, { ...opts, reuse: attempt === 0 ? (opts.reuse ?? true) : false }); }
         catch (error) {
           lastError = error;
-          if (isAbortError(error) || ctx.cancelRequested || error?.retryable === false || ['provider_not_configured', 'provider_unavailable', 'budget_exhausted', 'invalid_output', 'script_review_failed', 'qa_failed'].includes(error?.code)) throw error;
+          const fatal = ['provider_not_configured', 'provider_unavailable', 'budget_exhausted', 'script_review_failed', 'qa_failed'];
+          if (error?.code === 'invalid_output' && id !== 'scenes.direction') fatal.push('invalid_output');
+          if (isAbortError(error) || ctx.cancelRequested || error?.retryable === false || fatal.includes(error?.code)) throw error;
           if (attempt + 1 >= maxAttempts) throw error;
           appendActivity(project, { type: 'progress', stage: id, status: 'retrying', message: `${STAGE_TITLES[id] || id} hit an error, retrying (${attempt + 2}/${maxAttempts}): ${String(error?.message || error).slice(0, 140)}` });
           persist(project);
@@ -3034,8 +3109,14 @@ export function createCreativeDirector(deps = {}) {
               repaired = unwrap(resp.value, ['plan']);
             } catch (repairError) { if (isAbortError(repairError)) throw repairError; repaired = null; }
           }
-          if (repaired) plan = reviseMod.normalizeRevisionPlan(repaired, clone(project));
-          else {
+          if (repaired) {
+            try { plan = reviseMod.normalizeRevisionPlan(repaired, clone(project)); }
+            catch (repairNormError) {
+              repaired = null;
+              error = repairNormError;
+            }
+          }
+          if (!plan) {
             const det = await deterministicPlan(error?.message || String(error));
             if (det?.noRevision) { await noRevision(det.reply); return; }
             if (det) plan = det;
@@ -3092,7 +3173,7 @@ export function createCreativeDirector(deps = {}) {
         const changed = list.filter(c => {
           const p = byId.get(c.id);
           if (!p) return true;
-          return JSON.stringify([p.name, p.role, p.appearance, p.personality]) !== JSON.stringify([c.name, c.role, c.appearance, c.personality]);
+          return JSON.stringify([p.name, p.role, p.appearance, p.personality, p.description, p.rig?.base]) !== JSON.stringify([c.name, c.role, c.appearance, c.personality, c.description, c.rig?.base]);
         });
         if (changed.length) {
           const catalog = await deps.assets.catalogWithAvailability();
@@ -3152,7 +3233,7 @@ export function createCreativeDirector(deps = {}) {
               }
               list[idx] = {
                 ...list[idx], ...r,
-                name: list[idx].name, role: list[idx].role, appearance: list[idx].appearance, personality: list[idx].personality,
+                name: list[idx].name, role: list[idx].role, description: list[idx].description, appearance: list[idx].appearance, personality: list[idx].personality,
                 rig: rig ?? list[idx].rig ?? null,
               };
             }
@@ -3280,6 +3361,12 @@ export function createCreativeDirector(deps = {}) {
         try { episode = applyManualOverlay(clone(episode), latestEpisode, project.decisions.manualOverlay, planOps); } catch { /* best effort */ }
       }
     }
+    const zoomRequested = wantsAnimatedZoom(text) || planOps.some(o => wantsAnimatedZoom(o?.instruction || o?.description || ''));
+    const zoomEnding = zoomRequested && /\b(ending|final|last)\b/i.test(text);
+    const applyRevisionZoom = (ep) => zoomRequested
+      ? applyAnimatedCameraZoom(ep, { dramatic: /\bdramatic\b/i.test(text), endingOnly: zoomEnding })
+      : ep;
+    if (zoomRequested) episode = applyRevisionZoom(episode);
     episode = validateNetworkEpisode({ ...episode, id: project.episodeId || episode.id || latestEpisode.id });
     // A deliberate timing change (pacing / shorten / add / remove scene) moves the target duration with the new cut.
     if (arr(plan.operations).some(o => ['pacing', 'timing', 'scene.shorten', 'scene.remove', 'scene.add'].includes(o?.op || o?.type))) {
@@ -3303,6 +3390,7 @@ export function createCreativeDirector(deps = {}) {
         if (isObject(project.decisions?.manualOverlay)) {
           try { episode = applyManualOverlay(clone(episode), latestEpisode, project.decisions.manualOverlay, planOps); } catch { /* best effort */ }
         }
+        episode = applyRevisionZoom(episode);
         qa = await runQaFor(working, episode);
         appendActivity(project, { type: 'progress', stage: 'qa.review', status: 'repair', message: `Revision QA pass ${cycle + 1}: ${qa.ok ? 'passed' : 'still checking'}` });
       }
@@ -3333,6 +3421,7 @@ export function createCreativeDirector(deps = {}) {
       return;
     }
 
+    const beforeCharacters = arr(project.creative.characters);
     project.creative = working.creative;
     project.brief = working.brief;
     project.episode = savedEpisode; project.episodeId = savedEpisode.id;
@@ -3348,9 +3437,12 @@ export function createCreativeDirector(deps = {}) {
     const preservedList = preserved.map(describeRevisionItem).filter(Boolean);
     const shownChanges = changedList.length ? changedList : [summary];
     appendActivity(project, { type: 'artifact', stage: 'revision.apply', status: 'done', message: `Updated episode: ${summary}`, data: { changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, affectedScenes: [...affectedScenes], warnings, protected: saveResult.skippedTracks } });
+    const verification = verifyRevisionTookEffect({ request: text, planOps, before: { characters: beforeCharacters, episode: latestEpisode }, after: { characters: arr(working.creative.characters), episode: savedEpisode } });
+    if (verification.misses.length) warnings.push(...verification.misses);
     const replyText = `Revision applied${saveResult.saved ? '' : ' locally'}: ${summary}.\nWhat changed: ${shownChanges.slice(0, 6).join('; ')}.` +
       (preservedList.length ? `\nPreserved: ${preservedList.slice(0, 5).join('; ')}.` : '') +
       (arr(saveResult.skippedTracks).length ? `\nLocked/protected tracks kept as they were: ${saveResult.skippedTracks.join(', ')}.` : '') +
+      (verification.misses.length ? `\nRequested changes that did not take effect: ${verification.misses.join(' ')}` : '\nVerified: the requested changes are present in the saved episode.') +
       (warnings.length ? `\nNotes: ${warnings.slice(0, 3).join(' ')}` : '') +
       `\nA new version was saved (${project.versions.length} total); Undo restores “${project.versions[project.versionIndex - 1]?.label || 'the previous version'}”.`;
     addMessage(project, { role: 'assistant', text: replyText, meta: { kind: 'revision', changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, skippedTracks: saveResult.skippedTracks } });
@@ -3439,10 +3531,10 @@ export function createCreativeDirector(deps = {}) {
           task: 'assistant.reply', role: 'assistant',
           onAttempt: traceFor(project, 'assistant.reply'),
           system: 'You are a warm, concise animation director. Answer questions about the current episode. Never claim that edits were made or that something was saved.',
-          prompt: `Task: assistant.reply.\nQuestion: ${text}\n\nEpisode summary: ${JSON.stringify(latestPlanList(project))}`, input: { question: text, questionText: text, text },
+          prompt: promptForDirectorTask('assistant.reply'), input: { question: text, questionText: text, text, summary: latestPlanList(project) },
           schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
           validate: v => { const s = typeof v === 'string' ? v : (isObject(v) ? (v.text ?? v.message ?? v.reply) : null); if (typeof s !== 'string' || !s.trim()) throw new Error('Expected reply text'); return true; },
-          signal: ctx.signal, maxTokens: 700,
+          signal: ctx.signal, maxTokens: DIRECTOR_MAX_TOKENS,
         });
         recordUsage(project, 'assistant.reply', resp);
         const value = isObject(resp.value) ? (resp.value.text ?? resp.value.message ?? resp.value.reply) : resp.value;

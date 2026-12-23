@@ -244,7 +244,7 @@ function script() {
   episode.lines.forEach((l,i)=>{
     const b = button('lines',`${i+1} · ${episode.cast[l.speaker]??'No speaker'}`,i===index,()=>seek(times[i]));
     const copy = document.createElement('small');
-    copy.textContent = b.title = l.text;
+    copy.textContent = b.title = l.silent ? `Silent action: ${l.action || 'stage beat'}` : l.text;
     b.append(copy);
   });
   const strip = $('lines'), current = strip.children[index];
@@ -253,7 +253,10 @@ function script() {
   $('removeLine').disabled = episode.lines.length===1;
   $('addLine').disabled = episode.lines.length>=500;
   options('speaker',[{name:'No speaker',id:''},...actors()],line().actorId??'');
-  for (const id of ['text','duration','zoom','shot']) $(id).value = line()[id]??'';
+  for (const id of ['duration','zoom','shot']) $(id).value = line()[id]??'';
+  const textLabel = $('text').closest('label');
+  if (textLabel?.firstChild) textLabel.firstChild.textContent = line().silent ? 'Silent action' : 'Dialogue';
+  $('text').value = line().silent ? (line().action || '') : (line().text ?? '');
   $('silent').checked = !!line().silent;
   $('override').hidden = !line().camera;
 }
@@ -392,7 +395,7 @@ change('visible',v=>actor().hidden=!v);
 change('color',v=>item().color=v);
 change('clip',v=>(line().performances??={})[selection]=v);
 change('speaker',v=>line().actorId=v||null);
-change('text',v=>line().text=required(v));
+change('text',v=>{ if (line().silent) { line().action = v; line().text = ''; } else line().text = required(v); });
 change('duration',v=>{ line().duration=required(v); time=times[index]; });
 change('silent',v=>line().silent=v);
 for (const id of ['shot','zoom']) change(id,v=>{

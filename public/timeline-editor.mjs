@@ -87,7 +87,7 @@ function preview(t = time, follow = false, episode = draft) {
   drawFrame(ctx,episode,network.stations[$('station').selectedIndex],frame);
   syncAudio(episode,time,playing && $('sound').checked);
   const line = episode.lines[boundaries.findIndex(t => t > frame) - 1];
-  $('caption').textContent = line.silent ? 'Captions hidden' : `${episode.cast[line.speaker] ?? 'No speaker'}: ${line.text}`;
+  $('caption').textContent = line.silent ? `Silent action: ${line.action || 'stage beat'}` : `${episode.cast[line.speaker] ?? 'No speaker'}: ${line.text}`;
 }
 
 function pause() {

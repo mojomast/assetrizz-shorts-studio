@@ -847,7 +847,7 @@ function handleCreatePrefsReset() {
 function renderDirectorServer() {
   const s = state.settings || {};
   const temp = Number.isFinite(Number(s.temperature)) ? Number(s.temperature) : 0.7;
-  const maxTokens = Number.isFinite(Number(s.maxTokens)) ? Number(s.maxTokens) : 4096;
+  const maxTokens = Number.isFinite(Number(s.maxTokens)) ? Number(s.maxTokens) : 32000;
   $('serverTemperature').value = String(temp);
   $('serverMaxTokens').value = String(maxTokens);
   $('allowCustomLooks').checked = s.allowCustomLooks === true;

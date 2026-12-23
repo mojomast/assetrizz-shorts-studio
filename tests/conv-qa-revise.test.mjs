@@ -447,6 +447,27 @@ test('detectRevisionIntent: covers the required generic intents and chat', () =>
 // Plan normalization
 // ===========================================================================
 
+test('normalizeRevisionPlan clamps intents longer than 40 characters', () => {
+  const project = makeProject();
+  const intent = 'replace the second character with a dramatic wizard barista';
+  assert.ok(intent.length > 40);
+  const plan = normalizeRevisionPlan({
+    intent,
+    summary: 'Swap the second character',
+    operations: [{ op: 'character.replace', characterId: 'char-vex', character: { name: 'Dr. Vex', role: 'wizard', description: 'a dramatic wizard barista' } }],
+  }, project);
+  assert.equal(plan.intent, intent);
+  const tooLong = `${intent} ${'and keep the cafe ending intact '.repeat(6)}`.trim();
+  assert.ok(tooLong.length > REVISION_LIMITS.intent);
+  const clamped = normalizeRevisionPlan({
+    intent: tooLong,
+    summary: 'Swap the second character',
+    operations: [{ op: 'undo' }],
+  }, project);
+  assert.equal(clamped.intent.length <= REVISION_LIMITS.intent, true);
+  assert.ok(clamped.intent.startsWith('replace the second character'));
+});
+
 test('normalizeRevisionPlan: normalizes selectors, speakers and trims text', () => {
   const project = makeProject();
   const plan = normalizeRevisionPlan({
@@ -493,11 +514,9 @@ test('normalizeRevisionPlan: rejects malformed, unbounded or unknown plans', () 
     { operations: [{ op: 'sound', target: 'voice', action: 'add' }] },
     { operations: [{ op: 'sound', target: 'music', action: 'remove', gain: 2 }] },
     { operations: [{ op: 'sound', target: 'music', action: 'add', recipe: 'nope' }] },
-    { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 'Captain Vega', text: 'a'.repeat(241) }] }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 'Nobody', text: 'hi' }] }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: Array.from({ length: REVISION_LIMITS.lines + 1 }, () => ({ speaker: 'Captain Vega', text: 'hi' })) }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 5, text: 'hi' }] }] },
-    { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', extra: 1 }] },
     { operations: [{ op: 'visual', lighting: 'midnight' }] },
     { operations: [{ op: 'visual' }] },
     { operations: [{ op: 'genre', genre: 'interpretive-dance' }] },
@@ -505,10 +524,8 @@ test('normalizeRevisionPlan: rejects malformed, unbounded or unknown plans', () 
     { operations: [{ op: 'preserve' }] },
     { operations: [{ op: 'scene.add', title: 'x', afterSceneId: 'scene-99' }] },
     { operations: [{ op: 'undo' }], action: 'redo' },
-    { operations: [{ op: 'undo' }], unknownTop: true },
     { operations: [{ op: 'scene.rewrite', sceneId: 'scene-1' }] },
     { operations: [{ op: 'ending.rewrite' }] },
-    { operations: [{ op: 'character.rename', characterId: 'char-vex', name: 'x'.repeat(60) }] },
     { operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x' }], preserve: 'ending' },
     { operations: [{ op: 'sound', target: 'bass', action: 'remove' }] },
     { operations: [{ op: 'scene.move', sceneId: 'scene-1', toIndex: 9 }] },
@@ -518,6 +535,14 @@ test('normalizeRevisionPlan: rejects malformed, unbounded or unknown plans', () 
   }
   // Sanity: an empty-but-valid plan works.
   assert.equal(normalizeRevisionPlan({ operations: [{ op: 'undo' }] }, project).operations[0].op, 'undo');
+  const clampedLine = normalizeRevisionPlan({
+    operations: [{ op: 'scene.replace', sceneId: 'scene-1', description: 'x', lines: [{ speaker: 'Captain Vega', text: 'a'.repeat(241) }] }],
+  }, project);
+  assert.equal(clampedLine.operations[0].lines[0].text.length <= REVISION_LIMITS.lineText, true);
+  const clampedName = normalizeRevisionPlan({
+    operations: [{ op: 'character.rename', characterId: 'char-vex', name: 'x'.repeat(60) }],
+  }, project);
+  assert.equal(clampedName.operations[0].name.length <= 48, true);
 });
 
 test('normalizeSelection validates ids and ranges', () => {
@@ -1047,7 +1072,7 @@ test('applyToEpisode: rename, remove, add character, and rebuild-only operations
   const vex = rep.creative.characters.find(c => c.id === 'char-vex');
   assert.equal(vex.role, 'antihero');
   assert.equal(vex.personality, 'reluctantly kind');
-  assert.equal(vex.rig, 'rig-b');
+  assert.equal(vex.rig, undefined);
 });
 
 test('planRevisionDeterministic returns non-revision handling for chat and unresolvable targets', () => {

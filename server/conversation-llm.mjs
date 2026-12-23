@@ -28,7 +28,7 @@ import {
 } from "../lib/providers.mjs";
 
 const USER_AGENT = "assetrizz-shorts/1.0";
-const DEFAULT_MAX_TOKENS = 4096;
+const DEFAULT_MAX_TOKENS = 32000;
 const DEFAULT_MAX_REPAIR_ATTEMPTS = 1;
 const MAX_REPAIR_ATTEMPTS = 2; // hard bound even if a caller asks for more
 
