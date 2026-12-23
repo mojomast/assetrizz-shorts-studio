@@ -2,9 +2,11 @@
 import {drawVectorArt, DEFAULT_VECTOR_ART} from '../../lib/vector-art.mjs'
 const {sin, cos, PI} = Math
 const ink='#243147', cream='#fff3cc', gold='#ffbe55', red='#e85243', sea='#17646b', shade='#25194044'
-const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library}
+const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library,
+  'dining-room':diningRoom,railway,'mining-town':miningTown,archive,'town-hall':townHall,spacecraft,orbit,'detective-office':detectiveOffice}
 const objects={cup,table,chair,sign,mic,plant,counter,box,bench,lamp,
-  cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone,vector:null}
+  cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone,
+  clock,map,notebook,plate,book,console:spacecraftConsole,viewport,planet,espresso,pothole,vector:null}
 export const locations=Object.freeze(Object.keys(sets))
 export const propKinds=Object.freeze(Object.keys(objects))
 
@@ -883,11 +885,205 @@ function phone({oval,rect,path,text,t},color='#5f7f8f',label){
   path('M-46 -25Q-74 -4 -46 8Q-92 25 -66 42Q-98 58 -72 69',null,ink,5)
 }
 
+function parseClockLabel(label){
+  const match=/^(\d{1,2}):(\d{2})$/.exec(String(label??'').trim())
+  if(!match)return {h:11,m:47}
+  return {h:Number(match[1])%12,m:Math.min(59,Number(match[2]))}
+}
+
+function clock({oval,rect,path,text,t,dyn},color='#f4efe0',label){
+  const time=parseClockLabel(label||'11:47')
+  oval(0,-5,78,10,shade); rect(-8,-168,16,164,'#6b4a32',5,ink,4)
+  oval(0,-214,78,78,color,ink,6); oval(0,-214,68,68,'#fffaf0',ink,3)
+  for(let i=0;i<12;i++){
+    const a=i*PI/6, x=Math.sin(a)*54, y=-214-Math.cos(a)*54
+    oval(x,y,3,3,ink)
+  }
+  const hour=(time.h+time.m/60)*PI/6, minute=time.m*PI/30
+  path(`M0 -214L${Math.sin(hour)*32} ${-214-Math.cos(hour)*32}`,null,ink,5)
+  path(`M0 -214L${Math.sin(minute)*48} ${-214-Math.cos(minute)*48}`,null,'#b42318',4)
+  dyn(()=>path(`M0 -214L${Math.sin(t)*58} ${-214-Math.cos(t)*58}`,null,'#d97706',2))
+  oval(0,-214,5,5,ink)
+  text(label||'11:47',0,-128,16,ink,70)
+}
+
+function map({oval,rect,path,text},color='#e8d7a8',label){
+  oval(0,-5,110,10,shade); rect(-118,-168,236,160,color,8,ink,6)
+  path('M-90 -140Q-20 -150 10 -110T90 -128',null,'#3f6f8f',4)
+  path('M-80 -70Q-10 -40 40 -78T100 -50',null,'#8a5a32',4)
+  oval(-20,-100,10,10,'#b42318')
+  if(label) text(label,0,-28,14,ink,180)
+}
+
+function notebook({oval,rect,text},color='#3d4f6f',label){
+  oval(0,-4,54,8,shade); rect(-48,-118,96,114,color,6,ink,5)
+  rect(-40,-110,80,98,'#f4efe0',4,ink,3)
+  for(const y of [-92,-76,-60,-44]) rect(-32,y,64,3,'#c9b48a')
+  if(label) text(label,0,-28,11,ink,70)
+}
+
+function plate({oval,text},color='#f7f2e5',label){
+  oval(0,-6,92,12,shade); oval(0,-18,88,22,color,ink,5); oval(0,-18,62,14,'#efe4cc',ink,3)
+  if(label) text(label,0,-18,12,ink,70)
+}
+
+function book({oval,rect,text},color='#7a3040',label){
+  oval(0,-4,62,8,shade); rect(-52,-96,104,90,color,5,ink,5)
+  rect(-46,-90,10,78,'#f4efe0'); rect(-30,-78,68,8,'#f4efe0')
+  if(label) text(label,8,-48,12,cream,64)
+}
+
+function spacecraftConsole({oval,rect,text,glow,t,dyn},color='#1b2c47',label){
+  oval(0,-5,120,10,shade); rect(-118,-128,236,120,color,12,ink,6)
+  rect(-100,-112,200,62,'#061320',8,ink,4)
+  text(label||'NAV',0,-80,18,'#8ef7e8',160)
+  glow(0,-80,70,'#37d6e055')
+  for(const [x,c] of [[-60,'#ffd166'],[-20,'#ff6b5e'],[20,'#5be3a1'],[60,'#37d6e0']]) oval(x,-32,10,10,c,ink,3)
+  dyn(()=>rect(-96,-108,18+8*Math.abs(Math.sin(t)),6,'#7df3ff',2))
+}
+
+function viewport({oval,rect,glow,t,dyn},color='#8fb2d4'){
+  oval(0,-5,100,10,shade); oval(0,-110,92,78,color,ink,7); oval(0,-110,78,64,'#071226',ink,4)
+  glow(0,-110,70,'#4fb3d955')
+  dyn(()=>oval(18*Math.sin(t),-118,10,10,'#ffe9b0'))
+}
+
+function planet({oval,glow,t,dyn},color='#4fb3d9'){
+  oval(0,-5,70,9,shade); oval(0,-78,64,64,color,ink,5)
+  oval(-18,-92,18,12,'#2a6f97'); oval(22,-64,14,10,'#6dbf67')
+  glow(0,-78,80,'#7df3ff33')
+  dyn(()=>oval(40*Math.cos(t*.4),-78,8,70,null,'#ffd79b',3))
+}
+
+function espresso({oval,rect,path,text,t,dyn},color='#c8d3da',label){
+  oval(0,-5,88,10,shade); rect(-78,-168,156,160,color,16,ink,6)
+  rect(-60,-152,120,36,'#eef3f6',8,ink,4)
+  for(const [x,c] of [[-28,'#5be3a1'],[0,'#ffd166'],[28,'#ff6b5e']]) oval(x,-134,8,8,c,ink,2)
+  rect(-36,-104,72,24,'#10231f',6,ink,3); text(label||'BREW',0,-91,12,'#8ef0c0',64)
+  path('M-40 -70H40L32 -18H-32Z','#5b3a2a',ink,4)
+  dyn(()=>path(`M-8 -78q${6*Math.sin(t*2)} -16 0 -28`,null,'#ffffffaa',4))
+}
+
+function pothole({oval,rect,text},color='#d9a441',label){
+  oval(0,-5,70,9,shade); rect(-8,-150,16,146,'#5b3a2e',4,ink,4)
+  rect(-78,-198,156,70,color,8,ink,5)
+  text(label||'POTHOLE',0,-162,16,ink,130)
+}
+
+function floorBand(rect,grad,phase,day,dusk,night){
+  const colors=phase===2?night:phase===1?dusk:day
+  rect(0,438,1280,282,grad(438,282,...colors))
+}
+
+function diningRoom({rect,oval,path,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,438,...(phase===2?['#2a1830','#6a3040']:phase===1?['#c46a4a','#f0c48a']:['#f0c9a0','#ffe8c8'])))
+  for(let x=40;x<1280;x+=160) rect(x,80,120,220,'#7a3040',10,'#3a1820',5)
+  rect(0,300,1280,40,'#5a2430')
+  floorBand(rect,grad,phase,['#8a4a38','#5a2e24'],['#6a382c','#3e2018'],['#3a201c','#1c1010'])
+  for(const x of [280,640,1000]){
+    oval(x,560,150,18,'#00000033'); rect(x-90,500,180,18,'#d8b48a',6,'#3a2018',4)
+    rect(x-70,518,16,70,'#5a3020'); rect(x+54,518,16,70,'#5a3020')
+  }
+  glow(640,90,120,'#ffe6a855')
+  dyn(()=>oval(640,96+Math.sin(t)*3,18,18,'#fff3cc'))
+}
+
+function railway({rect,oval,path,grad,phase,t,dyn,text}){
+  rect(0,0,1280,720,grad(0,360,...(phase===2?['#10182c','#2a3a58']:phase===1?['#6a4a78','#f0a070']:['#7eb6d8','#e8f4ff'])))
+  rect(0,250,1280,190,'#6a7380')
+  path('M0 430H1280',null,'#2a3138',10)
+  path('M0 458H1280',null,'#2a3138',10)
+  for(let x=0;x<1280;x+=48) rect(x,424,28,40,'#8a6238')
+  floorBand(rect,grad,phase,['#c8b89a','#8a7a62'],['#a89078','#6a5848'],['#5a5460','#2e2a34'])
+  rect(80,120,280,250,'#8a4038',8,'#2a1814',6)
+  rect(980,140,220,230,'#3f5a70',8,'#1a2834',6)
+  oval(640,168,78,78,'#f4efe0','#243147',6)
+  text('11:47',640,176,28,'#243147',90)
+  dyn(()=>path(`M640 168L${640+Math.sin(t)*40} ${168-Math.cos(t)*40}`,null,'#b42318',3))
+  rect(200,500,180,18,'#6b4a32',6); rect(900,500,180,18,'#6b4a32',6)
+}
+
+function miningTown({rect,oval,path,grad,phase,t,dyn}){
+  rect(0,0,1280,720,grad(0,380,...(phase===2?['#1a1420','#3a2a28']:phase===1?['#c46a48','#f0c090']:['#d8a070','#f4e0b8'])))
+  path('M0 300L180 240L360 290L560 210L780 280L1020 220L1280 270V438H0Z','#8a5a40')
+  floorBand(rect,grad,phase,['#c4a070','#8a6a48'],['#a07850','#6a4a30'],['#5a4030','#2e2018'])
+  for(const [x,h,c] of [[80,220,'#6a4030'],[280,180,'#7a4a34'],[900,200,'#5a3828'],[1100,170,'#6e4632']]){
+    rect(x,438-h,160,h,c,4,'#2a1810',5)
+    rect(x+30,438-h+30,36,40,'#d8c090'); rect(x+90,438-h+30,36,40,'#d8c090')
+  }
+  path('M620 438V180H700V438','#3a3030','#1a1410',6)
+  path('M600 180H720L660 120Z','#4a4038','#1a1410',5)
+  dyn(()=>oval(200+((t*30)%900),520,18,8,'#c4a07088'))
+}
+
+function archive({rect,oval,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,438,...(phase===2?['#1c1814','#3a3028']:['#6a5340','#c4a882'])))
+  for(const base of [0,980]){
+    rect(base,40,300,400,'#3a281c')
+    for(let y=70;y<420;y+=50) for(let x=base+16;x<base+280;x+=28) rect(x,y,22,40,['#8a3040','#2e5a70','#c4a050'][(x+y)%3],3)
+  }
+  floorBand(rect,grad,phase,['#6a4a32','#3e2a1c'],['#5a3c28','#322016'],['#2e2218','#18120e'])
+  rect(430,470,420,24,'#8a6238',6,'#2a1810',4)
+  glow(640,200,90,'#ffe6a844')
+  dyn(()=>oval(500+(t*20)%280,180,3,3,'#fff3cc88'))
+}
+
+function townHall({rect,oval,path,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,400,...(phase===2?['#1a2038','#3a3050']:['#3a4a78','#d8c8a0'])))
+  rect(80,60,1120,300,'#2a3458',8,'#12182c',6)
+  oval(640,160,70,70,'#d9a441','#12182c',5)
+  floorBand(rect,grad,phase,['#6a4a38','#3e2a20'],['#5a3c2c','#322018'],['#2e2430','#18141c'])
+  rect(540,430,200,90,'#5a3a28',8,'#2a1810',5)
+  for(const x of [180,320,960,1100]) rect(x,470,90,50,'#3a2a40',6)
+  for(let i=0;i<8;i++) oval(160+i*140,640,28,18,'#1a1420')
+  glow(640,80,100,'#ffe6a833')
+  dyn(()=>oval(640,160,10+4*Math.sin(t*2),10,'#fff3cc'))
+}
+
+function spacecraft({rect,oval,path,grad,phase,t,dyn,glow,text}){
+  rect(0,0,1280,720,grad(0,360,...['#050b1c','#12305a']))
+  for(let i=1;i<70;i++) dyn(()=>oval(i*197%1280,i*i*43%300,1.6,1.6,'#eaf6ff'))
+  oval(860,180,120,120,'#4fb3d9','#8fd4f0',5)
+  oval(820,160,28,18,'#2a6f97')
+  rect(0,300,1280,40,'#1b2c47')
+  floorBand(rect,grad,phase,['#0d1729','#060d18'],['#0d1729','#060d18'],['#08101c','#04080f'])
+  rect(180,400,280,90,'#1b2c47',10,'#5d7ea3',4)
+  rect(820,400,280,90,'#1b2c47',10,'#5d7ea3',4)
+  text('BRIDGE',640,360,22,'#8ef7e8',160)
+  glow(640,200,140,'#37d6e033')
+  dyn(()=>rect(200,420,40+10*Math.abs(Math.sin(t)),8,'#7df3ff',2))
+}
+
+function orbit({rect,oval,path,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,720,...['#040817','#12203f']))
+  for(let i=1;i<90;i++) dyn(()=>oval(i*331%1280,i*i*37%500,1.7,1.7,'#eaf6ff'))
+  oval(780,280,210,210,'#3d8ec4','#9ad8f0',6)
+  oval(720,230,50,34,'#2a6f97'); oval(860,330,40,28,'#6dbf67')
+  path('M0 520Q320 470 640 530T1280 500V720H0Z','#1a2438')
+  glow(780,280,260,'#6ee4ff33')
+  dyn(()=>oval(780+Math.cos(t*.3)*240,280+Math.sin(t*.3)*80,10,10,'#ffe9b0'))
+}
+
+function detectiveOffice({rect,oval,path,grad,phase,t,dyn,glow}){
+  rect(0,0,1280,720,grad(0,438,...(phase===2?['#12141a','#2a2c34']:['#4a4038','#c4b49a'])))
+  rect(80,70,420,280,'#2a2420')
+  for(let y=80;y<340;y+=18) rect(90,y,400,8,'#1a1612')
+  rect(760,90,420,240,'#d8c8a0',6,'#2a2018',5)
+  path('M800 140H1120M820 190H1080M840 240H1100',null,'#8a3040',3)
+  floorBand(rect,grad,phase,['#5a4030','#322018'],['#4a3428','#281810'],['#241c18','#120e0c'])
+  rect(430,490,420,28,'#6a4a32',6,'#2a1810',4)
+  glow(520,200,80,'#ffe6a855')
+  dyn(()=>oval(520,210,8+2*Math.sin(t*3),8,'#fff3cc'))
+}
+
 export const propCatalog=Object.freeze([
   ['cup','Warm drink'],['table','Table'],['chair','Chair'],['sign','Sign board'],['mic','Microphone'],
   ['plant','Potted plant'],['counter','Counter'],['box','Delivery box'],['bench','Park bench'],['lamp','Floor lamp'],
   ['cake','Celebration cake'],['dishwasher','Dishwasher'],['fridge','Refrigerator'],['carton','Carton'],
   ['tray','Serving tray'],['bouquet','Flower bouquet'],['balloons','Balloon bundle'],['podium','Podium'],
   ['clipboard','Clipboard'],['pot','Stockpot'],['ladle','Ladle'],['bowl','Serving bowl'],['phone','Desk phone'],
+  ['clock','Station clock'],['map','Historical map'],['notebook','Detective notebook'],['plate','Serving plate'],
+  ['book','Bound book'],['console','Spacecraft console'],['viewport','Viewport'],['planet','Planet'],
+  ['espresso','Espresso machine'],['pothole','Pothole marker'],
   ['vector','Original vector artwork']
 ])
