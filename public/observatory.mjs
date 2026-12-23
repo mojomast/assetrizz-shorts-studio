@@ -117,7 +117,7 @@ function connectEvents(productionId) {
     "asset.generated", "asset.validated", "asset.published", "artifact.submitted", "artifact.accepted",
     "artifact.rejected", "scene.preview_ready", "scene.approved", "review.started", "review.finding",
     "review.completed", "repair.started", "repair.completed", "render.started", "render.progress",
-    "render.completed",
+    "render.completed", "plan.revised", "review.finding", "repair.completed",
   ];
   for (const type of types) source.addEventListener(type, ingestEvent);
 }
@@ -184,9 +184,19 @@ function renderEmpty() {
   $("obsStageEmpty").hidden = false;
   $("obsStageLive").hidden = true;
   $("obsPreviewMeta").textContent = "Waiting for the first useful frame";
-  for (const id of ["obsSceneStrip", "obsStoryboard", "obsAssetStrip", "obsDepartments", "obsGantt", "obsCrewPreviews"]) {
-    $(id).replaceChildren();
+  for (const id of ["obsSceneStrip", "obsStoryboard", "obsAssetStrip", "obsDepartments", "obsGantt", "obsCrewPreviews", "obsPreviewThumbs", "obsRepairPairs"]) {
+    if ($(id)) $(id).replaceChildren();
   }
+  if ($("obsActiveWriter")) $("obsActiveWriter").textContent = "Waiting for a writer assignment";
+  if ($("obsActiveScene")) $("obsActiveScene").textContent = "No scene is active yet";
+  if ($("obsVisionBadge")) {
+    $("obsVisionBadge").dataset.status = "awaiting_visual_review";
+    $("obsVisionBadge").textContent = "Awaiting visual review";
+  }
+  if ($("obsScreenplayDiffs")) $("obsScreenplayDiffs").replaceChildren(emptyItem("No screenplay revisions published yet"));
+  if ($("obsReviewFindings")) $("obsReviewFindings").replaceChildren(emptyItem("No grounded review findings yet"));
+  if ($("obsUsageCost")) $("obsUsageCost").textContent = "Requests 0 · Cost $0.00";
+  if ($("obsUnresolved")) $("obsUnresolved").replaceChildren(emptyItem("None"));
   $("obsBlockers").replaceChildren(emptyItem("None"));
   $("obsDag").replaceChildren();
   $("obsTechIds").replaceChildren();
@@ -285,6 +295,111 @@ function renderSimple(prod) {
       return li;
     })
     : [emptyItem("None")]));
+  renderCreativeProgress(prod);
+}
+
+function visionLabel(status) {
+  if (status === "multimodal_verified") return "Multimodal verified";
+  if (status === "geometry_only_reviewed") return "Geometry-only reviewed";
+  return "Awaiting visual review";
+}
+
+function renderCreativeProgress(prod) {
+  const obs = prod.observatory || {};
+  if ($("obsActiveWriter")) $("obsActiveWriter").textContent = prettyRole(obs.activeWriter || prod.activeWriter || "Waiting for a writer assignment");
+  if ($("obsActiveScene")) $("obsActiveScene").textContent = obs.activeScene || prod.activeScene || "No scene is active yet";
+  const vision = obs.visionStatus || prod.visionStatus || "awaiting_visual_review";
+  if ($("obsVisionBadge")) {
+    $("obsVisionBadge").dataset.status = vision;
+    $("obsVisionBadge").textContent = visionLabel(vision);
+  }
+  const diffs = obs.screenplayDiffs || [];
+  if ($("obsScreenplayDiffs")) {
+    $("obsScreenplayDiffs").replaceChildren(...(diffs.length
+      ? diffs.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = `r${item.revision}: ${item.summary}`;
+        return li;
+      })
+      : [emptyItem("No screenplay revisions published yet")]));
+  }
+  const findings = obs.reviewFindings || prod.findings || [];
+  if ($("obsReviewFindings")) {
+    $("obsReviewFindings").replaceChildren(...(findings.length
+      ? findings.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = `${item.summary || item.findingId} · ${visionLabel(item.status)}`;
+        return li;
+      })
+      : [emptyItem("No grounded review findings yet")]));
+  }
+  const thumbs = obs.previewThumbnails || [];
+  if ($("obsPreviewThumbs")) {
+    $("obsPreviewThumbs").replaceChildren(...(thumbs.length
+      ? thumbs.map((item) => thumb(item.title || item.sceneId, item.thumbnailUrl || "preview", () => inspectArtifact({
+        title: item.title || item.sceneId,
+        excerpt: item.thumbnailUrl,
+        sceneId: item.sceneId,
+        previewReady: true,
+      })))
+      : [mutedSpan("Preview thumbnails appear as scenes publish")]));
+  }
+  const repairs = obs.visualRepairs || [];
+  if ($("obsRepairPairs")) {
+    $("obsRepairPairs").replaceChildren(...(repairs.length
+      ? repairs.map((item) => {
+        const card = document.createElement("article");
+        card.className = "rz-obs-repair";
+        card.dataset.status = item.status || "proposed";
+        const title = document.createElement("strong");
+        title.textContent = item.summary || item.correctionId;
+        const pair = document.createElement("p");
+        pair.className = "rz-muted";
+        pair.textContent = `Before ${item.beforeThumbnailUrl || "—"} · After ${item.afterThumbnailUrl || "—"}`;
+        const badge = document.createElement("span");
+        badge.className = "rz-obs-repair-badge";
+        badge.textContent = item.status || "proposed";
+        card.append(title, pair, badge);
+        if (item.status === "proposed" && prod.productionId) {
+          const accept = document.createElement("button");
+          accept.type = "button";
+          accept.className = "rz-btn rz-btn-secondary";
+          accept.textContent = "Accept repair";
+          accept.addEventListener("click", () => decideRepair(prod.productionId, item.correctionId, "accept"));
+          const reject = document.createElement("button");
+          reject.type = "button";
+          reject.className = "rz-btn rz-btn-ghost";
+          reject.textContent = "Reject repair";
+          reject.addEventListener("click", () => decideRepair(prod.productionId, item.correctionId, "reject"));
+          card.append(accept, reject);
+        }
+        return card;
+      })
+      : [mutedSpan("Before/after repair pairs appear after a proposed correction.")]));
+  }
+  const usage = obs.usage || prod.usage || {};
+  if ($("obsUsageCost")) {
+    $("obsUsageCost").textContent = `Requests ${usage.requests || 0} · Cost $${Number(usage.costUsd || 0).toFixed(2)}`;
+  }
+  const unresolved = obs.unresolvedProblems || prod.unresolvedProblems || [];
+  if ($("obsUnresolved")) {
+    $("obsUnresolved").replaceChildren(...(unresolved.length
+      ? unresolved.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = item.summary || item.id;
+        return li;
+      })
+      : [emptyItem("None")]));
+  }
+}
+
+async function decideRepair(productionId, correctionId, decision) {
+  await api(`/api/swarm/productions/${encodeURIComponent(productionId)}/corrections/${encodeURIComponent(correctionId)}/${decision}`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+  await refreshSnapshot();
+  render();
 }
 
 function mutedSpan(text) {

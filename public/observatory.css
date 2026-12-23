@@ -298,6 +298,48 @@
   .rz-obs-agent[data-status="running"]::after { animation: none; }
 }
 
+.rz-obs-vision-badge,
+.rz-obs-repair-badge {
+  display: inline-block;
+  margin-top: var(--rz-s2);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--rz-border);
+  font-size: var(--rz-fs-12);
+}
+
+.rz-obs-vision-badge[data-status="multimodal_verified"] {
+  border-color: var(--rz-success-border);
+  color: var(--rz-success);
+}
+
+.rz-obs-vision-badge[data-status="geometry_only_reviewed"] {
+  border-color: var(--rz-warning-border, var(--rz-border));
+  color: var(--rz-warning, var(--rz-text));
+}
+
+.rz-obs-vision-badge[data-status="awaiting_visual_review"] {
+  color: var(--rz-text-secondary);
+}
+
+.rz-obs-revisions,
+.rz-obs-findings {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.rz-obs-repairs {
+  display: grid;
+  gap: var(--rz-s2);
+}
+
+.rz-obs-repair {
+  border: 1px solid var(--rz-border);
+  border-radius: var(--rz-r2);
+  padding: var(--rz-s2);
+  background: var(--rz-bg-raised);
+}
+
 @media (max-width: 980px) {
   .rz-obs-layout,
   .rz-obs-simple-grid,
