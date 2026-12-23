@@ -27,6 +27,17 @@ function moving(p,t) {
   return !!next&&(next.x!==p.x||next.y!==p.y);
 }
 
+function seatedPerformance(selected, episode) {
+  const token=String(selected||'');
+  if(/^(sit|sit-down|seated)(?:$|[-_])/i.test(token) || /\bsit\b/i.test(token)) return true;
+  const motion=episode?.motions?.find(m=>m.id===selected);
+  return !!(motion && /\bsit/i.test(`${motion.id} ${motion.name||''}`));
+}
+
+function chairLike(prop) {
+  return /\b(chair|armchair|seat|stool|bench)\b/i.test(`${prop?.kind||''} ${prop?.label||''} ${prop?.id||''}`);
+}
+
 // Evaluate in program time before sorting: crossings change both occlusion and framing.
 export function stageAt(episode,line,t) {
   const {actors,scenes}=episode.stage;
@@ -45,7 +56,7 @@ export function stageAt(episode,line,t) {
       geometry:actor.rig?rigGeometry(episode,seat):null,
       x:p.x,y:p.y,z:p.z??p.y,rotation:p.rotation??0,
       flip:p.flip??actor.rig?.flip??false,scale:(p.scale??1)*(actor.rig?.scale??1),
-      place:placement
+      place:placement, seated:seatedPerformance(selected, episode)
     });
   }
   const actorItems=[...visible.values()];
@@ -64,6 +75,20 @@ export function stageAt(episode,line,t) {
       rotation:(owner?.rotation??0)+(owner?.flip?-1:1)*(p.rotation??0)};
     propItems.push(item);
     items.push(item);
+  }
+  for (const actor of actorItems) {
+    if (!actor.seated) continue;
+    const chair = propItems
+      .filter(item => chairLike(item.prop))
+      .sort((a,b) => Math.hypot(a.x-actor.x, a.y-actor.y) - Math.hypot(b.x-actor.x, b.y-actor.y))[0];
+    if (!chair || Math.hypot(chair.x-actor.x, chair.y-actor.y) > 220) continue;
+    actor.x = chair.x;
+    actor.y = chair.y - 8 * (chair.scale || 1);
+    actor.scale *= 0.92;
+    actor.z = (chair.z ?? chair.y) + 1;
+    actor.seatPropId = chair.id;
+    chair.z = Math.min(chair.z ?? chair.y, actor.z - 1);
+    chair.occludesSeat = false;
   }
   // `world` is additive context for the performance layer (gaze/contact
   // targets). Items, ordering and camera silhouettes are unchanged.
@@ -118,15 +143,30 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
   const focused=items.filter(item=>item.actor&&(item.active||line.focus?.includes(item.id)));
   const camera=constrainCameraToHeads(stageCamera(items,line,progress),focused.length?focused:items.filter(item=>item.actor));
   const {x,y,zoom}=camera;
+  const parallaxLive=!!episode?.studio?.assetrizz?.scenes?.[scene.id]?.parallax?.layers?.length;
   ctx.save();
-  ctx.translate(640,360);
-  ctx.scale(zoom,zoom);
-  ctx.translate(-x,-y);
-  ctx.save();
-  if(!drawAssetRizzSceneBackground(ctx,scene,episode,scene.lighting??'day')){
-    drawLocation(ctx,scene.location,scene.lighting??'day',t);
+  if(parallaxLive){
+    ctx.save();
+    ctx.translate(640,360);
+    ctx.scale(zoom,zoom);
+    ctx.translate(-640,-360);
+    if(!drawAssetRizzSceneBackground(ctx,scene,episode,scene.lighting??'day',camera)){
+      drawLocation(ctx,scene.location,scene.lighting??'day',t);
+    }
+    ctx.restore();
+    ctx.translate(640,360);
+    ctx.scale(zoom,zoom);
+    ctx.translate(-x,-y);
+  }else{
+    ctx.translate(640,360);
+    ctx.scale(zoom,zoom);
+    ctx.translate(-x,-y);
+    ctx.save();
+    if(!drawAssetRizzSceneBackground(ctx,scene,episode,scene.lighting??'day',camera)){
+      drawLocation(ctx,scene.location,scene.lighting??'day',t);
+    }
+    ctx.restore();
   }
-  ctx.restore();
   const domain=new Set(['railway','mining-town','town-hall','spacecraft','submarine','archive']);
   if(scene.backdrop&&!domain.has(resolveSetId(scene.location))&&!episode?.studio?.assetrizz?.scenes?.[scene.id]?.background?.path)drawVectorBackdrop(ctx,scene.backdrop,t);
   for(const item of items){

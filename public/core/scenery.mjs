@@ -5,6 +5,7 @@ import {createPropArt} from '../../lib/conv-art.mjs'
 import {artKindFromText, isGenericHeroArt} from '../../lib/hero-props.mjs'
 import {drawBackground, drawParallax, drawProp as drawAssetRizzProp} from './assetrizz-renderer.mjs'
 import {getAssetImage} from './assetrizz-images.mjs'
+import {planParallaxComposition} from '../../lib/assetrizz/parallax.mjs'
 const {sin, cos, PI} = Math
 const ink='#243147', cream='#fff3cc', gold='#ffbe55', red='#e85243', sea='#17646b', shade='#25194044'
 const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library,
@@ -115,7 +116,7 @@ function resolveLocationName(location){
   return DOMAIN_SETS.has(String(location||''))?'town-hall':'street'
 }
 
-export function drawAssetRizzSceneBackground(ctx, scene, episode, lighting='day') {
+export function drawAssetRizzSceneBackground(ctx, scene, episode, lighting='day', camera=null) {
   const binding = episode?.studio?.assetrizz?.scenes?.[scene?.id];
   if (!binding) return false;
   if (binding.parallax?.layers?.length) {
@@ -125,7 +126,11 @@ export function drawAssetRizzSceneBackground(ctx, scene, episode, lighting='day'
       if (image) images[layer.layer || layer.slug || layer.path] = image;
     }
     if (Object.keys(images).length) {
-      drawParallax(ctx, images, binding.parallax.plan || binding.parallax, { lighting });
+      const group = binding.parallax.plan?.group || binding.parallax.group || null;
+      const live = group
+        ? planParallaxComposition({ group, camera: camera || binding.parallax.plan?.camera || { x: 640, y: 360, zoom: 1 } })
+        : (binding.parallax.plan || binding.parallax);
+      drawParallax(ctx, images, live, { lighting, camera });
       return true;
     }
   }

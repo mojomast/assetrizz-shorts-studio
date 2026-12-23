@@ -457,6 +457,12 @@ function computePose(J, animName, t, clipSample) {
     v.right_wrist = [530.0 + 9.0 * right, 845.0 + 4.0 * right];
     v.head_angle = 0.6 * s;
     v.left_projection = 0.88; v.right_projection = 0.88;
+  } else if (animName === "sit" || animName === "sit-down" || animName === "seated") {
+    v.left_ankle = [la0[0] + 52, la0[1] - 168];
+    v.right_ankle = [ra0[0] - 52, ra0[1] - 168];
+    v.left_wrist = [lw0[0] + 28, lw0[1] + 36];
+    v.right_wrist = [rw0[0] - 28, rw0[1] + 38];
+    v.head_angle = 0.8 * s;
   } else if (t > 0.48 && t < 0.52) v.head_variant = "blink";
   return v;
 }

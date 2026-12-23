@@ -102,15 +102,12 @@ export function createAssetRizzApi({ send, readBody, serveFile } = {}) {
         try {
           const hit = await retrieveRuntimeFile(rel);
           const ext = path.extname(hit.file).toLowerCase();
-          if (typeof serveFile === 'function') {
-            const served = serveFile(res, hit.file, 'public, max-age=86400');
-            if (served !== false) return true;
-          }
           const bytes = fs.readFileSync(hit.file);
+          const digest = hit.sha256 || '';
           res.writeHead(200, {
             'Content-Type': MIME[ext] || 'application/octet-stream',
             'Cache-Control': 'public, max-age=86400',
-            'X-AssetRizz-SHA256': hit.sha256 || '',
+            'X-AssetRizz-SHA256': digest,
           });
           res.end(bytes);
         } catch (error) {

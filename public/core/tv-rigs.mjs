@@ -340,8 +340,10 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
   const selected=stage?.selected??(line.clips?.[seat]||'auto');
   const custom=episode.motions?.find(m=>m.id===selected);
   const action=(stage?.active??talking)?line.acting?.action:line.acting?.reaction;
-  const clip=custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':talking?'speaking':'idle';
+  const seated=/^(sit|sit-down|seated)(?:$|[-_])/i.test(String(selected||'')) || !!(custom && /\bsit/i.test(`${custom.id} ${custom.name||''}`));
+  const clip=seated?'sit':custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':talking?'speaking':'idle';
   const dir=mergeDirection(actorDef,line,custom);
+  if (clip === 'sit') dir.footPlant = false;
   const em=emotionPreset(dir.emotion);
   const scale=gestureScale(dir.emotion,dir);
   const intensity=(line.acting?.intensity??1)*(action==='present'?.6:1);
@@ -381,6 +383,7 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
   const visPass=talking?viseme:(perf.blink?'blink':'neutral');
   const pose=basePose(actor,{clip,time:placement.time,custom:!!custom,poseDelta:delta??undefined,viseme:visPass,talking});
   if(!pose)return null;
+  if (clip === 'sit') pose.torso = [0, 42 * (sk.unit || 1)];
   // 4. Procedural layers + gaze tracking.
   const deskPeer=stage?null:(seat?{x:420,y:250,id:'desk-peer'}:{x:860,y:250,id:'desk-peer'});
   const gaze=gazeAt({item,world:stage?world:null,dir,em,talking,speakerActive,progress,seed,text:line.text??'',deskPeer,duration:line.duration},seconds);
@@ -467,7 +470,8 @@ function drawRigSeatLegacy(ctx,episode,seat,line,progress,t,stage){
   const selected=stage?.selected??(line.clips?.[seat]||'auto');
   const custom=episode.motions?.find(m=>m.id===selected);
   const action=(stage?.active??talking)?line.acting?.action:line.acting?.reaction;
-  const clip=custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':talking?'speaking':'idle';
+  const seated=/^(sit|sit-down|seated)(?:$|[-_])/i.test(String(selected||'')) || !!(custom && /\bsit/i.test(`${custom.id} ${custom.name||''}`));
+  const clip=seated?'sit':custom?'apose':selected!=='auto'?selected:stage?.moving?'walk':talking?'speaking':'idle';
   const poseDelta=custom?sampleMotion(custom,seconds):selected==='auto'?automatic(line,action,stage?0:seat,seconds):undefined;
   let viseme;
   if(talking){

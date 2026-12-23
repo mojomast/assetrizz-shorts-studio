@@ -6,7 +6,9 @@
 import {
   STAGE, computePlacement, lightingGrade, planBackgroundComposition,
 } from '../../lib/assetrizz/backgrounds.mjs';
-import { planParallaxComposition, coverageBand } from '../../lib/assetrizz/parallax.mjs';
+import {
+  planParallaxComposition, coverageBand, PARALLAX_EDGE_CROP, PARALLAX_EDGE_BLEED, PARALLAX_BAND_FEATHER,
+} from '../../lib/assetrizz/parallax.mjs';
 import {
   planPropDraw, poseAt, contactShadowEllipse, alphaBoundingBox,
   attachHandProp, interpretFrameInfo,
@@ -214,16 +216,44 @@ export function drawParallax(ctx, imagesByLayer, plan, options = {}) {
       const dy = layer.displacement?.y ?? 0;
       const cover = computePlacement({ srcW: size.width, srcH: size.height, fit: 'cover' });
       const band = layer.coverage ?? coverageBand(layer.layer);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, band.y0, STAGE.width, Math.max(1, band.y1 - band.y0));
-      ctx.clip();
-      ctx.drawImage(
-        image,
-        cover.sx, cover.sy, cover.sWidth, cover.sHeight,
-        cover.dx + dx, cover.dy + dy, cover.dw, cover.dh,
-      );
-      ctx.restore();
+      const crop = PARALLAX_EDGE_CROP;
+      const bleed = PARALLAX_EDGE_BLEED;
+      const sx = Math.min(cover.sx + crop, cover.sx + Math.max(0, cover.sWidth - crop * 2));
+      const sy = Math.min(cover.sy + crop, cover.sy + Math.max(0, cover.sHeight - crop * 2));
+      const sWidth = Math.max(1, cover.sWidth - crop * 2);
+      const sHeight = Math.max(1, cover.sHeight - crop * 2);
+      const destX = cover.dx + dx - bleed;
+      const destY = cover.dy + dy - bleed;
+      const destW = cover.dw + bleed * 2;
+      const destH = cover.dh + bleed * 2;
+      if (band.y0 <= 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, STAGE.width, STAGE.height);
+        ctx.clip();
+        ctx.drawImage(image, sx, sy, sWidth, sHeight, destX, destY, destW, destH);
+        ctx.restore();
+      } else {
+        const feather = Math.min(PARALLAX_BAND_FEATHER, Math.max(8, band.y1 - band.y0));
+        const steps = 8;
+        for (let step = 0; step < steps; step++) {
+          const y0 = band.y0 + (feather * step) / steps;
+          const y1 = band.y0 + (feather * (step + 1)) / steps;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, y0, STAGE.width, Math.max(1, y1 - y0));
+          ctx.clip();
+          ctx.globalAlpha = (step + 1) / steps;
+          ctx.drawImage(image, sx, sy, sWidth, sHeight, destX, destY, destW, destH);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, band.y0 + feather, STAGE.width, Math.max(1, STAGE.height - (band.y0 + feather)));
+        ctx.clip();
+        ctx.drawImage(image, sx, sy, sWidth, sHeight, destX, destY, destW, destH);
+        ctx.restore();
+      }
       drawn++;
     }
     const fog = composition.atmosphere?.fog ?? options.atmosphere?.fog ?? 0;
