@@ -20,16 +20,30 @@ import { editSceneCast } from '../lib/scene-cast.mjs';
 import { episode as validateNetworkEpisode } from '../lib/network.mjs';
 import {
   resolveModel, providerReady, defaultModelId, publicModels, publicProviders,
-  collectSecrets, redactSecrets,
+  collectSecrets, redactSecrets, maxTokensForTask as providerMaxTokensForTask,
 } from '../lib/providers.mjs';
+import {
+  extractCreativeIntent, verifyRequirements, correctLostRequirements,
+} from '../lib/creative-intent.mjs';
+import { detectWritingQualityIssues, polishScreenplay } from '../lib/conv-writing.mjs';
+import { inspectVisual } from '../lib/visual-critic.mjs';
+import { emotionPresets } from '../lib/performance.mjs';
+import { decomposeRevisionPrompt } from '../lib/swarm/runner.mjs';
 import { subtitles as episodeSubtitles, plan as planRender } from './render.mjs';
 import { isStageDirectionText } from '../lib/conv-writing.mjs';
 import { blockingForScene, resolvePropKind } from '../lib/conv-scene.mjs';
 import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
+const CAST_EMOTIONS = Object.freeze([...new Set([...EMOTIONS, ...Object.keys(emotionPresets)])]);
 
-export function maxTokensForTask(_task) {
+export function maxTokensForTask(task, opts) {
+  // PR #9 harness callers still receive the 32k creative default. Live engine
+  // calls pass model/settings so classification can use a tighter task budget
+  // while complex screenplay stages stay at 32000 on reasoning models.
+  if (opts && (opts.model || opts.settings || opts.requested)) {
+    return providerMaxTokensForTask(task, opts);
+  }
   return DIRECTOR_MAX_TOKENS;
 }
 
@@ -559,7 +573,7 @@ export function builtinBuildEpisode(project) {
     const actorId = `a${i + 1}`;
     actorIds.push(actorId);
     const actor = { id: actorId, name, role: str(c.role, 40) || 'cast' };
-    const emo = EMOTIONS.includes(c.emotion) ? c.emotion : (EMOTIONS.includes(c.emotion?.base) ? c.emotion.base : null);
+    const emo = CAST_EMOTIONS.includes(c.emotion) ? c.emotion : (CAST_EMOTIONS.includes(c.emotion?.base) ? c.emotion.base : null);
     if (emo) actor.emotion = emo;
     if (isObject(c.rig) && typeof c.rig.base === 'string') actor.rig = c.rig;
     return actor;
@@ -965,7 +979,7 @@ export function builtinApplyRevision(project, plan, latestEpisode) {
       let id = `ch-${base}`; let k = 2; while (characters.some(c => c.id === id)) id = `ch-${base}-${k++}`;
       const role = str(spec.role, 40) || 'supporting';
       const name = str(spec.name, 48) || 'Newcomer';
-      const character = { id, name, role, description: str(spec.description, 400) || `${name} joins the story as the ${role}.`, personality: str(spec.personality, 300) || 'curious and outspoken', appearance: str(spec.appearance, 300) || 'distinctive everyday clothes', emotion: EMOTIONS.includes(spec.emotion) ? spec.emotion : 'neutral' };
+      const character = { id, name, role, description: str(spec.description, 400) || `${name} joins the story as the ${role}.`, personality: str(spec.personality, 300) || 'curious and outspoken', appearance: str(spec.appearance, 300) || 'distinctive everyday clothes', emotion: CAST_EMOTIONS.includes(spec.emotion) ? spec.emotion : 'neutral' };
       characters.push(character);
       const last = scenes[scenes.length - 1];
       if (last && !arr(last.cast).includes(id)) { last.cast = [...arr(last.cast), id]; delete creative.sceneDirections[last.id]; affectedScenes.add(last.id); }
@@ -1133,7 +1147,7 @@ function normalizeCharactersValue(value, project, count) {
       description: str(raw.description, 400) || fallback[out.length]?.description || '',
       personality: str(raw.personality, 300) || fallback[out.length]?.personality || '',
       appearance: str(raw.appearance, 300) || fallback[out.length]?.appearance || '',
-      emotion: EMOTIONS.includes(raw.emotion) ? raw.emotion : (fallback[out.length]?.emotion || 'neutral'),
+      emotion: CAST_EMOTIONS.includes(raw.emotion) ? raw.emotion : (fallback[out.length]?.emotion || 'neutral'),
       ...(isObject(raw.rig) ? { rig: raw.rig } : {}),
     });
   }
@@ -1197,7 +1211,7 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
       out.silent = true;
       out.action = (actionText || spoken || 'A silent beat.').slice(0, 200);
     }
-    if (typeof line.emotion === 'string' && EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
+    if (typeof line.emotion === 'string' && CAST_EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
     if (!silent && actionText) out.action = actionText;
     if (typeof line.gesture === 'string' && line.gesture.trim()) out.gesture = line.gesture.trim().slice(0, 40);
     lines.push(out);
@@ -1302,6 +1316,7 @@ export function createCreativeDirector(deps = {}) {
   const renderer = deps.renderer || null;
   const getSettings = typeof deps.getSettings === 'function' ? deps.getSettings : async () => ({});
   const getCatalog = typeof deps.getCatalog === 'function' ? deps.getCatalog : async () => ({ models: [], providers: [] });
+  const swarmRuntime = deps.swarmRuntime || null;
   const getNetwork = typeof deps.getNetwork === 'function' ? deps.getNetwork : null;
   const changeNetwork = typeof deps.change === 'function' ? deps.change : null;
   const getLocks = typeof deps.getLocks === 'function' ? deps.getLocks : () => [];
@@ -1559,7 +1574,7 @@ export function createCreativeDirector(deps = {}) {
         onAttempt: traceFor(project, stageId, input),
         system: `You are the creative team for a short animated TV episode. Task: ${task}. Return only valid JSON matching the requested shape. Be original, concise and production-ready.`,
         prompt: promptForTask(task, input), input, schema: schemaForTask(task), validate, signal: ctx.signal,
-        maxTokens: maxTokensForTask(task), temperature: ['revision.plan','scene.direction'].includes(task) ? 0.3 : 0.7, model: project.provider.model || undefined,
+        maxTokens: maxTokensForTask(task, { model: project.provider.model || undefined, settings: await getSettings() }), temperature: ['revision.plan','scene.direction'].includes(task) ? 0.3 : 0.7, model: project.provider.model || undefined,
       });
     } catch (error) {
       if (isAbortError(error) || ctx.cancelRequested || ctx.signal?.aborted) throw cancelled();
@@ -2268,6 +2283,23 @@ export function createCreativeDirector(deps = {}) {
       if (hasPrior) project.creative = normalizeCreative(seeds.length ? { characters: clone(seeds) } : {});
     }
     if (!resume) project.episode = project.episode && ctx.options.variation ? null : project.episode;
+    try {
+      const settings = await getSettings();
+      const swarmWanted = ctx.options.swarm === true || settings.conversationSwarmEnabled === true;
+      if (swarmWanted && swarmRuntime && typeof swarmRuntime.startFromConversation === 'function') {
+        const swarm = await swarmRuntime.startFromConversation(project.brief.raw, {
+          profile: ctx.options.swarmProfile || 'balanced',
+          concurrency: ctx.options.concurrency ?? settings.productionSwarmConcurrency,
+          conversationId: project.id,
+          projectId: project.id,
+          wait: false,
+        });
+        project.creative.swarmProductionId = swarm?.productionId || swarm?.id || null;
+        appendActivity(project, { type: 'progress', stage: 'brief.interpret', status: 'running', message: `Production Swarm started (${project.creative.swarmProductionId || 'pending'}); sequential Director path remains available.` });
+      }
+    } catch (error) {
+      appendActivity(project, { type: 'progress', stage: 'brief.interpret', status: 'warning', message: `Production Swarm opt-in skipped: ${String(error.message || error).slice(0, 140)}` });
+    }
     project.lastError = null;
     persist(project);
 
@@ -2324,6 +2356,11 @@ export function createCreativeDirector(deps = {}) {
       const merged = normalizeStructured({ ...hints, ...value, durationSeconds: hints.durationSeconds, sceneCount: hints.sceneCount, castCount: hints.castCount, editorialMode: 'fiction' }, project.brief.raw);
       project.brief.structured = merged;
       project.creative.brief = clone(value);
+      const creativeIntent = extractCreativeIntent(project.brief.raw, { durationSeconds: merged.durationSeconds });
+      project.creative.creativeIntent = creativeIntent;
+      project.creative.requirementReport = verifyRequirements(creativeIntent, {
+        brief: project.brief.raw, structured: merged, creative: project.creative,
+      });
       appendActivity(project, { type: 'artifact', stage: 'brief.interpret', status: 'done', message: `Brief: ${merged.genre} · ${merged.tone} · ${formatDuration(merged.durationSeconds)} · ${merged.sceneCount} scene${merged.sceneCount === 1 ? '' : 's'} · ${merged.castCount} character${merged.castCount === 1 ? '' : 's'}` });
     });
 
@@ -2376,7 +2413,7 @@ export function createCreativeDirector(deps = {}) {
             description: str(raw.description, 400) || fb.description || '',
             personality: str(raw.personality, 300) || fb.personality || '',
             appearance: str(raw.appearance, 300) || fb.appearance || '',
-            emotion: EMOTIONS.includes(raw.emotion) ? raw.emotion : (EMOTIONS.includes(fb.emotion) ? fb.emotion : 'neutral'),
+            emotion: CAST_EMOTIONS.includes(raw.emotion) ? raw.emotion : (CAST_EMOTIONS.includes(fb.emotion) ? fb.emotion : 'neutral'),
           };
           if (isObject(raw.rig)) out.rig = clone(raw.rig);
           else if (isObject(fb.rig)) out.rig = clone(fb.rig);
@@ -2455,6 +2492,10 @@ export function createCreativeDirector(deps = {}) {
         persistCtx(project, ctx);
       }
       project.creative.screenplay = { scenes };
+      const qualityIssues = detectWritingQualityIssues({ scenes, characters: project.creative.characters, concept: project.creative.concept });
+      const polished = polishScreenplay({ scenes, characters: project.creative.characters, concept: project.creative.concept, issues: qualityIssues });
+      if (Array.isArray(polished?.scenes) && polished.scenes.length) project.creative.screenplay = { scenes: polished.scenes };
+      project.creative.writingQuality = { issues: qualityIssues.slice(0, 30), repairs: arr(polished?.repairs).slice(0, 20) };
       const total = scenes.reduce((s, sc) => s + arr(sc.lines).reduce((a, l) => a + l.duration, 0), 0);
       appendActivity(project, { type: 'artifact', stage: 'screenplay.write', status: 'done', message: `Wrote ${scenes.length} scene${scenes.length === 1 ? '' : 's'}, ${scenes.reduce((s, sc) => s + arr(sc.lines).length, 0)} lines, ${formatDuration(total)}` });
     });
@@ -2606,6 +2647,20 @@ export function createCreativeDirector(deps = {}) {
     let qaResult = null;
     await runStageWithRetries('qa.review', async () => {
       qaResult = await runQaFor(project, project.episode);
+      try {
+        const visual = inspectVisual(project.episode, project, {});
+        qaResult = { ...qaResult, visual, visionModelUsed: false };
+      } catch { /* visual critic is additive */ }
+      if (project.creative.creativeIntent) {
+        const verified = verifyRequirements(project.creative.creativeIntent, {
+          brief: project.brief.raw, structured: project.brief.structured, creative: project.creative, episode: project.episode,
+        });
+        const corrected = correctLostRequirements(project.creative.creativeIntent, {
+          brief: project.brief.raw, creative: project.creative, episode: project.episode,
+        });
+        project.creative.requirementReport = verified;
+        if (corrected?.production?.creative) project.creative = { ...project.creative, ...corrected.production.creative, requirementReport: verified };
+      }
       project.creative.qa = { ...(project.creative.qa || {}), review: qaResult };
       const blocking = arr(qaResult.issues).filter(i => i.severity !== 'warning');
       appendActivity(project, { type: 'artifact', stage: 'qa.review', status: qaResult.ok ? 'done' : 'issues', message: qaResult.ok ? `Quality checks passed (${arr(qaResult.checks).length} check${arr(qaResult.checks).length === 1 ? '' : 's'})` : `Quality checks found: ${blocking.slice(0, 4).map(i => i.id || i.code).join(', ') || 'issues'}` });
@@ -3150,6 +3205,23 @@ export function createCreativeDirector(deps = {}) {
       applied = builtinApplyRevision(project, plan, latestEpisode);
     }
     if (!isObject(applied) || !isObject(applied.creative)) throw errorWith(500, 'revision_failed', 'The revision planner did not return creative state.');
+    try {
+      const settings = await getSettings();
+      const swarmWanted = ctx.options.swarm === true || settings.conversationSwarmEnabled === true;
+      const assignments = decomposeRevisionPrompt(text, { bible: { characters: project.creative.characters || [] } });
+      if (swarmWanted && swarmRuntime && assignments.length >= 5 && project.creative.swarmProductionId) {
+        const revision = await swarmRuntime.runCompoundRevision(project.creative.swarmProductionId, text);
+        project.creative.lastSwarmRevision = {
+          summary: revision.summary,
+          undoBoundary: revision.undoBoundary,
+          maxConcurrent: revision.maxConcurrent,
+          assignments: assignments.length,
+        };
+        appendActivity(project, { type: 'progress', stage: 'revision.apply', status: 'running', message: `Compound revision swarm applied ${assignments.length} independent changes with one undo boundary.` });
+      }
+    } catch (error) {
+      appendActivity(project, { type: 'progress', stage: 'revision.apply', status: 'warning', message: `Compound revision swarm skipped: ${String(error.message || error).slice(0, 140)}` });
+    }
     const changed = arr(applied.changed); const preserved = arr(applied.preserved);
     let affectedScenes = new Set(arr(applied.affectedScenes).map(String));
     const warnings = [...arr(applied.warnings)];

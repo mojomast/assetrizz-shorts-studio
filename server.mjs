@@ -36,6 +36,7 @@ import {
   resolveModel,
 } from "./lib/providers.mjs";
 import { discoverOllamaModels, streamModel } from "./server/llm.mjs";
+import { createSwarmRuntime } from "./server/swarm-runtime.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -79,6 +80,11 @@ const DEFAULT_SETTINGS = {
   temperature: 0.7,
   maxTokens: 32000,
   allowCustomLooks: false,
+  productionSwarmEnabled: true,
+  conversationSwarmEnabled: false,
+  productionSwarmConcurrency: 3,
+  productionSwarmLive: false,
+  voiceEnabled: false,
   providerKeys: {},
   providerBaseUrls: {},
   customEndpoints: [],
@@ -465,6 +471,10 @@ async function handle(req, res, viewer = false) {
   const pluginHit = matchRoute(registry.routes, method, p);
   if (method === 'GET' && p === '/api/capabilities') return send(res,200,{capabilities,tools:nativeTools()});
   if (pluginHit) return pluginHit.route.handler(req, res, { send, readBody, assets, registry });
+  if (p.startsWith("/api/swarm/")) {
+    const handled = await swarmRuntime.handle(req, res, p, u);
+    if (handled) return;
+  }
 
   if (p === "/api/health") {
     let stats = null;
@@ -476,6 +486,8 @@ async function handle(req, res, viewer = false) {
       port: PORT,
       models: catalog.models.length,
       plugins: registry.plugins.length,
+      productionSwarmEnabled: (await getSettings()).productionSwarmEnabled !== false,
+      voiceEnabled: false,
       providers: publicProviders(catalog),
       assets: stats,
     });
@@ -937,7 +949,13 @@ async function handle(req, res, viewer = false) {
 }
 
 await ensureData();
-const tv=createNetwork(DATA,{send,readBody,assets,serveFile,settings:{getSettings,getCatalog:currentCatalog}});
+const swarmRuntime = createSwarmRuntime({
+  dataDir: DATA,
+  getSettings,
+  getCatalog: currentCatalog,
+  env: process.env,
+});
+const tv=createNetwork(DATA,{send,readBody,assets,serveFile,settings:{getSettings,getCatalog:currentCatalog,swarmRuntime}});
 const series=createSeries(DATA,{send,readBody,writeJson});
 const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
 viewerFiles.set('/',path.join(PUBLIC,'watch.html'));

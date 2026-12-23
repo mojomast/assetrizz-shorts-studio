@@ -670,7 +670,10 @@ async function boot() {
   try {
     await refreshList();
     state.apiReady = true;
-    const firstActive = state.productions.find((item) => ["running", "paused", "queued"].includes(item.status)) || state.productions[0];
+    const requested = new URLSearchParams(location.search).get("productionId");
+    const firstActive = (requested && state.productions.find((item) => item.productionId === requested))
+      || state.productions.find((item) => ["running", "paused", "queued"].includes(item.status))
+      || state.productions[0];
     if (firstActive) {
       $("obsProductionPick").value = firstActive.productionId;
       await selectProduction(firstActive.productionId);

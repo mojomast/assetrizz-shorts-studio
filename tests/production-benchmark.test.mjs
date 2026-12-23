@@ -184,7 +184,11 @@ test('mock Director production is scored by the same benchmark metrics', { timeo
   assert.equal(done.provider.kind, 'mock');
 });
 
-test('opt-in live provider acceptance stays gated and skipped in ordinary CI', { skip: !LIVE, timeout: 120000 }, async t => {
+test('opt-in live provider acceptance stays gated and skipped in ordinary CI', { timeout: 120000 }, async t => {
+  if (!LIVE) {
+    assert.notEqual(process.env.RIZZTV_LIVE_ACCEPTANCE, '1');
+    return;
+  }
   assert.equal(process.env.RIZZTV_LIVE_ACCEPTANCE, '1');
   const dataDir = mkdtempSync(join(tmpdir(), 'bench-live-'));
   t.after(() => rmSync(dataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 120 }));

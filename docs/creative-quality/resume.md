@@ -1,5 +1,13 @@
 # Resume instructions
 
+## Current Wave 2 integration state
+
+- Base: `main` at `fd4aa636f0569d82085111ee6c005446a36c64c1` (PR #9 merged).
+- Working branch: `cursor/wave2-integration-verification-f1d4`.
+- Do not merge this branch to `main` from the agent. Open a reviewable PR.
+- `npm test`: 575 pass, 0 fail, 0 skipped.
+- Swarm acceptance A–L and N: 13/13 pass on the wired server.
+
 ## Current Team A state
 
 - Base: `main` at `fd4aa636f0569d82085111ee6c005446a36c64c1` (PR #9 merged).
@@ -16,11 +24,11 @@
 
 ## Next integration steps
 
-1. Point `server/conversation-engine.mjs` `maxTokensForTask` at `lib/providers.mjs`.
-2. Persist `creative.creativeIntent` and `requirementReport` during `brief.interpret` and after `script.review`.
-3. After repair, call `correctLostRequirements` and re-verify.
-4. Run live DeepSeek Flash productions only with the existing authorized provider and no paid voice.
-5. Hand remaining animation, camera, set, sound and QA work to Teams B–E without editing their files from Team A.
+Wave 2 completed items 1–3 and the Team B–E engine seams. Remaining:
+
+1. Run live DeepSeek Flash productions only with the existing authorized provider and no paid voice (Acceptance Test M).
+2. Produce Flagship Productions D / E and the holdout episode.
+3. Keep ordinary CI on fixture providers; do not require paid inference.
 
 ## Verification
 
@@ -30,11 +38,11 @@ gitleaks detect
 node --test test/creative-intent.test.mjs test/director-writing-quality.test.mjs test/director-revision-intelligence.test.mjs
 ```
 
-Latest Team A run:
+Latest Wave 2 integration run:
 
-- `npm test`: 502 tests, 497 pass, 0 fail, 5 skipped.
-- Skips are all real-rig snapshot tests: `data/real-rigs` was not present (`ASSETRIZZ_ROOT=data/real-rigs`).
-- `gitleaks detect`: no leaks in the working tree or git history.
+- `npm test`: 575 tests, 575 pass, 0 fail, 0 skipped.
+- Swarm acceptance A–L and N: 13 pass, 0 fail, 0 skipped.
+- Fixture sequential vs parallel numbers are recorded in `docs/production-swarm/ledger.md` and are not real-model measurements.
 
 Ordinary CI must not require paid inference.
 

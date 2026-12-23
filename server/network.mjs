@@ -185,6 +185,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
     dataDir:dir, getNetwork:get, change, getLocks:()=>state.locks||[],
     renderer, factory, library:(query,body,scopes)=>openLibrary()(query,body,scopes), forge, assets,
     getSettings:settings?.getSettings, getCatalog:settings?.getCatalog, env:process.env,
+    swarmRuntime: settings?.swarmRuntime || null,
   });
   async function route(req,res,url,viewer=false) {
     const p=url.pathname, post=req.method==='POST';

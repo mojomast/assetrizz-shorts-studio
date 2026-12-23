@@ -17,7 +17,7 @@
 
 | ID | Limitation | Owner |
 | --- | --- | --- |
-| A-OPEN-01 | `server/conversation-engine.mjs` still uses a flat 32000 `maxTokensForTask` and does not yet persist `creativeIntent` on produce jobs | Integration after Team A library work |
+| A-OPEN-01 | Resolved in Wave 2: harness `maxTokensForTask(task)` still returns 32000; live calls pass model/settings; `brief.interpret` persists `creativeIntent` and `requirementReport` | Closed on the integration branch |
 | A-OPEN-02 | Conversational duration contract remains 8–300 s, so a 10-minute request is extracted then clamped by existing engine limits | Contract / engine follow-up |
 | A-OPEN-03 | Requirement verification is deterministic text/geometry matching, not a visual reviewer | Team E / G |
 | A-OPEN-04 | Flagship productions A–E and the holdout episode are not produced in this Team A PR | Teams F / G |

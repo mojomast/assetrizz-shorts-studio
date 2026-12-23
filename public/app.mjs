@@ -994,6 +994,16 @@ window.addEventListener("resize", () => {
     const health = await api("/api/health");
     const ready = (health.providers || []).filter((p) => p.configured).map((p) => p.name);
     $("keyHint").textContent = ready.length ? "· " + ready.join(", ") + " ready" : "· no provider key (demos still play)";
+    const observatoryLink = $("observatoryLink");
+    if (observatoryLink) {
+      try {
+        const swarm = await api("/api/swarm/productions");
+        const active = (swarm.productions || []).find((item) => ["running", "paused", "queued"].includes(item.status)) || (swarm.productions || [])[0];
+        observatoryLink.href = active?.productionId ? `/observatory.html?productionId=${encodeURIComponent(active.productionId)}` : "/observatory.html";
+      } catch {
+        observatoryLink.href = "/observatory.html";
+      }
+    }
     const projects = await refreshProjectList();
     if (wanted && projects.some((p) => p.id === wanted)) state.projectId = wanted;
     else {

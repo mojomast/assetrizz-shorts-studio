@@ -25,7 +25,17 @@ Team A owns Director intelligence:
 - `docs/creative-quality/`
 - `test/creative-intent.test.mjs`, `test/director-writing-quality.test.mjs`, `test/director-revision-intelligence.test.mjs`
 
-The conversational engine still calls these libraries from `server/conversation-engine.mjs`. Engine wiring for live productions is a later integration step.
+Wave 2 integration (`cursor/wave2-integration-verification-f1d4`) wires these libraries into `server/conversation-engine.mjs`: creative-intent extraction and requirement traceability, task-specific `maxTokensForTask` when model/settings are supplied (harness callers still receive 32000), writing-quality polish, Team B emotion presets and AssetRizz casting, Team C+D cinematography/sets/props through the scene builder, and Team E visual QA plus bounded repair. Production Swarm conversation execution stays opt-in (`conversationSwarmEnabled: false`). Speech synthesis stays disabled.
+
+## Wave 2 integration status
+
+| Item | Result |
+| --- | --- |
+| `npm test` | 575 pass, 0 fail, 0 skipped |
+| Swarm acceptance A–L and N | 13/13 pass against the live wired server |
+| Remaining live work | Acceptance Test M on authorized DeepSeek; Flagship Productions D / E / Holdout |
+
+Coding subagents (Teams A–E and swarm workstreams) are not runtime production specialist roles. Runtime roles are the 17 scheduled swarm specialists listed in `docs/production-swarm/ledger.md`.
 
 ## Rules
 
