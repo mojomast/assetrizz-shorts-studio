@@ -190,7 +190,7 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         : { policy: policy.assetReview, needs: breakdown.assetNeeds.map(need => ({ key: need.key, sceneId: need.sceneId, requestId: `req-${need.key}`, status: 'skipped', resource: null, reused: false, resolution: null })) });
       const staging = await runStage(prod, 'staging', 'staging', { format: briefArtifact.format, breakdown, screenplay, assets, premise }, SCHEMAS.staging, adapter, rt);
       let cinematography = await runStage(prod, 'cinematography', 'cinematography', { format: briefArtifact.format, screenplay, staging, premise, outline }, SCHEMAS.cinematography, adapter, rt);
-      let assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography });
+      let assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography, brief: prod.brief });
       let episode = assembled.episode;
       prod.episode = episode;
       prod.artifacts.cinematography = { cinematography, episodeSummary: { id: episode.id, title: episode.title, kind: episode.kind, cast: episode.cast, lines: episode.lines.length, duration: episode.lines.reduce((sum, line) => sum + line.duration, 0) } };
@@ -208,7 +208,7 @@ export function createShowrunnerEngine(dataDir, getNetwork, change, deps = {}) {
         if (repair.screenplay) screenplay = repair.screenplay;
         if (repair.staging) staging = repair.staging;
         if (repair.cinematography) cinematography = repair.cinematography;
-        assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography });
+        assembled = assembleEpisode({ productionId: prod.id, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography, brief: prod.brief });
         episode = assembled.episode; prod.episode = episode;
         checks = objectiveChecks(episode, screenplay, briefArtifact.format, outline);
         qa = await runStage(prod, 'qa.review', 'qa.review', { episodeSummary: prod.artifacts.cinematography.episodeSummary, checks, format: briefArtifact.format }, SCHEMAS.qaReview, adapter, rt, { reuse: false });

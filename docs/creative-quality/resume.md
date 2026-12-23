@@ -5,7 +5,7 @@
 - Base: `main` at `fd4aa636f0569d82085111ee6c005446a36c64c1` (PR #9 merged).
 - Working branch: `cursor/wave2-integration-verification-f1d4`.
 - Do not merge this branch to `main` from the agent. Open a reviewable PR.
-- `npm test`: 581 pass, 0 fail, 0 skipped, including Flagship visual-defect regressions.
+- `npm test`: 588 pass, 0 fail, 0 skipped, including Wave 3 renderer and Swarm regressions.
 - Wave 1 live DeepSeek sequential baseline: Prod A 281.7s gen / 236.6s render / $0.035; Prod B 646.9s gen / 244.9s render / $0.042; Prod C 343.6s gen / 177.4s render / $0.034.
 - Swarm acceptance A–L and N: 13/13 pass on the wired server.
 

@@ -20,7 +20,8 @@ import {applyItem} from '../lib/apply-item.mjs';
 import {assignDistinctLooks, spreadCastPlacements} from '../lib/cast-looks.mjs';
 import {applyPerformance} from '../lib/conv-performance.mjs';
 import {applyCinematography} from '../lib/camera-director.mjs';
-import {clampEpisodeCamera} from '../lib/camera-safety.mjs';
+import {clampEpisodeCamera, clampPropToStage} from '../lib/camera-safety.mjs';
+import {genreTagFor} from '../lib/conversation-contract.mjs';
 import {createPropArt} from '../lib/conv-art.mjs';
 import {resolveHeroProp, upgradeHeroProp} from '../lib/hero-props.mjs';
 import {resolveSetId} from '../lib/sets.mjs';
@@ -330,8 +331,10 @@ function buildStageLines(breakdown, screenplay, staging, cinematography) {
   });
 }
 
-export function assembleEpisode({productionId, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography}) {
+export function assembleEpisode({productionId, policy, briefArtifact, premise, screenplay, breakdown, assets, staging, cinematography, brief = ''}) {
   const format = briefArtifact.format;
+  const briefText = String(brief || briefArtifact.brief || briefArtifact.text || premise?.logline || '');
+  if (/\b(thriller|mystery|suspense|detective|whodunit|submarine)\b/i.test(briefText) && format.kind === 'comedy') format.kind = 'documentary';
   const byName = new Map(staging.actors.map(actor => [actor.name, actor.id]));
   const sceneById = new Map(staging.scenes.map(scene => [scene.id, scene]));
   const breakdownScenes = new Map(breakdown.scenes.map(scene => [scene.id, scene]));
@@ -376,6 +379,7 @@ export function assembleEpisode({productionId, policy, briefArtifact, premise, s
     lines: buildStageLines(breakdown, screenplay, staging, cinematography),
     ...(cinematography.cues?.length ? {cues: cinematography.cues} : {}),
     ...(cinematography.markers?.length ? {markers: cinematography.markers} : {}),
+    studio: {version: 1, genreTag: genreTagFor(format.genre || format.kind, briefText), brief: briefText.slice(0, 240)},
     editorial: editorialMode === 'factual'
       ? {
         mode: 'factual', title: String(premise.title || briefArtifact.title).trim().slice(0, 120),
@@ -405,7 +409,7 @@ export function assembleEpisode({productionId, policy, briefArtifact, premise, s
         upgraded.art = createPropArt(hero.art || upgraded.artKind || 'generic-hero', {label: prop.label || prop.name || ''});
       }
       delete upgraded.artKind;
-      return upgraded;
+      return clampPropToStage(upgraded);
     });
   }
   try {
@@ -426,7 +430,7 @@ export function assembleEpisode({productionId, policy, briefArtifact, premise, s
   try {
     let qa = runQA(clean, {creative: {characters: staging.actors}}, {});
     let passes = 0;
-    while (passes < 2 && (qa.issues || []).some(issue => /^(camera\.framing|props\.floating)/.test(issue.id || ''))) {
+    while (passes < 2 && (qa.issues || []).some(issue => /^(camera\.framing|props\.floating|overlap\.actors|visual\.asset\.missing)/.test(issue.id || ''))) {
       const repaired = repairCreative({creative: {}}, clean, qa, {});
       clean = episodeValidator(repaired.episode || clean);
       qa = runQA(clean, {creative: {characters: staging.actors}}, {});

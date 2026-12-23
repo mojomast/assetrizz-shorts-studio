@@ -31,9 +31,9 @@ Wave 2 integration (`cursor/wave2-integration-verification-f1d4`) wires these li
 
 | Item | Result |
 | --- | --- |
-| `npm test` | 581 pass, 0 fail, 0 skipped |
+| `npm test` | 588 pass, 0 fail, 0 skipped |
 | Swarm acceptance A–L and N | 13/13 pass against the live wired server |
-| Remaining live work | Acceptance Test M on authorized DeepSeek; Flagship Productions D / E / Holdout |
+| Live Wave 2 follow-up | Test M and Flagships D / E / B v2 / Holdout ran; Wave 3 renderer and Swarm repairs are on this branch |
 | Wave 1 live DeepSeek sequential baseline | Prod A: 281.7s gen / 236.6s render / $0.035; Prod B: 646.9s gen / 244.9s render / $0.042; Prod C: 343.6s gen / 177.4s render / $0.034 |
 
 Coding subagents (Teams A–E and swarm workstreams) are not runtime production specialist roles. Runtime roles are the 17 scheduled swarm specialists listed in `docs/production-swarm/ledger.md`.

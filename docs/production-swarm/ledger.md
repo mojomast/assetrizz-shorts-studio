@@ -79,7 +79,7 @@ The language model is never the scheduler. Speech synthesis stays disabled.
 
 | Suite | Result |
 | --- | --- |
-| `npm test` | **581 tests, 581 pass, 0 fail, 0 skipped** (includes Flagship visual-defect regressions) |
+| `npm test` | **588 tests, 588 pass, 0 fail, 0 skipped** (includes Wave 3 renderer and Swarm regressions) |
 | `test/swarm-integration-acceptance.test.mjs` | **13 tests, 13 pass, 0 fail, 0 skipped** (A–L and N) |
 | Duplicate `test/` vs `tests/` files | `npm test` discovers `tests/*.test.mjs` only; `tests/` wrappers re-export `test/` so each case runs once |
 
@@ -121,7 +121,12 @@ These runs also exposed six systemic visual / production defects (hero props
 collapsing to crates, camera head-cropping, a two-character cast cap, missing
 domain sets, stiff A-poses, and speaker-chyron metadata leaks). The Wave 2
 integration branch records the repairs and regression coverage for those
-defects. Flagship D / E / Holdout remain unproduced.
+defects. Live Wave 2 inspection of Flagship D, Flagship E, Flagship B v2, the
+6th Holdout, and Swarm Acceptance Test M then found canvas cream-card props,
+street-set fallbacks, head-cropped cameras, overlap/clue QA gaps, chyron
+mid-phrase cuts, thriller-as-comedy tags, telemetry over-counting, and Swarm
+parser / empty-payload / assembly / DAG-size issues. Those Wave 3 repairs are
+on this branch.
 
 ## Sequential vs parallel fixture benchmark
 

@@ -386,7 +386,7 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
   const gaze=gazeAt({item,world:stage?world:null,dir,em,talking,speakerActive,progress,seed,text:line.text??'',deskPeer,duration:line.duration},seconds);
   const layers=perf.layers.slice();
   if(gaze.targetId) layers.push({name:'gaze',mask:['head_angle','head','torso'],offsets:{
-    head_angle:gaze.angle,head:[gaze.angle*0.16,gaze.down*6*sk.unit],torso:[gaze.angle*0.05,0]}});
+    head_angle:gaze.angle*1.35,head:[gaze.angle*0.28,gaze.down*8*sk.unit],torso:[gaze.angle*0.08,0]}});
   const proc=composeLayers(layers);
   for(const key of ['left_wrist','right_wrist','left_ankle','right_ankle']) pose[key]=[pose[key][0]+proc[key][0],pose[key][1]+proc[key][1]];
   pose.torso=[(pose.torso?.[0]??0)+proc.torso[0],(pose.torso?.[1]??0)+proc.torso[1]];
@@ -410,6 +410,10 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
         const rest=sk.J[side+'_ankle'],lift=pclamp(rest[1]-pose[side+'_ankle'][1],0,sk.legLength*0.085);
         const shift=(restOff[side+'_ankle']?.[0]??0);
         pose[side+'_ankle']=[rest[0]+shift,rest[1]-lift];
+        const wrist=restOff[side+'_wrist'];
+        if(Array.isArray(wrist)&&!talking){
+          pose[side+'_wrist']=[pose[side+'_wrist'][0]+wrist[0]*0.55,pose[side+'_wrist'][1]+wrist[1]*0.35];
+        }
       }
     }
   }

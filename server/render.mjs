@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { episodeHash, renderSnapshotMatches } from '../lib/render-source.mjs';
+import { genreTagFor } from '../lib/conversation-contract.mjs';
 import { closeSync, openSync, readSync } from 'node:fs';
 import { createReadStream } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
@@ -92,7 +93,10 @@ async function surface(episode, station, { width, height, start, end }) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 36px sans-serif';
-  ctx.fillText(`${station.name}  /  ${episode.kind.toUpperCase()}`, width / 2, y - 135, width - 120);
+  const genreTag = (typeof episode.studio?.genreTag === 'string' && episode.studio.genreTag.trim())
+    ? episode.studio.genreTag.trim().toUpperCase()
+    : genreTagFor(episode.kind, `${episode.title || ''} ${episode.studio?.brief || ''}`);
+  ctx.fillText(`${station.name}  /  ${genreTag}`, width / 2, y - 135, width - 120);
   ctx.font = 'bold 64px sans-serif';
   ctx.fillText(episode.title, width / 2, y - 55, width - 120);
   ctx.fillStyle = accent;

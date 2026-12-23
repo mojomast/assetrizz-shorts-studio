@@ -20,7 +20,7 @@
 | A-OPEN-01 | Resolved in Wave 2: harness `maxTokensForTask(task)` still returns 32000; live calls pass model/settings; `brief.interpret` persists `creativeIntent` and `requirementReport` | Closed on the integration branch |
 | A-OPEN-02 | Conversational duration contract remains 8–300 s, so a 10-minute request is extracted then clamped by existing engine limits | Contract / engine follow-up |
 | A-OPEN-03 | Requirement verification is deterministic text/geometry matching, not a visual reviewer | Team E / G |
-| A-OPEN-04 | Wave 1 live Flagships A–C completed on `main`; D / E / Holdout remain. Live A–C exposed six visual/production defects repaired on the Wave 2 integration branch | Teams F / G |
+| A-OPEN-04 | Live Flagships D / E / B v2 / Holdout and Swarm Test M ran after the Wave 2 repairs. Wave 3 fixes the canvas prop cards, domain backdrops, head clearance, overlap/clue QA, chyron wrap, thriller tags, telemetry, and Swarm assembly issues found in that inspection | Closed on the integration branch |
 | A-OPEN-05 | Real AssetRizz rig snapshots (`data/real-rigs`) were missing in this environment | Environment / Team D |
 | A-OPEN-06 | Character performance, camera grammar, sets, sound and QA repair are outside Team A files | Teams B–E |
 

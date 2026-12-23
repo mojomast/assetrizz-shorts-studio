@@ -2,9 +2,18 @@
 const { PI, sin, cos } = Math
 const cream = '#fff5d7', ink = '#242042', brass = '#efb860'
 const scenes = { kitchen, classroom, laboratory, park, library, courtroom, retro, aquarium, orbital, beach, canyon, music,
-  'dining-room': diningRoom, railway, 'mining-town': miningTown, archive, 'town-hall': townHall, spacecraft, orbit: orbitExterior, 'detective-office': detectiveOffice }
+  'dining-room': diningRoom, railway, 'mining-town': miningTown, archive, 'town-hall': townHall, spacecraft, orbit: orbitExterior, 'detective-office': detectiveOffice, submarine }
+
+function submarine({box,oval,path,t}) {
+  box(0,0,1280,720,'#1a2428'); box(0,0,1280,430,'#243238')
+  for(let y=36;y<420;y+=46) box(0,y,1280,8,'#3a4a50')
+  oval(280,220,92,92,'#0d2a22','#5be3a1'); oval(980,176,48,48,'#d9dde4','#1b2430'); oval(1100,176,48,48,'#d9dde4','#1b2430')
+  box(0,430,1280,290,'#2a3338'); path(`M280 220L${280+40*Math.cos(t)} ${220+40*Math.sin(t)}`,null,'#b8ffd4',3)
+}
 
 export function drawBackdrop(ctx,id,t=0) {
+  const aliases={town_hall:'town-hall',debate_stage:'town-hall',train_station:'railway',railway_platform:'railway',mining_town:'mining-town',observatory:'spacecraft',retro_scifi_lab:'spacecraft',submarine_interior:'submarine'}
+  id=aliases[id]||id
   if (!Object.hasOwn(scenes,id)) return false
   ctx.save()
   ctx.lineJoin=ctx.lineCap='round'

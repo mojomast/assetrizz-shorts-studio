@@ -19,6 +19,15 @@ const genres = {
   documentary: { label: "DOCUMENTARY", hold: 2.6, push: .085 },
 };
 
+function genreLabel(episode) {
+  const tagged = episode?.studio?.genreTag;
+  if (typeof tagged === 'string' && tagged.trim()) return tagged.trim().toUpperCase();
+  const text = `${episode?.kind || ''} ${episode?.title || ''} ${episode?.studio?.brief || ''}`;
+  if (/\bthriller\b/i.test(text)) return 'THRILLER';
+  if (/\b(mystery|detective|whodunit|clue)\b/i.test(text)) return 'MYSTERY';
+  return genres[episode.kind].label;
+}
+
 const duration = line => Math.max(.001, Number(line.duration) || 0);
 const ease = p => p * p * (3 - 2 * p);
 
@@ -127,7 +136,7 @@ function label(ctx, text, x, y, width, color = white) {
 function masthead(ctx, episode, station, t, accent, onAccent) {
   box(ctx, mastheadShade(ctx), 0, 0, 1280, 182);
 
-  const genre = genres[episode.kind].label + '   /   ' + disclosure(episode);
+  const genre = genreLabel(episode) + '   /   ' + disclosure(episode);
   ctx.font = `bold 19px ${sans}`;
   const width = Math.ceil(measure(ctx, genre)) + 32;
   box(ctx, accent, 64, 37, width, 30);
@@ -301,7 +310,7 @@ function styledMasthead(ctx, episode, station, t, theme, look) {
   const weightLabel = theme.weightLabel === '900' ? '900' : 'bold';
   const weightHeading = theme.weightHeading === '900' ? '900' : 'bold';
   const chipFont = `${weightLabel} 19px ${theme.label}`;
-  const genre = (look.typography.upper ? (genres[episode.kind].label + '   /   ' + disclosure(episode)).toUpperCase() : genres[episode.kind].label + '   /   ' + disclosure(episode));
+  const genre = (look.typography.upper ? (genreLabel(episode) + '   /   ' + disclosure(episode)).toUpperCase() : genreLabel(episode) + '   /   ' + disclosure(episode));
   const width = Math.ceil(styledMeasure(ctx, chipFont, genre)) + 32;
   roundedPath(ctx, 64, 37, width, 30, Math.min(6, theme.radius));
   ctx.fillStyle = palette.chip; ctx.fill();

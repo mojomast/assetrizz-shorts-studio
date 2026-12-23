@@ -11,13 +11,14 @@ import {
   normalizeProvider, normalizeCheckpoints, normalizeStages, normalizeCreative, emptyCreative,
   normalizeUsage, normalizeProtected, normalizeJob, normalizeRender, normalizeVersion,
   normalizeBriefObject, normalizeBuiltinPlan, buildBuiltinPlan, detectRevisionIntentBuiltin,
-  isQuestionBuiltin, genreFromText, episodeKindFor, mapLocation, nowMs, makeId, slugId, str, arr, isObject,
+  isQuestionBuiltin, genreFromText, episodeKindFor, genreTagFor, mapLocation, nowMs, makeId, slugId, str, arr, isObject,
   clone, clamp, round1, uniqueStrings, errorWith, appendActivity, addMessage, summarizeActivity,
   projectSummary, creativeSummary, formatDuration, providerStatusLabel, ENDPOINTS,
 } from '../lib/conversation-contract.mjs';
 import { createConversationStore } from './conversation-store.mjs';
 import { editSceneCast } from '../lib/scene-cast.mjs';
 import { episode as validateNetworkEpisode } from '../lib/network.mjs';
+import { telemetrySummary } from '../lib/telemetry-summary.mjs';
 import {
   resolveModel, providerReady, defaultModelId, publicModels, publicProviders,
   collectSecrets, redactSecrets, maxTokensForTask as providerMaxTokensForTask,
@@ -647,7 +648,11 @@ export function builtinBuildEpisode(project) {
   if (!lines.length) throw new Error('Screenplay produced no dialogue lines');
   const total = round1(lines.reduce((s, l) => s + l.duration, 0));
   const title = str(creative.concept?.title || project.title || 'Untitled episode', 120) || 'Untitled episode';
-  const kind = EPISODE_KINDS.includes(creative.concept?.kind) ? creative.concept.kind : episodeKindFor(creative.concept?.genre || creative.brief?.genre || genreFromText(project.brief?.raw || ''), project.brief?.raw || '');
+  const briefText = project.brief?.raw || '';
+  const detectedGenre = creative.concept?.genre || creative.brief?.genre || genreFromText(briefText);
+  let kind = EPISODE_KINDS.includes(creative.concept?.kind) ? creative.concept.kind : episodeKindFor(detectedGenre, briefText);
+  if (/\b(thriller|mystery|suspense|detective|whodunit)\b/i.test(`${detectedGenre} ${briefText}`) && kind === 'comedy') kind = 'documentary';
+  const genreTag = genreTagFor(detectedGenre, briefText);
   const first = lines[0];
   const last = lines[lines.length - 1];
   const bumperDur = clamp(round1(Math.min(3, Math.max(0.5, total * 0.12))), 0.2, 4);
@@ -666,6 +671,7 @@ export function builtinBuildEpisode(project) {
     cues,
     editorial: { mode: 'fiction' },
     lines,
+    studio: { version: 1, genreTag, brief: str(briefText, 240) },
   };
   const episode = validateNetworkEpisode(clampEpisodeCamera(raw));
   return {
@@ -2673,7 +2679,7 @@ export function createCreativeDirector(deps = {}) {
       qaResult = isObject(project.creative.qa?.review) ? project.creative.qa.review : await runQaFor(project, project.episode);
     }
     const qaRepairStage = project.stages.find(s => s.id === 'qa.repair');
-    const visualWarnings = arr(qaResult.issues).filter(i => /^(camera\.framing|props\.floating)/.test(i.id || i.code || ''));
+    const visualWarnings = arr(qaResult.issues).filter(i => /^(camera\.framing|props\.floating|overlap\.actors|visual\.asset\.missing)/.test(i.id || i.code || ''));
     if (qaResult.ok && !visualWarnings.length) {
       qaRepairStage.status = 'skipped'; qaRepairStage.note = 'No blocking QA issues';
       persist(project);
@@ -2681,7 +2687,7 @@ export function createCreativeDirector(deps = {}) {
       await runStageWithRetries('qa.repair', async () => {
         const maxCycles = Math.max(0, project.provider.budgets?.maxRepairCycles ?? 2);
         let qa = qaResult; let cycles = 0;
-        const needsRepair = current => !current.ok || arr(current.issues).some(i => /^(camera\.framing|props\.floating)/.test(i.id || i.code || ''));
+        const needsRepair = current => !current.ok || arr(current.issues).some(i => /^(camera\.framing|props\.floating|overlap\.actors|visual\.asset\.missing)/.test(i.id || i.code || ''));
         while (needsRepair(qa) && cycles < maxCycles) {
           assertActive(ctx);
           const repaired = await repairQaFor(project, project.episode, qa);
@@ -4147,6 +4153,7 @@ export function createCreativeDirector(deps = {}) {
       qa: project.creative.qa,
       episode: project.episode,
       usage: project.usage,
+      telemetrySummary: telemetrySummary(project),
       versions: arr(project.versions).map(v => ({ id: v.id, label: v.label, at: v.at, reason: v.reason })),
       renders,
       manifests: renders.filter(r => r.manifest).map(r => ({ renderId: r.id, kind: r.kind, ...r.manifest })),

@@ -1,9 +1,12 @@
 // Lantern Bay. Coordinates stay in stage space; the caller owns the camera.
 import {drawVectorArt, DEFAULT_VECTOR_ART} from '../../lib/vector-art.mjs'
+import {resolveSetId} from '../../lib/sets.mjs'
+import {createPropArt} from '../../lib/conv-art.mjs'
+import {artKindFromText, isGenericHeroArt} from '../../lib/hero-props.mjs'
 const {sin, cos, PI} = Math
 const ink='#243147', cream='#fff3cc', gold='#ffbe55', red='#e85243', sea='#17646b', shade='#25194044'
 const sets={street,restaurant,studio,cafe,park,apartment,kitchen,banquet,classroom,library,
-  'dining-room':diningRoom,railway,'mining-town':miningTown,archive,'town-hall':townHall,spacecraft,orbit,'detective-office':detectiveOffice}
+  'dining-room':diningRoom,railway,'mining-town':miningTown,archive,'town-hall':townHall,spacecraft,orbit,'detective-office':detectiveOffice,submarine}
 const objects={cup,table,chair,sign,mic,plant,counter,box,bench,lamp,
   cake,dishwasher,fridge,carton,tray,bouquet,balloons,podium,clipboard,pot,ladle,bowl,phone,
   clock,map,notebook,plate,book,console:spacecraftConsole,viewport,planet,espresso,pothole,vector:null}
@@ -102,8 +105,16 @@ function acquireLayer(ctx,set,lighting,phase,W,H,sx,sy){
   return layer
 }
 
+const DOMAIN_SETS=new Set(['railway','mining-town','town-hall','spacecraft','submarine','archive','orbit','detective-office'])
+function resolveLocationName(location){
+  const resolved=resolveSetId(location)
+  if(Object.hasOwn(sets,resolved))return resolved
+  if(Object.hasOwn(sets,location))return location
+  return DOMAIN_SETS.has(String(location||''))?'town-hall':'street'
+}
+
 export function drawLocation(ctx,location,lighting='day',t=0) {
-  const name=Object.hasOwn(sets,location)?location:'street', set=sets[name]
+  const name=resolveLocationName(location), set=sets[name]
   const phase=lighting==='night'?2:lighting==='dusk'?1:0
   const fit=cacheEnabled?cacheTransform(ctx):null
   const layer=fit&&acquireLayer(ctx,set,lighting,phase,fit.W,fit.H,fit.sx,fit.sy)
@@ -120,7 +131,7 @@ export function drawLocation(ctx,location,lighting='day',t=0) {
 }
 
 export function drawLocationReference(ctx,location,lighting='day',t=0) {
-  const set=Object.hasOwn(sets,location)?sets[location]:street
+  const set=sets[resolveLocationName(location)]||street
   runLocation(ctx,brushes(ctx,t,lighting),set)
 }
 
@@ -139,14 +150,23 @@ export function setSceneryCacheEnabled(enabled){
   cacheEnabled=!!enabled
 }
 
+function proceduralArtFor(prop){
+  const label=[prop.artKind,prop.label,prop.name,prop.kind].filter(Boolean).join(' ')
+  const kind=artKindFromText(label)
+  try { return createPropArt(kind==='generic-hero'?(prop.label||prop.artKind||'prop'):kind,{label:prop.label||prop.name||''}) }
+  catch { return DEFAULT_VECTOR_ART }
+}
+
 export function drawProp(ctx,prop,t=0) {
+  const x=prop.x??0, y=prop.y??0
   if(prop.kind==='vector'){
     // Original vector artwork (lib/vector-art.mjs): bottom-center anchored,
-    // with optional ground shadow. Legacy props keep their existing path.
-    const art=prop.art??DEFAULT_VECTOR_ART
+    // with optional ground shadow. Generic cream cards are replaced with
+    // procedural silhouettes derived from the prop label.
+    const art=(!prop.art||isGenericHeroArt(prop.art))?proceduralArtFor(prop):(prop.art??DEFAULT_VECTOR_ART)
     ctx.save()
     try {
-      ctx.translate(prop.x??0,prop.y??0)
+      ctx.translate(x,y)
       if(prop.rotation)ctx.rotate(prop.rotation*PI/180)
       const scale=prop.scale??1
       ctx.scale(prop.flip?-scale:scale,scale)
@@ -156,7 +176,7 @@ export function drawProp(ctx,prop,t=0) {
   }
   if(!Object.hasOwn(objects,prop.kind)) return
   const b=brushes(ctx,t)
-  b.at(prop.x,prop.y,()=>{
+  b.at(x,y,()=>{
     ctx.lineJoin=ctx.lineCap='round'
     objects[prop.kind](b,prop.color||undefined,prop.label)
   },prop.scale??1)
@@ -990,13 +1010,18 @@ function diningRoom({rect,oval,path,grad,phase,t,dyn,glow}){
 
 function railway({rect,oval,path,grad,phase,t,dyn,text}){
   rect(0,0,1280,720,grad(0,360,...(phase===2?['#10182c','#2a3a58']:phase===1?['#6a4a78','#f0a070']:['#7eb6d8','#e8f4ff'])))
+  path('M0 250Q160 70 340 210T680 150T1040 200T1280 160V280H0Z',null,'#4a5560',18)
+  path('M40 250Q180 90 340 230M360 230Q520 80 680 220M700 220Q860 90 1040 230M1060 230Q1180 110 1260 200',null,'#2a3138',8)
   rect(0,250,1280,190,'#6a7380')
   path('M0 430H1280',null,'#2a3138',10)
   path('M0 458H1280',null,'#2a3138',10)
   for(let x=0;x<1280;x+=48) rect(x,424,28,40,'#8a6238')
   floorBand(rect,grad,phase,['#c8b89a','#8a7a62'],['#a89078','#6a5848'],['#5a5460','#2e2a34'])
   rect(80,120,280,250,'#8a4038',8,'#2a1814',6)
-  rect(980,140,220,230,'#3f5a70',8,'#1a2834',6)
+  text('PLATFORM 2',220,250,28,'#f4efe0',220)
+  rect(980,120,240,160,'#1b2430',8,'#0b1218',6)
+  text('DEPARTURES',1100,150,18,'#f2c14e',180)
+  text('11:47  NORTH',1100,186,16,'#8ef7e8',180)
   oval(640,168,78,78,'#f4efe0','#243147',6)
   text('11:47',640,176,28,'#243147',90)
   dyn(()=>path(`M640 168L${640+Math.sin(t)*40} ${168-Math.cos(t)*40}`,null,'#b42318',3))
@@ -1028,13 +1053,17 @@ function archive({rect,oval,grad,phase,t,dyn,glow}){
   dyn(()=>oval(500+(t*20)%280,180,3,3,'#fff3cc88'))
 }
 
-function townHall({rect,oval,path,grad,phase,t,dyn,glow}){
+function townHall({rect,oval,path,grad,phase,t,dyn,glow,text}){
   rect(0,0,1280,720,grad(0,400,...(phase===2?['#1a2038','#3a3050']:['#3a4a78','#d8c8a0'])))
-  rect(80,60,1120,300,'#2a3458',8,'#12182c',6)
-  oval(640,160,70,70,'#d9a441','#12182c',5)
+  for(let x=40;x<1280;x+=90) rect(x,40,70,360,'#5a3a28',4,'#2a1810',3)
+  rect(80,48,1120,70,'#2a3458',8,'#12182c',6)
+  text('MUNICIPAL HALL',640,92,28,'#f4efe0',420)
+  oval(640,160,54,54,'#d9a441','#12182c',5)
   floorBand(rect,grad,phase,['#6a4a38','#3e2a20'],['#5a3c2c','#322018'],['#2e2430','#18141c'])
-  rect(540,430,200,90,'#5a3a28',8,'#2a1810',5)
-  for(const x of [180,320,960,1100]) rect(x,470,90,50,'#3a2a40',6)
+  rect(540,400,200,110,'#5a3a28',8,'#2a1810',5)
+  rect(220,430,160,90,'#5a3a28',8,'#2a1810',5)
+  rect(900,430,160,90,'#5a3a28',8,'#2a1810',5)
+  for(const x of [180,320,960,1100]) rect(x,500,90,36,'#3a2a40',6)
   for(let i=0;i<8;i++) oval(160+i*140,640,28,18,'#1a1420')
   glow(640,80,100,'#ffe6a833')
   dyn(()=>oval(640,160,10+4*Math.sin(t*2),10,'#fff3cc'))
@@ -1042,16 +1071,37 @@ function townHall({rect,oval,path,grad,phase,t,dyn,glow}){
 
 function spacecraft({rect,oval,path,grad,phase,t,dyn,glow,text}){
   rect(0,0,1280,720,grad(0,360,...['#050b1c','#12305a']))
-  for(let i=1;i<70;i++) dyn(()=>oval(i*197%1280,i*i*43%300,1.6,1.6,'#eaf6ff'))
-  oval(860,180,120,120,'#4fb3d9','#8fd4f0',5)
-  oval(820,160,28,18,'#2a6f97')
+  path('M0 300Q640 10 1280 300V0H0Z','#0a1830')
+  for(let i=1;i<70;i++) dyn(()=>oval(i*197%1280,i*i*43%260,1.6,1.6,'#eaf6ff'))
+  oval(980,150,110,110,'#07101f','#8fd4f0',6)
+  path('M900 210L1040 120',null,'#c9d6e8',10)
+  oval(1048,112,16,16,'#d9a441')
   rect(0,300,1280,40,'#1b2c47')
   floorBand(rect,grad,phase,['#0d1729','#060d18'],['#0d1729','#060d18'],['#08101c','#04080f'])
   rect(180,400,280,90,'#1b2c47',10,'#5d7ea3',4)
   rect(820,400,280,90,'#1b2c47',10,'#5d7ea3',4)
-  text('BRIDGE',640,360,22,'#8ef7e8',160)
+  text('OBSERVATORY',640,360,22,'#8ef7e8',220)
   glow(640,200,140,'#37d6e033')
   dyn(()=>rect(200,420,40+10*Math.abs(Math.sin(t)),8,'#7df3ff',2))
+}
+
+function submarine({rect,oval,path,grad,phase,t,dyn,glow,text}){
+  rect(0,0,1280,720,'#1a2428')
+  rect(0,0,1280,430,'#243238')
+  for(let y=36;y<420;y+=46) rect(0,y,1280,8,'#3a4a50')
+  for(let x=40;x<1280;x+=70) oval(x,58,6,6,'#8a9aa0')
+  path('M80 40H1200',null,'#6a7a80',10)
+  path('M120 40V120M400 40V110M860 40V130M1120 40V100',null,'#6a7a80',8)
+  oval(280,220,92,92,'#0d2a22','#5be3a1',8)
+  oval(280,220,48,48,null,'#7dffb0',3)
+  dyn(()=>path(`M280 220L${280+Math.cos(t)*40} ${220+Math.sin(t)*40}`,null,'#b8ffd4',3))
+  oval(980,176,48,48,'#d9dde4','#1b2430',5)
+  oval(1100,176,48,48,'#d9dde4','#1b2430',5)
+  path('M980 176L1004 154',null,'#b42318',3)
+  path('M1100 176L1122 158',null,'#b42318',3)
+  floorBand(rect,grad,phase,['#2a3338','#1a2226'],['#2a3338','#1a2226'],['#161c20','#0c1012'])
+  text('SONAR',280,330,18,'#7dffb0',120)
+  glow(280,220,120,'#5be3a133')
 }
 
 function orbit({rect,oval,path,grad,phase,t,dyn,glow}){

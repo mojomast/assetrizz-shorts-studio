@@ -5,6 +5,8 @@ import { drawPresenter } from './tv-art.mjs';
 import { drawRigSeat, rigGeometry } from './tv-rigs.mjs';
 import { drawLocation, drawProp } from './scenery.mjs';
 import { drawVectorBackdrop } from '../../lib/vector-art.mjs';
+import { constrainCameraToHeads } from '../../lib/camera-safety.mjs';
+import { resolveSetId } from '../../lib/sets.mjs';
 
 const radians = Math.PI / 180;
 const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
@@ -53,7 +55,9 @@ export function stageAt(episode,line,t) {
     if(prop.ownerId&&!owner)continue;
     const p=position(prop,t);
     if(!p)continue;
-    const {x,y}=owner?world(owner,p.x,p.y):p;
+    const placed=owner?world(owner,p.x,p.y):p;
+    const x=owner?placed.x:Math.max(24,Math.min(1256,placed.x));
+    const y=owner?Math.max(0,placed.y):Math.max(140,Math.min(704,placed.y<0?560:placed.y));
     const item={id:p.id,prop:p,x,y,z:p.z??owner?.z??y,
       scale:(p.scale??1)*(owner?.scale??1),flip:!!p.flip!==!!owner?.flip,
       rotation:(owner?.rotation??0)+(owner?.flip?-1:1)*(p.rotation??0)};
@@ -93,7 +97,7 @@ export function stageCamera(items,line,progress=0) {
       top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
     }
   }
-  const zoom=line.zoom??clamp(Math.min(1080/(right-left),420/(bottom-top)),1,4);
+  const zoom=line.zoom??clamp(Math.min(1080/(right-left),420/(bottom-top)),1,2.2);
   let x=(left+right)/2,y=(top+bottom)/2+22/zoom;
   if(targets.length===1&&targets[0].actor){
     const item=targets[0];
@@ -104,12 +108,15 @@ export function stageCamera(items,line,progress=0) {
   }
   // Outside the artwork at sub-unity zoom, leave the frame's intentional matte visible.
   if(zoom<1)return {x:640,y:360,zoom};
-  return {x:clamp(x,640/zoom,1280-640/zoom),y:clamp(y,360/zoom,720-360/zoom),zoom};
+  const framed=targets.filter(item=>item.actor);
+  return constrainCameraToHeads({x,y,zoom},framed.length?framed:targets.filter(item=>item.actor));
 }
 
 export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,t}) {
   const {scene,items,speaker,world}=stageAt(episode,line,t);
-  const {x,y,zoom}=stageCamera(items,line,progress);
+  const focused=items.filter(item=>item.actor&&(item.active||line.focus?.includes(item.id)));
+  const camera=constrainCameraToHeads(stageCamera(items,line,progress),focused.length?focused:items.filter(item=>item.actor));
+  const {x,y,zoom}=camera;
   ctx.save();
   ctx.translate(640,360);
   ctx.scale(zoom,zoom);
@@ -117,7 +124,8 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
   ctx.save();
   drawLocation(ctx,scene.location,scene.lighting??'day',t);
   ctx.restore();
-  if(scene.backdrop)drawVectorBackdrop(ctx,scene.backdrop,t);
+  const domain=new Set(['railway','mining-town','town-hall','spacecraft','submarine','archive']);
+  if(scene.backdrop&&!domain.has(resolveSetId(scene.location)))drawVectorBackdrop(ctx,scene.backdrop,t);
   for(const item of items){
     const radius=(item.actor?550:850)*item.scale;
     if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;

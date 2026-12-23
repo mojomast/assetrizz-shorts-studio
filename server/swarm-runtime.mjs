@@ -290,7 +290,10 @@ export function createSwarmRuntime({
       const concurrency = runner.concurrency;
       const snap = await runner.startProduction(brief, {
         productionId,
-        profile: body.profile || created.profile || 'balanced',
+        profile: {
+          name: body.profile || created.profile || 'balanced',
+          dag: body.dag || ((body.live === true || body.provider === 'live' || env.TV_SWARM_ALLOW_REAL === '1') && body.fixture !== true ? 'coalesced' : 'detailed'),
+        },
         concurrency,
         background: body.wait !== true,
         run: body.run === false ? false : undefined,
