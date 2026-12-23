@@ -47,7 +47,7 @@ export function sanitizeEpisodeForFrame(episode = {}) {
     : null;
   const cues = Array.isArray(episode.cues)
     ? episode.cues.map(cue => cue?.type === 'lower-third'
-      ? { ...cue, compact: true, y: 496, height: 48 }
+      ? { ...cue, compact: true, y: 508, height: 36 }
       : cue)
     : episode.cues;
   return {

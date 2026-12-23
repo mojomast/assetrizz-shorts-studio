@@ -826,7 +826,7 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
     });
     if (!sc.lines.length) {
       if (silentOk) {
-        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: 'Someone shifts their weight and glances toward the door.', kind: 'silent_action' });
+        sc.lines.push({ speaker: null, text: '', duration: 2, silent: true, action: `Light settles across the ${sc.location || 'set'} while the cast holds their marks.`, kind: 'silent_action' });
         repairs.push({ code: 'added_silent_beat', sceneId: sc.id });
       } else {
         sc.lines.push({ speaker: fallback, text: 'Let us take it from the top.', duration: 2 });
@@ -844,9 +844,10 @@ export function builtinRepairScreenplay({ scenes, characters, targetDuration, br
         l.silent = true;
         l.speaker = null;
         l.text = '';
-        if (!String(l.action || '').trim() || /a silent beat/i.test(String(l.action))) {
-          l.action = 'Someone shifts their weight and glances toward the door.';
+        if (!String(l.action || '').trim() || /a silent beat|the room holds while someone shifts|someone shifts their weight/i.test(String(l.action))) {
+          l.action = `Light settles across the ${sc.location || 'set'} while the cast holds their marks.`;
         }
+        l.action = String(l.action || '').replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
       } else {
         let speaker = l.speaker;
         if (!validSpeaker(speaker)) {
@@ -1317,10 +1318,18 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
     if (silent) {
       out.silent = true;
       out.kind = line.kind || 'silent_action';
-      out.action = (actionText || recovered || 'The room holds while someone shifts their weight.').slice(0, 200);
+      const fallbackAction = `Light settles across the ${outlineScene.location || 'set'} while the cast holds their marks.`;
+      const cleanedAction = String(actionText || recovered || fallbackAction)
+        .replace(/\brigchar_[a-z0-9_]+\b/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim()
+        .slice(0, 200);
+      out.action = !cleanedAction || /a silent beat|the room holds while someone shifts|someone shifts their weight|a glance passes between the characters/i.test(cleanedAction)
+        ? fallbackAction
+        : cleanedAction;
     }
     if (typeof line.emotion === 'string' && CAST_EMOTIONS.includes(line.emotion)) out.emotion = line.emotion;
-    if (!silent && actionText) out.action = actionText;
+    if (!silent && actionText) out.action = actionText.replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
     if (line.protected === true) out.protected = true;
     if (typeof line.gesture === 'string' && line.gesture.trim()) out.gesture = line.gesture.trim().slice(0, 40);
     lines.push(out);
@@ -2710,6 +2719,13 @@ export function createCreativeDirector(deps = {}) {
         }
         if (!protectedDialogueIntact(beforeScenes, project.creative.screenplay.scenes) && arr(project.creative.protected?.dialogue).length) {
           throw errorWith(422, 'protected_dialogue_regressed', 'Revision changed protected dialogue.', { retryable: false });
+        }
+        const postRoomReview = safeCallSync(reviewFn, argsFor()) || builtinReviewScreenplay(argsFor());
+        if (Array.isArray(postRoomReview?.issues) && postRoomReview.issues.some(issue => issue.code === 'duration_mismatch')) {
+          const retimed = safeCallSync(repairFn, { ...argsFor(), issues: postRoomReview.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode, preserveAuthored: project.provider?.kind !== 'mock' }) || builtinRepairScreenplay({ ...argsFor(), issues: postRoomReview.issues, brief: project.brief.raw, project, allowSilentEpisode: silentEpisode });
+          if (Array.isArray(retimed?.scenes) && retimed.scenes.length) {
+            project.creative.screenplay = { scenes: retimed.scenes };
+          }
         }
         project.creative.writersRoom = { status: room.status, findings: arr(room.findings).slice(0, 30) };
       }

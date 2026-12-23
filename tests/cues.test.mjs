@@ -58,7 +58,7 @@ test('all templates change program pixels only in safe graphic lanes', { skip: !
     images.push(image);
     for (let y = 0; y < 720; y++) {
       const [l, r] = type === 'scoreboard' && y >= 36 && y < 116 ? [688, 940]
-        : type === 'lower-third' && y >= 492 && y < 546 ? [64, 824]
+        : type === 'lower-third' && y >= 508 && y < 546 ? [64, 824]
         : type !== 'scoreboard' && type !== 'lower-third' && y >= 438 && y < 540 ? [64, 1216] : [0, 0];
       const row = y * 1280 * 4;
       for (const [x, end] of [[0, l], [r, 1280]]) {

@@ -134,7 +134,7 @@ export const CUE_LANES = Object.freeze({
   location: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
   weather: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
   countdown: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  'lower-third': Object.freeze({ layer: 'strap', x: 64, y: 492, width: 760, height: 52 }),
+  'lower-third': Object.freeze({ layer: 'strap', x: 64, y: 508, width: 760, height: 36 }),
 });
 
 // Text boxes per template: width available to each copy field and the nominal

@@ -180,11 +180,11 @@ function drawLegacyCues(ctx, episode, station, t) {
         box(gold, 218, 527, 600 * (1 - progress), 7);
         break;
       case 'lower-third':
-        box(ink, 64, 496, 720, 48);
-        box(accent, 64, 496, 10, 48);
-        box(accent, 74, 496, 710 * Math.min(1, elapsed * 3), 3);
-        label(title, 88, detail ? 510 : 520, 680, 20);
-        label(detail, 88, 530, 680, 15, mint);
+        box(ink, 64, 508, 720, 36);
+        box(accent, 64, 508, 10, 36);
+        box(accent, 74, 508, 710 * Math.min(1, elapsed * 3), 3);
+        label(title, 88, detail ? 518 : 526, 680, 16);
+        label(detail, 88, 534, 680, 12, mint);
         break;
     }
     ctx.restore();
@@ -519,11 +519,11 @@ function drawStyledCues(ctx, episode, station, t, look) {
         break;
       }
       case 'lower-third': {
-        styledPanel(ctx, 64, 496, 720, 48, th);
-        solid(ctx, th.block, 64, 496, 10, 48);
-        solid(ctx, th.block, 74, 496, 710 * Math.min(1, elapsed * 3), 3);
-        styledText(ctx, up(title), 88, detail ? 510 : 520, 680, 20, fam.heading, W.heading, th.text);
-        styledText(ctx, up(detail), 88, 530, 680, 15, fam.label, W.label, th.textAlt);
+        styledPanel(ctx, 64, 508, 720, 36, th);
+        solid(ctx, th.block, 64, 508, 10, 36);
+        solid(ctx, th.block, 74, 508, 710 * Math.min(1, elapsed * 3), 3);
+        styledText(ctx, up(title), 88, detail ? 518 : 526, 680, 16, fam.heading, W.heading, th.text);
+        styledText(ctx, up(detail), 88, 534, 680, 12, fam.label, W.label, th.textAlt);
         break;
       }
     }

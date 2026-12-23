@@ -397,8 +397,8 @@ test('normal episode renders hide debug prop labels and keep lower-thirds compac
   assert.equal(sanitized.stage.scenes[0].props[0].label, undefined);
   assert.equal(sanitized.hidePropLabels, true);
   assert.equal(sanitized.cues[0].compact, true);
-  assert.ok(sanitized.cues[0].y >= 490);
-  assert.ok(CUE_LANES['lower-third'].y >= 490);
+  assert.ok(sanitized.cues[0].y >= 508);
+  assert.ok(CUE_LANES['lower-third'].y >= 508);
   assert.ok(CUE_LANES['lower-third'].y + CUE_LANES['lower-third'].height <= 546);
-  assert.ok(CUE_LANES['lower-third'].height <= 56);
+  assert.ok(CUE_LANES['lower-third'].height <= 36);
 });

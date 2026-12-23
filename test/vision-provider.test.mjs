@@ -209,8 +209,8 @@ test("capability probe caches verified results, rejects unsupported models, and 
   );
   assert.equal(namedOnly.visionStatus, "unverified");
   assert.equal(image.mediaType, "image/png");
-  assert.equal(PNG.readUInt32BE(16), 16);
-  assert.equal(PNG.readUInt32BE(20), 16);
+  assert.equal(PNG.readUInt32BE(16), 64);
+  assert.equal(PNG.readUInt32BE(20), 64);
 });
 
 test("probe cache TTL expires and a name-only candidate stays unverified", async () => {
