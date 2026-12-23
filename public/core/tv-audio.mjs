@@ -57,7 +57,7 @@ export function syncAudio(episode, tSeconds, playing) {
 // Non-speech cue playback (pure helpers + WebAudio player)
 // ---------------------------------------------------------------------------
 
-const BROWSER_MASTER_TRIM = 0.65; // headroom for summed preview cues (no master limiter in browser)
+const BROWSER_MASTER_TRIM = 0.65; // headroom for summed preview cues before the master compressor
 const JUMP_BACK = 0.05, JUMP_FORWARD = 0.6, LOOKAHEAD = 0.02;
 const round4 = n => Math.round(n * 10000) / 10000;
 
@@ -112,7 +112,20 @@ export function createCuePlayer(env = {}) {
     contextCreations++;
     master = ctx.createGain();
     master.gain.value = 1;
-    master.connect(ctx.destination);
+    // Browser preview has no offline limiter; a gentle compressor keeps summed
+    // cues from clipping when several SFX land together. Voice stays off.
+    if (typeof ctx.createDynamicsCompressor === 'function') {
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -1.5;
+      limiter.knee.value = 4;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.12;
+      master.connect(limiter);
+      limiter.connect(ctx.destination);
+    } else {
+      master.connect(ctx.destination);
+    }
     for (const bus of ['music', 'ambience', 'sfx', 'dialogue']) {
       const node = ctx.createGain();
       node.gain.value = 10 ** ((busDefaults[bus] ?? 0) / 20);
