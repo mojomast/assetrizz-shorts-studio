@@ -219,13 +219,15 @@ test('swarm brief parser ignores imperative verbs and coalesced DAG stays compac
     kind: 'model',
     async complete() { return { text: '', json: null, usage: { inputTokens: 1, outputTokens: 0 } }; },
   };
-  const recovered = await executeSpecialist('head_writer', {
-    provider: emptyProvider,
-    bible: { brief: 'Mara and Jo wait.', characters: [{ id: 'mara', name: 'Mara' }, { id: 'jo', name: 'Jo' }], sceneCount: 1 },
-    task: { taskId: 'write-screenplay', inputs: { sceneCount: 1 } },
-    mode: 'live',
-  });
-  assert.ok(recovered.payload.screenplay, 'empty live payload was not recovered');
+  await assert.rejects(
+    () => executeSpecialist('head_writer', {
+      provider: emptyProvider,
+      bible: { brief: 'Mara and Jo wait.', characters: [{ id: 'mara', name: 'Mara' }, { id: 'jo', name: 'Jo' }], sceneCount: 1 },
+      task: { taskId: 'write-screenplay', inputs: { sceneCount: 1 } },
+      mode: 'live',
+    }),
+    err => err.liveFailure === true && err.role === 'head_writer',
+  );
 
   const runner = createSwarmRunner({ swarmEnabled: true, concurrency: 3, voiceEnabled: false, delayMs: 0, provider: createFixtureProvider({ delayMs: 0 }) });
   const production = await runner.startProduction('A short mystery where Mara and Jo find a brass ticket at the railway station.', {
