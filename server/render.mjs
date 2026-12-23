@@ -40,10 +40,24 @@ function stripDebugPropLabels(props) {
   });
 }
 
+function raiseTabletopPropLayers(props) {
+  if (!Array.isArray(props)) return props;
+  const furnitureZ = Math.max(0, ...props
+    .filter(prop => /\b(counter|table|desk|bench|chair)\b/i.test(`${prop?.kind || ''} ${prop?.label || ''} ${prop?.id || ''}`))
+    .map(prop => Number(prop?.z ?? prop?.y) || 0));
+  return props.map(prop => {
+    if (!prop || typeof prop !== 'object') return prop;
+    const tabletop = /\b(cup|mug|glass|plate|pie|bowl|phone|mic|lantern|tray)\b/i.test(`${prop.kind || ''} ${prop.label || ''} ${prop.id || ''}`) || prop.held || prop.ownerId;
+    if (!tabletop) return prop;
+    if (!furnitureZ) return prop;
+    return { ...prop, z: Math.max(Number(prop.z) || 0, furnitureZ + 12) };
+  });
+}
+
 export function sanitizeEpisodeForFrame(episode = {}) {
   const title = typeof episode.title === 'string' && episode.title.trim() && episode.title !== 'undefined' ? episode.title : 'Untitled episode';
   const scenes = Array.isArray(episode.stage?.scenes)
-    ? episode.stage.scenes.map(scene => ({ ...scene, props: stripDebugPropLabels(scene.props) }))
+    ? episode.stage.scenes.map(scene => ({ ...scene, props: raiseTabletopPropLayers(stripDebugPropLabels(scene.props)) }))
     : null;
   const cues = Array.isArray(episode.cues)
     ? episode.cues.map(cue => cue?.type === 'lower-third'

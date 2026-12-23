@@ -24,7 +24,7 @@ import {
 const canvasApi = await import('@napi-rs/canvas');
 const {createCanvas, loadImage} = canvasApi;
 const SHA = ASSETRIZZ_COMMIT;
-const CACHE = join(tmpdir(), 'assetrizz-renderer-assets');
+const CACHE = join(tmpdir(), `assetrizz-renderer-assets-${SHA.slice(0, 12)}`);
 const RAW = `https://raw.githubusercontent.com/mojomast/assetrizz/${SHA}`;
 
 const FILES = {
@@ -101,17 +101,17 @@ function countOpaque(data, pred) {
   return {n, x: n ? sx / n : 0, y: n ? sy / n : 0};
 }
 
-test('pinned manifest exposes 230 scene plates, 295 parallax layers, and verified hand-prop counts', () => {
-  assert.equal(manifest.length, 14641);
+test('pinned manifest exposes 629 scene plates, 359 parallax layers, and verified hand-prop counts', () => {
+  assert.equal(manifest.length, 17337);
   const scenes = manifest.filter(e => e.category === 'backgrounds' && e.subcategory === 'scene');
   const parallax = manifest.filter(e => e.category === 'backgrounds' && e.subcategory === 'parallax');
-  assert.equal(scenes.length, 230);
-  assert.equal(parallax.length, 295);
+  assert.equal(scenes.length, 629);
+  assert.equal(parallax.length, 359);
   assert.ok(byPath.has(FILES.tavern));
   assert.ok(byPath.has(FILES.corridor));
   const catalog = buildBackgroundCatalog(manifest);
-  assert.equal(catalog.sceneCount, 230);
-  assert.equal(catalog.subjects.length, 30);
+  assert.equal(catalog.sceneCount, 629);
+  assert.equal(catalog.subjects.length, 429);
   const tavern = describeBackground(byPath.get(FILES.tavern));
   assert.equal(tavern.indoor, true);
   assert.equal(tavern.subject, 'tavern_interior');

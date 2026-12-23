@@ -140,7 +140,9 @@ test('railway and period interiors do not bind sci-fi or unrelated scene plates'
     style_pack: 'cozy_cartoon',
   }, { allowRemote: true });
   assert.notEqual(railway.resource?.subject, 'sci_fi_corridor');
-  assert.notEqual(railway.source, 'assetrizz');
+  if (railway.source === 'assetrizz') {
+    assert.match(String(railway.resource?.subject || railway.resource?.slug || ''), /railway|train|station|platform/i);
+  }
 
   const period = await resolveRuntime({
     query: 'period interior background',
