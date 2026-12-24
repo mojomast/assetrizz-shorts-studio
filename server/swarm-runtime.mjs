@@ -287,20 +287,22 @@ export function createSwarmRuntime({
     }
   }
 
-  function concurrencyFrom(body, settings) {
+  // The saved setting protects a real provider, so it does not hold back a demo
+  // that is meant to be watched.
+  function concurrencyFrom(body, settings, demo) {
     if (body.sequential === true) return 1;
-    const wanted = body.concurrency ?? settings.productionSwarmConcurrency;
-    if (wanted === 'adaptive') return 'adaptive';
     const profile = typeof body.profile === 'object' ? body.profile?.name : body.profile;
     const base = (PROFILES[profile] || PROFILES.balanced).concurrency;
-    return clampConcurrency(wanted, body.pace === 'watch' && base > 1 ? Math.max(6, base) : base);
+    const watching = demo && body.pace === 'watch' && base > 1;
+    const wanted = body.concurrency ?? (watching ? Math.max(6, base) : settings.productionSwarmConcurrency);
+    return wanted === 'adaptive' ? 'adaptive' : clampConcurrency(wanted, base);
   }
 
   async function makeRunner(productionId, body = {}) {
     const settings = await settingsNow();
-    const concurrency = concurrencyFrom(body, settings);
     const provider = await resolveProvider(body, settings);
     const demo = provider.live !== true;
+    const concurrency = concurrencyFrom(body, settings, demo);
     const budgets = createDefaultBudgets({
       maxAttempts: body.maxAttempts,
       // Scripted work costs nothing, so only an explicit limit stops a demo.
