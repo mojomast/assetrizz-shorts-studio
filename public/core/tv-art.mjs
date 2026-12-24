@@ -6,6 +6,8 @@
 // audits. Pure and browser-safe: tv-frame/tv-cues import this module directly.
 // Nothing here runs unless a look is selected; legacy output is untouched.
 
+import { overlayPalette } from './overlays/kits.mjs';
+
 const hex2 = value => value.toString(16).padStart(2, '0');
 
 export function parseColor(value) {
@@ -120,25 +122,30 @@ export const SAFE_AREAS = Object.freeze({
   scoreLane: Object.freeze({ x: 688, y: 36, width: 252, height: 80 }),
 });
 
-// Envelope each cue template is allowed to paint inside (matches tv-cues.mjs).
-export const CUE_LANES = Object.freeze({
+// Graphics lanes. One cue shows per lane at once. Copy and plates stay inside
+// these rectangles; a `bleed` lane may also paint artwork to the frame edge.
+// Side panels and corner cards may share the picture with a face; the strap,
+// scoreboard and full lanes never enter the caption area.
+export const GRAPHIC_LANES = Object.freeze({
   scoreboard: Object.freeze({ layer: 'scoreboard', x: 688, y: 36, width: 252, height: 80 }),
-  bumper: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  explainer: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  ticker: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  credits: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  standby: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  clock: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  chart: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  'coming-up': Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  location: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  weather: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  countdown: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
-  'lower-third': Object.freeze({ layer: 'strap', x: 64, y: 508, width: 760, height: 36 }),
+  strap: Object.freeze({ layer: 'strap', x: 64, y: 438, width: 1152, height: 102 }),
+  corner: Object.freeze({ layer: 'corner', x: 860, y: 130, width: 356, height: 160 }),
+  side: Object.freeze({ layer: 'side', x: 64, y: 130, width: 386, height: 300 }),
+  full: Object.freeze({ layer: 'full', x: 64, y: 36, width: 1152, height: 500, bleed: true }),
 });
 
-// Text boxes per template: width available to each copy field and the nominal
-// bold font size. Shared by the audit so fitting can be verified without pixels.
+// The lane each cue template is allowed to paint inside.
+export const CUE_LANES = Object.freeze(Object.fromEntries(Object.entries({
+  strap: ['bumper', 'explainer', 'ticker', 'credits', 'standby', 'clock', 'chart', 'coming-up', 'location', 'weather', 'countdown', 'lower-third', 'breaking', 'alert'],
+  scoreboard: ['scoreboard'],
+  corner: ['call-in', 'now-playing', 'rating'],
+  side: ['quote', 'fact', 'stat', 'list', 'poll', 'leaderboard', 'message'],
+  full: ['title-card', 'chapter', 'versus', 'stinger'],
+}).flatMap(([lane, types]) => types.map(type => [type, GRAPHIC_LANES[lane]]))));
+
+// Text boxes per template: width available to each copy field (line width times
+// lines) and the nominal bold font size. Shared by the audit so heavy shrinking
+// can be reported without pixels.
 export const CUE_TEXT_BOXES = Object.freeze({
   scoreboard: [{ field: 'title', width: 141, size: 21, family: 'label', max: 12 }, { field: 'detail', width: 141, size: 21, family: 'label', max: 12 }],
   bumper: [{ field: 'title', width: 633, size: 34, family: 'heading' }, { field: 'detail', width: 633, size: 23, family: 'label' }],
@@ -152,7 +159,23 @@ export const CUE_TEXT_BOXES = Object.freeze({
   location: [{ field: 'title', width: 534, size: 32, family: 'heading' }, { field: 'detail', width: 534, size: 22, family: 'label' }],
   weather: [{ field: 'title', width: 532, size: 32, family: 'heading' }, { field: 'detail', width: 532, size: 23, family: 'label' }],
   countdown: [{ field: 'title', width: 550, size: 32, family: 'heading' }, { field: 'detail', width: 550, size: 22, family: 'label' }],
-  'lower-third': [{ field: 'title', width: 802, size: 34, family: 'heading' }, { field: 'detail', width: 802, size: 23, family: 'label' }],
+  'lower-third': [{ field: 'title', width: 760, size: 37, family: 'heading' }, { field: 'detail', width: 720, size: 17, family: 'label' }],
+  breaking: [{ field: 'title', width: 850, size: 42, family: 'heading' }, { field: 'detail', width: 850, size: 22, family: 'label' }],
+  alert: [{ field: 'title', width: 860, size: 34, family: 'heading' }, { field: 'detail', width: 860, size: 20, family: 'label' }],
+  'title-card': [{ field: 'title', width: 2880, size: 104, family: 'heading' }, { field: 'detail', width: 1720, size: 30, family: 'label' }],
+  chapter: [{ field: 'title', width: 1990, size: 72, family: 'heading' }, { field: 'detail', width: 1320, size: 27, family: 'label' }],
+  versus: [{ field: 'title', width: 1260, size: 72, family: 'heading' }, { field: 'detail', width: 1060, size: 24, family: 'label' }],
+  stinger: [{ field: 'title', width: 2020, size: 112, family: 'heading' }, { field: 'detail', width: 1880, size: 30, family: 'label' }],
+  quote: [{ field: 'title', width: 350, size: 19, family: 'label' }, { field: 'detail', width: 2300, size: 30, family: 'heading' }],
+  fact: [{ field: 'title', width: 700, size: 34, family: 'heading' }, { field: 'detail', width: 2100, size: 22, family: 'label' }],
+  stat: [{ field: 'title', width: 700, size: 28, family: 'heading' }, { field: 'detail', width: 1000, size: 18, family: 'label' }],
+  list: [{ field: 'title', width: 720, size: 28, family: 'heading' }],
+  poll: [{ field: 'title', width: 720, size: 28, family: 'heading' }, { field: 'detail', width: 720, size: 15, family: 'label' }],
+  leaderboard: [{ field: 'title', width: 720, size: 28, family: 'heading' }],
+  message: [{ field: 'title', width: 560, size: 21, family: 'heading' }, { field: 'detail', width: 1500, size: 20, family: 'label' }],
+  'call-in': [{ field: 'title', width: 480, size: 29, family: 'heading' }, { field: 'detail', width: 480, size: 18, family: 'label' }],
+  'now-playing': [{ field: 'title', width: 440, size: 27, family: 'heading' }, { field: 'detail', width: 340, size: 18, family: 'label' }],
+  rating: [{ field: 'title', width: 480, size: 25, family: 'heading' }, { field: 'detail', width: 480, size: 17, family: 'label' }],
 });
 
 function rectInside(inner, outer) {
@@ -514,6 +537,8 @@ const TEXT_PAIRS = {
   countdown: [['text', 'panel'], ['textAlt', 'panel'], ['onBlock', 'block']],
   'lower-third': [['text', 'panel'], ['textAlt', 'panel'], ['onAccent', 'accent']],
 };
+const PANEL_PAIRS = [['text', 'panel'], ['textAlt', 'panel'], ['onBlock', 'block']];
+const textPairs = type => TEXT_PAIRS[type] ?? (CUE_LANES[type] ? PANEL_PAIRS : []);
 
 export function checkCueLayout(cue, theme, { measure } = {}) {
   const issues = [];
@@ -537,7 +562,7 @@ export function checkCueLayout(cue, theme, { measure } = {}) {
         else if (theme.legacy && ratio > 1.25) problems.push(`${label}: ${box.field} heavily condensed (${ratio.toFixed(2)}×)`);
       }
     }
-    const pairs = TEXT_PAIRS[cue.type] ?? [];
+    const pairs = textPairs(cue.type);
     for (const [fgKey, bgKey] of pairs) {
       const fg = fgKey === 'onBlock' ? theme.onBlock : theme[fgKey];
       const bg = theme[bgKey];
@@ -555,6 +580,7 @@ export function checkCueLayout(cue, theme, { measure } = {}) {
 export function auditGraphics(episode, station = {}, options = {}) {
   const look = resolveArtDirection(options.artDirection, episode?.artDirection, station?.artDirection);
   const theme = cueTheme(look, station);
+  const palette = overlayPalette(look, station);
   const measure = options.measure;
   const cues = Array.isArray(episode?.cues) ? episode.cues : [];
   const issues = [];
@@ -562,9 +588,8 @@ export function auditGraphics(episode, station = {}, options = {}) {
   const mw = (text, size, family, weight) => measureWidth(measure, text, size, family, weight);
   for (const cue of cues) {
     const lane = CUE_LANES[cue.type];
-    const pairs = (TEXT_PAIRS[cue.type] ?? []).map(([fgKey, bgKey]) => {
-      const fg = fgKey === 'onBlock' ? theme.onBlock : theme[fgKey];
-      const bg = theme[bgKey];
+    // The inks and surfaces the overlay package really paints with.
+    const pairs = Object.entries(palette).flatMap(([tone, c]) => ['ink', 'sub', 'hi'].map(ink => [`${ink}`, tone, c[ink], c.bg])).map(([fgKey, bgKey, fg, bg]) => {
       return { pair: `${fgKey}/${bgKey}`, fg, bg, ratio: Number(contrastRatio(fg, bg).toFixed(2)), required: 4.5, pass: contrastRatio(fg, bg) >= 4.5 };
     });
     const boxes = (CUE_TEXT_BOXES[cue.type] ?? []).map(box => {
@@ -582,9 +607,8 @@ export function auditGraphics(episode, station = {}, options = {}) {
     });
     issues.push(...cueIssues);
   }
-  // Simultaneous collisions: scoreboard vs strap are separate lanes; anything
-  // else overlapping in time shares the strap keyer (last active wins) and the
-  // earlier cue is fully hidden rather than composited.
+  // Simultaneous collisions: cues that overlap in time in one lane share its
+  // keyer (last active wins); the earlier one is hidden, not composited.
   const collisions = [];
   for (let i = 0; i < cues.length; i++) for (let j = i + 1; j < cues.length; j++) {
     const a = cues[i], b = cues[j];
@@ -593,6 +617,8 @@ export function auditGraphics(episode, station = {}, options = {}) {
     const la = CUE_LANES[a.type], lb = CUE_LANES[b.type];
     if (!la || !lb) continue;
     if (la.layer !== lb.layer) {
+      // A full screen graphic takes the frame and fades the other lanes out.
+      if (la.bleed || lb.bleed) continue;
       if (rectsIntersect(la, lb)) { collisions.push({ a: a.type, b: b.type, overlap, reason: 'lane overlap' }); issues.push({ cue: a.type, issue: `overlaps ${b.type} lane` }); }
       continue;
     }
@@ -601,7 +627,7 @@ export function auditGraphics(episode, station = {}, options = {}) {
   }
   // Reserved regions must not intersect the cue lanes.
   for (const [name, lane] of Object.entries(CUE_LANES)) {
-    for (const reserved of ['caption', 'faceZone']) {
+    for (const reserved of ['strap', 'scoreboard'].includes(lane.layer) ? ['caption', 'faceZone'] : ['caption']) {
       if (rectsIntersect(lane, SAFE_AREAS[reserved])) issues.push({ cue: name, issue: `lane intersects ${reserved}` });
     }
   }

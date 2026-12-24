@@ -4,6 +4,7 @@ import { cueTypes, normalizeCues } from '../lib/graphics.mjs';
 import { seed, transact } from '../lib/network.mjs';
 import { activeCues } from '../public/core/tv-cues.mjs';
 import { drawFrame } from '../public/core/tv-frame.mjs';
+import { CUE_LANES } from '../public/core/tv-art.mjs';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
 const episode = { id: 'match', kind: 'game', title: 'Final round', cast: ['A', 'B'],
@@ -56,10 +57,12 @@ test('all templates change program pixels only in safe graphic lanes', { skip: !
     assert.ok(!image.equals(base), type);
     assert.ok(!images.some(other => other.equals(image)), type);
     images.push(image);
+    // Each graphic paints only inside its published lane. Full screen graphics
+    // bleed to the frame edge; tests/overlays.test.mjs checks the caption there.
+    const lane = CUE_LANES[type];
+    if (lane.bleed) continue;
     for (let y = 0; y < 720; y++) {
-      const [l, r] = type === 'scoreboard' && y >= 36 && y < 116 ? [688, 940]
-        : type === 'lower-third' && y >= 508 && y < 546 ? [64, 824]
-        : type !== 'scoreboard' && type !== 'lower-third' && y >= 438 && y < 540 ? [64, 1216] : [0, 0];
+      const [l, r] = y >= lane.y && y < lane.y + lane.height ? [lane.x, lane.x + lane.width] : [0, 0];
       const row = y * 1280 * 4;
       for (const [x, end] of [[0, l], [r, 1280]]) {
         const slice = pixels => pixels.subarray(row + 4 * x, row + 4 * end);

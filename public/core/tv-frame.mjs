@@ -442,8 +442,11 @@ function drawStyledFrame(ctx, episode, station, t, look) {
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   styledMasthead(ctx, episode, station, current.t, theme, look);
-  if (current.line && !current.line.silent && name != null) styledLowerThird(ctx, name, current, theme, look);
+  // Captions go on last: a full screen graphic may cover everything else.
   if (episode.cues?.length) drawCues(ctx, episode, station, current.t, { artDirection: look.id });
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  if (current.line && !current.line.silent && name != null) styledLowerThird(ctx, name, current, theme, look);
   ctx.restore();
 }
 
@@ -479,7 +482,9 @@ export function drawFrame(ctx, episode, station, t, options) {
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   masthead(ctx, episode, station, current.t, accent, onAccent);
-  if (current.line&&!current.line.silent&&name!=null) lowerThird(ctx, name, current, accent, onAccent);
   if (episode.cues?.length) drawCues(ctx,episode,station,current.t);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  if (current.line&&!current.line.silent&&name!=null) lowerThird(ctx, name, current, accent, onAccent);
   ctx.restore();
 }
