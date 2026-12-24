@@ -3266,6 +3266,15 @@ body.rz-has-shell > .studio {
   .rz-project-name { max-width: 120px; }
 }
 
+@media (max-width: 1640px) {
+  /* Long save messages must not push into the project switcher. */
+  #rz-shell #rz-save-label { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 1560px) {
+  /* Eight destinations need the wordmark's room; the mark keeps the home link. */
+  #rz-shell .rz-brand-text { display: none; }
+  #rz-shell .rz-project-btn { min-width: 0; overflow: hidden; }
+}
 @media (max-width: 1220px) {
   /* Compact save indicator: colour-coded dot only; label stays available to AT */
   .rz-save-status { width: 24px; padding: 0; gap: 0; font-size: 0; flex: none; }
@@ -3760,11 +3769,11 @@ body.rz-has-shell > .studio {
   #rz-shell .rz-project-name { max-width: 186px; }
   #rz-shell .rz-btn { padding: 0 8px; }
 }
-@media (max-width: 1360px) {
+@media (max-width: 1720px) {
   #rz-shell .rz-nav-link .rz-icon { display: none; }
   #rz-shell .rz-project-name { max-width: 168px; }
 }
-@media (max-width: 1220px) {
+@media (max-width: 1260px) {
   /* Compact save indicator: colour-coded dot only; label stays available to AT */
   #rz-shell .rz-save-status { width: 24px; padding: 0; gap: 0; font-size: 0; overflow: hidden; }
   #rz-shell .rz-project-name { max-width: 138px; }
@@ -3780,6 +3789,7 @@ body.rz-has-shell > .studio {
 }
 @media (max-width: 990px) {
   #rz-shell .rz-watch-link { display: none; }
+  #rz-shell .rz-nav-link { padding: 0 5px; }
 }
 @media (max-width: 900px) {
   #rz-shell .rz-icon-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }

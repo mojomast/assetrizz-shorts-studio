@@ -221,7 +221,7 @@ function initShell() {
     <div class="rz-dialog-body rz-command-list">
       <p><strong>RizzTV Studio</strong> keeps your project, episode and conversation available while you move between Story, Stage, Animate, Camera, Sound, Graphics, Timeline, Publish and the Network.</p>
       <table class="rz-table"><thead><tr><th>Shortcut</th><th>Action</th></tr></thead><tbody>
-        <tr><td><kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>6</kbd></td><td>Go to Home, Create, Library, Universe, Network, Settings</td></tr>
+        <tr><td><kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>8</kbd></td><td>Go to Home, Create, Library, Universe, Network, Settings, Live, Graphics</td></tr>
         <tr><td><kbd>Alt</kbd> + <kbd>D</kbd></td><td>Focus the persistent Director (opens drawer on supporting pages)</td></tr>
         <tr><td><kbd>Alt</kbd> + <kbd>P</kbd></td><td>Open Publish for the active production</td></tr>
         <tr><td><kbd>?</kbd></td><td>Open this help dialog</td></tr>

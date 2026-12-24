@@ -14,6 +14,8 @@ export const NAV_REGISTRY = Object.freeze([
   { id: 'universe', label: 'Universe', path: '/universe.html', icon: 'globe', primary: true, description: 'Worlds, characters, canon and continuity' },
   { id: 'network', label: 'Network', path: '/network.html', icon: 'broadcast', primary: true, description: 'Stations, programming, live control and operations' },
   { id: 'settings', label: 'Settings', path: '/settings.html', icon: 'settings', primary: true, description: 'Models, preferences, storage and shortcuts' },
+  { id: 'observatory', label: 'Live', path: '/observatory.html', icon: 'activity', primary: true, description: 'Live swarm control room' },
+  { id: 'graphics', label: 'Graphics', path: '/graphics.html', icon: 'layers', primary: true, description: 'Broadcast graphics gallery' },
   { id: 'watch', label: 'Watch', path: '/watch.html', icon: 'play', primary: false, viewer: true, description: 'Audience television experience' },
   { id: 'studio', label: 'Shorts Studio', path: '/', icon: 'stage', primary: false, legacy: true, description: 'Manual stage and shorts editor' },
   { id: 'produce', label: 'TV Producer', path: '/produce.html', icon: 'edit', primary: false, legacy: true, description: 'Screenplay, acting and shot planning' },
