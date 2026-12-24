@@ -49,7 +49,7 @@ body {
 .pub-page *::after { box-sizing: border-box; }
 .pub-page [hidden] { display: none !important; }
 .pub-page :focus-visible { outline: 2px solid var(--pub-focus); outline-offset: 2px; }
-.pub-page a { color: var(--pub-info); }
+.pub-page a:not(.rz-btn-primary) { color: var(--pub-info); }
 .pub-page code, .pub-page .pub-mono {
   font-family: var(--pub-mono);
   font-size: .92em;

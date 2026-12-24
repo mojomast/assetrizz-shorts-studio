@@ -23,12 +23,13 @@ Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an ep
 
 ## One studio, one shell
 
-Open **[Home](http://127.0.0.1:8795/home.html)** to start in the unified RizzTV Studio. Every authoring page now shares one operator bar: **Home · Create · Library · Universe · Network · Settings**, plus a project/episode switcher, save status, background-job indicator, a persistent **Director** drawer and a **Watch** action.
+Open **[Home](http://127.0.0.1:8795/home.html)** to start in the unified RizzTV Studio. Every authoring page now shares one operator bar: **Home · Create · Library · Universe · Network · Settings · Live · Graphics**, plus a project/episode switcher, save status, background-job indicator, a persistent **Director** drawer and a **Watch** action.
 
 - **Create** (`/create.html`) keeps the conversational Director, live preview, storyboard, timeline and exports, and adds a creative workspace rail for **Story · Stage · Animate · Camera · Sound · Graphics · Timeline · Preview · Publish** that preserves the active project and episode. Panels can be collapsed, resized and reset; layout choices are saved locally.
 - **Publish** (`/publish.html` or the `Publish to RizzTV` link in Create) checks readiness and version facts, then adds an episode to a station playlist/rotation, plays it next, or schedules a timed one-time override or recurring weekly slot using the real network APIs and authoritative readback.
 - **Network** (`/network.html`) groups stations, programming, production jobs, live control, audience summaries and operations into one workspace while preserving every advanced tool in the Control room and Ops console.
 - **Universe** (`/universe.html`) exposes world-scoped characters, relationships, proposals, canon, knowledge and continuity; **Settings** (`/settings.html`) covers model/provider setup, model selection, Director preferences, audio/storage status, shortcuts and advanced links. Voice synthesis stays disabled.
+- **Live** (`/observatory.html`) is the production swarm control room; Create links to it from the progress panel.
 - **Library** keeps its full published/draft collection, capture, harvest, apply and Asset Forge requests under the shared shell and preserves the return path to the production you came from.
 - **Watch** remains the separate audience experience and never loads the operator shell; the optional viewer-only listener still exposes only viewer files and audience APIs.
 
@@ -41,7 +42,7 @@ The primary product path is one screen: a conversation, a live production previe
 1. Start the app (`npm start`), open [http://127.0.0.1:8795/](http://127.0.0.1:8795/) and click **Create with Director** (also linked from TV Producer and the Control room), or open `/create.html` directly.
 2. Click **Configure model** and either:
    - choose a supported model/provider (OpenAI, Anthropic, OpenRouter, Google Gemini, xAI, OpenCode Go, local Ollama or a custom OpenAI-compatible endpoint), paste the provider key/server URL in the setup dialog and click **Save & use this model**. Keys stay on the server and are never echoed back; real model requests are billed by your provider and start only when you send a brief; or
-   - click **Try with built-in demo writer (no AI model)** to explore offline with the deterministic mock writer. It is always labelled **mock** and is not a language model.
+   - click **Try with built-in demo writer (no AI model)** to explore offline with the deterministic mock writer. It is labelled **mock** or **Demo writer** in Create, Home and Publish and is not a language model.
 3. Type an original brief, for example *"Make a five-minute animated comedy about two incompetent astronauts who accidentally sell Earth's moon to an intergalactic real estate agent. Give it a retro science-fiction aesthetic and dry humor."* Choose **Quick Create**, **Collaborative** (optional checkpoints) or **Full Control**, then send it. The Director asks no questionnaire by default; say "surprise me" or "you decide" for low-friction autonomy.
 4. Watch meaningful progress — cast cards, scenes, storyboard thumbnails, assets and stage statuses appear as they are created. The episode preview plays in the browser as soon as the first scenes are built. Use **Stop** to cancel and **Resume/Retry** to continue from the last successful stage.
 5. Keep talking: revise the episode ("make it funnier", "replace the second scene with a press conference", "make the villain more intimidating", "remove the background music", "preserve the original ending"), ask questions, say "undo that", or use **Undo/Redo**, named versions, **Duplicate**, and **Variation** (same cast/universe) or ask for a sequel.
@@ -120,7 +121,7 @@ The sample network is set in **Lantern Bay**, where a chowder geyser on Pier 9 b
 
 1. Open **Stage → New episode**. Choose a location, add actors and drag them into place. Select a performer and enter a rig ID or use a built-in character. Keep actors offstage until their entrance. Add props and scrub to set path keys. [Blocking guide](docs/blocking.md)
 2. Save, then open **Interactions**. Select the line and performers in role order. Rehearse a cup handoff or a group walk. **Coverage** creates editable shot plans. [Choreography](docs/choreography.md) · [Coverage](docs/coverage.md)
-3. Open **Library** to capture a motion, appearance, prop, camera, scene or episode. Edit a draft and preview before publishing. Apply an exact version to another production. The first library includes 47 authored motions, 23 props, 13 camera presets, eight Lantern Bay character records, four complete sets and four graphics packages (99 publications). Existing libraries receive missing starter items in an additive upgrade without overwriting user rows. [Library guide](docs/library-ui.md) · [Agent API](docs/library-api.md)
+3. Open **Library** to capture a motion, appearance, prop, camera, scene or episode. Edit a draft and preview before publishing. Apply an exact version to another production. A fresh library starts with 159 publications: 71 motions, 23 props, 25 camera presets, 12 characters, 12 scenes and 16 graphics items. Existing libraries receive missing starter items in an additive upgrade without overwriting user rows. [Library guide](docs/library-ui.md) · [Agent API](docs/library-api.md)
 4. Choose **Harvest episode** to review a batch of reusable assets from a saved stage episode. Import the batch as drafts, review individual items, then publish the ones you want available to other productions. The Dizzy Clam build also writes `library-drafts.json` containing both programs’ deduplicated designs. [Integration and verification ledger](docs/expansion.md)
 
 ![Ensemble blocking on the Dizzy Clam stage](docs/screenshots/stage.jpg)
@@ -256,6 +257,9 @@ npm test
 node scripts/review.mjs --out cache/review --strict
 # With FFmpeg installed, verify rig movement in decoded MP4 frames:
 TV_VERIFY_EXPORT=1 node --test tests/rig-media.test.mjs
+# Against a running server: every page at 1440px and 390px, with screenshots.
+# Needs Playwright (PLAYWRIGHT_MODULE, CHROME_PATH override the defaults).
+BASE=http://127.0.0.1:8795 node scripts/sweep-ui.mjs /tmp/rizz-sweep
 ```
 
 The test suite covers Studio editing, network transactions, scheduling, audio fixtures, rendering, automation and audience decisions. The review command generates contact sheets and a JSON report for the show pack. See [visual QA](docs/qa.md), [browser acceptance and screenshots](docs/visual-review.md) and the [engineering ledger](docs/program.md).

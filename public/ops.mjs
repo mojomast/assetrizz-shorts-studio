@@ -20,6 +20,7 @@ function el(tag, text, className = '') {
 function gradeClass(grade) {
   return grade === 'healthy' ? 'ok' : grade === 'watch' ? 'warn' : grade === 'disabled' ? 'muted' : 'bad';
 }
+const readable = key => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ').toLowerCase();
 function render(data) {
   content.replaceChildren();
   const cards = document.createElement('div');
@@ -32,7 +33,7 @@ function render(data) {
     cards.append(box);
   };
   card('Enabled stations', `${inventory.totals.enabledStations}/${inventory.totals.stations}`);
-  card('Average schedule health', inventory.totals.averageScore ?? '—', JSON.stringify(inventory.totals.grades));
+  card('Average schedule health', inventory.totals.averageScore ?? '—', Object.entries(inventory.totals.grades).filter(([, count]) => count).map(([grade, count]) => `${count} ${readable(grade)}`).join(' · '));
   card('Verified renders', inventory.totals.verifiedRenders);
   card('Retention actions (dry-run)', data.retention.actions.length, `${data.retention.totals.deletedBytes} bytes eligible`);
   card('Library rows', data.library.total ?? 0, data.library.exists ? `${data.library.bytes} bytes · ${data.library.drafts} drafts` : 'no database yet');
@@ -56,7 +57,7 @@ function render(data) {
     const air = station.scheduleHealth.airtime;
     row.append(el('td', air.scheduledMs ? `${Math.round(100 * air.readyMs / air.scheduledMs)}%` : 'off air',
       air.scheduledMs && air.readyMs === air.scheduledMs ? 'ok' : 'warn'));
-    row.append(el('td', station.gaps.map(gap => gap.category).join(', ') || 'none', station.gaps.length ? 'warn' : 'ok'));
+    row.append(el('td', station.gaps.map(gap => readable(gap.category)).join(', ') || 'none', station.gaps.length ? 'warn' : 'ok'));
     table.append(row);
   }
   content.append(table);
@@ -71,7 +72,9 @@ function render(data) {
       `${action.kind} ${action.id ?? action.files.join(',')} · ${action.reasons.join(',')} · ${action.bytes} B`).join('\n'));
     content.append(actions);
   }
-  content.append(el('p', `Policy: ${JSON.stringify(plan.policy)}`, 'muted'));
+  const policy = el('details', '', 'muted');
+  policy.append(el('summary', 'Retention policy'), el('pre', JSON.stringify(plan.policy, null, 2)));
+  content.append(policy);
 }
 
 async function call(path, body) {

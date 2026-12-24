@@ -855,7 +855,7 @@ function computePlan(d) {
   }
   if (plan.pinCut) plan.opLines.push({ kind: 'cut.publish', text: 'Publish this draft to rotation and unpinned broadcasts. Existing pinned broadcasts keep their own version.' });
   if (!plan.blockers.length && !plan.operations.length) {
-    block('nothing', station.playlist.includes(episodeId) && action === 'playlist'
+    block('nothing', state.result?.ok ? 'Done. This episode is already on the station, so there is nothing left to publish.' : station.playlist.includes(episodeId) && action === 'playlist'
       ? 'Nothing to save: the episode is already a playlist member of this station and no title change or new episode save is pending. Choose another action, or edit the title in Step 3.'
       : 'Nothing to save yet: complete Steps 1–5.', 'confirm');
   }
@@ -1578,6 +1578,7 @@ function renderSource(d, plan) {
   }
 
   if (project) {
+    if (project.provider?.kind === 'mock') blocks.push('<div class="pub-note" data-tone="info"><strong>Demo writer output</strong><span>This production was written by the built-in demo writer, not an AI model. Read it through before putting it on air.</span></div>');
     const concept = project.creative?.concept || {};
     const prodTitle = concept.title || project.title || 'Untitled production';
     const logline = concept.logline || concept.premise || project.brief?.structured?.logline || '';
