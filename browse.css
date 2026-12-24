@@ -121,7 +121,7 @@ body[data-movie=arrested-development-s3]{--accent:#ffb347}
   .bb-syn{font-size:14px;-webkit-line-clamp:3}
   .bb-actions{justify-content:center}
   .bb-btn{padding:9px 20px;font-size:16px}
-  .bb-dots{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(62.5vw - 22px)}
+  .bb-dots{position:relative;left:auto;right:auto;z-index:4;transform:none;justify-content:center;margin-top:14px}
   .billboard{padding-bottom:18px}
   .rows{margin-top:6px}
   .row-nav{display:none}
