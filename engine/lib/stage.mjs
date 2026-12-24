@@ -34,7 +34,9 @@ function transform(item){
     result.path=list(item.path).map(key=>{
       const at=number(key.at,0);
       check(at>last,'path times must increase');last=at;
-      return {at,...xy(key)};
+      const out={at,...xy(key)};
+      flags(key,out,'flip');
+      return out;
     });
   }
   flags(item,result,'flip');
@@ -44,15 +46,20 @@ function transform(item){
 export function position(item,t){
   if(t<(item.start??0)||t>=(item.end??Infinity))return null;
   if(!item.path?.length)return item;
-  let {x,y,scale=1,start:at=0}=item;
+  let {x,y,scale=1,start:at=0,flip=item.flip}=item;
   for(const key of item.path){
     if(t<key.at){
-      const u=(t-at)/(key.at-at);
-      return {...item,x:x+(key.x-x)*u,y:y+(key.y-y)*u,scale:scale+((key.scale??scale)-scale)*u};
+      const raw=Math.max(0,Math.min(1,(t-at)/Math.max(1e-6,key.at-at)));
+      const u=raw*raw*(3-2*raw);
+      const dx=key.x-x;
+      const autoFlip=key.flip!==undefined?key.flip:(Math.abs(dx)>4?(dx<0):flip);
+      return {...item,x:x+dx*u,y:y+(key.y-y)*u,scale:scale+((key.scale??scale)-scale)*u,flip:autoFlip};
     }
+    if(key.flip!==undefined)flip=key.flip;
+    else if(Math.abs(key.x-x)>4)flip=(key.x-x)<0;
     ({x,y,at,scale=scale}=key);
   }
-  return {...item,x,y,scale};
+  return {...item,x,y,scale,flip};
 }
 
 export function normalizeStage(stage){
@@ -69,6 +76,7 @@ export function normalizeStage(stage){
   });
   const scenes=list(stage.scenes).map(scene=>{
     const clean={id:unique(sceneIds,scene.id),name:name(scene.name),location:id(scene.location)};
+    if(scene.cast!==undefined){clean.cast=list(scene.cast).map(a=>{check(actorIds.has(a),`unknown scene.cast actor ${a}`);return a;});}
     check(locations.includes(clean.location),`unknown location ${clean.location}`);
     if(scene.lighting!==undefined){check(['day','dusk','night'].includes(scene.lighting),'unknown lighting');clean.lighting=scene.lighting;}
     if(scene.backdrop!==undefined)clean.backdrop=vectorArt(scene.backdrop,'scene backdrop');

@@ -1,0 +1,342 @@
+{
+ "character_id": "rigchar_0621_slim_fantasy",
+ "display_name": "19-year-old Central European woman (street photographer), sl",
+ "body_type": "slim",
+ "skin_tone_hex": "#EBA884",
+ "canvas": [
+  887,
+  1774
+ ],
+ "parts": {
+  "left_shoulder_cap": {
+   "path": "left_shoulder_cap.webp",
+   "bounds": [
+    278,
+    502,
+    378,
+    603
+   ],
+   "pivot": [
+    327,
+    552
+   ]
+  },
+  "left_upper_arm": {
+   "path": "left_upper_arm.webp",
+   "bounds": [
+    129,
+    463,
+    412,
+    856
+   ],
+   "pivot": [
+    327,
+    552
+   ]
+  },
+  "left_forearm": {
+   "path": "left_forearm.webp",
+   "bounds": [
+    35,
+    697,
+    270,
+    1025
+   ],
+   "pivot": [
+    212,
+    761
+   ]
+  },
+  "left_hand": {
+   "path": "left_hand.webp",
+   "bounds": [
+    34,
+    901,
+    133,
+    1050
+   ],
+   "pivot": [
+    82,
+    963
+   ]
+  },
+  "right_shoulder_cap": {
+   "path": "right_shoulder_cap.webp",
+   "bounds": [
+    510,
+    502,
+    611,
+    603
+   ],
+   "pivot": [
+    560,
+    552
+   ]
+  },
+  "right_upper_arm": {
+   "path": "right_upper_arm.webp",
+   "bounds": [
+    476,
+    462,
+    759,
+    856
+   ],
+   "pivot": [
+    560,
+    552
+   ]
+  },
+  "right_forearm": {
+   "path": "right_forearm.webp",
+   "bounds": [
+    618,
+    697,
+    853,
+    1025
+   ],
+   "pivot": [
+    675,
+    761
+   ]
+  },
+  "right_hand": {
+   "path": "right_hand.webp",
+   "bounds": [
+    754,
+    901,
+    853,
+    1052
+   ],
+   "pivot": [
+    804,
+    963
+   ]
+  },
+  "left_thigh": {
+   "path": "left_thigh.webp",
+   "bounds": [
+    270,
+    887,
+    453,
+    1429
+   ],
+   "pivot": [
+    362,
+    1018
+   ]
+  },
+  "left_shin": {
+   "path": "left_shin.webp",
+   "bounds": [
+    248,
+    1186,
+    416,
+    1724
+   ],
+   "pivot": [
+    348,
+    1297
+   ]
+  },
+  "left_foot": {
+   "path": "left_foot.webp",
+   "bounds": [
+    237,
+    1500,
+    377,
+    1731
+   ],
+   "pivot": [
+    326,
+    1612
+   ]
+  },
+  "right_thigh": {
+   "path": "right_thigh.webp",
+   "bounds": [
+    433,
+    887,
+    616,
+    1429
+   ],
+   "pivot": [
+    523,
+    1018
+   ]
+  },
+  "right_shin": {
+   "path": "right_shin.webp",
+   "bounds": [
+    470,
+    1186,
+    636,
+    1724
+   ],
+   "pivot": [
+    536,
+    1297
+   ]
+  },
+  "right_foot": {
+   "path": "right_foot.webp",
+   "bounds": [
+    506,
+    1500,
+    645,
+    1732
+   ],
+   "pivot": [
+    558,
+    1612
+   ]
+  },
+  "body": {
+   "path": "body.webp",
+   "bounds": [
+    268,
+    465,
+    619,
+    1042
+   ],
+   "pivot": [
+    443,
+    1018
+   ]
+  },
+  "head": {
+   "path": "heads/neutral.webp",
+   "bounds": [
+    296,
+    260,
+    592,
+    517
+   ],
+   "pivot": [
+    443,
+    491
+   ],
+   "variants": [
+    "neutral"
+   ]
+  }
+ },
+ "joints": {
+  "left_shoulder": [
+   327,
+   552
+  ],
+  "left_elbow": [
+   212,
+   761
+  ],
+  "left_wrist": [
+   82,
+   963
+  ],
+  "right_shoulder": [
+   560,
+   552
+  ],
+  "right_elbow": [
+   675,
+   761
+  ],
+  "right_wrist": [
+   804,
+   963
+  ],
+  "left_hip": [
+   362,
+   1018
+  ],
+  "left_knee": [
+   348,
+   1297
+  ],
+  "left_ankle": [
+   326,
+   1612
+  ],
+  "right_hip": [
+   523,
+   1018
+  ],
+  "right_knee": [
+   536,
+   1297
+  ],
+  "right_ankle": [
+   558,
+   1612
+  ],
+  "mouth": [
+   443,
+   426
+  ]
+ },
+ "sockets": {
+  "neck_socket": [
+   443,
+   483
+  ],
+  "left_shoulder_socket": [
+   327,
+   552
+  ],
+  "right_shoulder_socket": [
+   560,
+   552
+  ],
+  "waist_socket": [
+   443,
+   946
+  ],
+  "left_hip_socket": [
+   362,
+   1018
+  ],
+  "right_hip_socket": [
+   523,
+   1018
+  ],
+  "left_ankle_socket": [
+   326,
+   1612
+  ],
+  "right_ankle_socket": [
+   558,
+   1612
+  ],
+  "head_top": [
+   443,
+   296
+  ],
+  "eyes": [
+   443,
+   376
+  ],
+  "neck_acc": [
+   443,
+   501
+  ],
+  "back": [
+   443,
+   697
+  ],
+  "left_hand_prop": [
+   82,
+   963
+  ],
+  "right_hand_prop": [
+   804,
+   963
+  ]
+ },
+ "head_deltas": {},
+ "arm_deformation": {
+  "left_texture": "sleeve-left.webp",
+  "right_texture": "sleeve-right.webp",
+  "half_width_top": 63,
+  "half_width_bottom": 35
+ }
+}

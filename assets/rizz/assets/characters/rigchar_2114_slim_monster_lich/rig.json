@@ -1,0 +1,508 @@
+{
+ "schema": "terry-hd-rig-v2",
+ "character_id": "rigchar_2114_slim_monster_lich",
+ "display_name": "undead lich sorcerer, slim slender build with narrow shoulde",
+ "body_type": "slim",
+ "skin_tone_hex": "#A3A19A",
+ "clothing_tags": [
+  "monster_lich"
+ ],
+ "canvas": [
+  887,
+  1774
+ ],
+ "coordinates": "image pixels, origin upper-left, angles degrees clockwise",
+ "parts": {
+  "left_shoulder_cap": {
+   "path": "left_shoulder_cap.webp",
+   "bounds": [
+    305,
+    433,
+    407,
+    529
+   ],
+   "pivot": [
+    355,
+    477
+   ]
+  },
+  "left_upper_arm": {
+   "path": "left_upper_arm.webp",
+   "bounds": [
+    173,
+    399,
+    440,
+    793
+   ],
+   "pivot": [
+    355,
+    477
+   ]
+  },
+  "left_forearm": {
+   "path": "left_forearm.webp",
+   "bounds": [
+    34,
+    643,
+    309,
+    958
+   ],
+   "pivot": [
+    255,
+    696
+   ]
+  },
+  "left_hand": {
+   "path": "left_hand.webp",
+   "bounds": [
+    34,
+    865,
+    99,
+    965
+   ],
+   "pivot": [
+    47,
+    909
+   ]
+  },
+  "right_shoulder_cap": {
+   "path": "right_shoulder_cap.webp",
+   "bounds": [
+    482,
+    433,
+    584,
+    529
+   ],
+   "pivot": [
+    533,
+    477
+   ]
+  },
+  "right_upper_arm": {
+   "path": "right_upper_arm.webp",
+   "bounds": [
+    449,
+    401,
+    715,
+    793
+   ],
+   "pivot": [
+    533,
+    477
+   ]
+  },
+  "right_forearm": {
+   "path": "right_forearm.webp",
+   "bounds": [
+    579,
+    643,
+    853,
+    959
+   ],
+   "pivot": [
+    632,
+    696
+   ]
+  },
+  "right_hand": {
+   "path": "right_hand.webp",
+   "bounds": [
+    787,
+    865,
+    853,
+    966
+   ],
+   "pivot": [
+    838,
+    909
+   ]
+  },
+  "left_thigh": {
+   "path": "left_thigh.webp",
+   "bounds": [
+    251,
+    1277,
+    442,
+    1633
+   ],
+   "pivot": [
+    346,
+    1408
+   ]
+  },
+  "left_shin": {
+   "path": "left_shin.webp",
+   "bounds": [
+    268,
+    1390,
+    428,
+    1718
+   ],
+   "pivot": [
+    346,
+    1501
+   ]
+  },
+  "left_foot": {
+   "path": "left_foot.webp",
+   "bounds": [
+    277,
+    1494,
+    437,
+    1732
+   ],
+   "pivot": [
+    350,
+    1606
+   ]
+  },
+  "right_thigh": {
+   "path": "right_thigh.webp",
+   "bounds": [
+    455,
+    1277,
+    646,
+    1633
+   ],
+   "pivot": [
+    550,
+    1408
+   ]
+  },
+  "right_shin": {
+   "path": "right_shin.webp",
+   "bounds": [
+    465,
+    1391,
+    634,
+    1717
+   ],
+   "pivot": [
+    550,
+    1501
+   ]
+  },
+  "right_foot": {
+   "path": "right_foot.webp",
+   "bounds": [
+    453,
+    1494,
+    610,
+    1732
+   ],
+   "pivot": [
+    536,
+    1606
+   ]
+  },
+  "body": {
+   "path": "body.webp",
+   "bounds": [
+    32,
+    399,
+    855,
+    1432
+   ],
+   "pivot": [
+    444,
+    1408
+   ]
+  },
+  "head": {
+   "path": "heads/neutral.webp",
+   "bounds": [
+    345,
+    186,
+    541,
+    439
+   ],
+   "pivot": [
+    443,
+    413
+   ],
+   "variants": [
+    "neutral",
+    "blink",
+    "talk_a",
+    "talk_e",
+    "talk_ee",
+    "talk_l",
+    "talk_o",
+    "talk_u",
+    "talk_f",
+    "talk_s",
+    "talk_ch",
+    "talk_m",
+    "talk_blink"
+   ]
+  }
+ },
+ "joints": {
+  "left_shoulder": [
+   355,
+   477
+  ],
+  "left_elbow": [
+   255,
+   696
+  ],
+  "left_wrist": [
+   47,
+   909
+  ],
+  "right_shoulder": [
+   533,
+   477
+  ],
+  "right_elbow": [
+   632,
+   696
+  ],
+  "right_wrist": [
+   838,
+   909
+  ],
+  "left_hip": [
+   346,
+   1408
+  ],
+  "left_knee": [
+   346,
+   1501
+  ],
+  "left_ankle": [
+   350,
+   1606
+  ],
+  "right_hip": [
+   550,
+   1408
+  ],
+  "right_knee": [
+   550,
+   1501
+  ],
+  "right_ankle": [
+   536,
+   1606
+  ],
+  "mouth": [
+   443,
+   349
+  ]
+ },
+ "sockets": {
+  "neck_socket": [
+   443,
+   405
+  ],
+  "left_shoulder_socket": [
+   355,
+   477
+  ],
+  "right_shoulder_socket": [
+   533,
+   477
+  ],
+  "waist_socket": [
+   444,
+   1332
+  ],
+  "left_hip_socket": [
+   346,
+   1408
+  ],
+  "right_hip_socket": [
+   550,
+   1408
+  ],
+  "left_ankle_socket": [
+   350,
+   1606
+  ],
+  "right_ankle_socket": [
+   536,
+   1606
+  ],
+  "head_top": [
+   443,
+   222
+  ],
+  "eyes": [
+   443,
+   300
+  ],
+  "neck_acc": [
+   443,
+   423
+  ],
+  "back": [
+   444,
+   622
+  ],
+  "left_hand_prop": [
+   47,
+   909
+  ],
+  "right_hand_prop": [
+   838,
+   909
+  ]
+ },
+ "face_boxes": {
+  "eye_box": [
+   371,
+   272,
+   515,
+   328
+  ],
+  "mouth_box": [
+   387,
+   317,
+   499,
+   385
+  ]
+ },
+ "head_deltas": {
+  "blink": {
+   "path": "heads/blink_delta.webp",
+   "box": [
+    16,
+    76,
+    180,
+    152
+   ]
+  },
+  "talk_a": {
+   "path": "heads/talk_a_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_o": {
+   "path": "heads/talk_o_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_ee": {
+   "path": "heads/talk_ee_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_e": {
+   "path": "heads/talk_e_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_l": {
+   "path": "heads/talk_l_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_u": {
+   "path": "heads/talk_u_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_f": {
+   "path": "heads/talk_f_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_s": {
+   "path": "heads/talk_s_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_ch": {
+   "path": "heads/talk_ch_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_m": {
+   "path": "heads/talk_m_delta.webp",
+   "box": [
+    32,
+    121,
+    164,
+    209
+   ]
+  },
+  "talk_blink": {
+   "path": "heads/talk_blink_delta.webp",
+   "box": [
+    16,
+    76,
+    180,
+    209
+   ]
+  }
+ },
+ "accessories": [],
+ "clothing_overlays": {},
+ "arm_deformation": {
+  "left_texture": "sleeve-left.webp",
+  "right_texture": "sleeve-right.webp",
+  "half_width_top": 64,
+  "half_width_bottom": 28
+ },
+ "qa_geometry": {
+  "head_top": 208,
+  "feet_bot": 1725,
+  "char_height": 1517,
+  "armpit_gap_px": 254,
+  "thigh_gap_px": 151,
+  "arm_samples": [
+   103,
+   103
+  ],
+  "leg_samples": [
+   23,
+   23
+  ]
+ },
+ "qa_expressions": {
+  "outside_mouth_ssim": {
+   "blink": 0.8238,
+   "talk_a": 0.7527,
+   "talk_o": 0.785,
+   "talk_ee": 0.7956
+  },
+  "min_ssim": 0.7527
+ }
+}

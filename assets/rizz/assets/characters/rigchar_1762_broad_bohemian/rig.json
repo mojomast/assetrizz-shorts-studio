@@ -1,0 +1,508 @@
+{
+ "schema": "terry-hd-rig-v2",
+ "character_id": "rigchar_1762_broad_bohemian",
+ "display_name": "38-year-old African American man (radio host), broad-shoulde",
+ "body_type": "broad",
+ "skin_tone_hex": "#9A5F3A",
+ "clothing_tags": [
+  "bohemian"
+ ],
+ "canvas": [
+  887,
+  1774
+ ],
+ "coordinates": "image pixels, origin upper-left, angles degrees clockwise",
+ "parts": {
+  "left_shoulder_cap": {
+   "path": "left_shoulder_cap.webp",
+   "bounds": [
+    211,
+    305,
+    311,
+    397
+   ],
+   "pivot": [
+    260,
+    346
+   ]
+  },
+  "left_upper_arm": {
+   "path": "left_upper_arm.webp",
+   "bounds": [
+    82,
+    269,
+    342,
+    684
+   ],
+   "pivot": [
+    260,
+    346
+   ]
+  },
+  "left_forearm": {
+   "path": "left_forearm.webp",
+   "bounds": [
+    85,
+    525,
+    198,
+    888
+   ],
+   "pivot": [
+    153,
+    589
+   ]
+  },
+  "left_hand": {
+   "path": "left_hand.webp",
+   "bounds": [
+    74,
+    762,
+    173,
+    1000
+   ],
+   "pivot": [
+    127,
+    823
+   ]
+  },
+  "right_shoulder_cap": {
+   "path": "right_shoulder_cap.webp",
+   "bounds": [
+    569,
+    305,
+    669,
+    397
+   ],
+   "pivot": [
+    619,
+    346
+   ]
+  },
+  "right_upper_arm": {
+   "path": "right_upper_arm.webp",
+   "bounds": [
+    538,
+    271,
+    802,
+    684
+   ],
+   "pivot": [
+    619,
+    346
+   ]
+  },
+  "right_forearm": {
+   "path": "right_forearm.webp",
+   "bounds": [
+    681,
+    525,
+    796,
+    888
+   ],
+   "pivot": [
+    725,
+    589
+   ]
+  },
+  "right_hand": {
+   "path": "right_hand.webp",
+   "bounds": [
+    707,
+    762,
+    806,
+    1000
+   ],
+   "pivot": [
+    753,
+    823
+   ]
+  },
+  "left_thigh": {
+   "path": "left_thigh.webp",
+   "bounds": [
+    236,
+    837,
+    434,
+    1394
+   ],
+   "pivot": [
+    336,
+    968
+   ]
+  },
+  "left_shin": {
+   "path": "left_shin.webp",
+   "bounds": [
+    214,
+    1151,
+    402,
+    1705
+   ],
+   "pivot": [
+    320,
+    1262
+   ]
+  },
+  "left_foot": {
+   "path": "left_foot.webp",
+   "bounds": [
+    186,
+    1482,
+    378,
+    1731
+   ],
+   "pivot": [
+    295,
+    1594
+   ]
+  },
+  "right_thigh": {
+   "path": "right_thigh.webp",
+   "bounds": [
+    439,
+    837,
+    641,
+    1394
+   ],
+   "pivot": [
+    536,
+    968
+   ]
+  },
+  "right_shin": {
+   "path": "right_shin.webp",
+   "bounds": [
+    474,
+    1151,
+    654,
+    1706
+   ],
+   "pivot": [
+    554,
+    1262
+   ]
+  },
+  "right_foot": {
+   "path": "right_foot.webp",
+   "bounds": [
+    492,
+    1482,
+    682,
+    1732
+   ],
+   "pivot": [
+    573,
+    1594
+   ]
+  },
+  "body": {
+   "path": "body.webp",
+   "bounds": [
+    58,
+    247,
+    829,
+    992
+   ],
+   "pivot": [
+    440,
+    968
+   ]
+  },
+  "head": {
+   "path": "heads/neutral.webp",
+   "bounds": [
+    278,
+    26,
+    597,
+    300
+   ],
+   "pivot": [
+    437,
+    274
+   ],
+   "variants": [
+    "neutral",
+    "blink",
+    "talk_a",
+    "talk_e",
+    "talk_ee",
+    "talk_l",
+    "talk_o",
+    "talk_u",
+    "talk_f",
+    "talk_s",
+    "talk_ch",
+    "talk_m",
+    "talk_blink"
+   ]
+  }
+ },
+ "joints": {
+  "left_shoulder": [
+   260,
+   346
+  ],
+  "left_elbow": [
+   153,
+   589
+  ],
+  "left_wrist": [
+   127,
+   823
+  ],
+  "right_shoulder": [
+   619,
+   346
+  ],
+  "right_elbow": [
+   725,
+   589
+  ],
+  "right_wrist": [
+   753,
+   823
+  ],
+  "left_hip": [
+   336,
+   968
+  ],
+  "left_knee": [
+   320,
+   1262
+  ],
+  "left_ankle": [
+   295,
+   1594
+  ],
+  "right_hip": [
+   536,
+   968
+  ],
+  "right_knee": [
+   554,
+   1262
+  ],
+  "right_ankle": [
+   573,
+   1594
+  ],
+  "mouth": [
+   437,
+   204
+  ]
+ },
+ "sockets": {
+  "neck_socket": [
+   437,
+   266
+  ],
+  "left_shoulder_socket": [
+   260,
+   346
+  ],
+  "right_shoulder_socket": [
+   619,
+   346
+  ],
+  "waist_socket": [
+   440,
+   884
+  ],
+  "left_hip_socket": [
+   336,
+   968
+  ],
+  "right_hip_socket": [
+   536,
+   968
+  ],
+  "left_ankle_socket": [
+   295,
+   1594
+  ],
+  "right_ankle_socket": [
+   573,
+   1594
+  ],
+  "head_top": [
+   437,
+   62
+  ],
+  "eyes": [
+   437,
+   150
+  ],
+  "neck_acc": [
+   437,
+   284
+  ],
+  "back": [
+   440,
+   491
+  ],
+  "left_hand_prop": [
+   127,
+   823
+  ],
+  "right_hand_prop": [
+   753,
+   823
+  ]
+ },
+ "face_boxes": {
+  "eye_box": [
+   365,
+   122,
+   509,
+   178
+  ],
+  "mouth_box": [
+   381,
+   172,
+   493,
+   240
+  ]
+ },
+ "head_deltas": {
+  "blink": {
+   "path": "heads/blink_delta.webp",
+   "box": [
+    77,
+    86,
+    241,
+    162
+   ]
+  },
+  "talk_a": {
+   "path": "heads/talk_a_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_o": {
+   "path": "heads/talk_o_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_ee": {
+   "path": "heads/talk_ee_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_e": {
+   "path": "heads/talk_e_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_l": {
+   "path": "heads/talk_l_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_u": {
+   "path": "heads/talk_u_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_f": {
+   "path": "heads/talk_f_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_s": {
+   "path": "heads/talk_s_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_ch": {
+   "path": "heads/talk_ch_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_m": {
+   "path": "heads/talk_m_delta.webp",
+   "box": [
+    93,
+    136,
+    225,
+    224
+   ]
+  },
+  "talk_blink": {
+   "path": "heads/talk_blink_delta.webp",
+   "box": [
+    77,
+    86,
+    241,
+    224
+   ]
+  }
+ },
+ "accessories": [],
+ "clothing_overlays": {},
+ "arm_deformation": {
+  "left_texture": "sleeve-left.webp",
+  "right_texture": "sleeve-right.webp",
+  "half_width_top": 62,
+  "half_width_bottom": 32
+ },
+ "qa_geometry": {
+  "head_top": 48,
+  "feet_bot": 1725,
+  "char_height": 1677,
+  "armpit_gap_px": 111,
+  "thigh_gap_px": 193,
+  "arm_samples": [
+   48,
+   48
+  ],
+  "leg_samples": [
+   154,
+   154
+  ]
+ },
+ "qa_expressions": {
+  "outside_mouth_ssim": {
+   "blink": 0.6267,
+   "talk_a": 0.6157,
+   "talk_o": 0.6183,
+   "talk_ee": 0.6452
+  },
+  "min_ssim": 0.6157
+ }
+}

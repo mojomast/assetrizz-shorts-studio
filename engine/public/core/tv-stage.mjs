@@ -45,7 +45,9 @@ export function stageAt(episode,line,t) {
   const seats=new Map(actors.map((actor,i)=>[actor.id,i]));
   const speaker=line.actorId===undefined?actors[line.speaker]:actors[seats.get(line.actorId)];
   const visible=new Map();
+  const sceneCastSet=Array.isArray(scene.cast)?new Set(scene.cast):null;
   for(const placement of scene.placements){
+    if(sceneCastSet&&!sceneCastSet.has(placement.actorId))continue;
     const seat=seats.get(placement.actorId),actor=actors[seat];
     if(!actor||actor.hidden)continue;
     const p=position(placement,t);
@@ -60,6 +62,19 @@ export function stageAt(episode,line,t) {
     });
   }
   const actorItems=[...visible.values()];
+  const speakerItem=speaker?visible.get(speaker.id):null;
+  if(actorItems.length>=2){
+    for(const it of actorItems){
+      if(it.moving||it.place?.flip!==undefined)continue;
+      let target=null;
+      if(speakerItem&&speakerItem.id!==it.id)target=speakerItem;
+      else{
+        const others=actorItems.filter(o=>o.id!==it.id).sort((a,b)=>Math.abs(a.x-it.x)-Math.abs(b.x-it.x));
+        target=others[0]??null;
+      }
+      if(target&&Math.abs(target.x-it.x)>35)it.flip=target.x<it.x;
+    }
+  }
   const items=[...actorItems];
   const propItems=[];
   for(const prop of scene.props??[]){

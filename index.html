@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Star Wars: A New Hope — a live, in-browser animated recreation rendered by the RizzTV Canvas2D stage engine with AssetRizz characters.">
-<title>Star Wars: A New Hope — Live Animated Recreation</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23ffe81f'%3E%E2%98%85%3C/text%3E%3C/svg%3E">
+<meta name="description" content="RizzTV Live Theater — Star Wars: A New Hope, Harry Potter and the Sorcerer's Stone, and Ghostbusters, animated recreations rendered live in your browser by the RizzTV Canvas2D stage engine with AssetRizz characters.">
+<title>RizzTV Live Theater — Star Wars · Harry Potter · Ghostbusters</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e16'/%3E%3Cpath d='M12 8v16l13-8z' fill='%23ffe81f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="player.css">
 <script type="module" src="player.mjs"></script>
 </head>
@@ -13,8 +13,8 @@
 <div class="app">
   <header class="top">
     <div class="brand">
-      <span class="logo">STAR WARS</span>
-      <span class="sub">A New Hope · Live animated recreation</span>
+      <span class="logo" id="brandLogo">RIZZTV THEATER</span>
+      <span class="sub" id="brandSub">Live animated recreations · rendered in your browser</span>
     </div>
     <div class="top-actions">
       <span class="badge" title="Rendered live in your browser by the RizzTV Canvas2D stage engine — not a video file">● LIVE CANVAS</span>
@@ -23,16 +23,18 @@
     </div>
   </header>
 
+  <nav class="movies" id="movieTabs" role="tablist" aria-label="Choose a movie"></nav>
+
   <main class="layout">
     <section class="stage-col">
       <div class="stage-wrap" id="stageWrap">
-        <canvas id="stage" width="1280" height="720" aria-label="Star Wars animation stage"></canvas>
+        <canvas id="stage" width="1280" height="720" aria-label="Animation stage"></canvas>
         <div class="overlay" id="overlay">
           <button class="big-play" id="bigPlay" aria-label="Play">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           </button>
-          <div class="overlay-title" id="overlayTitle">Star Wars: A New Hope</div>
-          <div class="overlay-sub" id="overlaySub">16 chapters · rendered live in your browser</div>
+          <div class="overlay-title" id="overlayTitle">Loading…</div>
+          <div class="overlay-sub" id="overlaySub">Rendered live in your browser</div>
         </div>
         <div class="loading" id="loading" hidden>Loading chapter…</div>
       </div>
@@ -61,15 +63,15 @@
     </section>
 
     <aside class="chapters" id="chapters" aria-label="Chapters">
-      <h2>Chapters</h2>
+      <h2 id="chaptersHead">Chapters</h2>
       <ol id="chapterList"></ol>
     </aside>
   </main>
 </div>
 
 <dialog id="castDialog">
-  <div class="dlg-head"><strong>Cast &amp; Assets — AssetRizz rigs, sets and props</strong><button class="btn" id="castClose">Close</button></div>
-  <img src="assets/chosen-cast-sheet.png" alt="Chosen AssetRizz cast and props sheet" loading="lazy">
+  <div class="dlg-head"><strong id="castTitle">Cast &amp; Assets — AssetRizz rigs, sets and props</strong><button class="btn" id="castClose">Close</button></div>
+  <img id="castImg" alt="Chosen AssetRizz cast and props sheet" loading="lazy">
 </dialog>
 <audio id="audio" preload="metadata"></audio>
 </body>

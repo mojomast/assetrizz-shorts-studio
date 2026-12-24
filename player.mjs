@@ -1,7 +1,13 @@
-// Live Star Wars: A New Hope player — draws RizzTV frames on <canvas> synced to per-chapter <audio>.
+// RizzTV Live Theater — Star Wars: A New Hope, Harry Potter and the Sorcerer's Stone, Ghostbusters.
+// Draws RizzTV frames on <canvas> synced to per-chapter <audio>. No video files.
 import { drawFrame } from './engine/public/core/tv-frame.mjs';
 
 const STATION = { id: 'creative-studio', name: 'Creative Studio', number: '00', logo: 'CR', accent: '#56efdb', enabled: true, start: 0, playlist: [] };
+const BRAND = {
+  'star-wars': ['STAR WARS', 'A New Hope · Live animated recreation'],
+  'harry-potter': ['HARRY POTTER', "and the Sorcerer's Stone · Live animated recreation"],
+  'ghostbusters': ['GHOSTBUSTERS', '1984 · Live animated recreation'],
+};
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('stage'), ctx = canvas.getContext('2d', { alpha: false });
@@ -12,9 +18,11 @@ const ui = {
   cur: $('cur'), dur: $('dur'), nowTitle: $('nowTitle'), muteBtn: $('muteBtn'), vol: $('vol'), autoNext: $('autoNext'),
   fsBtn: $('fsBtn'), list: $('chapterList'), chapters: $('chapters'), listBtn: $('listBtn'), stageWrap: $('stageWrap'),
   castBtn: $('castBtn'), castDialog: $('castDialog'), castClose: $('castClose'), totalLen: $('totalLen'),
+  tabs: $('movieTabs'), brandLogo: $('brandLogo'), brandSub: $('brandSub'), chaptersHead: $('chaptersHead'),
+  castTitle: $('castTitle'), castImg: $('castImg'),
 };
 
-const state = { manifest: null, chapters: [], index: -1, episode: null, started: false, loadToken: 0, seeking: false, wantPlay: false, cache: new Map() };
+const state = { manifest: null, movies: [], movie: null, chapters: [], index: -1, episode: null, started: false, loadToken: 0, seeking: false, wantPlay: false, cache: new Map() };
 
 // Mirror server/render.mjs sanitizeEpisodeForFrame so the live frame matches the exported film.
 function stripDebugPropLabels(props) {
@@ -34,6 +42,7 @@ function raiseTabletopPropLayers(props) {
   });
 }
 function sanitizeEpisode(episode) {
+  if (episode && episode.episode && !episode.stage) episode = episode.episode;
   const title = typeof episode.title === 'string' && episode.title.trim() && episode.title !== 'undefined' ? episode.title : 'Untitled episode';
   const scenes = Array.isArray(episode.stage?.scenes)
     ? episode.stage.scenes.map(scene => ({ ...scene, props: raiseTabletopPropLayers(stripDebugPropLabels(scene.props)) }))
@@ -47,11 +56,29 @@ function sanitizeEpisode(episode) {
 const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
 const chapterDuration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : state.chapters[state.index]?.duration || 0);
 const episodeLength = (ep) => ep.lines.reduce((a, l) => a + (Number(l.duration) || 0), 0);
+const shortTitle = (t) => String(t || '').replace(/^(Star Wars|Harry Potter|Ghostbusters)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
 
-function fetchChapter(i) {
-  const ch = state.chapters[i];
-  if (!state.cache.has(ch.id)) state.cache.set(ch.id, fetch(ch.data).then(r => { if (!r.ok) throw new Error('chapter ' + ch.id + ' HTTP ' + r.status); return r.json(); }).then(sanitizeEpisode));
-  return state.cache.get(ch.id);
+function fetchChapter(movie, i) {
+  const ch = movie.chapters[i];
+  const key = movie.id + '/' + ch.id;
+  if (!state.cache.has(key)) state.cache.set(key, fetch(ch.data).then(r => { if (!r.ok) throw new Error('chapter ' + key + ' HTTP ' + r.status); return r.json(); }).then(sanitizeEpisode));
+  return state.cache.get(key);
+}
+
+function renderTabs() {
+  ui.tabs.innerHTML = '';
+  state.movies.forEach(m => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'movie-tab'; b.setAttribute('role', 'tab'); b.dataset.movie = m.id;
+    b.innerHTML = '<span class="mt"></span><span class="mm"></span>';
+    b.querySelector('.mt').textContent = m.title;
+    b.querySelector('.mm').textContent = m.chapterCount + ' chapters · ' + fmt(m.duration);
+    b.addEventListener('click', () => { if (state.movie !== m) selectMovie(m, 0, { play: false }); });
+    ui.tabs.appendChild(b);
+  });
+}
+function markTabs() {
+  [...ui.tabs.querySelectorAll('.movie-tab')].forEach(b => b.setAttribute('aria-selected', String(state.movie && b.dataset.movie === state.movie.id)));
 }
 
 function renderList() {
@@ -61,7 +88,7 @@ function renderList() {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.index = i;
     b.innerHTML = '<span class="n">' + String(ch.number).padStart(2, '0') + '</span><span class="t"></span><span class="d">' + fmt(ch.duration) + '</span>';
-    b.querySelector('.t').textContent = ch.title.replace(/^Ch \d+:\s*/, '');
+    b.querySelector('.t').textContent = shortTitle(ch.title);
     b.addEventListener('click', () => { loadChapter(i, { play: true }); ui.chapters.classList.remove('open'); });
     li.appendChild(b); ui.list.appendChild(li);
   });
@@ -70,20 +97,47 @@ function markActive() {
   [...ui.list.querySelectorAll('button')].forEach(b => b.classList.toggle('active', Number(b.dataset.index) === state.index));
 }
 
+function applyMovieChrome() {
+  const m = state.movie;
+  document.body.dataset.movie = m.id;
+  const [logo, sub] = BRAND[m.id] || [m.title.toUpperCase(), m.subtitle || ''];
+  ui.brandLogo.textContent = logo; ui.brandSub.textContent = sub;
+  document.title = m.title + ' — RizzTV Live Theater';
+  canvas.setAttribute('aria-label', m.title + ' animation stage');
+  ui.chaptersHead.textContent = m.title + ' · Chapters';
+  ui.castTitle.textContent = 'Cast & Assets — ' + m.title;
+  ui.castImg.src = m.castSheet;
+  ui.castImg.alt = m.title + ' chosen AssetRizz cast and props sheet';
+  ui.totalLen.textContent = m.title + ' total runtime ' + fmt(m.duration) + '.';
+  markTabs();
+}
+
+async function selectMovie(movie, chapterIndex = 0, { play = false } = {}) {
+  audio.pause();
+  state.movie = movie; state.chapters = movie.chapters; state.started = false; state.episode = null;
+  ui.overlay.classList.remove('hidden');
+  applyMovieChrome();
+  renderList();
+  await loadChapter(chapterIndex, { play });
+}
+
 async function loadChapter(i, { play = false, time = 0 } = {}) {
   i = Math.max(0, Math.min(state.chapters.length - 1, i));
   const token = ++state.loadToken;
+  const movie = state.movie;
   const ch = state.chapters[i];
   state.index = i;
   markActive();
   ui.loading.hidden = false;
-  ui.nowTitle.textContent = ch.title;
-  ui.overlayTitle.textContent = ch.title;
-  history.replaceState(null, '', '#' + ch.id);
-  const ep = await fetchChapter(i);
+  const label = 'Ch ' + ch.number + ': ' + shortTitle(ch.title);
+  ui.nowTitle.textContent = movie.title + ' · ' + label;
+  ui.overlayTitle.textContent = state.started ? label : movie.title;
+  if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' chapters · rendered live in your browser';
+  history.replaceState(null, '', '#' + movie.id + '/' + ch.id);
+  const ep = await fetchChapter(movie, i);
   if (token !== state.loadToken) return;
   state.episode = ep;
-  if (i + 1 < state.chapters.length) fetchChapter(i + 1).catch(() => {});
+  if (i + 1 < state.chapters.length) fetchChapter(movie, i + 1).catch(() => {});
   audio.pause();
   audio.src = ch.audio;
   audio.load();
@@ -142,7 +196,7 @@ audio.addEventListener('pause', updateButtons);
 audio.addEventListener('ended', () => {
   updateButtons();
   if (ui.autoNext.checked && state.index < state.chapters.length - 1) loadChapter(state.index + 1, { play: true });
-  else if (state.index === state.chapters.length - 1) { ui.overlay.classList.remove('hidden'); ui.overlaySub.textContent = 'The End · press play to watch again'; state.started = false; }
+  else if (state.index === state.chapters.length - 1) { ui.overlay.classList.remove('hidden'); ui.overlayTitle.textContent = state.movie.title; ui.overlaySub.textContent = 'The End · press play to watch again'; state.started = false; }
 });
 audio.addEventListener('seeked', () => { draw(); updateTime(); });
 
@@ -180,10 +234,27 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyN') ui.nextBtn.click();
   else if (e.code === 'KeyP') ui.prevBtn.click();
 });
+
+// Hash routes: #movie, #movie/chNN, and legacy #chNN (Star Wars).
+function parseHash(hash) {
+  const h = decodeURIComponent(String(hash || '').replace(/^#/, '')).trim().toLowerCase();
+  if (!h) return null;
+  const legacy = h.match(/^ch(\d{1,2})$/);
+  if (legacy) { const sw = state.movies.find(m => m.id === 'star-wars') || state.movies[0]; return { movie: sw, index: sw.chapters.findIndex(c => c.number === Number(legacy[1])) }; }
+  const [mid, cid] = h.split('/');
+  const movie = state.movies.find(m => m.id === mid);
+  if (!movie) return null;
+  let index = 0;
+  if (cid) { const mm = cid.match(/^ch(\d{1,2})$/); const i = mm ? movie.chapters.findIndex(c => c.number === Number(mm[1])) : -1; if (i >= 0) index = i; }
+  return { movie, index };
+}
 window.addEventListener('hashchange', () => {
-  const id = location.hash.slice(1);
-  const i = state.chapters.findIndex(c => c.id === id);
-  if (i >= 0 && i !== state.index) loadChapter(i, { play: state.started && !audio.paused });
+  const r = parseHash(location.hash);
+  if (!r) return;
+  const idx = r.index >= 0 ? r.index : 0;
+  const play = state.started && !audio.paused;
+  if (r.movie !== state.movie) selectMovie(r.movie, idx, { play });
+  else if (idx !== state.index) loadChapter(idx, { play });
 });
 
 // Size the canvas backing store to the displayed size * DPR (capped) for crisp output.
@@ -196,15 +267,16 @@ function fitCanvas() {
 new ResizeObserver(fitCanvas).observe(canvas);
 
 async function main() {
-  const manifest = await fetch('chapters/manifest.json').then(r => r.json());
-  state.manifest = manifest; state.chapters = manifest.chapters;
-  renderList();
-  ui.totalLen.textContent = 'Total runtime ' + fmt(manifest.chapters.reduce((a, c) => a + c.duration, 0)) + '.';
-  const hi = state.chapters.findIndex(c => c.id === location.hash.slice(1));
-  await loadChapter(hi >= 0 ? hi : 0);
+  const manifest = await fetch('movies/manifest.json').then(r => r.json());
+  state.manifest = manifest; state.movies = manifest.movies;
+  renderTabs();
+  const r = parseHash(location.hash);
+  const movie = r ? r.movie : state.movies[0];
+  const idx = r && r.index >= 0 ? r.index : 0;
+  await selectMovie(movie, idx);
   fitCanvas();
   requestAnimationFrame(loop);
-  window.__swPlayer = { state, audio, canvas, loadChapter };
+  window.__swPlayer = { state, audio, canvas, loadChapter, selectMovie, parseHash };
   document.documentElement.dataset.ready = '1';
 }
 main().catch(e => { console.error(e); ui.loading.hidden = false; ui.loading.textContent = 'Failed to load: ' + e.message; });

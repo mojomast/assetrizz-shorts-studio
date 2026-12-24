@@ -1,0 +1,396 @@
+{
+ "title": "RizzTV Live Theater",
+ "engine": "RizzTV tv-stage Canvas2D (live)",
+ "movies": [
+  {
+   "id": "star-wars",
+   "title": "Star Wars: A New Hope",
+   "subtitle": "Live animated recreation",
+   "duration": 2579.6,
+   "chapterCount": 16,
+   "castSheet": "assets/star-wars-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Ch 1: Blockade Runner Over Tatooine",
+     "duration": 162.752,
+     "lines": 40,
+     "audio": "movies/star-wars/audio/ch01.m4a",
+     "data": "movies/star-wars/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Ch 2: Lost in the Dune Sea",
+     "duration": 143.68,
+     "lines": 40,
+     "audio": "movies/star-wars/audio/ch02.m4a",
+     "data": "movies/star-wars/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Ch 3: The Lars Homestead",
+     "duration": 204.672,
+     "lines": 51,
+     "audio": "movies/star-wars/audio/ch03.m4a",
+     "data": "movies/star-wars/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Ch 4: Old Ben Kenobi",
+     "duration": 304.853,
+     "lines": 65,
+     "audio": "movies/star-wars/audio/ch04.m4a",
+     "data": "movies/star-wars/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Ch 5: Death Star Conference Room",
+     "duration": 166.933,
+     "lines": 34,
+     "audio": "movies/star-wars/audio/ch05.m4a",
+     "data": "movies/star-wars/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Ch 6: Homestead Tragedy & Mos Eisley Checkpoint",
+     "duration": 146.346,
+     "lines": 38,
+     "audio": "movies/star-wars/audio/ch06.m4a",
+     "data": "movies/star-wars/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Ch 7: Mos Eisley Cantina",
+     "duration": 207.424,
+     "lines": 53,
+     "audio": "movies/star-wars/audio/ch07.m4a",
+     "data": "movies/star-wars/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Ch 8: Docking Bay 94 & Blast Off",
+     "duration": 116.266,
+     "lines": 38,
+     "audio": "movies/star-wars/audio/ch08.m4a",
+     "data": "movies/star-wars/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Ch 9: Hyperspace Training & Alderaan",
+     "duration": 206.848,
+     "lines": 44,
+     "audio": "movies/star-wars/audio/ch09.m4a",
+     "data": "movies/star-wars/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Ch 10: That's No Moon",
+     "duration": 158.25,
+     "lines": 45,
+     "audio": "movies/star-wars/audio/ch10.m4a",
+     "data": "movies/star-wars/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Ch 11: Hangar Control Room & Discovering Leia",
+     "duration": 131.434,
+     "lines": 43,
+     "audio": "movies/star-wars/audio/ch11.m4a",
+     "data": "movies/star-wars/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Ch 12: Detention Block AA-23",
+     "duration": 107.093,
+     "lines": 37,
+     "audio": "movies/star-wars/audio/ch12.m4a",
+     "data": "movies/star-wars/chapters/ch12.json"
+    },
+    {
+     "id": "ch13",
+     "number": 13,
+     "title": "Ch 13: The Trash Compactor",
+     "duration": 111.104,
+     "lines": 38,
+     "audio": "movies/star-wars/audio/ch13.m4a",
+     "data": "movies/star-wars/chapters/ch13.json"
+    },
+    {
+     "id": "ch14",
+     "number": 14,
+     "title": "Ch 14: Obi-Wan vs. Darth Vader & Escape",
+     "duration": 126.506,
+     "lines": 43,
+     "audio": "movies/star-wars/audio/ch14.m4a",
+     "data": "movies/star-wars/chapters/ch14.json"
+    },
+    {
+     "id": "ch15",
+     "number": 15,
+     "title": "Ch 15: Yavin 4 Rebel Briefing",
+     "duration": 162.005,
+     "lines": 42,
+     "audio": "movies/star-wars/audio/ch15.m4a",
+     "data": "movies/star-wars/chapters/ch15.json"
+    },
+    {
+     "id": "ch16",
+     "number": 16,
+     "title": "Ch 16: The Trench Run & Medal Ceremony",
+     "duration": 123.434,
+     "lines": 47,
+     "audio": "movies/star-wars/audio/ch16.m4a",
+     "data": "movies/star-wars/chapters/ch16.json"
+    }
+   ]
+  },
+  {
+   "id": "harry-potter",
+   "title": "Harry Potter and the Sorcerer's Stone",
+   "subtitle": "Live animated recreation",
+   "duration": 1580.755,
+   "chapterCount": 12,
+   "castSheet": "assets/harry-potter-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Harry Potter — Chapter 1: The Boy Who Lived & The Hogwarts Letters",
+     "duration": 151.402,
+     "lines": 23,
+     "audio": "movies/harry-potter/audio/ch01.m4a",
+     "data": "movies/harry-potter/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Harry Potter — Chapter 2: Yer a Wizard, Harry & Diagon Alley",
+     "duration": 174.165,
+     "lines": 23,
+     "audio": "movies/harry-potter/audio/ch02.m4a",
+     "data": "movies/harry-potter/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Harry Potter — Chapter 3: Platform 9¾ & The Hogwarts Express",
+     "duration": 168.32,
+     "lines": 23,
+     "audio": "movies/harry-potter/audio/ch03.m4a",
+     "data": "movies/harry-potter/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Harry Potter — Chapter 4: The Great Hall & The Sorting Hat",
+     "duration": 127.232,
+     "lines": 21,
+     "audio": "movies/harry-potter/audio/ch04.m4a",
+     "data": "movies/harry-potter/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Harry Potter — Chapter 5: Potions with Snape & First Flying Lesson",
+     "duration": 150.229,
+     "lines": 22,
+     "audio": "movies/harry-potter/audio/ch05.m4a",
+     "data": "movies/harry-potter/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Harry Potter — Chapter 6: Halloween Troll in the Dungeon",
+     "duration": 125.568,
+     "lines": 19,
+     "audio": "movies/harry-potter/audio/ch06.m4a",
+     "data": "movies/harry-potter/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Harry Potter — Chapter 7: The Quidditch Match & Nicolas Flamel",
+     "duration": 102.165,
+     "lines": 14,
+     "audio": "movies/harry-potter/audio/ch07.m4a",
+     "data": "movies/harry-potter/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Harry Potter — Chapter 8: The Invisibility Cloak & Mirror of Erised",
+     "duration": 101.568,
+     "lines": 12,
+     "audio": "movies/harry-potter/audio/ch08.m4a",
+     "data": "movies/harry-potter/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Harry Potter — Chapter 9: Detention in the Forbidden Forest",
+     "duration": 120.32,
+     "lines": 15,
+     "audio": "movies/harry-potter/audio/ch09.m4a",
+     "data": "movies/harry-potter/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Harry Potter — Chapter 10: Through the Trapdoor & Wizard's Chess",
+     "duration": 123.157,
+     "lines": 15,
+     "audio": "movies/harry-potter/audio/ch10.m4a",
+     "data": "movies/harry-potter/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Harry Potter — Chapter 11: Professor Quirrell & The Face of Voldemort",
+     "duration": 102.4,
+     "lines": 15,
+     "audio": "movies/harry-potter/audio/ch11.m4a",
+     "data": "movies/harry-potter/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Harry Potter — Chapter 12: Hospital Wing & The House Cup Victory",
+     "duration": 134.229,
+     "lines": 16,
+     "audio": "movies/harry-potter/audio/ch12.m4a",
+     "data": "movies/harry-potter/chapters/ch12.json"
+    }
+   ]
+  },
+  {
+   "id": "ghostbusters",
+   "title": "Ghostbusters (1984)",
+   "subtitle": "Live animated recreation",
+   "duration": 1931.214,
+   "chapterCount": 12,
+   "castSheet": "assets/ghostbusters-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Ghostbusters — The Library Ghost & The ESP Test",
+     "duration": 186.176,
+     "lines": 44,
+     "audio": "movies/ghostbusters/audio/ch01.m4a",
+     "data": "movies/ghostbusters/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Ghostbusters — Fired from Columbia & the Firehouse",
+     "duration": 187.178,
+     "lines": 40,
+     "audio": "movies/ghostbusters/audio/ch02.m4a",
+     "data": "movies/ghostbusters/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Ghostbusters — Dana's Haunted Fridge & The First Commercial",
+     "duration": 207.765,
+     "lines": 50,
+     "audio": "movies/ghostbusters/audio/ch03.m4a",
+     "data": "movies/ghostbusters/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Ghostbusters — The Sedgewick Hotel — Hunting Slimer",
+     "duration": 168.019,
+     "lines": 46,
+     "audio": "movies/ghostbusters/audio/ch04.m4a",
+     "data": "movies/ghostbusters/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Ghostbusters — Ghostbusters Go Viral & Hiring Winston",
+     "duration": 172.672,
+     "lines": 45,
+     "audio": "movies/ghostbusters/audio/ch05.m4a",
+     "data": "movies/ghostbusters/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Ghostbusters — Walter Peck & the Containment Grid Warning",
+     "duration": 183.338,
+     "lines": 48,
+     "audio": "movies/ghostbusters/audio/ch06.m4a",
+     "data": "movies/ghostbusters/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Ghostbusters — Louis Tully's Party & the Terror Dog Chase",
+     "duration": 146.922,
+     "lines": 41,
+     "audio": "movies/ghostbusters/audio/ch07.m4a",
+     "data": "movies/ghostbusters/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Ghostbusters — Gatekeeper and Keymaster",
+     "duration": 138.666,
+     "lines": 43,
+     "audio": "movies/ghostbusters/audio/ch08.m4a",
+     "data": "movies/ghostbusters/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Ghostbusters — Peck Shuts Down the Grid & the Ghost Outbreak",
+     "duration": 129.77,
+     "lines": 41,
+     "audio": "movies/ghostbusters/audio/ch09.m4a",
+     "data": "movies/ghostbusters/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Ghostbusters — The Jail Cell & Meeting the Mayor",
+     "duration": 154.005,
+     "lines": 46,
+     "audio": "movies/ghostbusters/audio/ch10.m4a",
+     "data": "movies/ghostbusters/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Ghostbusters — Rooftop of 550 Central Park West — Gozer",
+     "duration": 122.517,
+     "lines": 46,
+     "audio": "movies/ghostbusters/audio/ch11.m4a",
+     "data": "movies/ghostbusters/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Ghostbusters — Stay Puft, Crossing the Streams & Victory",
+     "duration": 134.186,
+     "lines": 48,
+     "audio": "movies/ghostbusters/audio/ch12.m4a",
+     "data": "movies/ghostbusters/chapters/ch12.json"
+    }
+   ]
+  }
+ ]
+}
