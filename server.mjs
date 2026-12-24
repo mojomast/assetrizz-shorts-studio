@@ -454,8 +454,17 @@ const MIME = {
 };
 
 function serveFile(res, file, cache = "no-cache") {
-  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
-  res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream", "Cache-Control": cache });
+  const stat = fs.statSync(file, { throwIfNoEntry: false });
+  if (!stat?.isFile()) return false;
+  // Validators let "no-cache" revalidate with a 304 instead of resending every module on each page.
+  const etag = `W/"${stat.size.toString(36)}-${Math.round(stat.mtimeMs).toString(36)}"`;
+  const headers = { "Content-Type": MIME[path.extname(file)] || "application/octet-stream", "Cache-Control": cache, ETag: etag };
+  if (res.req?.headers["if-none-match"] === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return true;
+  }
+  res.writeHead(200, headers);
   fs.createReadStream(file).pipe(res);
   return true;
 }
