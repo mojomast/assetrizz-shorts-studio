@@ -11,6 +11,11 @@ const BRAND = {
   'beavis-and-butthead': ['BEAVIS AND BUTT-HEAD', 'Do America · Live animated recreation'],
   'pulp-fiction': ['PULP FICTION', '1994 · Live animated recreation'],
   'sesame-street': ['SESAME STREET', 'Sunny days · Live animated recreation'],
+  'back-to-the-future': ['BACK TO THE FUTURE', '1985 · Live animated recreation'],
+  'talladega-nights': ['TALLADEGA NIGHTS', 'The Ballad of Ricky Bobby · Live animated recreation'],
+  'arrested-development-s1': ['ARRESTED DEVELOPMENT', 'Season 1 · Live animated recreation'],
+  'arrested-development-s2': ['ARRESTED DEVELOPMENT', 'Season 2 · Live animated recreation'],
+  'arrested-development-s3': ['ARRESTED DEVELOPMENT', 'Season 3 · Live animated recreation'],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +66,7 @@ const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s
 const chapterDuration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : state.chapters[state.index]?.duration || 0);
 const episodeLength = (ep) => ep.lines.reduce((a, l) => a + (Number(l.duration) || 0), 0);
 const shortTitle = (t) => String(t || '').replace(/^(Star Wars|Harry Potter|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
+const shortTitle2 = (t) => String(t || '').replace(/^(Star Wars(: A New Hope)?|Harry Potter( and the Sorcerer's Stone)?|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street|Back to the Future|Talladega Nights(: The Ballad of Ricky Bobby)?|Arrested Development( S\d| Season \d)?)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
 
 function fetchChapter(movie, i) {
   const ch = movie.chapters[i];
@@ -92,7 +98,7 @@ function renderList() {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.index = i;
     b.innerHTML = '<span class="n">' + String(ch.number).padStart(2, '0') + '</span><span class="t"></span><span class="d">' + fmt(ch.duration) + '</span>';
-    b.querySelector('.t').textContent = shortTitle(ch.title);
+    b.querySelector('.t').textContent = shortTitle2(ch.title);
     b.addEventListener('click', () => { loadChapter(i, { play: true }); ui.chapters.classList.remove('open'); });
     li.appendChild(b); ui.list.appendChild(li);
   });
@@ -133,7 +139,7 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   state.index = i;
   markActive();
   ui.loading.hidden = false;
-  const label = 'Ch ' + ch.number + ': ' + shortTitle(ch.title);
+  const label = 'Ch ' + ch.number + ': ' + shortTitle2(ch.title);
   ui.nowTitle.textContent = movie.title + ' · ' + label;
   ui.overlayTitle.textContent = state.started ? label : movie.title;
   if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' chapters · rendered live in your browser';
@@ -196,13 +202,13 @@ function updateTime() {
 
 audio.addEventListener('loadedmetadata', () => { ui.dur.textContent = fmt(audio.duration); ui.seek.max = String(audio.duration); });
 audio.addEventListener('play', updateButtons);
-audio.addEventListener('pause', updateButtons);
+audio.addEventListener('pause', () => { updateButtons(); saveProgress(); });
 audio.addEventListener('ended', () => {
   updateButtons();
   if (ui.autoNext.checked && state.index < state.chapters.length - 1) loadChapter(state.index + 1, { play: true });
   else if (state.index === state.chapters.length - 1) { ui.overlay.classList.remove('hidden'); ui.overlayTitle.textContent = state.movie.title; ui.overlaySub.textContent = 'The End · press play to watch again'; state.started = false; }
 });
-audio.addEventListener('seeked', () => { draw(); updateTime(); });
+audio.addEventListener('seeked', () => { draw(); updateTime(); saveProgress(); });
 
 ui.bigPlay.addEventListener('click', () => playAudio());
 ui.playBtn.addEventListener('click', togglePlay);
@@ -229,6 +235,7 @@ ui.castClose.addEventListener('click', () => ui.castDialog.close());
 ui.castDialog.addEventListener('click', (e) => { if (e.target === ui.castDialog) ui.castDialog.close(); });
 
 window.addEventListener('keydown', (e) => {
+  if (document.body.dataset.view !== 'theater') return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.code !== 'Space') return;
   if (e.code === 'Space' || e.code === 'KeyK') { e.preventDefault(); togglePlay(); }
   else if (e.code === 'ArrowRight') { e.preventDefault(); audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 5); draw(); }
@@ -252,14 +259,7 @@ function parseHash(hash) {
   if (cid) { const mm = cid.match(/^ch(\d{1,2})$/); const i = mm ? movie.chapters.findIndex(c => c.number === Number(mm[1])) : -1; if (i >= 0) index = i; }
   return { movie, index };
 }
-window.addEventListener('hashchange', () => {
-  const r = parseHash(location.hash);
-  if (!r) return;
-  const idx = r.index >= 0 ? r.index : 0;
-  const play = state.started && !audio.paused;
-  if (r.movie !== state.movie) selectMovie(r.movie, idx, { play });
-  else if (idx !== state.index) loadChapter(idx, { play });
-});
+window.addEventListener('hashchange', onRoute);
 
 // Size the canvas backing store to the displayed size * DPR (capped) for crisp output.
 function fitCanvas() {
@@ -270,17 +270,237 @@ function fitCanvas() {
 }
 new ResizeObserver(fitCanvas).observe(canvas);
 
+// ---------------- Progress (localStorage) ----------------
+const PROG_KEY = 'rizztv.progress.v1';
+function readProgress() { try { return JSON.parse(localStorage.getItem(PROG_KEY) || '{}') || {}; } catch { return {}; } }
+function writeProgress(p) { try { localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch {} }
+let lastSave = 0;
+function saveProgress(force = false) {
+  const m = state.movie;
+  if (!m || state.index < 0 || !state.started || document.body.dataset.view !== 'theater') return;
+  const now = Date.now();
+  if (!force && now - lastSave < 3000) return;
+  lastSave = now;
+  const p = readProgress();
+  const before = m.chapters.slice(0, state.index).reduce((a, c) => a + (c.duration || 0), 0);
+  const t = audio.currentTime || 0;
+  const finished = state.index === m.chapters.length - 1 && audio.ended;
+  p[m.id] = { chapter: m.chapters[state.index].id, index: state.index, time: finished ? 0 : Math.round(t * 10) / 10, watched: Math.round(before + t), duration: m.duration, updated: now, finished };
+  writeProgress(p);
+}
+setInterval(() => { if (!audio.paused) saveProgress(); }, 4000);
+window.addEventListener('pagehide', () => saveProgress(true));
+
+// ---------------- Routing: browse home vs theater ----------------
+const browseEl = document.getElementById('browse');
+let routeToken = 0;
+async function onRoute() {
+  const r = parseHash(location.hash);
+  if (!r) { showBrowse(); return; }
+  await openTheater(r.movie, r.index >= 0 ? r.index : 0, {});
+}
+function showBrowse() {
+  routeToken++;
+  saveProgress(true);
+  audio.pause();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  document.body.dataset.view = 'browse';
+  document.title = 'RizzTV — Live Animated Movies & Series';
+  renderBrowse();
+  window.scrollTo(0, 0);
+}
+async function openTheater(movie, index, { play = false, time = 0, chapters = false } = {}) {
+  const token = ++routeToken;
+  const wasTheater = document.body.dataset.view === 'theater';
+  document.body.dataset.view = 'theater';
+  if (!wasTheater) window.scrollTo(0, 0);
+  const same = state.movie === movie && state.index === index && state.episode;
+  if (state.movie !== movie || !state.episode) {
+    await selectMovie(movie, index);
+  } else if (state.index !== index) {
+    await loadChapter(index, { play: false });
+  }
+  if (token !== routeToken) return;
+  if (time > 0) {
+    const set = () => { try { audio.currentTime = time; } catch {} draw(); };
+    if (audio.readyState >= 1) set(); else audio.addEventListener('loadedmetadata', set, { once: true });
+  }
+  if (play) await playAudio();
+  if (chapters && window.matchMedia('(max-width: 960px)').matches) { ui.chapters.classList.add('open'); ui.listBtn.setAttribute('aria-expanded', 'true'); }
+  else if (chapters) { ui.chapters.scrollIntoView({ block: 'nearest' }); }
+  fitCanvas();
+}
+function goBrowse() {
+  if (location.hash && location.hash !== '#') history.pushState(null, '', location.pathname + location.search);
+  showBrowse();
+}
+document.getElementById('backBtn').addEventListener('click', goBrowse);
+
+// ---------------- Netflix-style browse ----------------
+const FEATURED = ['back-to-the-future', 'star-wars', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
+const FILMS = ['star-wars', 'back-to-the-future', 'pulp-fiction', 'ghostbusters', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
+const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street'];
+const ORDER = [...FILMS, ...SERIES];
+const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+const bb = { ids: [], idx: 0, timer: null, built: false };
+const browseState = { filter: 'home', query: '' };
+const byId = (id) => state.movies.find(m => m.id === id);
+const mins = (s) => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? h + 'h ' + m + 'm' : m + 'm'; };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function openTitle(m, opts = {}) {
+  const target = '#' + m.id + (opts.chapter ? '/' + opts.chapter : '');
+  if (location.hash !== target) history.pushState(null, '', target);
+  openTheater(m, opts.index || 0, opts);
+}
+
+function cardFor(m, { progress = null } = {}) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'card'; b.dataset.movie = m.id;
+  b.setAttribute('aria-label', 'Play ' + m.title);
+  const pct = progress ? Math.max(2, Math.min(100, 100 * (progress.watched || 0) / (m.duration || 1))) : 0;
+  b.innerHTML = '<img loading="lazy" alt="" src="' + esc(m.cover || ('movies/' + m.id + '/cover.webp')) + '">'
+    + '<span class="card-hover"><span class="cplay"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span>'
+    + '<span class="ct">' + esc(m.title) + '</span><span class="cm"><span class="live">▶ Play</span><span>' + m.chapterCount + ' ch · ' + mins(m.duration) + '</span></span>'
+    + (progress ? '<span class="prog"><i style="width:' + pct.toFixed(1) + '%"></i></span>' : '') + '</span>';
+  if (progress) {
+    const hover = b.querySelector('.card-hover');
+    hover.querySelector('.cm').innerHTML = '<span class="live">▶ Resume</span><span>Ch ' + (progress.index + 1) + ' · ' + fmt(progress.time) + '</span>';
+    b.addEventListener('click', () => openTitle(m, { play: true, index: progress.index || 0, chapter: progress.chapter, time: progress.time || 0 }));
+  } else {
+    b.addEventListener('click', () => openTitle(m, { play: true }));
+  }
+  return b;
+}
+
+function makeRow(title, items, { grid = false, progressMap = null } = {}) {
+  const sec = document.createElement('section');
+  sec.className = 'row' + (grid ? ' grid-row' : '');
+  sec.innerHTML = '<h2></h2><div class="row-track"></div>';
+  sec.querySelector('h2').textContent = title;
+  const track = sec.querySelector('.row-track');
+  items.forEach(m => track.appendChild(cardFor(m, { progress: progressMap ? progressMap[m.id] : null })));
+  if (!grid) {
+    for (const dir of ['prev', 'next']) {
+      const nb = document.createElement('button');
+      nb.type = 'button'; nb.className = 'row-nav ' + dir; nb.setAttribute('aria-label', dir === 'prev' ? 'Scroll left' : 'Scroll right');
+      nb.textContent = dir === 'prev' ? '‹' : '›';
+      nb.addEventListener('click', () => track.scrollBy({ left: (dir === 'prev' ? -1 : 1) * track.clientWidth * 0.85, behavior: 'smooth' }));
+      sec.appendChild(nb);
+    }
+  }
+  return sec;
+}
+
+function matchesQuery(m, q) {
+  if (!q) return true;
+  const hay = [m.title, m.year, m.kind, ...(m.genres || [])].join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+}
+
+function renderRows() {
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  const q = browseState.query.trim();
+  const f = browseState.filter;
+  let pool = state.movies.filter(m => matchesQuery(m, q));
+  if (f === 'movies') pool = pool.filter(m => m.kind !== 'series');
+  if (f === 'series') pool = pool.filter(m => m.kind === 'series');
+  document.getElementById('nfEmpty').hidden = pool.length > 0;
+  document.getElementById('billboard').style.display = (q || f !== 'home') ? 'none' : '';
+  if (q || f !== 'home') {
+    rows.style.marginTop = '0';
+    rows.style.paddingTop = window.matchMedia('(max-width: 760px)').matches ? '110px' : '96px';
+    const label = q ? 'Results for “' + q + '”' : (f === 'movies' ? 'Movies' : 'Series & Specials');
+    rows.appendChild(makeRow(label + ' · ' + pool.length, ordered(pool), { grid: true }));
+    return;
+  }
+  rows.style.marginTop = ''; rows.style.paddingTop = '';
+  const prog = readProgress();
+  const cont = Object.entries(prog).filter(([id, p]) => byId(id) && p && !p.finished && (p.watched || 0) > 2).sort((a, b) => b[1].updated - a[1].updated).map(([id]) => byId(id));
+  if (cont.length) rows.appendChild(makeRow('Continue Watching', cont, { progressMap: prog }));
+  rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
+  rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
+  rows.appendChild(makeRow('All ' + state.movies.length + ' Titles', ordered(state.movies), { grid: true }));
+}
+
+function showBillboard(i) {
+  if (!bb.ids.length) return;
+  bb.idx = (i + bb.ids.length) % bb.ids.length;
+  const m = byId(bb.ids[bb.idx]);
+  if (!m) return;
+  const media = document.getElementById('bbMedia');
+  [...media.querySelectorAll('img')].forEach(im => im.classList.toggle('on', im.dataset.movie === m.id));
+  document.getElementById('bbKind').textContent = m.kind === 'series' ? 'SERIES' : 'FILM';
+  document.getElementById('bbTitle').textContent = m.title;
+  const prog = readProgress()[m.id];
+  document.getElementById('bbMeta').innerHTML = '<span class="live">Live Canvas2D • Voiced</span><span class="dot">•</span><span>' + esc(m.year || '') + '</span><span class="dot">•</span><span>' + mins(m.duration) + '</span><span class="dot">•</span><span>' + m.chapterCount + ' chapters</span>'
+    + (m.maturity ? '<span class="tag">' + esc(m.maturity) + '</span>' : '') + '<span class="dot">•</span><span>' + esc((m.genres || []).join(' · ')) + '</span>';
+  document.getElementById('bbSyn').textContent = m.synopsis || '';
+  const playBtn = document.getElementById('bbPlay');
+  playBtn.querySelector('span').textContent = prog && !prog.finished && (prog.watched || 0) > 2 ? 'Resume' : 'Play';
+  playBtn.onclick = () => prog && !prog.finished && (prog.watched || 0) > 2 ? openTitle(m, { play: true, index: prog.index || 0, chapter: prog.chapter, time: prog.time || 0 }) : openTitle(m, { play: true });
+  document.getElementById('bbChapters').onclick = () => openTitle(m, { chapters: true });
+  [...document.getElementById('bbDots').children].forEach((d, k) => d.classList.toggle('on', k === bb.idx));
+}
+function startBillboardTimer() {
+  clearInterval(bb.timer);
+  bb.timer = setInterval(() => { if (document.body.dataset.view === 'browse' && !document.hidden) showBillboard(bb.idx + 1); }, 9000);
+}
+function buildBillboard() {
+  if (bb.built) return;
+  bb.built = true;
+  bb.ids = FEATURED.filter(byId);
+  const media = document.getElementById('bbMedia');
+  bb.ids.forEach((id, k) => {
+    const m = byId(id);
+    const im = document.createElement('img');
+    im.src = m.backdrop || ('movies/' + id + '/backdrop.webp'); im.alt = ''; im.dataset.movie = id;
+    if (k > 0) im.loading = 'lazy';
+    media.appendChild(im);
+  });
+  const dots = document.getElementById('bbDots');
+  bb.ids.forEach((id, k) => { const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Featured: ' + byId(id).title); d.addEventListener('click', () => { showBillboard(k); startBillboardTimer(); }); dots.appendChild(d); });
+  showBillboard(0);
+  startBillboardTimer();
+}
+function renderBrowse() {
+  buildBillboard();
+  showBillboard(bb.idx);
+  renderRows();
+}
+
+// Nav pills, search, surprise
+document.querySelectorAll('.nf-pill[data-filter]').forEach(b => b.addEventListener('click', () => {
+  browseState.filter = b.dataset.filter;
+  if (b.dataset.filter === 'home') { browseState.query = ''; document.getElementById('nfSearch').value = ''; }
+  document.querySelectorAll('.nf-pill[data-filter]').forEach(x => x.classList.toggle('active', x === b));
+  renderRows();
+  window.scrollTo({ top: 0 });
+}));
+document.querySelector('.nf-pill[data-action=surprise]').addEventListener('click', () => {
+  const pool = state.movies.filter(m => browseState.filter === 'movies' ? m.kind !== 'series' : browseState.filter === 'series' ? m.kind === 'series' : true);
+  const m = pool[Math.floor(Math.random() * pool.length)];
+  if (m) openTitle(m, { play: true });
+});
+document.getElementById('nfSearch').addEventListener('input', (e) => { browseState.query = e.target.value; renderRows(); });
+document.querySelector('.nf-logo').addEventListener('click', (e) => { e.preventDefault(); browseState.filter = 'home'; browseState.query = ''; document.getElementById('nfSearch').value = ''; document.querySelectorAll('.nf-pill[data-filter]').forEach(x => x.classList.toggle('active', x.dataset.filter === 'home')); goBrowse(); });
+window.addEventListener('scroll', () => { document.getElementById('nfTop').classList.toggle('scrolled', window.scrollY > 30); }, { passive: true });
+
 async function main() {
   const manifest = await fetch('movies/manifest.json').then(r => r.json());
   state.manifest = manifest; state.movies = manifest.movies;
   renderTabs();
   const r = parseHash(location.hash);
-  const movie = r ? r.movie : state.movies[0];
-  const idx = r && r.index >= 0 ? r.index : 0;
-  await selectMovie(movie, idx);
+  if (r) {
+    await openTheater(r.movie, r.index >= 0 ? r.index : 0, {});
+  } else {
+    document.body.dataset.view = 'browse';
+    renderBrowse();
+  }
   fitCanvas();
   requestAnimationFrame(loop);
-  window.__swPlayer = { state, audio, canvas, loadChapter, selectMovie, parseHash };
+  window.__swPlayer = { state, audio, canvas, loadChapter, selectMovie, parseHash, openTheater, showBrowse };
   document.documentElement.dataset.ready = '1';
 }
 main().catch(e => { console.error(e); ui.loading.hidden = false; ui.loading.textContent = 'Failed to load: ' + e.message; });

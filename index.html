@@ -3,15 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="RizzTV Live Theater — Star Wars: A New Hope, Harry Potter and the Sorcerer's Stone, Ghostbusters, Beavis and Butt-Head Do America, Pulp Fiction, and Sesame Street, animated recreations rendered live in your browser by the RizzTV Canvas2D stage engine with AssetRizz characters.">
-<title>RizzTV Live Theater — Star Wars · Harry Potter · Ghostbusters · Beavis and Butt-Head · Pulp Fiction · Sesame Street</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e16'/%3E%3Cpath d='M12 8v16l13-8z' fill='%23ffe81f'/%3E%3C/svg%3E">
+<meta name="description" content="RizzTV — a Netflix-style theater of 11 live animated recreations: Star Wars, Harry Potter, Ghostbusters, Beavis and Butt-Head Do America, Pulp Fiction, Sesame Street, Back to the Future, Talladega Nights, and Arrested Development Seasons 1–3, rendered live in your browser by the RizzTV Canvas2D stage engine with AssetRizz characters.">
+<meta name="theme-color" content="#141414">
+<title>RizzTV — Live Animated Movies &amp; Series</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141414'/%3E%3Cpath d='M9 5h4.5l5 22H14z' fill='%23b20710'/%3E%3Cpath d='M18.5 5H23v22h-4.5z' fill='%23e50914'/%3E%3Cpath d='M9 5h4.5l9.5 22h-4.5z' fill='%23f6121d'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="browse.css">
 <script type="module" src="player.mjs"></script>
 </head>
-<body>
-<div class="app">
+<body data-view="browse">
+
+<!-- ======================= BROWSE (Netflix-style home) ======================= -->
+<div class="browse" id="browse">
+  <header class="nf-top" id="nfTop">
+    <a class="nf-logo" href="#" aria-label="RizzTV home">RIZZTV</a>
+    <nav class="nf-nav" aria-label="Browse">
+      <button type="button" class="nf-pill active" data-filter="home">Home</button>
+      <button type="button" class="nf-pill" data-filter="movies">Movies</button>
+      <button type="button" class="nf-pill" data-filter="series">Series</button>
+      <button type="button" class="nf-pill surprise" data-action="surprise">Surprise Me</button>
+    </nav>
+    <div class="nf-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="nfSearch" type="search" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
+    </div>
+  </header>
+
+  <section class="billboard" id="billboard" aria-label="Featured title">
+    <div class="bb-media" id="bbMedia"></div>
+    <div class="bb-shade"></div>
+    <div class="bb-content">
+      <div class="bb-kicker"><span class="nf-n">R</span> RIZZTV <span id="bbKind">FILM</span></div>
+      <h1 class="bb-title" id="bbTitle">Loading…</h1>
+      <div class="bb-meta" id="bbMeta"></div>
+      <p class="bb-syn" id="bbSyn"></p>
+      <div class="bb-actions">
+        <button type="button" class="bb-btn play" id="bbPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Play</span></button>
+        <button type="button" class="bb-btn info" id="bbChapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg><span>Chapters</span></button>
+      </div>
+    </div>
+    <div class="bb-dots" id="bbDots" role="tablist" aria-label="Featured titles"></div>
+  </section>
+
+  <div class="rows" id="rows"></div>
+  <div class="nf-empty" id="nfEmpty" hidden>No titles match your search.</div>
+
+  <footer class="nf-foot">
+    <div class="nf-logo small">RIZZTV</div>
+    <p>Drawn live by the RizzTV <code>tv-stage</code> Canvas2D engine with AssetRizz character rigs, sets and props · voices by Chatterbox-Turbo · music &amp; SFX by RizzTV music-skill. No video files — every frame is rendered in your browser.</p>
+  </footer>
+</div>
+
+<!-- ======================= THEATER PLAYER ======================= -->
+<div class="app" id="theater">
   <header class="top">
+    <button type="button" class="btn back-browse" id="backBtn" title="Back to Browse">← <span>Back to Browse</span></button>
     <div class="brand">
       <span class="logo" id="brandLogo">RIZZTV THEATER</span>
       <span class="sub" id="brandSub">Live animated recreations · rendered in your browser</span>

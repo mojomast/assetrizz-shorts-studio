@@ -1,5 +1,5 @@
 {
- "title": "RizzTV Live Theater",
+ "title": "RizzTV",
  "engine": "RizzTV tv-stage Canvas2D (live)",
  "movies": [
   {
@@ -154,7 +154,18 @@
      "audio": "movies/star-wars/audio/ch16.m4a",
      "data": "movies/star-wars/chapters/ch16.json"
     }
-   ]
+   ],
+   "kind": "movie",
+   "year": "1977",
+   "genres": [
+    "Sci-Fi",
+    "Adventure",
+    "Space Opera"
+   ],
+   "synopsis": "A farm boy on a desert planet finds a hidden message, joins a wise old knight and a pair of smugglers, and helps the Rebel Alliance strike back at the Empire.",
+   "maturity": "All ages",
+   "cover": "movies/star-wars/cover.webp",
+   "backdrop": "movies/star-wars/backdrop.webp"
   },
   {
    "id": "harry-potter",
@@ -272,7 +283,18 @@
      "audio": "movies/harry-potter/audio/ch12.m4a",
      "data": "movies/harry-potter/chapters/ch12.json"
     }
-   ]
+   ],
+   "kind": "movie",
+   "year": "2001",
+   "genres": [
+    "Fantasy",
+    "Adventure",
+    "Family"
+   ],
+   "synopsis": "An orphan discovers on his eleventh birthday that he is a wizard, and heads to Hogwarts to find friends, magic, and a mystery hidden beneath the school.",
+   "maturity": "All ages",
+   "cover": "movies/harry-potter/cover.webp",
+   "backdrop": "movies/harry-potter/backdrop.webp"
   },
   {
    "id": "ghostbusters",
@@ -390,7 +412,17 @@
      "audio": "movies/ghostbusters/audio/ch12.m4a",
      "data": "movies/ghostbusters/chapters/ch12.json"
     }
-   ]
+   ],
+   "kind": "movie",
+   "year": "1984",
+   "genres": [
+    "Comedy",
+    "Supernatural"
+   ],
+   "synopsis": "Three out-of-work parapsychologists start a ghost-catching business in New York City just as the city fills up with supernatural pests.",
+   "maturity": "PG",
+   "cover": "movies/ghostbusters/cover.webp",
+   "backdrop": "movies/ghostbusters/backdrop.webp"
   },
   {
    "id": "beavis-and-butthead",
@@ -499,7 +531,18 @@
      "audio": "movies/beavis-and-butthead/audio/ch11.m4a",
      "data": "movies/beavis-and-butthead/chapters/ch11.json"
     }
-   ]
+   ],
+   "kind": "movie",
+   "year": "1996",
+   "genres": [
+    "Comedy",
+    "Animation",
+    "Road Trip"
+   ],
+   "synopsis": "Two couch-bound slackers lose their TV, wander across America, and stumble into spies, a desert cult, and a whole lot of trouble.",
+   "maturity": "Teen",
+   "cover": "movies/beavis-and-butthead/cover.webp",
+   "backdrop": "movies/beavis-and-butthead/backdrop.webp"
   },
   {
    "id": "pulp-fiction",
@@ -617,7 +660,17 @@
      "audio": "movies/pulp-fiction/audio/ch12.m4a",
      "data": "movies/pulp-fiction/chapters/ch12.json"
     }
-   ]
+   ],
+   "kind": "movie",
+   "year": "1994",
+   "genres": [
+    "Crime",
+    "Drama"
+   ],
+   "synopsis": "Hit men, a boxer, a gangster and his wife, and a pair of diner robbers weave through interlocking stories of crime in Los Angeles.",
+   "maturity": "Mature",
+   "cover": "movies/pulp-fiction/cover.webp",
+   "backdrop": "movies/pulp-fiction/backdrop.webp"
   },
   {
    "id": "sesame-street",
@@ -726,7 +779,653 @@
      "audio": "movies/sesame-street/audio/ch11.m4a",
      "data": "movies/sesame-street/chapters/ch11.json"
     }
-   ]
+   ],
+   "kind": "series",
+   "year": "1969",
+   "genres": [
+    "Kids",
+    "Family",
+    "Musical"
+   ],
+   "synopsis": "Big Bird, Elmo, Cookie Monster, Bert and Ernie share sunny-day songs, counting, and friendly adventures on the neighborhood stoop.",
+   "maturity": "All ages",
+   "cover": "movies/sesame-street/cover.webp",
+   "backdrop": "movies/sesame-street/backdrop.webp"
+  },
+  {
+   "id": "back-to-the-future",
+   "title": "Back to the Future",
+   "subtitle": "Live animated recreation",
+   "duration": 1766.695,
+   "chapterCount": 12,
+   "castSheet": "assets/back-to-the-future-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Back to the Future — A Hill Valley Morning",
+     "duration": 181.098,
+     "lines": 67,
+     "audio": "movies/back-to-the-future/audio/ch01.m4a",
+     "data": "movies/back-to-the-future/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Back to the Future — Twin Pines Mall, 1:15 A.M.",
+     "duration": 167.509,
+     "lines": 56,
+     "audio": "movies/back-to-the-future/audio/ch02.m4a",
+     "data": "movies/back-to-the-future/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Back to the Future — Welcome to 1955",
+     "duration": 148.352,
+     "lines": 50,
+     "audio": "movies/back-to-the-future/audio/ch03.m4a",
+     "data": "movies/back-to-the-future/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Back to the Future — Lou's Cafe and Biff's Gang",
+     "duration": 156.416,
+     "lines": 59,
+     "audio": "movies/back-to-the-future/audio/ch04.m4a",
+     "data": "movies/back-to-the-future/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Back to the Future — Finding Doc Brown in 1955",
+     "duration": 156.501,
+     "lines": 52,
+     "audio": "movies/back-to-the-future/audio/ch05.m4a",
+     "data": "movies/back-to-the-future/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Back to the Future — The Photograph Is Fading",
+     "duration": 168.106,
+     "lines": 61,
+     "audio": "movies/back-to-the-future/audio/ch06.m4a",
+     "data": "movies/back-to-the-future/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Back to the Future — Teaching George to Stand Tall",
+     "duration": 152.853,
+     "lines": 57,
+     "audio": "movies/back-to-the-future/audio/ch07.m4a",
+     "data": "movies/back-to-the-future/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Back to the Future — The Night of the Dance",
+     "duration": 123.733,
+     "lines": 52,
+     "audio": "movies/back-to-the-future/audio/ch08.m4a",
+     "data": "movies/back-to-the-future/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Back to the Future — George the Hero and Johnny B. Goode",
+     "duration": 136.853,
+     "lines": 54,
+     "audio": "movies/back-to-the-future/audio/ch09.m4a",
+     "data": "movies/back-to-the-future/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Back to the Future — The Clock Tower Storm",
+     "duration": 118.016,
+     "lines": 44,
+     "audio": "movies/back-to-the-future/audio/ch10.m4a",
+     "data": "movies/back-to-the-future/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Back to the Future — Back to 1985",
+     "duration": 132.672,
+     "lines": 52,
+     "audio": "movies/back-to-the-future/audio/ch11.m4a",
+     "data": "movies/back-to-the-future/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Back to the Future — Roads? Where We're Going, We Don't Need Roads",
+     "duration": 124.586,
+     "lines": 44,
+     "audio": "movies/back-to-the-future/audio/ch12.m4a",
+     "data": "movies/back-to-the-future/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1985",
+   "genres": [
+    "Sci-Fi",
+    "Adventure",
+    "Comedy"
+   ],
+   "synopsis": "A teenager is sent thirty years into the past in a time-traveling sports car and must make sure his parents fall in love, or he will never exist.",
+   "maturity": "PG",
+   "cover": "movies/back-to-the-future/cover.webp",
+   "backdrop": "movies/back-to-the-future/backdrop.webp"
+  },
+  {
+   "id": "talladega-nights",
+   "title": "Talladega Nights: The Ballad of Ricky Bobby",
+   "subtitle": "Live animated recreation",
+   "duration": 1979.794,
+   "chapterCount": 11,
+   "castSheet": "assets/talladega-nights-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Talladega Nights — Born to Go Fast",
+     "duration": 219.093,
+     "lines": 41,
+     "audio": "movies/talladega-nights/audio/ch01.m4a",
+     "data": "movies/talladega-nights/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Talladega Nights — Shake and Bake",
+     "duration": 176.469,
+     "lines": 39,
+     "audio": "movies/talladega-nights/audio/ch02.m4a",
+     "data": "movies/talladega-nights/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Talladega Nights — Grace at the Mansion",
+     "duration": 213.098,
+     "lines": 44,
+     "audio": "movies/talladega-nights/audio/ch03.m4a",
+     "data": "movies/talladega-nights/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Talladega Nights — The Frenchman",
+     "duration": 186.837,
+     "lines": 36,
+     "audio": "movies/talladega-nights/audio/ch04.m4a",
+     "data": "movies/talladega-nights/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Talladega Nights — Outfoxed",
+     "duration": 167.765,
+     "lines": 41,
+     "audio": "movies/talladega-nights/audio/ch05.m4a",
+     "data": "movies/talladega-nights/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Talladega Nights — Losing It",
+     "duration": 172.501,
+     "lines": 45,
+     "audio": "movies/talladega-nights/audio/ch06.m4a",
+     "data": "movies/talladega-nights/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Talladega Nights — The Big One",
+     "duration": 119.509,
+     "lines": 32,
+     "audio": "movies/talladega-nights/audio/ch07.m4a",
+     "data": "movies/talladega-nights/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Talladega Nights — Afraid",
+     "duration": 150.848,
+     "lines": 40,
+     "audio": "movies/talladega-nights/audio/ch08.m4a",
+     "data": "movies/talladega-nights/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Talladega Nights — Rock Bottom",
+     "duration": 152.0,
+     "lines": 39,
+     "audio": "movies/talladega-nights/audio/ch09.m4a",
+     "data": "movies/talladega-nights/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Talladega Nights — The Cougar in the Car",
+     "duration": 195.498,
+     "lines": 49,
+     "audio": "movies/talladega-nights/audio/ch10.m4a",
+     "data": "movies/talladega-nights/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Talladega Nights — Back to Talladega",
+     "duration": 226.176,
+     "lines": 56,
+     "audio": "movies/talladega-nights/audio/ch11.m4a",
+     "data": "movies/talladega-nights/chapters/ch11.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2006",
+   "genres": [
+    "Comedy",
+    "Sports"
+   ],
+   "synopsis": "A champion stock-car driver loses his throne to a flamboyant French rival, loses his nerve, and has to find his way back to the track.",
+   "maturity": "Teen",
+   "cover": "movies/talladega-nights/cover.webp",
+   "backdrop": "movies/talladega-nights/backdrop.webp"
+  },
+  {
+   "id": "arrested-development-s1",
+   "title": "Arrested Development: Season 1",
+   "subtitle": "Live animated recreation",
+   "duration": 1911.357,
+   "chapterCount": 12,
+   "castSheet": "assets/arrested-development-s1-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Arrested Development S1 — Pilot — The Yacht Party",
+     "duration": 182.933,
+     "lines": 50,
+     "audio": "movies/arrested-development-s1/audio/ch01.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Arrested Development S1 — Top Banana — The Model Home and the Stair Car",
+     "duration": 174.677,
+     "lines": 49,
+     "audio": "movies/arrested-development-s1/audio/ch02.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Arrested Development S1 — Top Banana — The Frozen Banana Stand",
+     "duration": 167.68,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch03.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Arrested Development S1 — Key Decisions — Gob and the Alliance of Magicians",
+     "duration": 156.928,
+     "lines": 49,
+     "audio": "movies/arrested-development-s1/audio/ch04.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Arrested Development S1 — Visiting Ours — Tobias and Carl Weathers",
+     "duration": 164.416,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch05.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Arrested Development S1 — Charity Drive — The Marta Love Triangle",
+     "duration": 150.762,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch06.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Arrested Development S1 — Pier Pressure — Buster and Lucille Two",
+     "duration": 160.256,
+     "lines": 44,
+     "audio": "movies/arrested-development-s1/audio/ch07.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Arrested Development S1 — In God We Trust — Barry Zuckerkorn, Attorney",
+     "duration": 169.728,
+     "lines": 48,
+     "audio": "movies/arrested-development-s1/audio/ch08.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Arrested Development S1 — Public Relations — Kitty's Blackmail",
+     "duration": 133.546,
+     "lines": 38,
+     "audio": "movies/arrested-development-s1/audio/ch09.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Arrested Development S1 — Missing Kitty — George Senior's Escape",
+     "duration": 151.168,
+     "lines": 47,
+     "audio": "movies/arrested-development-s1/audio/ch10.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Arrested Development S1 — Beef Consomme — Family Fallout",
+     "duration": 148.01,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch11.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Arrested Development S1 — Best Man for the Gob — Season Finale",
+     "duration": 151.253,
+     "lines": 48,
+     "audio": "movies/arrested-development-s1/audio/ch12.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch12.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2003",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Family"
+   ],
+   "synopsis": "When his wealthy family is suddenly ruined, level-headed Michael Bluth tries to keep the Bluths together, with mixed results.",
+   "maturity": "Teen",
+   "cover": "movies/arrested-development-s1/cover.webp",
+   "backdrop": "movies/arrested-development-s1/backdrop.webp"
+  },
+  {
+   "id": "arrested-development-s2",
+   "title": "Arrested Development: Season 2",
+   "subtitle": "Live animated recreation",
+   "duration": 1736.486,
+   "chapterCount": 12,
+   "castSheet": "assets/arrested-development-s2-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Arrested Development Season 2 — I'm Going to Phoenix!",
+     "duration": 179.434,
+     "lines": 54,
+     "audio": "movies/arrested-development-s2/audio/ch01.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Arrested Development Season 2 — Pop-Pop in the Attic",
+     "duration": 152.256,
+     "lines": 43,
+     "audio": "movies/arrested-development-s2/audio/ch02.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Arrested Development Season 2 — Oscar and Lucille",
+     "duration": 131.434,
+     "lines": 42,
+     "audio": "movies/arrested-development-s2/audio/ch03.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Arrested Development Season 2 — I Just Blue Myself",
+     "duration": 161.834,
+     "lines": 45,
+     "audio": "movies/arrested-development-s2/audio/ch04.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Arrested Development Season 2 — Buster Joins the Army",
+     "duration": 129.365,
+     "lines": 40,
+     "audio": "movies/arrested-development-s2/audio/ch05.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Arrested Development Season 2 — George Michael and Ann — Her?",
+     "duration": 124.245,
+     "lines": 44,
+     "audio": "movies/arrested-development-s2/audio/ch06.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Arrested Development Season 2 — Maeby Runs Tantamount Studios",
+     "duration": 136.917,
+     "lines": 45,
+     "audio": "movies/arrested-development-s2/audio/ch07.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Arrested Development Season 2 — Gene Parmesan, Private Eye",
+     "duration": 144.896,
+     "lines": 43,
+     "audio": "movies/arrested-development-s2/audio/ch08.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Arrested Development Season 2 — The Loose Seal",
+     "duration": 129.514,
+     "lines": 37,
+     "audio": "movies/arrested-development-s2/audio/ch09.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Arrested Development Season 2 — Motherboy XXX",
+     "duration": 122.346,
+     "lines": 41,
+     "audio": "movies/arrested-development-s2/audio/ch10.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Arrested Development Season 2 — Uncle Jack and the Sitwells",
+     "duration": 148.309,
+     "lines": 42,
+     "audio": "movies/arrested-development-s2/audio/ch11.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Arrested Development Season 2 — The Season Two Finale",
+     "duration": 175.936,
+     "lines": 52,
+     "audio": "movies/arrested-development-s2/audio/ch12.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch12.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2004",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Family"
+   ],
+   "synopsis": "The Bluths scheme through new disasters, secret identities, and family feuds while Michael keeps trying to hold everything together.",
+   "maturity": "Teen",
+   "cover": "movies/arrested-development-s2/cover.webp",
+   "backdrop": "movies/arrested-development-s2/backdrop.webp"
+  },
+  {
+   "id": "arrested-development-s3",
+   "title": "Arrested Development: Season 3",
+   "subtitle": "Live animated recreation",
+   "duration": 2163.966,
+   "chapterCount": 12,
+   "castSheet": "assets/arrested-development-s3-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Arrested Development Season 3 — The Cabin",
+     "duration": 199.104,
+     "lines": 50,
+     "audio": "movies/arrested-development-s3/audio/ch01.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Arrested Development Season 3 — Prison Break-In",
+     "duration": 178.176,
+     "lines": 43,
+     "audio": "movies/arrested-development-s3/audio/ch02.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Arrested Development Season 3 — Bob Loblaw's Law Blog",
+     "duration": 181.504,
+     "lines": 44,
+     "audio": "movies/arrested-development-s3/audio/ch03.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Arrested Development Season 3 — Forget-Me-Now",
+     "duration": 216.768,
+     "lines": 54,
+     "audio": "movies/arrested-development-s3/audio/ch04.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Arrested Development Season 3 — Mr. F",
+     "duration": 206.848,
+     "lines": 51,
+     "audio": "movies/arrested-development-s3/audio/ch05.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Arrested Development Season 3 — The Ocean Walker",
+     "duration": 184.853,
+     "lines": 52,
+     "audio": "movies/arrested-development-s3/audio/ch06.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Arrested Development Season 3 — Fakin' It",
+     "duration": 146.837,
+     "lines": 40,
+     "audio": "movies/arrested-development-s3/audio/ch07.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Arrested Development Season 3 — Save Our Bluths",
+     "duration": 176.768,
+     "lines": 46,
+     "audio": "movies/arrested-development-s3/audio/ch08.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Arrested Development Season 3 — S.O.B.s",
+     "duration": 170.176,
+     "lines": 48,
+     "audio": "movies/arrested-development-s3/audio/ch09.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Arrested Development Season 3 — The Cabin Show",
+     "duration": 166.677,
+     "lines": 45,
+     "audio": "movies/arrested-development-s3/audio/ch10.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Arrested Development Season 3 — Development Arrested",
+     "duration": 161.834,
+     "lines": 41,
+     "audio": "movies/arrested-development-s3/audio/ch11.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Arrested Development Season 3 — Exit Strategy",
+     "duration": 174.421,
+     "lines": 48,
+     "audio": "movies/arrested-development-s3/audio/ch12.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch12.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2005",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Family"
+   ],
+   "synopsis": "Prison breaks, British disguises, desert adventures and a cruise ship finale push the Bluth family further into chaos.",
+   "maturity": "Teen",
+   "cover": "movies/arrested-development-s3/cover.webp",
+   "backdrop": "movies/arrested-development-s3/backdrop.webp"
   }
  ]
 }
