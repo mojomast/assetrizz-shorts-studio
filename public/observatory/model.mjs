@@ -32,7 +32,7 @@ export const isActive = status => ['running', 'revising'].includes(status);
 export const isOver = status => ['completed', 'cancelled', 'failed'].includes(status);
 
 export function createModel() {
-  return { live: null, events: [], seqs: new Set(), maxSeq: 0, offset: null, optimistic: new Map(), nextLocal: 1 };
+  return { live: null, events: [], seqs: new Set(), maxSeq: 0, offset: null, optimistic: new Map(), nextLocal: 1, landed: new Map() };
 }
 
 // Events the snapshot has not seen yet are folded back over it, so a slow /live
@@ -46,7 +46,22 @@ export function setLive(model, live) {
   const from = Number(live.cursor) || 0;
   if (from) for (const event of model.events) if (event.seq > from) foldEvent(next, event);
   model.live = next;
+  showLanded(next, model.landed);
 }
+
+// Which layers have been on screen at least once. A layer that is being redone
+// reads as "working", and without this its scene would look unmade again.
+function noteLanded(landed, events, tasks = []) {
+  for (const event of events) {
+    if (event.type !== 'scene.updated' && event.type !== 'task.completed') continue;
+    const m = event.metrics || {}, task = tasks.find(t => t.taskId === event.taskId), sceneId = m.sceneId || event.sceneId || task?.sceneId, layer = m.layer || layerOf(task);
+    if (!sceneId || !layer) continue;
+    if (!landed.has(sceneId)) landed.set(sceneId, new Set());
+    landed.get(sceneId).add(layer);
+  }
+  return landed;
+}
+function showLanded(live, landed) { for (const scene of live.scenes || []) scene.landed = [...landed.get(scene.sceneId) || []]; }
 
 export function addEvents(model, events) {
   const fresh = [];
@@ -61,7 +76,9 @@ export function addEvents(model, events) {
   model.events.push(...fresh);
   if (!inOrder) model.events.sort((a, b) => a.seq - b.seq);
   model.maxSeq = Math.max(model.maxSeq, ...fresh.map(e => e.seq));
+  noteLanded(model.landed, fresh, model.live?.tasks);
   if (model.live) {
+    showLanded(model.live, model.landed);
     const seen = Number(model.live.cursor) || 0;
     for (const event of fresh) if (event.seq > seen) foldEvent(model.live, event);
   }
@@ -174,9 +191,8 @@ export function viewOf(model) {
 // empty -> sketch (script only) -> staged (blocked) -> finished (moving, shot and cut)
 export function pictureState(scene) {
   if (!scene?.lines?.length) return 'empty';
-  const landed = l => ['done', 'stale', 'locked'].includes(scene.layers?.[l]);
+  const landed = l => ['done', 'stale', 'locked'].includes(scene.layers?.[l]) || scene.landed?.includes(l);
   if (['preview', 'approved'].includes(scene.status) || landed('animation') && landed('camera')) return 'finished';
-  // A layer being redone was already on screen, so it does not fall back to a sketch.
   if (landed('blocking') || landed('animation') || landed('camera') || scene.status === 'stale') return 'staged';
   return 'sketch';
 }
@@ -194,16 +210,18 @@ export function replayAt(live, events, count) {
     words.set(scene.sceneId, scene.lines);
     Object.assign(scene, { status: 'empty', rev: 0, locked: false, canUndo: false, lines: [], layers: Object.fromEntries(LAYERS.map(l => [l, 'none'])) });
   }
+  const perScene = state.tasks.some(t => t.sceneId && layerOf(t) === 'script');
   const used = events.slice(0, count);
   for (const event of used) {
     foldEvent(state, event);
     const m = event.metrics || {};
-    const wrote = event.type === 'task.completed' && event.role === 'head_writer' && !m.sceneId;
+    const wrote = event.type === 'task.completed' && event.role === 'head_writer' && !perScene;
     for (const scene of state.scenes) if (wrote || scene.layers.script === 'done') {
       scene.layers.script = 'done'; if (scene.status === 'empty') scene.status = 'building';
       scene.lines = words.get(scene.sceneId);
     }
   }
+  showLanded(state, noteLanded(new Map(), used, state.tasks));
   const work = state.tasks.filter(t => t.status !== 'cancelled');
   state.progress = work.length ? work.filter(isDone).length / work.length : 0;
   return state;

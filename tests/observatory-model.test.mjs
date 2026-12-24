@@ -43,6 +43,11 @@ test('pictures develop from empty to finished and do not regress while a layer i
   assert.equal(pictureState(scene('x')), 'sketch');
   const layers = { script: 'done', blocking: 'done', animation: 'none', camera: 'none' };
   assert.equal(pictureState(scene('x', { layers })), 'staged');
+  assert.equal(pictureState(scene('x', { layers: { ...layers, animation: 'working', camera: 'done' } })), 'staged', 'first take is not on screen yet');
+  const model = createModel(); setLive(model, live());
+  addEvents(model, ['blocking', 'animation', 'camera'].map((layer, i) => event(20 + i, 'scene.updated', null, i, { sceneId: 's1', layer, rev: 2 + i })));
+  setLive(model, live({ cursor: 30, scenes: [scene('s1', { layers: { ...layers, animation: 'working', camera: 'done' } }), scene('s2')] }));
+  assert.equal(pictureState(model.live.scenes[0]), 'finished', 'a second take keeps the finished look');
   assert.equal(pictureState(scene('x', { layers: { ...layers, animation: 'stale', camera: 'done' } })), 'finished');
 });
 

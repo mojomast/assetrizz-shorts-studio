@@ -84,7 +84,7 @@ function readInbox() {
   let needsEpisode = false;
   for (const event of events) {
     const fresh = now + (model.offset || 0) - eventTime(event) < 6000, m = event.metrics || {};
-    if (event.type === 'scene.updated' && m.sceneId) { landings.push({ sceneId: m.sceneId, layer: m.layer, at: fresh ? now : 0 }); if (fresh) land(event); }
+    if (event.type === 'scene.updated' && m.sceneId && m.layer) { landings.push({ sceneId: m.sceneId, layer: m.layer, at: fresh ? now : 0 }); if (fresh) land(event); }
     if (event.type === 'episode.updated' && Number(m.rev) !== episodeRev) needsEpisode = true;
     noteFeed(event, fresh);
   }
@@ -98,7 +98,7 @@ function noteFeed(event, fresh) {
     const said = m.excerpt || task?.excerpt || (event.summary && event.summary !== 'task.completed' ? event.summary : ''); if (!said || said === task?.title) return;
     feed.push({ key: event.seq, seq: event.seq, who: roleLabel(event.role || task?.role), sceneId: m.sceneId || task?.sceneId || null, layer: m.layer || layerOf(task), dept: task ? departmentOf(task) : 'review', said, fresh });
   } else if (event.type === 'edit.applied' && event.summary) feed.push({ key: event.seq, seq: event.seq, who: 'You', sceneId: m.sceneId || null, said: event.summary, mine: true });
-  feed = feed.slice(-60);
+  feed = feed.slice(-1500);
 }
 let landTimer = 0;
 function land(event) {
@@ -145,15 +145,16 @@ function runs() {
 // Shows the edit at once, then lets the server confirm it or explain why not.
 async function send(body, { ok, failed } = {}) {
   if (!id || replay) return false;
-  const mine = session, local = beginEdit(model, body), before = new Set(model.live.tasks.filter(t => t.status === 'running').map(t => t.taskId));
+  const mine = session, local = beginEdit(model, body), before = new Set(model.live.tasks.filter(t => t.status === 'running').map(t => t.taskId)), begun = new Set(model.live.tasks.filter(t => t.startedAt).map(t => t.taskId));
   changed();
-  const receipt = { local, body, state: 'sending', ids: [], kept: 0, message: '' }; receipts.push(receipt); receipts = receipts.slice(-6);
+  const receipt = { local, body, state: 'sending', ids: [], again: [], kept: 0, message: '' }; receipts.push(receipt); receipts = receipts.slice(-6);
   try {
     const answer = await api(`${base()}/control`, { method: 'POST', body: JSON.stringify(body) });
     if (mine !== session) return false;
     afterEdit = performance.now(); endEdit(model, local);
     if (answer.live) setLive(model, answer.live); else askLive();
     receipt.ids = answer.edit?.affectedTasks || []; receipt.editId = answer.edit?.editId; receipt.state = 'saved';
+    receipt.again = receipt.ids.filter(t => begun.has(t)); // work that had not started is not a rerun
     receipt.kept = [...before].filter(t => !receipt.ids.includes(t)).length;
     if (finished && receipt.ids.length) finished = false;
     askEpisode(); askLive(); ok?.(answer); return true;
@@ -178,12 +179,18 @@ function drawReceipt(view) {
   const failed = r.state === 'failed' || edit?.status === 'failed';
   if (failed) attr(box, 'data-state', 'failed');
   const mine = r.ids.map(t => view.tasks.find(k => k.taskId === t)).filter(Boolean), done = mine.filter(isDone).length;
+  const again = mine.filter(t => r.again.includes(t.taskId)), ahead = mine.length - again.length, redone = again.filter(isDone).length;
+  const later = ahead ? ` ${ahead} ${ahead === 1 ? 'task' : 'tasks'} not started yet will use it.` : '';
+  const quiet = /lock_|prioritize/.test(r.body.action);
   const kept = r.kept ? ` ${r.kept} other ${r.kept === 1 ? 'task kept' : 'tasks kept'} going.` : '';
   // A finished receipt has said its piece; a failed one waits to be read.
   if (r.state === 'saved' && !failed && done === mine.length && !r.clearing) { r.clearing = true; setTimeout(() => { if (receipts.at(-1) === r) { receipts = receipts.filter(x => x !== r); changed(); } }, 12000); }
-  text(box.__p.line, r.state === 'sending' ? `Saving${where}…` : failed ? `Not saved. ${r.message || edit?.error || 'The server rejected it.'}`
-    : `${VERBS[r.body.action] || 'Saved'}${where}. ${!mine.length ? 'No work had to be redone.' : done === mine.length ? `${mine.length} of ${view.tasks.length} tasks ran again, all done.` : `${mine.length} of ${view.tasks.length} tasks run again, ${done} done.`}${kept}`);
-  keyed(box.__p.tasks, failed ? [] : mine, t => t.taskId, () => h('li'), (li, t) => { text(li, t.title || roleLabel(t.role)); attr(li, 'data-state', isDone(t) ? 'done' : t.status === 'running' ? 'running' : 'waiting'); attr(li, 'title', isDone(t) ? 'Done' : t.status === 'running' ? 'Working' : 'Waiting its turn'); });
+  text(box.__p.line, r.state === 'sending' ? `Saving${where}…` : r.state === 'failed' ? `Not saved. ${r.message}` : failed ? `${VERBS[r.body.action] || 'Saved'}${where}, but it did not finish. ${edit.error || 'The crew could not complete it.'}`
+    : `${VERBS[r.body.action] || 'Saved'}${where}.${quiet ? '' : ` ${!again.length ? 'Nothing had to be redone.' : `${again.length} of ${view.tasks.length} tasks ${redone === again.length ? 'ran again, all done.' : `run again, ${redone} done.`}`}${done < mine.length ? later : ''}${kept}`}`);
+  const listed = failed || quiet ? [] : mine.length > 8 ? [...mine.slice(0, 7), { more: mine.length - 7 }] : mine;
+  keyed(box.__p.tasks, listed, t => t.taskId || 'more', () => h('li'), (li, t) => {
+    if (t.more) { text(li, `and ${t.more} more`); return; }
+    text(li, t.title || roleLabel(t.role)); attr(li, 'data-state', isDone(t) ? 'done' : t.status === 'running' ? 'running' : 'waiting'); attr(li, 'title', isDone(t) ? 'Done' : t.status === 'running' ? 'Working' : 'Waiting its turn'); });
 }
 
 /* ------------------------------------------------------------ note command bar */
@@ -221,7 +228,8 @@ $('obsCommandInput').addEventListener('keydown', event => { if (event.key === 'E
 function leaveFollow() { if (!follow) return; follow = false; changed(); }
 function startFollow() { follow = true; lastCut = 0; closeSheet(); tab('floor'); stage.play(); changed(); }
 function tab(name) {
-  const scene = name === 'scene'; show($('obsTabScene'), !!editor.sceneId || scene);
+  const scene = name === 'scene'; if ($('obsEditor').hidden === scene) document.querySelector('.obs-side-body').scrollTop = 0;
+  show($('obsTabScene'), !!editor.sceneId || scene);
   attr($('obsTabFloor'), 'aria-selected', String(!scene)); attr($('obsTabScene'), 'aria-selected', String(scene));
   $('obsTabFloor').tabIndex = scene ? -1 : 0; $('obsTabScene').tabIndex = scene ? 0 : -1;
   show($('obsFloorPanel'), !scene); show($('obsEditor'), scene); $('obsSide').classList.toggle('is-sheet', scene && phone.matches);
@@ -232,7 +240,7 @@ function openScene(sceneId, { layer = null, seek = true } = {}) {
   leaveFollow();
   if (seek && stage.sceneId !== sceneId) stage.seekScene(sceneId);
   strip.reveal(sceneId);
-  if (!replay) { editor.open(view, sceneId, { layer }); tab('scene'); $('obsSide').querySelector('.obs-side-body').scrollTop = 0; if (phone.matches) scrollTo({ top: $('obsStage').getBoundingClientRect().top + scrollY - 52 }); }
+  if (!replay) { editor.open(view, sceneId, { layer }); tab('scene'); if (phone.matches) scrollTo({ top: $('obsStage').getBoundingClientRect().top + scrollY - 52 }); }
   changed();
 }
 function stepScene(by) { const view = current(); if (!view) return; const at = view.scenes.findIndex(s => s.sceneId === (editor.sceneId || stage.sceneId)); const next = view.scenes[Math.max(0, Math.min(view.scenes.length - 1, at + by))]; if (next) openScene(next.sceneId); }
@@ -280,7 +288,9 @@ function render() {
   if (!sayTimer) { const lost = !streamOk && !replay && model.maxSeq > 0; show($('obsBanner'), lost); if (lost) text($('obsBanner'), 'Lost the live feed. Reconnecting. Your edits still save.'); }
   show($('obsPauseBtn'), !replay && isActive(view.status)); show($('obsResumeBtn'), !replay && view.status === 'paused'); show($('obsCancelBtn'), !replay && !over);
   show($('obsCrewSize'), !replay && !over); text($('obsCrewLimit'), view.concurrency?.limit ?? '');
-  const limit = view.concurrency?.limit || 1; $('obsCrewLess').disabled = limit <= 1; $('obsCrewMore').disabled = limit >= (view.concurrency?.max || 12);
+  const limit = view.concurrency?.limit || 1; $('obsCrewLess').disabled = limit <= 1; $('obsCrewMore').disabled = limit >= 12;
+  // `max` is the ceiling the server is climbing back to after a rate limit.
+  attr($('obsCrewSize'), 'title', limit < (view.concurrency?.max || 0) ? `Slowed down for now. The server is working back up to ${view.concurrency.max}.` : 'How many specialists work at once');
   const scene = view.scenes.find(s => s.sceneId === stage.sceneId), at = view.scenes.indexOf(scene), words = { sketch: 'rough: script only', staged: 'rough: not animated yet', finished: '' };
   text($('obsNowScene'), replay && scene ? `Scene ${at + 1}, picture from the finished episode` : scene && stage.episode ? `Scene ${at + 1}${words[pictureState(scene)] ? `, ${words[pictureState(scene)]}` : ''}` : '');
   const f = $('obsFollowBtn'); show(f, !over && !replay); attr(f, 'aria-pressed', String(follow)); text(f, follow ? 'Following the crew' : 'Return to the live action');
@@ -304,7 +314,7 @@ function drawFloor(view, working) {
     const node = h('li', {}, h('button', { type: 'button', onclick: () => node.__scene && openScene(node.__scene, { layer: node.__layer }) }, h('i', { data: { dept: layerOf(task) || departmentOf(task) } }), h('span', {}, who, what, said), time));
     return Object.assign(node, { __who: who, __what: what, __said: said, __time: time });
   }, (node, task) => {
-    if (task.taskId === 'none') { text(node, view.status === 'paused' ? 'Paused. Work in progress is held.' : isOver(view.status) ? 'The floor is quiet. Edit anything and only the work it touches runs again.' : 'Waiting for the next task.'); return; }
+    if (task.taskId === 'none') { text(node, view.status === 'paused' ? `Paused. ${model.events.filter(e => e.type === 'production.paused').at(-1)?.summary || 'Nothing new starts until you resume.'}` : isOver(view.status) ? 'The floor is quiet. Edit anything and only the work it touches runs again.' : 'Waiting for the next task.'); return; }
     node.__scene = task.sceneId; node.__layer = layerOf(task); node.__start = Date.parse(task.startedAt) || 0;
     text(node.__who, roleLabel(task.role)); text(node.__what, task.title || ''); text(node.__said, task.excerpt || ''); show(node.__said, !!task.excerpt); text(node.__time, spell(serverNow() - node.__start));
   });
@@ -321,7 +331,7 @@ function drawLanes(view) {
 
 /* ------------------------------------------------------------------- finish */
 function finish() {
-  const watching = follow && !editor.dirty; finished = true;
+  const watching = follow && !editor.dirty; finished = true; if (!$('obsFloorPanel').hidden) document.querySelector('.obs-side-body').scrollTop = 0;
   if (watching && stage.episode && landings.some(l => Date.now() - l.at < 60000)) { premiere = true; stage.loop(null); stage.seek(0); stage.play(); tab('floor'); }
 }
 function drawFinish(view) {
@@ -421,7 +431,7 @@ $('obsStartCancel').onclick = () => { starting = false; changed(); };
 $('obsProductionPick').onchange = event => select(event.target.value);
 $('obsPauseBtn').onclick = () => control({ action: 'pause' }); $('obsResumeBtn').onclick = () => control({ action: 'resume' });
 $('obsCancelBtn').onclick = () => { if (confirm('Stop this build? Finished scenes are kept.')) control({ action: 'cancel' }); };
-const crew = by => control({ action: 'set_concurrency', n: Math.max(1, Math.min(model.live.concurrency.max || 12, (model.live.concurrency.limit || 1) + by)) });
+const crew = by => control({ action: 'set_concurrency', n: Math.max(1, Math.min(12, (model.live.concurrency.limit || 1) + by)) });
 $('obsCrewLess').onclick = () => crew(-1); $('obsCrewMore').onclick = () => crew(1);
 
 /* ------------------------------------------------------------ transport, keys */
@@ -476,7 +486,7 @@ addEventListener('resize', changed);
 addEventListener('beforeunload', event => { if (editor.dirty) event.preventDefault(); });
 
 // Read-only view of the page for browser tests.
-window.__observatory = { get state() { return { id, follow, replay: !!replay, episodeRev, time: stage.time, playing: stage.playing, sceneId: stage.sceneId, frames: stage.frames, problem: stage.problem, painted: strip.painted, streamOk, receipts: receipts.map(({ state, message, ids, kept }) => ({ state, message, ids, kept })) }; }, get live() { return model.live; } };
+window.__observatory = { get state() { return { id, follow, replay: !!replay, episodeRev, time: stage.time, playing: stage.playing, sceneId: stage.sceneId, frames: stage.frames, problem: stage.problem, painted: strip.painted, streamOk, receipts: receipts.map(({ state, message, ids, again, kept }) => ({ state, message, ids, again, kept })) }; }, get live() { return model.live; }, dropStream() { source?.dispatchEvent(new Event('error')); } };
 
 try {
   compact(stored === '1');

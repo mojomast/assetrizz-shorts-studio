@@ -65,7 +65,7 @@ try {
   const receipt = (await state()).receipts.at(-1); assert.equal(receipt.state, 'saved');
   const now = await live(); assert.equal(now.scenes[1].lines[0].text, 'We are out of matches, and I am not taking questions');
   assert.ok(receipt.ids.length < now.tasks.length / 2, 'only part of the floor reran'); assert.match(await page.textContent('#obsReceipt'), /Line saved in scene 2/);
-  pass(`inline edit saved during the run; ${receipt.ids.length} of ${now.tasks.length} tasks reran, ${receipt.kept} others kept going`);
+  pass(`inline edit saved during the run; ${receipt.again.length} of ${now.tasks.length} tasks reran, ${receipt.kept} others kept going`);
   await until(() => document.querySelector('#obsCanvas') && window.__observatory.state.episodeRev >= window.__observatory.live.episodeRev, null, 20000);
   await shot('3-saved');
 
@@ -93,10 +93,10 @@ try {
   await page.locator('h1').click(); await page.keyboard.press('?'); assert.ok(await page.isVisible('#obsHelp')); await page.click('#obsHelpClose'); pass('keyboard: / opens the note bar and ? lists the keys');
 
   // Drop the stream, edit during the gap, come back without losing or repeating events.
-  if (mock) mock.refuseStreams(true); else await page.context().setOffline(true);
+  if (mock) mock.refuseStreams(true); else { await page.route('**/events?*', route => route.abort()); await page.evaluate(() => window.__observatory.dropStream()); }
   await until(() => !window.__observatory.state.streamOk, null, 20000); await page.waitForSelector('#obsBanner:not([hidden])');
-  await page.waitForTimeout(1500); if (mock) mock.refuseStreams(false); else await page.context().setOffline(false);
-  await until(() => window.__observatory.state.streamOk, null, 30000); problems.splice(0, problems.length, ...problems.filter(p => !/503|ERR_INTERNET|ERR_INCOMPLETE|ERR_CONNECTION|ERR_EMPTY/.test(p))); pass('reconnects after the live feed drops and says so meanwhile');
+  await page.waitForTimeout(1500); if (mock) mock.refuseStreams(false); else await page.unroute('**/events?*');
+  await until(() => window.__observatory.state.streamOk, null, 30000); problems.splice(0, problems.length, ...problems.filter(p => !/503|ERR_FAILED|ERR_INCOMPLETE|ERR_CONNECTION|ERR_EMPTY/.test(p))); pass('reconnects after the live feed drops and says so meanwhile');
 
   // Overlay: preview first, then save.
   await page.click('#obsAddCueBtn'); await page.waitForSelector('.obs-cue-form:not([hidden])'); await page.locator('.obs-cue-form input').first().fill('NO MATCHES'); await page.waitForSelector('#obsPreviewTag:not([hidden])');
