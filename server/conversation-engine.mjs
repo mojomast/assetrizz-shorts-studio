@@ -41,12 +41,14 @@ import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.m
 import {
   dialoguePromptExtras, sceneWriteContext, ensureCreativeContracts, lineIsSilent,
   compileAuthoredScreenplay, presentationLinesFromCompiled, applyStoryBlockingAndCamera,
-  isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals,
+  isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals, inspectionTimes,
   resolveVisionConfig, normalizeCreativeControls, protectedDialogueIntact,
 } from '../lib/creative-runtime.mjs';
 import { silentBeatAction, isMissingOrGenericAction } from '../lib/silent-beats.mjs';
 import { applyCreativePreset } from '../lib/creative-controls.mjs';
 import { runWritersRoomReview, integrateRevisions, blockingFindings } from '../lib/writers-room.mjs';
+import { applyTargetedRepairs } from '../lib/visual-repair-loop.mjs';
+import { actingPresets } from '../lib/acting.mjs';
 import { createLiveVisionInspector } from '../lib/vision-provider.mjs';
 
 export const DIRECTOR_MAX_TOKENS = 32000;
@@ -74,8 +76,8 @@ export function promptForDirectorTask(task, context = {}) {
     cast: 'Task: cast. Create distinct characters with name, role, description, personality and appearance. Match gender and appearance cues in the description so a male character is not given a dress/skirt look.',
     visual: 'Task: visual. Choose one coherent palette, style, lighting, era and mood that fits the brief and catalog.',
     outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene. Prefer therefore/but causal links over and-then summaries.',
-    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Write natural human speech with varied cadence and real conversational turns; never telegram or colon-note phrasing. Keep spoken sentences in text with a speaker and silent:false. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Use actual preceding dialogue turns when they are supplied.',
-    'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620.',
+    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Write natural human speech with varied cadence and real conversational turns; never telegram or colon-note phrasing. Keep spoken sentences in text with a speaker and silent:false. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Use actual preceding dialogue turns when they are supplied. ' + `Direct the acting on lines that matter: emotion is one of ${CAST_EMOTIONS.join(', ')}; gesture is one of ${actingPresets.filter(p => p !== 'auto').join(', ')}; prop names the object the speaker handles. Other values are discarded.`,
+    'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620. ' + `Prop kind is one of ${PROP_KINDS.filter(k => k !== 'vector').join(', ')}, or "vector" with a label for anything else. Use camera.shots only where a shot tells the story (the reveal, the reaction, the payoff): line is the 0-based line index in this scene and shot is one of wide, two, medium, close, ots, reaction, insert (insert also needs prop). Uncovered lines are framed automatically.`,
     'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
     'assistant.reply': 'Task: assistant.reply. Answer the user from the current episode context. Do not claim edits that were not applied.',
   };
@@ -1338,6 +1340,7 @@ export function normalizeWrittenScene(value, outlineScene, project, targetSecond
     if (!silent && actionText) out.action = actionText.replace(/\brigchar_[a-z0-9_]+\b/gi, '').replace(/\s{2,}/g, ' ').trim();
     if (line.protected === true) out.protected = true;
     if (typeof line.gesture === 'string' && line.gesture.trim()) out.gesture = line.gesture.trim().slice(0, 40);
+    if (typeof line.prop === 'string' && line.prop.trim()) out.prop = line.prop.trim().slice(0, 40);
     lines.push(out);
   }
   if (!lines.length) {
@@ -1670,6 +1673,7 @@ export function createCreativeDirector(deps = {}) {
           sceneId: { type: 'string' }, lighting: { type: 'string', enum: ['day', 'dusk', 'night'] }, backdropHint: { type: 'string' },
           placements: { type: 'array', items: { type: 'object', required: ['actorId'], properties: { actorId: { type: 'string' }, characterId: { type: 'string' }, name: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, scale: { type: 'number' }, flip: { type: 'boolean' } } } },
           props: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, label: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, scale: { type: 'number' }, ownerId: { type: 'string' } } } },
+          camera: { type: 'object', properties: { shots: { type: 'array', items: { type: 'object', required: ['line', 'shot'], properties: { line: { type: 'integer', minimum: 0 }, shot: { type: 'string' }, focus: { type: 'array', items: { type: 'string' } }, prop: { type: 'string' } } } } } },
           soundEvents: { type: 'array', items: { type: 'object', properties: { at: { type: 'number' }, line: { type: 'integer' }, kind: { type: 'string' }, label: { type: 'string' } } } },
         },
       };
@@ -1695,6 +1699,31 @@ export function createCreativeDirector(deps = {}) {
       case 'assistant.reply': return { type: 'object', required: ['text'], properties: { text: { type: 'string' } } };
       default: return { type: 'object' };
     }
+  }
+
+  // Calls made outside callCreative (the writers' room) spend the same budget and
+  // appear in the same usage totals. Parallel reviewers reserve their slot first.
+  function meteredProvider(project, ctx, stageId, provider) {
+    let inFlight = 0;
+    return {
+      ...provider,
+      async complete(args) {
+        assertActive(ctx);
+        const budgets = project.provider.budgets || DEFAULT_BUDGETS;
+        if ((project.usage?.calls || 0) + inFlight >= budgets.maxProviderCalls || (budgets.maxCostUsd > 0 && (project.usage?.costUsd || 0) >= budgets.maxCostUsd)) {
+          throw errorWith(429, 'budget_exhausted', 'Provider budget reached during script review.', { retryable: false });
+        }
+        inFlight++;
+        try {
+          const resp = await provider.complete({ ...args, model: args.model || project.provider.model || undefined, onAttempt: traceFor(project, stageId, {}) });
+          recordUsage(project, stageId, resp);
+          return resp;
+        } catch (error) {
+          if (isObject(error?.usage)) recordUsage(project, stageId, { usage: error.usage, model: error.model || null });
+          throw error;
+        } finally { inFlight--; }
+      },
+    };
   }
 
   async function callCreative(project, ctx, stageId, task, input, { validate } = {}) {
@@ -2710,11 +2739,11 @@ export function createCreativeDirector(deps = {}) {
         persistCtx(project, ctx);
       }
       if (project.provider?.kind !== 'mock') {
-        const provider = await ensureProvider(project, ctx);
+        const provider = meteredProvider(project, ctx, 'script.review', await ensureProvider(project, ctx));
         const beforeScenes = clone(project.creative.screenplay.scenes);
         const room = await runWritersRoomReview({
           screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes, characters: project.creative.characters },
-          bible: { brief: project.brief.raw, genre: project.creative.concept?.genre, tone: project.creative.concept?.tone, characters: project.creative.characters, protectedDialogue: arr(project.creative.protected?.dialogue) },
+          bible: { brief: project.brief.raw, genre: project.creative.concept?.genre, tone: project.creative.concept?.tone, characters: project.creative.characters, targetDurationSeconds: bs.durationSeconds, protectedDialogue: arr(project.creative.protected?.dialogue) },
           provider, mode: 'live', providerMode: 'live', signal: ctx.signal,
         });
         if (room.liveFailure || room.status === 'failed') {
@@ -2722,17 +2751,29 @@ export function createCreativeDirector(deps = {}) {
         }
         const blocking = blockingFindings(room.findings);
         if (blocking.length) {
-          const revised = await integrateRevisions({
-            screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes },
-            findings: blocking, acceptedFindings: blocking, provider, mode: 'live', providerMode: 'live',
-            bible: { protectedDialogue: arr(project.creative.protected?.dialogue) }, signal: ctx.signal,
-          });
-          if (revised?.verification && revised.verification.ok === false) {
-            throw errorWith(422, 'revision_regressed', 'Head writer revision failed verification against protected dialogue.', { retryable: false });
+          // The approved draft is always a valid fallback: a bad revision is dropped,
+          // never allowed to end a production that already has a usable script.
+          let revised = null, dropped = '';
+          try {
+            revised = await integrateRevisions({
+              screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes },
+              findings: blocking, acceptedFindings: blocking, provider, mode: 'live', providerMode: 'live',
+              bible: { protectedDialogue: arr(project.creative.protected?.dialogue) }, signal: ctx.signal,
+            });
+            if (revised?.verification?.ok === false) dropped = arr(revised.verification.regressions).join('; ') || 'verification failed';
+          } catch (error) {
+            if (isAbortError(error) || ctx.cancelRequested || error?.code === 'budget_exhausted') throw error;
+            dropped = String(error?.message || error);
           }
           if (revised?.revised && Array.isArray(revised.screenplay?.scenes)) {
-            project.creative.screenplay = { scenes: revised.screenplay.scenes };
+            const outline = arr(project.creative.outline?.scenes);
+            const targets = sceneTargets(bs.durationSeconds, outline.length);
+            const candidate = { scenes: revised.screenplay.scenes.map((sc, i) => normalizeWrittenScene({ scene: sc }, outline.find(o => o.id === sc.id) || sc, project, targets[i] ?? 4, { sceneIndex: i, sceneCount: outline.length })) };
+            const errorsIn = scenes => arr((safeCallSync(reviewFn, { ...argsFor(), scenes }) || {}).issues).filter(i => i.severity !== 'warning' && i.code !== 'duration_mismatch').length;
+            if (errorsIn(candidate.scenes) > errorsIn(project.creative.screenplay.scenes)) dropped = 'the revision introduced new script errors';
+            else project.creative.screenplay = candidate;
           }
+          appendActivity(project, { type: 'progress', stage: 'script.review', status: dropped ? 'warning' : 'repair', message: dropped ? `Kept the original draft: ${dropped.slice(0, 160)}` : `Head writer addressed ${blocking.length} writers' room note${blocking.length === 1 ? '' : 's'}` });
         }
         if (!protectedDialogueIntact(beforeScenes, project.creative.screenplay.scenes) && arr(project.creative.protected?.dialogue).length) {
           throw errorWith(422, 'protected_dialogue_regressed', 'Revision changed protected dialogue.', { retryable: false });
@@ -2904,12 +2945,11 @@ export function createCreativeDirector(deps = {}) {
           renderFrames: renderer && typeof renderer.frame === 'function'
             ? async (episode) => {
               const frames = [];
-              let t = 0;
-              for (const line of arr(episode.lines).slice(0, 4)) {
-                const png = await renderer.frame(episode, creativeStation(), t + Math.min(0.4, (Number(line.duration) || 1) / 2), { preset: '720p' });
+              // Half the budget for the first look, the rest for re-inspecting repairs.
+              for (const { t, sceneId } of inspectionTimes(episode, Math.max(1, Math.floor(visionConfig.maxInspectionsPerEpisode / 2)))) {
+                const png = await renderer.frame(episode, creativeStation(), t, { preset: '720p' });
                 const bytes = Buffer.isBuffer(png) ? png : Buffer.from(png);
-                frames.push({ bytes, image: bytes, t });
-                t += Number(line.duration) || 0;
+                frames.push({ bytes, image: bytes, t, sceneId });
               }
               return frames;
             }
@@ -2942,7 +2982,10 @@ export function createCreativeDirector(deps = {}) {
           },
         }];
         project.creative.vision = resolveVisionConfig({ project, settings });
-      } catch { /* visual critic is additive */ }
+      } catch (error) {
+        if (isAbortError(error)) throw error;
+        appendActivity(project, { type: 'progress', stage: 'qa.review', status: 'warning', message: `Visual review skipped: ${String(error?.message || error).slice(0, 160)}` });
+      }
       if (project.creative.creativeIntent) {
         const verified = verifyRequirements(project.creative.creativeIntent, {
           brief: project.brief.raw, structured: project.brief.structured, creative: project.creative, episode: project.episode,
@@ -2977,16 +3020,21 @@ export function createCreativeDirector(deps = {}) {
           if (isObject(repaired?.creative)) project.creative = normalizeCreative(repaired.creative);
           const { episode } = await buildEpisodeFor(project, ctx);
           project.episode = await applyGraphicsFor(project, await applySoundFor(project, episode));
+          // The rebuild starts from the creative plan, so verified visual repairs are reapplied.
+          const visualOps = arr(qaResult?.visual?.appliedRepairs);
+          if (visualOps.length) project.episode = validateNetworkEpisode({ ...applyTargetedRepairs(project.episode, visualOps, project).episode, id: project.episode.id });
           cycles++;
           qa = await runQaFor(project, project.episode);
           const blocking = arr(qa.issues).filter(i => i.severity !== 'warning');
           appendActivity(project, { type: 'progress', stage: 'qa.repair', status: 'repair', message: `QA repair cycle ${cycles}: ${qa.ok ? 'issues resolved' : (blocking.map(i => i.id || i.code).slice(0, 3).join(', ') || 'rechecking')}` });
           persistCtx(project, ctx);
         }
-        qaResult = qa;
-        project.creative.qa = { ...(project.creative.qa || {}), review: qa, repairs: cycles };
+        qaResult = { ...qa, ...(qaResult.visual ? { visual: qaResult.visual, visionModelUsed: qaResult.visionModelUsed, reviewKind: qaResult.reviewKind } : {}) };
+        project.creative.qa = { ...(project.creative.qa || {}), review: qaResult, repairs: cycles };
         if (!qa.ok) throw errorWith(422, 'qa_failed', `Quality checks still failing: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.id || i.code).slice(0, 5).join(', ') || 'unknown issue'}.`, { retryable: false });
         appendActivity(project, { type: 'artifact', stage: 'qa.repair', status: 'done', message: `QA repairs complete (${cycles} cycle${cycles === 1 ? '' : 's'})` });
+        // The sheet was drawn before these repairs.
+        try { await generateStoryboard(project, { force: true }); } catch (error) { if (isAbortError(error)) throw error; }
       });
     }
 
