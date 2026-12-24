@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Star Wars: A New Hope — a live, in-browser animated recreation rendered by the RizzTV Canvas2D stage engine with AssetRizz characters.">
+<title>Star Wars: A New Hope — Live Animated Recreation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23ffe81f'%3E%E2%98%85%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="player.css">
+<script type="module" src="player.mjs"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">STAR WARS</span>
+      <span class="sub">A New Hope · Live animated recreation</span>
+    </div>
+    <div class="top-actions">
+      <span class="badge" title="Rendered live in your browser by the RizzTV Canvas2D stage engine — not a video file">● LIVE CANVAS</span>
+      <button id="castBtn" class="btn">Cast &amp; Assets</button>
+      <button id="listBtn" class="btn only-mobile" aria-controls="chapters" aria-expanded="false">Chapters</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="stage" width="1280" height="720" aria-label="Star Wars animation stage"></canvas>
+        <div class="overlay" id="overlay">
+          <button class="big-play" id="bigPlay" aria-label="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="overlay-title" id="overlayTitle">Star Wars: A New Hope</div>
+          <div class="overlay-sub" id="overlaySub">16 chapters · rendered live in your browser</div>
+        </div>
+        <div class="loading" id="loading" hidden>Loading chapter…</div>
+      </div>
+
+      <div class="controls">
+        <div class="timeline">
+          <input type="range" id="seek" min="0" max="100" step="0.01" value="0" aria-label="Seek">
+        </div>
+        <div class="bar">
+          <div class="grp">
+            <button id="prevBtn" class="icon" title="Previous chapter" aria-label="Previous chapter">⏮</button>
+            <button id="playBtn" class="icon primary" title="Play / Pause (Space)" aria-label="Play">▶</button>
+            <button id="nextBtn" class="icon" title="Next chapter" aria-label="Next chapter">⏭</button>
+            <span class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></span>
+          </div>
+          <div class="now" id="nowTitle"></div>
+          <div class="grp right">
+            <button id="muteBtn" class="icon" title="Mute (M)" aria-label="Mute">🔊</button>
+            <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+            <label class="auto"><input type="checkbox" id="autoNext" checked> Auto-next</label>
+            <button id="fsBtn" class="icon" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+          </div>
+        </div>
+      </div>
+      <p class="foot">Drawn live by the RizzTV <code>tv-stage</code> Canvas2D engine with AssetRizz character rigs, sets and props · voices by Chatterbox-Turbo · music &amp; SFX by RizzTV music-skill. <span id="totalLen"></span></p>
+    </section>
+
+    <aside class="chapters" id="chapters" aria-label="Chapters">
+      <h2>Chapters</h2>
+      <ol id="chapterList"></ol>
+    </aside>
+  </main>
+</div>
+
+<dialog id="castDialog">
+  <div class="dlg-head"><strong>Cast &amp; Assets — AssetRizz rigs, sets and props</strong><button class="btn" id="castClose">Close</button></div>
+  <img src="assets/chosen-cast-sheet.png" alt="Chosen AssetRizz cast and props sheet" loading="lazy">
+</dialog>
+<audio id="audio" preload="metadata"></audio>
+</body>
+</html>
