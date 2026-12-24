@@ -391,6 +391,342 @@
      "data": "movies/ghostbusters/chapters/ch12.json"
     }
    ]
+  },
+  {
+   "id": "beavis-and-butthead",
+   "title": "Beavis and Butt-Head Do America",
+   "subtitle": "Live animated recreation",
+   "duration": 2036.583,
+   "chapterCount": 11,
+   "castSheet": "assets/beavis-and-butthead-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Beavis and Butt-Head Do America — The Stolen TV & The Highland Meltdown",
+     "duration": 267.349,
+     "lines": 60,
+     "audio": "movies/beavis-and-butthead/audio/ch01.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Beavis and Butt-Head Do America — The Sleazy Motel & Muddy Grimes",
+     "duration": 258.005,
+     "lines": 59,
+     "audio": "movies/beavis-and-butthead/audio/ch02.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Beavis and Butt-Head Do America — First Class to Las Vegas",
+     "duration": 202.261,
+     "lines": 53,
+     "audio": "movies/beavis-and-butthead/audio/ch03.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Beavis and Butt-Head Do America — Las Vegas Casino Chaos & Dallas Grimes",
+     "duration": 204.096,
+     "lines": 51,
+     "audio": "movies/beavis-and-butthead/audio/ch04.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Beavis and Butt-Head Do America — The Hoover Dam Tour",
+     "duration": 164.416,
+     "lines": 55,
+     "audio": "movies/beavis-and-butthead/audio/ch05.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Beavis and Butt-Head Do America — Desert Abandonment & The Great Cornholio",
+     "duration": 158.25,
+     "lines": 43,
+     "audio": "movies/beavis-and-butthead/audio/ch06.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Beavis and Butt-Head Do America — Tom Anderson's Camper & Hitchhiking Across the Southwest",
+     "duration": 171.178,
+     "lines": 50,
+     "audio": "movies/beavis-and-butthead/audio/ch07.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Beavis and Butt-Head Do America — ATF Headquarters & Agent Bork",
+     "duration": 140.672,
+     "lines": 39,
+     "audio": "movies/beavis-and-butthead/audio/ch08.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Beavis and Butt-Head Do America — Washington D.C. Monuments & The Capitol Tour",
+     "duration": 147.178,
+     "lines": 46,
+     "audio": "movies/beavis-and-butthead/audio/ch09.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Beavis and Butt-Head Do America — The White House Standoff",
+     "duration": 176.917,
+     "lines": 54,
+     "audio": "movies/beavis-and-butthead/audio/ch10.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Beavis and Butt-Head Do America — Home Again & Back on the Couch",
+     "duration": 146.261,
+     "lines": 49,
+     "audio": "movies/beavis-and-butthead/audio/ch11.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch11.json"
+    }
+   ]
+  },
+  {
+   "id": "pulp-fiction",
+   "title": "Pulp Fiction",
+   "subtitle": "Live animated recreation",
+   "duration": 1767.227,
+   "chapterCount": 12,
+   "castSheet": "assets/pulp-fiction-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Pulp Fiction — Prologue — The Hawthorne Grill",
+     "duration": 173.333,
+     "lines": 36,
+     "audio": "movies/pulp-fiction/audio/ch01.m4a",
+     "data": "movies/pulp-fiction/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Pulp Fiction — Royale with Cheese",
+     "duration": 179.434,
+     "lines": 49,
+     "audio": "movies/pulp-fiction/audio/ch02.m4a",
+     "data": "movies/pulp-fiction/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Pulp Fiction — Big Kahuna Burger",
+     "duration": 142.186,
+     "lines": 56,
+     "audio": "movies/pulp-fiction/audio/ch03.m4a",
+     "data": "movies/pulp-fiction/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Pulp Fiction — Marsellus Wallace's Bar",
+     "duration": 106.517,
+     "lines": 36,
+     "audio": "movies/pulp-fiction/audio/ch04.m4a",
+     "data": "movies/pulp-fiction/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Pulp Fiction — Jack Rabbit Slim's",
+     "duration": 163.925,
+     "lines": 57,
+     "audio": "movies/pulp-fiction/audio/ch05.m4a",
+     "data": "movies/pulp-fiction/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Pulp Fiction — Mia's Overdose & Lance's Place",
+     "duration": 185.258,
+     "lines": 65,
+     "audio": "movies/pulp-fiction/audio/ch06.m4a",
+     "data": "movies/pulp-fiction/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Pulp Fiction — The Gold Watch",
+     "duration": 98.517,
+     "lines": 32,
+     "audio": "movies/pulp-fiction/audio/ch07.m4a",
+     "data": "movies/pulp-fiction/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Pulp Fiction — The Motel & The Gold Watch",
+     "duration": 104.256,
+     "lines": 41,
+     "audio": "movies/pulp-fiction/audio/ch08.m4a",
+     "data": "movies/pulp-fiction/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Pulp Fiction — The Pawnshop & Making Peace",
+     "duration": 134.677,
+     "lines": 57,
+     "audio": "movies/pulp-fiction/audio/ch09.m4a",
+     "data": "movies/pulp-fiction/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Pulp Fiction — The Bonnie Situation",
+     "duration": 115.008,
+     "lines": 45,
+     "audio": "movies/pulp-fiction/audio/ch10.m4a",
+     "data": "movies/pulp-fiction/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Pulp Fiction — Winston Wolf Takes Charge",
+     "duration": 154.346,
+     "lines": 57,
+     "audio": "movies/pulp-fiction/audio/ch11.m4a",
+     "data": "movies/pulp-fiction/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Pulp Fiction — The Diner Standoff Finale",
+     "duration": 209.77,
+     "lines": 73,
+     "audio": "movies/pulp-fiction/audio/ch12.m4a",
+     "data": "movies/pulp-fiction/chapters/ch12.json"
+    }
+   ]
+  },
+  {
+   "id": "sesame-street",
+   "title": "Sesame Street",
+   "subtitle": "Live animated recreation",
+   "duration": 2447.633,
+   "chapterCount": 11,
+   "castSheet": "assets/sesame-street-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Sesame Street — Sunny Days on Sesame Street",
+     "duration": 264.426,
+     "lines": 49,
+     "audio": "movies/sesame-street/audio/ch01.m4a",
+     "data": "movies/sesame-street/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Sesame Street — The Mystery of the Missing Chocolate Chip Cookies",
+     "duration": 248.597,
+     "lines": 51,
+     "audio": "movies/sesame-street/audio/ch02.m4a",
+     "data": "movies/sesame-street/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Sesame Street — Rubber Duckie and the Great Paperclip Count",
+     "duration": 286.677,
+     "lines": 65,
+     "audio": "movies/sesame-street/audio/ch03.m4a",
+     "data": "movies/sesame-street/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Sesame Street — Counting Thunderbolts at the Count's Castle",
+     "duration": 230.336,
+     "lines": 47,
+     "audio": "movies/sesame-street/audio/ch04.m4a",
+     "data": "movies/sesame-street/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Sesame Street — Oscar's Trash Can — Why Being Grouchy Is Great",
+     "duration": 210.517,
+     "lines": 48,
+     "audio": "movies/sesame-street/audio/ch05.m4a",
+     "data": "movies/sesame-street/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Sesame Street — Grover the Waiter at Charlie's Restaurant",
+     "duration": 236.352,
+     "lines": 54,
+     "audio": "movies/sesame-street/audio/ch06.m4a",
+     "data": "movies/sesame-street/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Sesame Street — Elmo's World — Music, Instruments and Dancing",
+     "duration": 226.09,
+     "lines": 46,
+     "audio": "movies/sesame-street/audio/ch07.m4a",
+     "data": "movies/sesame-street/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Sesame Street — News Flash with Kermit — Humpty Dumpty's Big Wall Problem",
+     "duration": 159.765,
+     "lines": 34,
+     "audio": "movies/sesame-street/audio/ch08.m4a",
+     "data": "movies/sesame-street/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Sesame Street — Cookie Monster and the Count Share Eight Cookies",
+     "duration": 217.514,
+     "lines": 46,
+     "audio": "movies/sesame-street/audio/ch09.m4a",
+     "data": "movies/sesame-street/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Sesame Street — Big Bird's Nest — A Visit from Snuffy",
+     "duration": 165.098,
+     "lines": 39,
+     "audio": "movies/sesame-street/audio/ch10.m4a",
+     "data": "movies/sesame-street/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Sesame Street — Big Bird's Neighborhood Picnic and the Sunny Days Sing-Along",
+     "duration": 202.261,
+     "lines": 51,
+     "audio": "movies/sesame-street/audio/ch11.m4a",
+     "data": "movies/sesame-street/chapters/ch11.json"
+    }
+   ]
   }
  ]
 }

@@ -1,4 +1,5 @@
-// RizzTV Live Theater — Star Wars: A New Hope, Harry Potter and the Sorcerer's Stone, Ghostbusters.
+// RizzTV Live Theater — Star Wars: A New Hope, Harry Potter and the Sorcerer's Stone, Ghostbusters,
+// Beavis and Butt-Head Do America, Pulp Fiction, Sesame Street.
 // Draws RizzTV frames on <canvas> synced to per-chapter <audio>. No video files.
 import { drawFrame } from './engine/public/core/tv-frame.mjs';
 
@@ -7,6 +8,9 @@ const BRAND = {
   'star-wars': ['STAR WARS', 'A New Hope · Live animated recreation'],
   'harry-potter': ['HARRY POTTER', "and the Sorcerer's Stone · Live animated recreation"],
   'ghostbusters': ['GHOSTBUSTERS', '1984 · Live animated recreation'],
+  'beavis-and-butthead': ['BEAVIS AND BUTT-HEAD', 'Do America · Live animated recreation'],
+  'pulp-fiction': ['PULP FICTION', '1994 · Live animated recreation'],
+  'sesame-street': ['SESAME STREET', 'Sunny days · Live animated recreation'],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -56,7 +60,7 @@ function sanitizeEpisode(episode) {
 const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
 const chapterDuration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : state.chapters[state.index]?.duration || 0);
 const episodeLength = (ep) => ep.lines.reduce((a, l) => a + (Number(l.duration) || 0), 0);
-const shortTitle = (t) => String(t || '').replace(/^(Star Wars|Harry Potter|Ghostbusters)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
+const shortTitle = (t) => String(t || '').replace(/^(Star Wars|Harry Potter|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
 
 function fetchChapter(movie, i) {
   const ch = movie.chapters[i];

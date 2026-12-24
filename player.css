@@ -77,6 +77,9 @@ dialog img{display:block;width:100%;height:auto}
 body[data-movie=star-wars]{--accent:#ffe81f}
 body[data-movie=harry-potter]{--accent:#e8b44a}
 body[data-movie=ghostbusters]{--accent:#9be15d}
+body[data-movie=beavis-and-butthead]{--accent:#ff8a3d}
+body[data-movie=pulp-fiction]{--accent:#f2c230}
+body[data-movie=sesame-street]{--accent:#5fd0ff}
 @media (max-width: 960px){
   .movies{padding:10px 10px 0;gap:8px}
   .movie-tab{flex:0 0 auto;min-width:150px;padding:8px 11px}
