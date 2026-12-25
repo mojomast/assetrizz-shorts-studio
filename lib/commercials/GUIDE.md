@@ -56,3 +56,6 @@ Judge it as an art director: is there one clear thing to look at in every frame,
 Do not render MP4s, use git, start servers or run the test suite. The machine has two cores: one command at a time. Delete stray files you made.
 
 Report in under 120 words per ad: what happens, the best gag, anything unfinished.
+
+## Looks and jokes already used
+Do not repeat these: pastel pharma meadow (hallucinex), white-and-orange software launch (agent-dave), teal thriller trailer (select-all-squares), blue-and-yellow detergent (dash-off), cream luxury toaster (crumb), bevelled 1990s cable (prompt-and-sons), moulded plastic toys (my-first-startup), black-and-white perfume (tokens), gold-and-red cash ad (cash-4-compute), green storybook property (server-farm-estates), acid neo-brutalism (pivotly), teal-and-coral video call (stand-in), navy paper-cut (please-cover), black-and-lime supplement (benchmaxx). Skim two of them for how they use the kit, especially their transitions and end cards. Avoid "Great point", em-dash and "leather" gags.
