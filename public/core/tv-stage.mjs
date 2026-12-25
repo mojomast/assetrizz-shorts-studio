@@ -177,7 +177,9 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
     if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;
     ctx.save();
     ctx.translate(item.x,item.y);
-    if(item.actor){
+    // Weightless or underwater episodes can switch floor shadows off.
+    const grounded=episode.studio?.groundShadows!==false;
+    if(item.actor&&grounded){
       ctx.fillStyle='#15132d40';
       ctx.beginPath();
       ctx.ellipse(0,0,101*item.scale,14*item.scale,0,0,2*Math.PI);
@@ -187,7 +189,7 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
     ctx.scale(item.flip?-item.scale:item.scale,item.scale);
     if(item.prop){
       if(!drawAssetRizzBoundProp(ctx,item.prop,episode,scene,t)){
-        drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false},t);
+        drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false,...(grounded?{}:{shadow:false})},t);
       }
     }else if(!drawRigSeat(ctx,episode,item.seat,line,progress,t,item,world)){
       const motion=episode.motions?.find(m=>m.id===item.selected);
