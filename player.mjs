@@ -66,7 +66,7 @@ const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s
 const chapterDuration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : state.chapters[state.index]?.duration || 0);
 const episodeLength = (ep) => ep.lines.reduce((a, l) => a + (Number(l.duration) || 0), 0);
 const shortTitle = (t) => String(t || '').replace(/^(Star Wars|Harry Potter|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
-const shortTitle2 = (t) => String(t || '').replace(/^(Star Wars(: A New Hope)?|Harry Potter( and the Sorcerer's Stone)?|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street|Back to the Future|Talladega Nights(: The Ballad of Ricky Bobby)?|Arrested Development( S\d| Season \d)?|Jingle All the Way|Bad Santa|How the Grinch Stole Christmas|The Grinch)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
+const shortTitle2 = (t) => String(t || '').replace(/^(Star Wars(: A New Hope)?|Harry Potter( and the Sorcerer's Stone)?|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street|Back to the Future|Talladega Nights(: The Ballad of Ricky Bobby)?|Arrested Development( S\d| Season \d)?|Die Hard|Jingle All the Way|Bad Santa|How the Grinch Stole Christmas|The Grinch)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
 
 function fetchChapter(movie, i) {
   const ch = movie.chapters[i];
@@ -337,9 +337,9 @@ function goBrowse() {
 document.getElementById('backBtn').addEventListener('click', goBrowse);
 
 // ---------------- Netflix-style browse ----------------
-const FEATURED = ['jingle-all-the-way', 'back-to-the-future', 'the-grinch', 'star-wars', 'bad-santa', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
-const HOLIDAY = ['jingle-all-the-way', 'the-grinch', 'bad-santa'];
-const FILMS = ['jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
+const FEATURED = ['die-hard', 'jingle-all-the-way', 'back-to-the-future', 'the-grinch', 'star-wars', 'bad-santa', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
+const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
+const FILMS = ['die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street'];
 const ORDER = [...FILMS, ...SERIES];
 const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

@@ -1813,6 +1813,135 @@
    "maturity": "PG",
    "cover": "movies/the-grinch/cover.webp",
    "backdrop": "movies/the-grinch/backdrop.webp"
+  },
+  {
+   "id": "die-hard",
+   "title": "Die Hard",
+   "subtitle": "Live animated recreation",
+   "duration": 1979.624,
+   "chapterCount": 12,
+   "castSheet": "assets/die-hard-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Die Hard — Welcome to Los Angeles",
+     "duration": 213.845,
+     "lines": 46,
+     "audio": "movies/die-hard/audio/ch01.m4a",
+     "data": "movies/die-hard/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Die Hard — The Nakatomi Christmas Party",
+     "duration": 174.421,
+     "lines": 42,
+     "audio": "movies/die-hard/audio/ch02.m4a",
+     "data": "movies/die-hard/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Die Hard — Uninvited Guests",
+     "duration": 214.933,
+     "lines": 47,
+     "audio": "movies/die-hard/audio/ch03.m4a",
+     "data": "movies/die-hard/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Die Hard — The Man in the Vents",
+     "duration": 163.584,
+     "lines": 37,
+     "audio": "movies/die-hard/audio/ch04.m4a",
+     "data": "movies/die-hard/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Die Hard — Now I Have a Machine Gun",
+     "duration": 220.416,
+     "lines": 49,
+     "audio": "movies/die-hard/audio/ch05.m4a",
+     "data": "movies/die-hard/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Die Hard — The Roof and the Radio",
+     "duration": 161.45,
+     "lines": 41,
+     "audio": "movies/die-hard/audio/ch06.m4a",
+     "data": "movies/die-hard/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Die Hard — Glass and Gunfire",
+     "duration": 171.84,
+     "lines": 44,
+     "audio": "movies/die-hard/audio/ch07.m4a",
+     "data": "movies/die-hard/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Die Hard — Harry's Big Mistake",
+     "duration": 151.765,
+     "lines": 42,
+     "audio": "movies/die-hard/audio/ch08.m4a",
+     "data": "movies/die-hard/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Die Hard — The Vault Opens",
+     "duration": 153.834,
+     "lines": 42,
+     "audio": "movies/die-hard/audio/ch09.m4a",
+     "data": "movies/die-hard/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Die Hard — Fire on the Roof",
+     "duration": 120.512,
+     "lines": 40,
+     "audio": "movies/die-hard/audio/ch10.m4a",
+     "data": "movies/die-hard/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Die Hard — Holly's Watch",
+     "duration": 102.848,
+     "lines": 38,
+     "audio": "movies/die-hard/audio/ch11.m4a",
+     "data": "movies/die-hard/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Die Hard — Let It Snow",
+     "duration": 130.176,
+     "lines": 46,
+     "audio": "movies/die-hard/audio/ch12.m4a",
+     "data": "movies/die-hard/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1988",
+   "genres": [
+    "Action",
+    "Holiday",
+    "Thriller"
+   ],
+   "synopsis": "On Christmas Eve, a barefoot New York cop visiting his wife at a Los Angeles office party finds the tower taken over by armed thieves, and becomes the only one inside who can stop them.",
+   "maturity": "Mature",
+   "cover": "movies/die-hard/cover.webp",
+   "backdrop": "movies/die-hard/backdrop.webp"
   }
  ]
 }
