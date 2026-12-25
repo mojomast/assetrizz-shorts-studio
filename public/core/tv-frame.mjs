@@ -134,7 +134,21 @@ function label(ctx, text, x, y, width, color = white) {
   ctx.fillText(text, x, y, width);
 }
 
+// Opt-in for cinematic episodes (studio.masthead: "compact"): the picture stays
+// clear, but the synthetic-media disclosure always remains on screen.
+function compactMasthead(ctx, episode) {
+  const text = disclosure(episode);
+  ctx.save();
+  ctx.font = `bold 15px ${sans}`;
+  ctx.textAlign = "left";
+  const width = Math.ceil(measure(ctx, text)) + 20;
+  box(ctx, "#060d1db0", 28, 24, width, 24);
+  label(ctx, text, 38, 37, width - 16, "#ffffffd9");
+  ctx.restore();
+}
+
 function masthead(ctx, episode, station, t, accent, onAccent) {
+  if (episode.studio?.masthead === "compact") return compactMasthead(ctx, episode);
   box(ctx, mastheadShade(ctx), 0, 0, 1280, 182);
 
   const genre = genreLabel(episode) + '   /   ' + disclosure(episode);
@@ -302,6 +316,7 @@ function mastheadPalette(theme, look) {
 }
 
 function styledMasthead(ctx, episode, station, t, theme, look) {
+  if (episode.studio?.masthead === "compact") return compactMasthead(ctx, episode);
   const palette = mastheadPalette(theme, look);
   const shade = ctx.createLinearGradient(0, 0, 0, 182);
   shade.addColorStop(0, rgba(palette.bg, 0.97));
