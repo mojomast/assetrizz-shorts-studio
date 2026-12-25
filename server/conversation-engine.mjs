@@ -24,7 +24,7 @@ import {
   collectSecrets, redactSecrets, maxTokensForTask as providerMaxTokensForTask,
 } from '../lib/providers.mjs';
 import {
-  extractCreativeIntent, verifyRequirements, correctLostRequirements,
+  extractCreativeIntent, preflightRequirements, requirementFindings,
 } from '../lib/creative-intent.mjs';
 import { detectWritingQualityIssues, polishScreenplay } from '../lib/conv-writing.mjs';
 import { emotionPresets } from '../lib/performance.mjs';
@@ -39,14 +39,15 @@ import { sanitizeSpeakerChyron } from '../lib/speaker-chyron.mjs';
 import { clampEpisodeCamera } from '../lib/camera-safety.mjs';
 import { applyAnimatedCameraZoom, wantsAnimatedZoom } from '../lib/conv-revise.mjs';
 import {
-  dialoguePromptExtras, sceneWriteContext, ensureCreativeContracts, lineIsSilent,
+  dialoguePromptExtras, sceneWriteContext, sceneWriteInput, writerCharacters, ensureCreativeContracts, lineIsSilent,
   compileAuthoredScreenplay, presentationLinesFromCompiled, applyStoryBlockingAndCamera,
   isSilentBrief, dialogueQualityReport, runtimeFitReport, inspectEpisodeVisuals, inspectionTimes,
   resolveVisionConfig, normalizeCreativeControls, protectedDialogueIntact,
 } from '../lib/creative-runtime.mjs';
 import { silentBeatAction, isMissingOrGenericAction } from '../lib/silent-beats.mjs';
 import { applyCreativePreset } from '../lib/creative-controls.mjs';
-import { runWritersRoomReview, integrateRevisions, blockingFindings } from '../lib/writers-room.mjs';
+import { runWritersRoomReview, integrateRevisions, blockingFindings, reviewersToRepeat, compareReviews } from '../lib/writers-room.mjs';
+import { graphicsHintSchema, graphicsPromptGuide, planEpisodeGraphics, validateGraphicsHints } from '../lib/graphics-director.mjs';
 import { applyTargetedRepairs } from '../lib/visual-repair-loop.mjs';
 import { actingPresets } from '../lib/acting.mjs';
 import { createLiveVisionInspector } from '../lib/vision-provider.mjs';
@@ -64,10 +65,15 @@ export function maxTokensForTask(task, opts) {
   return DIRECTOR_MAX_TOKENS;
 }
 
+// Only these tasks write lines, so only these read the dialogue guidance.
+const DIALOGUE_TASKS = new Set(['scene.write', 'scene.revise']);
+
 export function promptForDirectorTask(task, context = {}) {
-  const shared = 'Return only the JSON object for this task. Use the structured INPUT (JSON) supplied with this request. Do not repeat the input. Ground characters, rigs and props in the real catalog. Write motivated dialogue in each character\'s voice. Honor requested visual gags and payoffs. Never put stage or camera directions inside spoken dialogue text; use silent:true and action for those beats.';
+  const writes = DIALOGUE_TASKS.has(task);
+  const shared = 'Return only the JSON object for this task. Use the structured INPUT (JSON) supplied with this request. Do not repeat the input. Ground characters, rigs and props in the real catalog.'
+    + (writes ? ' Write motivated dialogue in each character\'s voice. Honor requested visual gags and payoffs.' : '');
   const extras = [];
-  if (context.dialogueGuidance) extras.push(String(context.dialogueGuidance));
+  if (writes && context.dialogueGuidance) extras.push(String(context.dialogueGuidance));
   if (context.genreRecipeTitle) extras.push(`Match the ${context.genreRecipeTitle} creative recipe.`);
   if (context.storyBibleQuestion) extras.push(`Keep the central question active: ${context.storyBibleQuestion}`);
   const byTask = {
@@ -76,9 +82,9 @@ export function promptForDirectorTask(task, context = {}) {
     cast: 'Task: cast. Create distinct characters with name, role, description, personality and appearance. Match gender and appearance cues in the description so a male character is not given a dress/skirt look.',
     visual: 'Task: visual. Choose one coherent palette, style, lighting, era and mood that fits the brief and catalog.',
     outline: 'Task: outline. Plan scenes with id, title, location, lighting, summary and cast. Scale scene count to the duration and line budget. Escalate to a payoff in the final scene. Prefer therefore/but causal links over and-then summaries.',
-    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Write natural human speech with varied cadence and real conversational turns; never telegram or colon-note phrasing. Keep spoken sentences in text with a speaker and silent:false. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Use actual preceding dialogue turns when they are supplied. ' + `Direct the acting on lines that matter: emotion is one of ${CAST_EMOTIONS.join(', ')}; gesture is one of ${actingPresets.filter(p => p !== 'auto').join(', ')}; prop names the object the speaker handles. Other values are discarded.`,
-    'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620. ' + `Prop kind is one of ${PROP_KINDS.filter(k => k !== 'vector').join(', ')}, or "vector" with a label for anything else. Use camera.shots only where a shot tells the story (the reveal, the reaction, the payoff): line is the 0-based line index in this scene and shot is one of wide, two, medium, close, ots, reaction, insert (insert also needs prop). Uncovered lines are framed automatically.`,
-    'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
+    'scene.write': 'Task: scene.write. Write one scene whose line durations fit targetSeconds. Let characters speak in their own rhythm, including sustained explanations when the beat needs them. Keep spoken sentences in text with a speaker and silent:false. Put camera/stage directions in action with silent:true, never in spoken text. Pay off the scene summary. Continue from precedingDialogueTurns without repeating them. Keep every protected or protectedDialogue line word for word. ' + `Direct the acting on lines that matter: emotion is one of ${CAST_EMOTIONS.join(', ')}; gesture is one of ${actingPresets.filter(p => p !== 'auto').join(', ')}; prop names the object the speaker handles. Other values are discarded.`,
+    'scene.direction': 'Task: scene.direction. Stage only the supplied scene. Return sceneId, lighting, a short backdropHint, one placement per on-stage actor (actorId, x, y, scale), at most four props (kind, x, y, scale) and four soundEvents (at, kind). Keep actors separated, x 160–1120, y 480–620. ' + `Prop kind is one of ${PROP_KINDS.filter(k => k !== 'vector').join(', ')}, or "vector" with a label for anything else. Use camera.shots only where a shot tells the story (the reveal, the reaction, the payoff): line is the 0-based line index in this scene and shot is one of wide, two, medium, close, ots, reaction, insert (insert also needs prop). Uncovered lines are framed automatically. ${graphicsPromptGuide()}`,
+    'revision.plan': 'Task: revision.plan. Translate the user request into operations. Character swaps/recasts must use character.replace and describe the new look so the rig can be re-resolved. Keep character.name <= 48 chars, character.role <= 60, character.description <= 300, summary <= 240, and intent <= 120. On-screen graphics (title card, breaking news banner, ticker, name strap, quote, stat, credits) use op graphics with action add, remove or update, cueType, an optional sceneId and the words to show; never rewrite a scene for them. Camera zoom requests must keep an animation operation whose instruction asks for an animated zoom.',
     'assistant.reply': 'Task: assistant.reply. Answer the user from the current episode context. Do not claim edits that were not applied.',
   };
   return `${byTask[task] || `Task: ${task}.`} ${shared}${extras.length ? ` ${extras.join(' ')}` : ''}`;
@@ -107,6 +113,10 @@ function verifyRevisionTookEffect({ request, planOps, before, after }) {
       return Array.isArray(keys) && keys.length >= 2 && Number(keys[keys.length - 1].zoom) > Number(keys[0].zoom);
     });
     if (!animated) misses.push('The requested camera zoom did not produce animated zoom keyframes.');
+  }
+  const shown = type => arr(after?.episode?.cues).filter(c => c.type === type || (type === 'title-card' && c.type === 'bumper') || type === 'all').length;
+  for (const op of ops.filter(o => o?.op === 'graphics' && !o.sceneId && o.action === 'remove')) {
+    if (shown(op.cueType)) misses.push(`The ${op.cueType === 'all' ? 'graphics are' : `${op.cueType} graphic is`} still in the episode.`);
   }
   return { ok: misses.length === 0, misses };
 }
@@ -725,17 +735,10 @@ export function builtinBuildEpisode(project) {
   let kind = EPISODE_KINDS.includes(creative.concept?.kind) ? creative.concept.kind : episodeKindFor(detectedGenre, briefText);
   if (/\b(thriller|mystery|suspense|detective|whodunit)\b/i.test(`${detectedGenre} ${briefText}`) && kind === 'comedy') kind = 'documentary';
   const genreTag = genreTagFor(detectedGenre, briefText);
-  const first = lines[0];
-  const last = lines[lines.length - 1];
-  const bumperDur = clamp(round1(Math.min(3, Math.max(0.5, total * 0.12))), 0.2, 4);
-  const lowerStart = clamp(round1(Math.min(bumperDur, total * 0.25)), 0, Math.max(0, total - 1));
-  const lowerDur = clamp(round1(Math.min(3, Math.max(0.5, total * 0.2))), 0.2, 4);
-  const creditsStart = round1(Math.max(0, total - Math.min(3, Math.max(0.5, total * 0.2))));
-  const cues = [
-    { type: 'bumper', start: 0, duration: bumperDur, title: title.slice(0, 48), detail: 'Original local programming' },
-    { type: 'lower-third', start: lowerStart, duration: lowerDur, title: names.slice(0, 6).map(n => sanitizeSpeakerChyron(n)).join(' & ').slice(0, 48), detail: str(creative.concept?.logline, 80) || 'A new episode' },
-    { type: 'credits', start: creditsStart, duration: clamp(round1(total - creditsStart), 0.2, 4), title: 'THE END'.slice(0, 48), detail: names.join(', ').slice(0, 80) },
-  ];
+  const cues = planEpisodeGraphics({
+    scenes: stageScenes.map(sc => ({ scene: { id: sc.id, title: sc.name, location: sc.location, lighting: sc.lighting }, lines: lines.filter(l => l.sceneId === sc.id) })),
+    cast: actors.map(a => ({ ...a, role: a.role || characters.find(c => c.name === a.name)?.role, description: characters.find(c => c.name === a.name)?.description })), genre: detectedGenre, title, tagline: creative.concept?.tagline || '', edits: arr(creative.graphics?.edits),
+  }).cues;
   const raw = {
     id: episodeId, title, kind, cast: names,
     artDirection: undefined,
@@ -1418,7 +1421,17 @@ const STAGE_START_MESSAGES = {
   'render.preview': 'Rendering a short preview…', present: 'Wrapping up…',
 };
 
-function guidanceForError(code, message, stageId) {
+// People read these messages, so internal task and stage ids become plain words.
+const TASK_WORDS = { 'scene.write': 'scene writing', 'scene.revise': 'the script rewrite', 'scene.direction': 'scene staging', 'scene.breakdown': 'the scene breakdown', 'assistant.reply': 'the reply', cast: 'casting', visual: 'the visual style', concept: 'the story idea', outline: 'the outline' };
+const wordsForId = id => TASK_WORDS[id] || (STAGE_TITLES[id] ? STAGE_TITLES[id].toLowerCase() : null);
+export function plainMessage(message) {
+  return String(message ?? '')
+    .replace(/["“]([a-z]+(?:\.[a-z]+)?)["”]/g, (all, id) => wordsForId(id) || all)
+    .replace(/\b[a-z]+\.[a-z]+\b(?!\.)/g, id => wordsForId(id) || id);
+}
+
+function guidanceForError(code, rawMessage, stageId) {
+  const message = plainMessage(rawMessage);
   switch (code) {
     case 'provider_not_configured':
       return `No AI model is configured yet. Open Settings to pick a model and add its key, or switch this project to the built-in demo writer (mock). ${message}`.trim();
@@ -1431,7 +1444,7 @@ function guidanceForError(code, message, stageId) {
     case 'script_review_failed':
       return `The script still needs work: ${message}`;
     default:
-      return `Production paused at ${stageId ? `${STAGE_TITLES[stageId] || stageId} (${stageId})` : 'the current step'}: ${message}. Completed work is kept — retry or resume when ready.`;
+      return `Production paused at ${stageId && STAGE_TITLES[stageId] ? `“${STAGE_TITLES[stageId]}”` : 'the current step'}: ${message.replace(/[.\s]+$/, '')}. Completed work is kept — retry or resume when ready.`;
   }
 }
 
@@ -1653,7 +1666,7 @@ export function createCreativeDirector(deps = {}) {
       return promptForDirectorTask(task, {
         dialogueGuidance: extras.prompt,
         genreRecipeTitle: extras.recipe?.title,
-        storyBibleQuestion: extras.storyBible?.centralQuestion,
+        storyBibleQuestion: extras.centralQuestion,
       });
     } catch {
       return promptForDirectorTask(task);
@@ -1675,6 +1688,7 @@ export function createCreativeDirector(deps = {}) {
           props: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, label: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, scale: { type: 'number' }, ownerId: { type: 'string' } } } },
           camera: { type: 'object', properties: { shots: { type: 'array', items: { type: 'object', required: ['line', 'shot'], properties: { line: { type: 'integer', minimum: 0 }, shot: { type: 'string' }, focus: { type: 'array', items: { type: 'string' } }, prop: { type: 'string' } } } } } },
           soundEvents: { type: 'array', items: { type: 'object', properties: { at: { type: 'number' }, line: { type: 'integer' }, kind: { type: 'string' }, label: { type: 'string' } } } },
+          graphics: graphicsHintSchema(),
         },
       };
       case 'revision.plan': return {
@@ -1683,7 +1697,9 @@ export function createCreativeDirector(deps = {}) {
           action: { type: 'string', enum: ['undo'] },
           preserve: { type: 'object', properties: { ending: { type: 'boolean' }, scenes: { type: 'array', items: { type: 'string' } }, characters: { type: 'array', items: { type: 'string' } } } },
           operations: { type: 'array', items: { type: 'object', required: ['op'], properties: {
-            op: { type: 'string', enum: ['scene.replace', 'scene.rewrite', 'scene.remove', 'scene.add', 'scene.move', 'ending.rewrite', 'character.rename', 'character.remove', 'character.add', 'character.update', 'character.replace', 'tone', 'genre', 'audience', 'visual', 'sound', 'timing', 'animation', 'preserve', 'running_joke', 'improve', 'undo'] },
+            op: { type: 'string', enum: ['scene.replace', 'scene.rewrite', 'scene.remove', 'scene.add', 'scene.move', 'ending.rewrite', 'character.rename', 'character.remove', 'character.add', 'character.update', 'character.replace', 'tone', 'genre', 'audience', 'visual', 'sound', 'graphics', 'timing', 'animation', 'preserve', 'running_joke', 'improve', 'undo'] },
+            cueType: { type: 'string' }, detail: { type: 'string' }, kicker: { type: 'string' }, style: { type: 'string' }, size: { type: 'string', description: 'bigger or smaller' }, hold: { type: 'string', description: 'longer or shorter' },
+            items: { type: 'array', items: { type: 'object', properties: { label: { type: 'string' }, value: { type: 'number' } } } }, percent: { type: 'integer' }, scoreA: { type: 'integer' }, scoreB: { type: 'integer' },
             sceneId: { type: 'string' }, sceneIndex: { type: 'integer' }, characterId: { type: 'string' },
             title: { type: 'string' }, description: { type: 'string' }, location: { type: 'string' }, lighting: { type: 'string' },
             instruction: { type: 'string' }, lines: { type: 'array', items: { type: 'object' } },
@@ -1847,7 +1863,7 @@ export function createCreativeDirector(deps = {}) {
     } catch { /* best effort */ }
     job.status = 'failed'; job.error = message; job.updatedAt = now();
     project.status = 'failed';
-    project.lastError = { stage: stageId || job.stage || null, message, code, at: now(), retryable: error?.retryable !== false };
+    project.lastError = { stage: stageId || job.stage || null, message: plainMessage(message), code, at: now(), retryable: error?.retryable !== false };
     const guidance = guidanceForError(code, message, stageId);
     appendActivity(project, { type: 'error', ...(stageId ? { stage: stageId } : {}), status: 'failed', message: guidance.slice(0, 900) });
     addMessage(project, { role: 'assistant', text: guidance, meta: { kind: 'error', error: code, stage: stageId || job.stage || null } });
@@ -2140,6 +2156,12 @@ export function createCreativeDirector(deps = {}) {
         }, {});
         const value = isObject(resp.value) ? resp.value : {};
         inner = isObject(value.direction) ? value.direction : value;
+        if (inner.graphics !== undefined) {
+          // Suggestions only: anything malformed or not in the script is left out.
+          const checked = validateGraphicsHints(inner.graphics, { scene: sc, lines: sc.lines, cast: creative.characters, title: creative.concept?.title });
+          inner = { ...inner, graphics: checked.hints, graphicsSource: 'model' };
+          if (checked.rejected.length) appendActivity(project, { type: 'progress', stage: 'scenes.direction', status: 'warning', message: `Scene ${i + 1}: left out ${checked.rejected.length} suggested graphic${checked.rejected.length === 1 ? '' : 's'} (${checked.rejected[0].reason})` });
+        }
       } catch (error) {
         if (isAbortError(error) || ctx.cancelRequested) throw error;
         if (!['invalid_output', 'provider_error'].includes(error?.code) && error?.retryable === false) throw error;
@@ -2458,6 +2480,21 @@ export function createCreativeDirector(deps = {}) {
     return record;
   }
 
+  const requirementSources = project => ({
+    screenplay: project.creative.screenplay, characters: project.creative.characters, concept: project.creative.concept, visual: project.creative.visual,
+  });
+
+  // A second look must leave enough calls and money to finish the episode, and
+  // never happens on an economy run.
+  function mayReviewAgain(project, ctx, reviewers, roomCost) {
+    const budgets = project.provider.budgets || DEFAULT_BUDGETS;
+    if (ctx.options?.profile === 'economy' || ctx.options?.swarmProfile === 'economy' || budgets.maxRepairCycles === 0) return false;
+    const still = arr(project.creative.screenplay?.scenes).length + 2;
+    if ((project.usage?.calls || 0) + reviewers + still > budgets.maxProviderCalls) return false;
+    const estimate = roomCost * Math.min(1, reviewers / 7);
+    return !(budgets.maxCostUsd > 0) || (Number(project.usage?.costUsd) || 0) + estimate <= budgets.maxCostUsd * 0.7;
+  }
+
   // ---- production pipeline -------------------------------------------------
   async function runProduceJob(ctx) {
     const { project, job } = ctx;
@@ -2554,9 +2591,7 @@ export function createCreativeDirector(deps = {}) {
       project.creative.brief = clone(value);
       const creativeIntent = extractCreativeIntent(project.brief.raw, { durationSeconds: merged.durationSeconds });
       project.creative.creativeIntent = creativeIntent;
-      project.creative.requirementReport = verifyRequirements(creativeIntent, {
-        brief: project.brief.raw, structured: merged, creative: project.creative,
-      });
+      project.creative.requirementReport = preflightRequirements(creativeIntent, {});
       appendActivity(project, { type: 'artifact', stage: 'brief.interpret', status: 'done', message: `Brief: ${merged.genre} · ${merged.tone} · ${formatDuration(merged.durationSeconds)} · ${merged.sceneCount} scene${merged.sceneCount === 1 ? '' : 's'} · ${merged.castCount} character${merged.castCount === 1 ? '' : 's'}` });
     });
 
@@ -2684,12 +2719,7 @@ export function createCreativeDirector(deps = {}) {
         ensureCreativeContracts(project);
         const writeContext = sceneWriteContext(project, { sceneIndex: i, outline, writtenScenes: scenes });
         const resp = await callCreative(project, ctx, 'screenplay.write', 'scene.write', {
-          brief: project.brief.raw, structured: bs, concept: project.creative.concept, characters: project.creative.characters,
-          outline: project.creative.outline, scene: { ...outlineScene, index: i }, sceneIndex: i, sceneCount: outline.length, targetSeconds: targets[i],
-          draftingStrategy: writeContext.draftingStrategy, storyBible: writeContext.storyBible, causalOutline: writeContext.causalOutline,
-          genreRecipe: writeContext.genreRecipe, voiceProfiles: writeContext.voiceProfiles, dialogueGuidance: writeContext.dialogueGuidance,
-          precedingDialogueTurns: writeContext.precedingDialogueTurns, sequenceHandoff: writeContext.sequenceHandoff,
-          fullContextDraft: writeContext.fullContextDraft,
+          ...sceneWriteInput(project, writeContext, { sceneIndex: i, outline, targetSeconds: targets[i] }),
         }, { validate: v => { const sc = unwrap(v, ['scene']); const lines = Array.isArray(sc?.lines) ? sc.lines : (Array.isArray(v?.lines) ? v.lines : null); if (!lines) throw new Error(`Scene ${i + 1} output needs a lines array`); return true; } });
         const scene = normalizeWrittenScene(resp.value, outlineScene, project, targets[i], { sceneIndex: i, sceneCount: outline.length, allowFixture: project.provider?.kind === 'mock' });
         scenes.push(scene);
@@ -2738,18 +2768,31 @@ export function createCreativeDirector(deps = {}) {
         appendActivity(project, { type: 'progress', stage: 'script.review', status: 'repair', message: `Script revision pass ${repairs}: ${review.verdict === 'accept' ? 'ready' : (blockerCodes.join(', ') || 'rechecking')}` });
         persistCtx(project, ctx);
       }
+      const checkBrief = scenes => preflightRequirements(project.creative.creativeIntent || project.brief.raw, { ...requirementSources(project), screenplay: { scenes } });
+      const briefReport = checkBrief(project.creative.screenplay.scenes);
+      let askedHeadWriter = [];
       if (project.provider?.kind !== 'mock') {
         const provider = meteredProvider(project, ctx, 'script.review', await ensureProvider(project, ctx));
         const beforeScenes = clone(project.creative.screenplay.scenes);
-        const room = await runWritersRoomReview({
-          screenplay: { title: project.creative.concept?.title, scenes: project.creative.screenplay.scenes, characters: project.creative.characters },
+        const spentBefore = Number(project.usage?.costUsd) || 0;
+        const reviewDraft = (scenes, roles) => runWritersRoomReview({
+          screenplay: { title: project.creative.concept?.title, scenes, characters: project.creative.characters },
+          ...(roles ? { roles } : {}),
           bible: { brief: project.brief.raw, genre: project.creative.concept?.genre, tone: project.creative.concept?.tone, characters: project.creative.characters, targetDurationSeconds: bs.durationSeconds, protectedDialogue: arr(project.creative.protected?.dialogue) },
           provider, mode: 'live', providerMode: 'live', signal: ctx.signal,
         });
+        const room = await reviewDraft(project.creative.screenplay.scenes);
+        const roomCost = (Number(project.usage?.costUsd) || 0) - spentBefore;
         if (room.liveFailure || room.status === 'failed') {
           throw errorWith(502, 'writers_room_failed', room.error || 'Live writers room review failed.', { retryable: true });
         }
-        const blocking = blockingFindings(room.findings);
+        // What the brief asked for is settled in the same rewrite as the room's notes.
+        const missing = requirementFindings(briefReport, { scenes: project.creative.screenplay.scenes });
+        askedHeadWriter = missing.map(f => f.findingId.replace(/^brief-/, ''));
+        const roomNotes = blockingFindings(room.findings);
+        const blocking = [...roomNotes, ...missing];
+        let reReview = null;
+        if (missing.length) appendActivity(project, { type: 'progress', stage: 'script.review', status: 'repair', message: `Not in the script yet, sent to the head writer: ${briefReport.requirements.filter(q => askedHeadWriter.includes(q.id)).map(q => q.text).join('; ').slice(0, 240)}` });
         if (blocking.length) {
           // The approved draft is always a valid fallback: a bad revision is dropped,
           // never allowed to end a production that already has a usable script.
@@ -2771,9 +2814,24 @@ export function createCreativeDirector(deps = {}) {
             const candidate = { scenes: revised.screenplay.scenes.map((sc, i) => normalizeWrittenScene({ scene: sc }, outline.find(o => o.id === sc.id) || sc, project, targets[i] ?? 4, { sceneIndex: i, sceneCount: outline.length })) };
             const errorsIn = scenes => arr((safeCallSync(reviewFn, { ...argsFor(), scenes }) || {}).issues).filter(i => i.severity !== 'warning' && i.code !== 'duration_mismatch').length;
             if (errorsIn(candidate.scenes) > errorsIn(project.creative.screenplay.scenes)) dropped = 'the revision introduced new script errors';
+            else if (checkBrief(candidate.scenes).lost.length > briefReport.lost.length) dropped = 'the revision lost something the brief asked for';
             else project.creative.screenplay = candidate;
           }
-          appendActivity(project, { type: 'progress', stage: 'script.review', status: dropped ? 'warning' : 'repair', message: dropped ? `Kept the original draft: ${dropped.slice(0, 160)}` : `Head writer addressed ${blocking.length} writers' room note${blocking.length === 1 ? '' : 's'}` });
+          // One second look, by the reviewers whose notes were acted on. The
+          // draft they rate better is the one that goes on.
+          const roles = dropped ? [] : reviewersToRepeat(roomNotes, revised?.verification?.repaired);
+          if (roles.length && mayReviewAgain(project, ctx, roles.length, roomCost)) {
+            const again = await reviewDraft(project.creative.screenplay.scenes, roles);
+            assertActive(ctx);
+            if (again.liveFailure || again.status === 'failed') {
+              appendActivity(project, { type: 'progress', stage: 'script.review', status: 'warning', message: `The second look did not finish, so the rewrite was kept unreviewed: ${String(again.error || '').slice(0, 120)}` });
+            } else {
+              const verdict = compareReviews(arr(room.findings).filter(f => roles.includes(f.reviewerRole)), again.findings);
+              reReview = { roles, before: verdict.before, after: verdict.after, kept: verdict.keepRevision ? 'revision' : 'original', findings: arr(again.findings).slice(0, 30) };
+              if (!verdict.keepRevision) { project.creative.screenplay = { scenes: beforeScenes }; dropped = 'reviewers found more serious problems in the rewrite'; }
+            }
+          }
+          appendActivity(project, { type: 'progress', stage: 'script.review', status: dropped ? 'warning' : 'repair', message: dropped ? `Kept the original draft: ${dropped.slice(0, 160)}` : `Head writer addressed ${blocking.length} note${blocking.length === 1 ? '' : 's'}${reReview ? ` and ${reReview.roles.length} reviewer${reReview.roles.length === 1 ? '' : 's'} checked the result` : ''}` });
         }
         if (!protectedDialogueIntact(beforeScenes, project.creative.screenplay.scenes) && arr(project.creative.protected?.dialogue).length) {
           throw errorWith(422, 'protected_dialogue_regressed', 'Revision changed protected dialogue.', { retryable: false });
@@ -2785,7 +2843,12 @@ export function createCreativeDirector(deps = {}) {
             project.creative.screenplay = { scenes: retimed.scenes };
           }
         }
-        project.creative.writersRoom = { status: room.status, findings: arr(room.findings).slice(0, 30) };
+        project.creative.writersRoom = { status: room.status, findings: arr(room.findings).slice(0, 30), ...(reReview ? { reReview } : {}) };
+      }
+      if (project.creative.creativeIntent) {
+        const settled = checkBrief(project.creative.screenplay.scenes);
+        project.creative.requirementReport = { ...settled, ...(askedHeadWriter.length ? { askedHeadWriter } : {}) };
+        if (settled.lost.length) appendActivity(project, { type: 'progress', stage: 'script.review', status: 'warning', message: `${askedHeadWriter.length ? 'Still missing after the rewrite' : 'The script does not include'}: ${settled.requirements.filter(q => settled.lost.includes(q.id)).map(q => q.text).join('; ').slice(0, 240)}` });
       }
       const dialogueQuality = dialogueQualityReport(project);
       const runtimeFit = runtimeFitReport(project);
@@ -2797,7 +2860,7 @@ export function createCreativeDirector(deps = {}) {
       project.creative.qa = { ...(project.creative.qa || {}), script: project.creative.review };
       const blockers = review.issues.filter(i => i.severity !== 'warning');
       if (review.verdict === 'revise' && blockers.length) {
-        throw errorWith(422, 'script_review_failed', `Script review still found: ${blockers.slice(0, 3).map(i => i.code || i.message).join(', ')}.`, { retryable: false });
+        throw errorWith(422, 'script_review_failed', `Script review still found: ${[...new Set(blockers.map(i => i.message || i.code))].slice(0, 3).join('; ').replace(/\.$/, '')}.`, { retryable: false });
       }
       const stats = project.creative.review.stats || {};
       appendActivity(project, { type: 'artifact', stage: 'script.review', status: 'done', message: `Script review passed — ${formatDuration(stats.durationSeconds || 0)}, ${stats.lines || 0} lines${repairs ? `, ${repairs} repair pass${repairs === 1 ? '' : 'es'}` : ''}` });
@@ -2889,7 +2952,9 @@ export function createCreativeDirector(deps = {}) {
       if (!project.episode) throw errorWith(409, 'no_episode', 'No episode to decorate.');
       project.episode = await applyGraphicsFor(project, project.episode);
       const cues = arr(project.episode.cues);
-      project.creative.graphics = { cues: cues.length, transitions: arr(project.episode.transitions).length };
+      const planned = isObject(project.creative.graphics) ? project.creative.graphics : {};
+      // Keep what the user or an author set; the count must not replace a cue list.
+      project.creative.graphics = { ...planned, ...(Array.isArray(planned.cues) ? { cueCount: cues.length } : { cues: cues.length }), transitions: arr(project.episode.transitions).length };
       appendActivity(project, { type: 'artifact', stage: 'graphics', status: 'done', message: `Added ${cues.length} graphics cue${cues.length === 1 ? '' : 's'} and ${arr(project.episode.transitions).length} transition${arr(project.episode.transitions).length === 1 ? '' : 's'}` });
     });
 
@@ -2986,15 +3051,12 @@ export function createCreativeDirector(deps = {}) {
         if (isAbortError(error)) throw error;
         appendActivity(project, { type: 'progress', stage: 'qa.review', status: 'warning', message: `Visual review skipped: ${String(error?.message || error).slice(0, 160)}` });
       }
+      // Report what the finished episode holds; nothing is changed here.
       if (project.creative.creativeIntent) {
-        const verified = verifyRequirements(project.creative.creativeIntent, {
-          brief: project.brief.raw, structured: project.brief.structured, creative: project.creative, episode: project.episode,
-        });
-        const corrected = correctLostRequirements(project.creative.creativeIntent, {
-          brief: project.brief.raw, creative: project.creative, episode: project.episode,
-        });
-        project.creative.requirementReport = verified;
-        if (corrected?.production?.creative) project.creative = { ...project.creative, ...corrected.production.creative, requirementReport: verified };
+        project.creative.requirementReport = {
+          ...preflightRequirements(project.creative.creativeIntent, { ...requirementSources(project), episode: project.episode }),
+          ...(project.creative.requirementReport?.askedHeadWriter ? { askedHeadWriter: project.creative.requirementReport.askedHeadWriter } : {}),
+        };
       }
       project.creative.qa = { ...(project.creative.qa || {}), review: qaResult };
       const blocking = arr(qaResult.issues).filter(i => i.severity !== 'warning');
@@ -3031,7 +3093,7 @@ export function createCreativeDirector(deps = {}) {
         }
         qaResult = { ...qa, ...(qaResult.visual ? { visual: qaResult.visual, visionModelUsed: qaResult.visionModelUsed, reviewKind: qaResult.reviewKind } : {}) };
         project.creative.qa = { ...(project.creative.qa || {}), review: qaResult, repairs: cycles };
-        if (!qa.ok) throw errorWith(422, 'qa_failed', `Quality checks still failing: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.id || i.code).slice(0, 5).join(', ') || 'unknown issue'}.`, { retryable: false });
+        if (!qa.ok) throw errorWith(422, 'qa_failed', `Quality checks still failing: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.message || i.id || i.code).slice(0, 5).join('; ') || 'unknown issue'}.`, { retryable: false });
         appendActivity(project, { type: 'artifact', stage: 'qa.repair', status: 'done', message: `QA repairs complete (${cycles} cycle${cycles === 1 ? '' : 's'})` });
         // The sheet was drawn before these repairs.
         try { await generateStoryboard(project, { force: true }); } catch (error) { if (isAbortError(error)) throw error; }
@@ -3098,7 +3160,10 @@ export function createCreativeDirector(deps = {}) {
       ? (previewRender.status === 'done' ? 'Your preview is ready to play.' : 'A short preview render is queued and will appear in the preview panel.')
       : 'Open the preview panel to play it.';
     const concept = project.creative.concept || {};
-    return `“${ep.title}” is ready — ${scenes} scene${scenes === 1 ? '' : 's'}, ${ep.lines.length} lines, ${formatDuration(total)}, starring ${ep.cast.join(', ')}.\n${concept.logline || ''}\n\n${previewLine} Ask me for changes like “make it funnier”, “make it shorter”, or “change the ending”, or use Render final / Export when you are happy.` +
+    const report = project.creative.requirementReport;
+    const lost = arr(report?.requirements).filter(q => arr(report.lost).includes(q.id));
+    const lostLine = lost.length ? `\n\nNot in the episode yet, from your brief: ${lost.map(q => q.text).join('; ')}. Tell me if you want me to work it in.` : '';
+    return `“${ep.title}” is ready — ${scenes} scene${scenes === 1 ? '' : 's'}, ${ep.lines.length} lines, ${formatDuration(total)}, starring ${ep.cast.join(', ')}.\n${concept.logline || ''}\n\n${previewLine} Ask me for changes like “make it funnier”, “make it shorter”, or “change the ending”, or use Render final / Export when you are happy.${lostLine}` +
       (project.provider.kind === 'mock' ? '\n\nNote: created with the built-in demo writer (mock) — no external model was called.' : '');
   }
 
@@ -3115,6 +3180,7 @@ export function createCreativeDirector(deps = {}) {
         preview: arr(s.lines).slice(0, 3).map(l => `${l.speaker}: ${String(l.text || '').slice(0, 70)}`).join(' | ') })),
       totalDurationSeconds: round1(scenes.reduce((a, s) => a + arr(s.lines).reduce((b, l) => b + (Number(l.duration) || 0), 0), 0)),
       sound: project.creative?.sound || {}, visual: project.creative?.visual || {},
+      graphics: arr(project.episode?.cues).slice(0, 30).map(c => ({ type: c.type, start: c.start, title: c.title })),
     };
   }
 
@@ -3692,7 +3758,7 @@ export function createCreativeDirector(deps = {}) {
       const toneOp = planOps.find(o => (o.op || o.type) === 'tone');
       const input = {
         brief: project.brief.raw, structured: project.brief.structured, concept: working.creative.concept,
-        characters: working.creative.characters, outline: working.creative.outline,
+        characters: writerCharacters(working.creative.characters), outline: working.creative.outline,
         scene: { ...outlineSc, description: sc.description || instruction, instruction, previousLines: arr(prev?.scene?.lines).map(l => ({ speaker: l.speaker, text: l.text, duration: l.duration })), mode: 'revision', preserveEnding: plan.preserve?.ending === true },
         sceneIndex: idx, sceneCount: sceneList.length, targetSeconds: target, prompt: promptText,
         tone: toneOp?.tone || working.creative.concept?.tone || project.brief.structured.tone,
@@ -3737,6 +3803,14 @@ export function createCreativeDirector(deps = {}) {
     if (!requiresRebuild && typeof reviseMod?.applyToEpisode === 'function') {
       try {
         const patched = await reviseMod.applyToEpisode(clone(latestEpisode), plan, working);
+        for (const w of arr(patched?.warnings)) if (planOps.some(o => o?.op === 'graphics') && !warnings.includes(w)) warnings.push(w);
+        // Say what the graphics became, not only what was asked.
+        const drawn = arr(patched?.changed).filter(c => c.op === 'graphics');
+        if (planOps.some(o => o?.op === 'graphics')) {
+          for (let i = changed.length - 1; i >= 0; i--) if (changed[i]?.op === 'graphics' && !/skipped/.test(changed[i].detail || '')) changed.splice(i, 1);
+          changed.push(...drawn);
+          if (drawn.length && planOps.every(o => o?.op === 'graphics')) summary = drawn.map(c => c.detail).join('; ').slice(0, 500);
+        }
         episode = validateNetworkEpisode({ ...(isObject(patched) && isObject(patched.episode) ? patched.episode : patched), id: project.episodeId || latestEpisode.id });
       } catch (error) {
         if (isAbortError(error)) throw error;
@@ -3810,7 +3884,7 @@ export function createCreativeDirector(deps = {}) {
       }
     }
     if (!qa.ok) {
-      throw errorWith(422, 'qa_failed', `The revised episode did not pass quality checks: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.id || i.code).slice(0, 4).join(', ') || 'issues'}. The previous version is unchanged.`);
+      throw errorWith(422, 'qa_failed', `The revised episode did not pass quality checks: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.message || i.id || i.code).slice(0, 4).join('; ') || 'issues'}. The previous version is unchanged.`);
     }
     working.creative.qa = { ...(working.creative.qa || {}), review: qa, revision: true };
     working.creative.revisionPlan = { raw: plan, summary, changed, preserved, requestedAt: now() };
@@ -3828,7 +3902,7 @@ export function createCreativeDirector(deps = {}) {
       if (arr(saveResult.skippedTracks).length) project.protectedReport = { tracks: saveResult.skippedTracks, at: now() };
       const note = arr(saveResult.skippedTracks).length
         ? `I could not apply that change because these tracks are locked/protected: ${saveResult.skippedTracks.join(', ')}. Nothing was overwritten — unlock them or ask for a different change.`
-        : `That change had no visible effect on the episode, so nothing was overwritten.`;
+        : `That change had no visible effect on the episode, so nothing was overwritten.${warnings.length ? ` ${warnings.slice(0, 2).join(' ')}` : ''}`;
       appendActivity(project, { type: 'project', status: 'protected', message: note, data: { skippedTracks: saveResult.skippedTracks } });
       addMessage(project, { role: 'assistant', text: note, meta: { kind: 'revision', changed: [], preserved, warnings, skippedTracks: saveResult.skippedTracks } });
       persist(project);
@@ -3848,9 +3922,12 @@ export function createCreativeDirector(deps = {}) {
     project.status = 'completed';
     project.conversationSummary = `${project.creative.concept?.title || savedEpisode.title}: ${project.creative.concept?.logline || ''} Latest revision: ${summary}.`;
     const changedList = (changed.length ? changed.map(describeRevisionItem) : []).filter(Boolean);
-    const preservedList = preserved.map(describeRevisionItem).filter(Boolean);
+    // The planner listed what it would not touch before any scene was rewritten.
+    const kept = preserved.filter(item => !isObject(item) || (!rewriteIds.has(String(item.sceneId || '')) && !(rewriteIds.size && item.what === 'dialogue')));
+    const sceneNumber = new Map(arr(working.creative.screenplay?.scenes).map((sc, i) => [sc.id, i + 1]));
+    const preservedList = kept.map(item => (isObject(item) && /^scene:/.test(item.what || '') && sceneNumber.has(item.sceneId) ? `scene ${sceneNumber.get(item.sceneId)}` : describeRevisionItem(item))).filter(Boolean);
     const shownChanges = changedList.length ? changedList : [summary];
-    appendActivity(project, { type: 'artifact', stage: 'revision.apply', status: 'done', message: `Updated episode: ${summary}`, data: { changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, affectedScenes: [...affectedScenes], warnings, protected: saveResult.skippedTracks } });
+    appendActivity(project, { type: 'artifact', stage: 'revision.apply', status: 'done', message: `Updated episode: ${summary}`, data: { changed: shownChanges, preserved: preservedList, preservedEvidence: kept, affectedScenes: [...affectedScenes], warnings, protected: saveResult.skippedTracks } });
     const verification = verifyRevisionTookEffect({ request: text, planOps, before: { characters: beforeCharacters, episode: latestEpisode }, after: { characters: arr(working.creative.characters), episode: savedEpisode } });
     if (verification.misses.length) warnings.push(...verification.misses);
     const replyText = `Revision applied${saveResult.saved ? '' : ' locally'}: ${summary}.\nWhat changed: ${shownChanges.slice(0, 6).join('; ')}.` +
@@ -3859,7 +3936,7 @@ export function createCreativeDirector(deps = {}) {
       (verification.misses.length ? `\nRequested changes that did not take effect: ${verification.misses.join(' ')}` : '\nVerified: the requested changes are present in the saved episode.') +
       (warnings.length ? `\nNotes: ${warnings.slice(0, 3).join(' ')}` : '') +
       `\nA new version was saved (${project.versions.length} total); Undo restores “${project.versions[project.versionIndex - 1]?.label || 'the previous version'}”.`;
-    addMessage(project, { role: 'assistant', text: replyText, meta: { kind: 'revision', changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, skippedTracks: saveResult.skippedTracks } });
+    addMessage(project, { role: 'assistant', text: replyText, meta: { kind: 'revision', changed: shownChanges, preserved: preservedList, preservedEvidence: kept, skippedTracks: saveResult.skippedTracks } });
     appendActivity(project, { type: 'project', status: 'completed', message: `Revision complete: ${summary}` });
     persist(project);
     await queuePreviewAfterChange(project);

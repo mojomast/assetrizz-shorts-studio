@@ -219,12 +219,19 @@
     <aside class="side" id="sidePanel" aria-label="Progress, export, versions and assets">
       <section class="sideCard" aria-labelledby="progressHeading">
         <div class="blockHead"><h3 id="progressHeading">Production progress</h3><button id="debugBtn" type="button" class="ghost" aria-haspopup="dialog">Debug</button></div>
+        <div class="liveSummary" id="liveSummary" hidden>
+          <p class="liveStage"><span class="livePulse" aria-hidden="true"></span><strong id="liveStage"></strong></p>
+          <progress id="liveBar" max="1" value="0" aria-label="Production progress"></progress>
+          <p class="small muted" id="liveCount"></p>
+        </div>
         <p class="latest" id="latestMessage" aria-live="polite">Nothing in production yet.</p>
+        <p class="small"><a class="controlRoomLink" id="controlRoomLink" href="/observatory.html">Open the live swarm control room</a></p>
         <div class="errorBox" id="errorBox" role="alert" hidden>
           <p id="errorText"></p>
           <div class="row">
             <button type="button" id="retryBtn" class="primary">Retry stage</button>
             <button type="button" id="resumeBtn">Resume production</button>
+            <button type="button" id="errorWriterBtn" aria-haspopup="dialog">Change writer</button>
             <button type="button" id="errorDebugBtn" aria-haspopup="dialog">Debug error</button>
           </div>
         </div>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics gallery · Studio</title>
+<link rel="stylesheet" href="/graphics.css">
+<link rel="stylesheet" href="/unification.css">
+<body class="rz-workstation">
+<header><a href="/control.html#cues">‹ Graphics desk</a><h1>Graphics gallery</h1><a href="/timeline.html">Timeline</a><span id="status" role="status">Drawing previews…</span></header>
+<main>
+  <section class="hero" aria-label="Selected graphic">
+    <canvas id="hero" width="1280" height="720" role="img" aria-label="Selected graphic over a scene"></canvas>
+    <div class="about">
+      <h2 id="name"></h2>
+      <p id="purpose"></p>
+      <dl><div><dt>Place</dt><dd id="lane"></dd></div><div><dt>Shortest useful time</dt><dd id="least"></dd></div></dl>
+      <div id="styles" class="styles" role="group" aria-label="Style"></div>
+      <label>Headline <input id="headline" type="text"></label>
+      <label>Supporting copy <input id="support" type="text"></label>
+      <button id="copy">Copy cue JSON</button>
+    </div>
+  </section>
+  <div class="tools">
+    <label>Look <select id="look"></select></label>
+    <label>Scene <select id="scene"></select></label>
+    <label>Accent <input id="accent" type="color" value="#56efdb"></label>
+    <label class="check"><input id="caption" type="checkbox" checked> Show a caption</label>
+    <label>Find <input id="find" type="search" placeholder="Poll, score, title…"></label>
+    <button id="motion">Pause all</button>
+  </div>
+  <div id="gallery"></div>
+  <section aria-label="Icons"><h2 class="group">Icons</h2><ul id="icons"></ul></section>
+</main>
+<script type="module" src="/graphics.mjs"></script>
+<script type="module" src="/unification-shell.mjs"></script>
+<script type="module" src="/unification-adapters.mjs"></script>
+</html>

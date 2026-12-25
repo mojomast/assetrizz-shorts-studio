@@ -32,6 +32,7 @@ import {createShowrunner} from './showrunner-engine.mjs';
 import {createDirector} from './director.mjs';
 import {createSound} from './sound.mjs';
 import {createCreativeDirector} from './conversation-engine.mjs';
+import {isProgressPoll,slimPoll} from './poll-trim.mjs';
 import {activeCuts,cutIndex,findCut,playout,publishCut,verifyCuts} from './cuts.mjs';
 import {pinSlot,scheduledCuts} from './slot-pins.mjs';
 
@@ -204,7 +205,7 @@ export function createNetwork(dir,{send,readBody,assets,serveFile,settings}={}) 
         const hasBody=(req.headers['content-length']&&req.headers['content-length']!=='0')||req.headers['transfer-encoding'];
         if(['POST','PATCH'].includes(req.method)&&hasBody&&!req.headers['content-type']?.startsWith('application/json')) return reply({error:'JSON required'},415);
         const body=['GET','DELETE'].includes(req.method)?{}:await readBody(req);
-        return await creative(req,res,url,body);
+        return await creative(req,isProgressPoll(req,url)?slimPoll(res):res,url,body);
       }
       if(!post && req.method!=='GET') return reply({error:'Method not allowed'},405);
       if(post && !req.headers['content-type']?.startsWith('application/json')) return reply({error:'JSON required'},415);

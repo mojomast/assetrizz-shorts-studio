@@ -74,7 +74,9 @@ export async function streamModel({ catalog, model, system, messages, opts, sett
     const t = await res.text();
     let msg = t;
     try { const j = JSON.parse(t); msg = j.error?.message || j.message || t; } catch {}
-    throw new Error(redactSecrets((model.providerName || "Provider") + " HTTP " + res.status + ": " + String(msg).slice(0, 400), secrets));
+    const wait = res.headers.get("retry-after"), seconds = Number(wait);
+    const retryAfterMs = !wait ? null : Number.isFinite(seconds) ? seconds * 1000 : Math.max(0, Date.parse(wait) - Date.now()) || null;
+    throw Object.assign(new Error(redactSecrets((model.providerName || "Provider") + " HTTP " + res.status + ": " + String(msg).slice(0, 400), secrets)), { status: res.status, retryAfterMs });
   }
   let usage = null, finish = null;
   let contentText = "";

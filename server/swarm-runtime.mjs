@@ -5,9 +5,11 @@
 import { randomUUID } from 'node:crypto';
 import { createSwarmStore } from '../lib/swarm/store.mjs';
 import { createSwarmApiHandler } from '../lib/swarm/api.mjs';
-import { createSwarmRunner, decomposeRevisionPrompt } from '../lib/swarm/runner.mjs';
+import { createDefaultBudgets, createSwarmRunner, decomposeRevisionPrompt } from '../lib/swarm/runner.mjs';
 import { createFixtureProvider, createLiveProvider } from '../lib/swarm/specialists.mjs';
-import { createDefaultBudgets } from '../lib/swarm/runner.mjs';
+import { EDIT_ACTIONS } from '../lib/swarm/edits.mjs';
+import { currentEpisode, liveSnapshot } from '../lib/swarm/live.mjs';
+import { PROFILES, clampConcurrency } from '../lib/swarm/plan.mjs';
 import {
   ProductionLineageTracker,
   verifySwarmLineage,
@@ -36,8 +38,21 @@ function asArray(value) {
   return [];
 }
 
+const lineageMemo = new WeakMap();
+
+// Lineage hashes every artifact, so it is worked out again only when an
+// artifact or the episode changed, and at most every two seconds mid-run.
 function lineageView(production) {
   if (!production) return null;
+  const key = `${production.rev ?? ''}:${production.status}:${production.revision}:${production.episodeRev ?? ''}:${asArray(production.approvedArtifacts).length}:${asArray(production.submittedArtifacts).length}`;
+  const seen = lineageMemo.get(production);
+  if (seen && (seen.key === key || (production.status === 'running' && Date.now() - seen.at < 2000))) return seen.value;
+  const value = computeLineage(production);
+  lineageMemo.set(production, { key, at: Date.now(), value });
+  return value;
+}
+
+function computeLineage(production) {
   try {
     const assembled = production.episode?.playable ? production.episode : assemblePlayableEpisode(production);
     const exported = exportManifestFromProject(assembled, production);
@@ -80,7 +95,7 @@ function assetDirectorMetrics(production) {
   };
 }
 
-export function publicizeProduction(production) {
+export function publicizeProduction(production, { summary = false } = {}) {
   if (!production) return null;
   const tasks = asArray(production.tasks);
   const artifacts = Array.isArray(production.artifacts)
@@ -99,7 +114,7 @@ export function publicizeProduction(production) {
     project: ensured,
     visionConfig: ensured.vision || { mode: controls.visionMode },
   });
-  if (ensured.episode && !(ensured.creative?.visionFindings || []).length) {
+  if (!summary && ensured.episode && !(ensured.creative?.visionFindings || []).length) {
     const visual = inspectVisual(ensured.episode, ensured, { visionModel: true, visionInspected: true });
     ensured.creative = ensured.creative || {};
     ensured.creative.visionFindings = [{
@@ -132,13 +147,28 @@ export function publicizeProduction(production) {
     activeScene: observatory.activeScene,
     visionStatus: observatory.visionStatus,
     unresolvedProblems: observatory.unresolvedProblems,
-    lineage: production.lineage || lineageView(production),
+    lineage: production.lineage || (summary ? null : lineageView(production)),
     assetDirector: {
       metrics: assetDirectorMetrics(production),
-      manifest: production.productionResourceManifest || production.resourceManifest || production.episode?.productionResourceManifest || null,
-      report: production.assetResolutionReport || null,
+      manifest: summary ? null : production.productionResourceManifest || production.resourceManifest || production.episode?.productionResourceManifest || null,
+      report: summary ? null : production.assetResolutionReport || null,
     },
   });
+}
+
+const OBSERVATORY_FIELDS = ['activeWriter', 'activeScene', 'screenplayDiff', 'reviewFinding', 'previewThumbnailUrl', 'beforeThumbnailUrl', 'afterThumbnailUrl', 'visionStatus', 'usage', 'repairDecision', 'unresolvedProblems'];
+
+function eventMetrics(event) {
+  const metrics = event.metrics && typeof event.metrics === 'object' ? { ...event.metrics } : {};
+  const nested = metrics.observatory && typeof metrics.observatory === 'object' ? { ...metrics.observatory } : {};
+  for (const field of OBSERVATORY_FIELDS) {
+    const value = event[field] ?? nested[field];
+    if (value != null) nested[field] = value;
+  }
+  if (Object.keys(nested).length) metrics.observatory = nested;
+  else delete metrics.observatory;
+  if (event.sceneId && metrics.sceneId === undefined) metrics.sceneId = event.sceneId;
+  return sanitizeObservatoryPayload(metrics);
 }
 
 function wrapJournal(journal) {
@@ -157,23 +187,7 @@ function wrapJournal(journal) {
         artifactRefs: Array.isArray(event.artifactRefs)
           ? event.artifactRefs
           : (event.artifactId ? [event.artifactId] : []),
-        metrics: sanitizeObservatoryPayload({
-          ...(event.metrics && typeof event.metrics === 'object' ? event.metrics : {}),
-          observatory: sanitizeObservatoryPayload({
-            ...(event.metrics?.observatory && typeof event.metrics.observatory === 'object' ? event.metrics.observatory : {}),
-            activeWriter: event.activeWriter || event.metrics?.observatory?.activeWriter || null,
-            activeScene: event.activeScene || event.metrics?.observatory?.activeScene || null,
-            screenplayDiff: event.screenplayDiff || event.metrics?.observatory?.screenplayDiff || null,
-            reviewFinding: event.reviewFinding || event.metrics?.observatory?.reviewFinding || null,
-            previewThumbnailUrl: event.previewThumbnailUrl || event.metrics?.observatory?.previewThumbnailUrl || event.metrics?.thumbnailUrl || null,
-            beforeThumbnailUrl: event.beforeThumbnailUrl || event.metrics?.observatory?.beforeThumbnailUrl || null,
-            afterThumbnailUrl: event.afterThumbnailUrl || event.metrics?.observatory?.afterThumbnailUrl || null,
-            visionStatus: event.visionStatus || event.metrics?.observatory?.visionStatus || null,
-            usage: event.usage || event.metrics?.observatory?.usage || event.metrics?.usage || null,
-            repairDecision: event.repairDecision || event.metrics?.observatory?.repairDecision || null,
-            unresolvedProblems: event.unresolvedProblems || event.metrics?.observatory?.unresolvedProblems || [],
-          }),
-        }),
+        metrics: eventMetrics(event),
         traceId: event.traceId,
         timestamp: event.timestamp,
       });
@@ -199,61 +213,11 @@ function wrapJournal(journal) {
   };
 }
 
-function wrapStore(store) {
-  function preserveCreativeControls(production) {
-    if (!production?.productionId && !production?.id) return production;
-    const existing = store.loadProduction(production.productionId || production.id);
-    if (!existing) return production;
-    const next = { ...production };
-    if (existing.creativeControls) next.creativeControls = existing.creativeControls;
-    if (existing.creative && !production.creative) next.creative = existing.creative;
-    const controls = normalizeCreativeControls(next.creativeControls || {});
-    next.creativeControls = controls;
-    next.vision = resolveVisionConfig({
-      project: next,
-      visionConfig: next.vision || existing.vision || { mode: controls.visionMode },
-    });
-    next.voiceEnabled = false;
-    return next;
-  }
-  return {
-    kind: 'sqlite-store',
-    save(production) {
-      return store.saveProduction(preserveCreativeControls(production));
-    },
-    saveProduction(production) {
-      return store.saveProduction(preserveCreativeControls(production));
-    },
-    load(productionId) {
-      return store.loadProduction(productionId);
-    },
-    loadProduction(productionId) {
-      return store.loadProduction(productionId);
-    },
-    get(productionId) {
-      return publicizeProduction(store.loadProduction(productionId));
-    },
-    getProduction(productionId) {
-      return publicizeProduction(store.loadProduction(productionId));
-    },
-    list() {
-      return store.listProductions().map(publicizeProduction);
-    },
-    listProductions() {
-      return store.listProductions().map(publicizeProduction);
-    },
-    create(input) {
-      return store.createAndSave(input);
-    },
-    createAndSave(input) {
-      return store.createAndSave(input);
-    },
-  };
-}
-
 function fixtureFromBody(body = {}) {
   const inner = createFixtureProvider({
     delayMs: Number.isFinite(Number(body.delayMs)) ? Number(body.delayMs) : DEFAULT_DELAY_MS,
+    pace: body.pace,
+    paceScale: body.paceScale,
     failRoles: body.failRoles,
     rateLimitOnce: body.rateLimitOnce,
     failTaskId: body.failTaskId,
@@ -283,9 +247,18 @@ export function createSwarmRuntime({
   if (!dataDir) throw new Error('swarm runtime requires dataDir');
   const durable = createSwarmStore(dataDir);
   const journal = wrapJournal(durable.journal);
-  const store = wrapStore(durable);
+  // The runner, the store and the API share one object per production, so a
+  // read never sees a copy that lags behind the floor.
+  const store = {
+    kind: 'sqlite-store',
+    save(production) {
+      production.voiceEnabled = false;
+      return durable.saveProduction(production);
+    },
+    load: productionId => durable.loadProduction(productionId),
+    list: () => durable.listProductions(),
+  };
   const runners = new Map();
-  const inflight = new Map();
 
   async function settingsNow() {
     try { return await getSettings(); } catch { return {}; }
@@ -297,55 +270,49 @@ export function createSwarmRuntime({
     return settings.productionSwarmEnabled !== false;
   }
 
-  async function resolveProvider(body = {}) {
-    const settings = await settingsNow();
-    const wantLive = body.live === true
+  /** Demo unless a live model was asked for; a fallback always says why. */
+  async function resolveProvider(body = {}, settings = {}) {
+    const wantLive = body.live !== false && (body.live === true
       || body.provider === 'live'
       || settings.productionSwarmLive === true
-      || env.TV_SWARM_ALLOW_REAL === '1';
-    if (wantLive && body.fixture !== true && env.TV_SWARM_FIXTURE !== '1') {
-      try {
-        const catalog = await getCatalog(settings);
-        return await createLiveProvider({
-          allowReal: true,
-          settings,
-          catalog,
-          env,
-          model: body.model || settings.model,
-        });
-      } catch (error) {
-        const fixture = fixtureFromBody(body);
-        fixture.fallbackReason = String(error.message || error).slice(0, 180);
-        return fixture;
-      }
+      || env.TV_SWARM_ALLOW_REAL === '1');
+    const fallback = reason => Object.assign(fixtureFromBody(body), { fallbackReason: reason });
+    if (!wantLive || body.fixture === true) return fixtureFromBody(body);
+    if (env.TV_SWARM_FIXTURE === '1') return fallback('This server runs demo specialists only (TV_SWARM_FIXTURE=1), so no live model was used.');
+    try {
+      const catalog = await getCatalog(settings);
+      return await createLiveProvider({ allowReal: true, settings, catalog, env, model: body.model || settings.model });
+    } catch (error) {
+      return fallback(`${String(error.message || error).slice(0, 180).replace(/[.\s]+$/, '')}. Demo specialists were used instead.`);
     }
-    return fixtureFromBody(body);
   }
 
-  function concurrencyFrom(body, settings) {
-    if (body.concurrency === 1 || body.concurrency === '1' || body.sequential === true) return 1;
-    if (body.concurrency === 'adaptive' || settings.productionSwarmConcurrency === 'adaptive') return 'adaptive';
-    const n = Number(body.concurrency ?? settings.productionSwarmConcurrency);
-    if (Number.isFinite(n) && n >= 1) return Math.min(8, Math.round(n));
-    if (body.profile === 'economy') return 1;
-    if (body.profile === 'fast') return 4;
-    return 3;
+  // The saved setting protects a real provider, so it does not hold back a demo
+  // that is meant to be watched.
+  function concurrencyFrom(body, settings, demo) {
+    if (body.sequential === true) return 1;
+    const profile = typeof body.profile === 'object' ? body.profile?.name : body.profile;
+    const base = (PROFILES[profile] || PROFILES.balanced).concurrency;
+    const watching = demo && body.pace === 'watch' && base > 1;
+    const wanted = body.concurrency ?? (watching ? Math.max(6, base) : settings.productionSwarmConcurrency);
+    return wanted === 'adaptive' ? 'adaptive' : clampConcurrency(wanted, base);
   }
 
   async function makeRunner(productionId, body = {}) {
     const settings = await settingsNow();
-    const concurrency = concurrencyFrom(body, settings);
-    const swarmEnabled = concurrency !== 1;
-    const provider = await resolveProvider(body);
+    const provider = await resolveProvider(body, settings);
+    const demo = provider.live !== true;
+    const concurrency = concurrencyFrom(body, settings, demo);
     const budgets = createDefaultBudgets({
       maxAttempts: body.maxAttempts,
-      maxTokens: body.maxTokens ?? body.budgetLimits?.maxTokens,
-      maxCostUsd: body.maxCostUsd ?? body.budgetLimits?.maxCostUsd,
+      // Scripted work costs nothing, so only an explicit limit stops a demo.
+      maxTokens: body.maxTokens ?? (demo ? Number.MAX_SAFE_INTEGER : undefined),
+      maxCostUsd: body.maxCostUsd,
       maxConcurrent: concurrency === 'adaptive' ? 4 : concurrency,
       ...(body.budgetLimits || {}),
     });
     const runner = createSwarmRunner({
-      swarmEnabled: swarmEnabled || concurrency === 'adaptive',
+      swarmEnabled: concurrency !== 1 || body.resumed === true,
       concurrency: concurrency === 'adaptive' ? 4 : concurrency,
       adaptive: concurrency === 'adaptive',
       voiceEnabled: false,
@@ -363,18 +330,64 @@ export function createSwarmRuntime({
     return runners.get(productionId) || null;
   }
 
+  const starting = new Map();
+  /** After a restart, a production goes on with the options it was started with. */
   async function ensureRunner(productionId, body = {}) {
-    const existing = runners.get(productionId);
-    if (existing) return existing;
-    return makeRunner(productionId, body);
+    if (runners.has(productionId)) return runners.get(productionId);
+    if (!starting.has(productionId)) {
+      starting.set(productionId, (async () => {
+        const saved = durable.loadProduction(productionId);
+        const runner = await makeRunner(productionId, saved?.startOptions || (saved?.profile?.name ? { profile: saved.profile.name, concurrency: saved.concurrency } : { concurrency: body.concurrency }));
+        if (saved && Array.isArray(saved.tasks)) {
+          const live = runner.provider.live === true;
+          saved.provider = { kind: live ? 'live' : 'demo', model: live ? runner.provider.model || null : null, fallbackReason: runner.provider.fallbackReason || null };
+          const used = saved.modelUsage || {};
+          if (live) runner.budgets.record({ inputTokens: used.inputTokens, outputTokens: used.outputTokens, costUsd: used.costUsd });
+        }
+        return runner;
+      })().finally(() => starting.delete(productionId)));
+    }
+    return starting.get(productionId);
   }
+
+  const views = new WeakMap();
+  /** One public view per production revision. Callers must not change it. */
+  function viewOf(production, options = {}) {
+    if (!production) return null;
+    const slot = options.summary ? 'summary' : 'full';
+    const memo = views.get(production) || {};
+    const rev = `${production.rev ?? ''}:${production.updatedAt}:${production.status}`;
+    if (memo[slot]?.rev !== rev) {
+      memo[slot] = { rev, value: publicizeProduction(production, options) };
+      views.set(production, memo);
+    }
+    return memo[slot].value;
+  }
+  const withoutPayload = list => asArray(list).map(({ payload: _payload, ...rest }) => rest);
+  const listed = new WeakMap();
 
   const apiStore = {
     async listProductions() {
-      return durable.listProductions().map(publicizeProduction);
+      return durable.listProductions().map(production => {
+        const view = viewOf(production, { summary: true });
+        if (!listed.has(view)) {
+          listed.set(view, {
+            ...view, artifacts: withoutPayload(view.artifacts), approvedArtifacts: withoutPayload(view.approvedArtifacts), submittedArtifacts: undefined,
+            undoStack: undefined, plan: view.plan ? { title: view.plan.title, taskCount: view.tasks.length } : null, scenes: undefined, resourceManifest: undefined, productionResourceManifest: undefined,
+          });
+        }
+        return listed.get(view);
+      });
+    },
+    async hasProduction(id) {
+      return Boolean(durable.loadProduction(id));
+    },
+    async viewProduction(id) {
+      return viewOf(durable.loadProduction(id));
     },
     async getProduction(id) {
-      return publicizeProduction(durable.loadProduction(id));
+      const view = viewOf(durable.loadProduction(id));
+      return view && { ...view, creative: structuredClone(view.creative), creativeControls: structuredClone(view.creativeControls) };
     },
     async createProduction(input = {}) {
       const productionId = input.productionId || makeProductionId();
@@ -401,8 +414,16 @@ export function createSwarmRuntime({
       durable.saveProduction(stub);
       return publicizeProduction(stub);
     },
+    /** Creative routes edit a public copy; only what they own goes back. */
     async saveProduction(production) {
-      return durable.saveProduction(production);
+      const live = durable.loadProduction(production.productionId);
+      if (!live) return durable.saveProduction(production);
+      live.creative = production.creative;
+      live.creativeControls = normalizeCreativeControls(production.creativeControls || {});
+      live.vision = resolveVisionConfig({ project: live, visionConfig: { mode: live.creativeControls.visionMode } });
+      live.rev = (live.rev || 0) + 1;
+      durable.saveProduction(live);
+      return production;
     },
   };
 
@@ -418,137 +439,91 @@ export function createSwarmRuntime({
     },
   };
 
+  const START_KEYS = ['live', 'provider', 'model', 'fixture', 'pace', 'paceScale', 'delayMs', 'profile', 'concurrency', 'sequential', 'maxAttempts', 'maxTokens', 'maxCostUsd', 'budgetLimits',
+    'failRoles', 'failTaskId', 'failOnceTaskId', 'failOnceRole', 'rateLimitOnce'];
+
   const apiRunner = {
     async startProduction(created, body = {}) {
       const productionId = created.productionId || created.id;
-      const runner = await makeRunner(productionId, body);
-      const brief = body.brief || created.brief || created.creativeBrief;
-      const concurrency = runner.concurrency;
-      const snap = await runner.startProduction(brief, {
+      const options = Object.fromEntries(START_KEYS.filter(key => body[key] !== undefined).map(key => [key, body[key]]));
+      const runner = await makeRunner(productionId, options);
+      const live = runner.provider.live === true;
+      const preset = body.preset || created.preset;
+      const creativeControls = preset
+        ? applyCreativePreset(preset, body.creativeControls || created.creativeControls || {})
+        : normalizeCreativeControls(body.creativeControls || created.creativeControls || {});
+      const text = body.brief || created.brief || created.creativeBrief;
+      const extra = Object.fromEntries(['title', 'sceneCount', 'durationSeconds', 'characters', 'location', 'genre', 'tone'].filter(key => body[key] !== undefined && body[key] !== null && body[key] !== '').map(key => [key, body[key]]));
+      const result = await runner.startProduction(Object.keys(extra).length ? { brief: text, ...extra } : text, {
         productionId,
-        profile: {
-          name: body.profile || created.profile || 'balanced',
-          dag: body.dag || ((body.live === true || body.provider === 'live' || env.TV_SWARM_ALLOW_REAL === '1') && body.fixture !== true ? 'coalesced' : 'detailed'),
-        },
-        concurrency,
+        // Live models batch each scene into one call; the demo shows every craft.
+        profile: { name: body.profile || created.profile || 'balanced', dag: body.dag || (live ? 'coalesced' : 'detailed') },
+        concurrency: runner.concurrency,
         background: body.wait !== true,
+        quiet: true,
         run: body.run === false ? false : undefined,
         creativeProjectId: body.projectId,
         parentConversation: body.conversationId,
-        creativeControls: body.creativeControls || created.creativeControls,
-        preset: body.preset || created.preset,
+        creativeControls,
+        startOptions: options,
       });
-      const live = durable.loadProduction(productionId);
-      if (live) {
-        ensureCreativeState(live);
-        if (body.preset || created.preset) live.creativeControls = applyCreativePreset(body.preset || created.preset, body.creativeControls || created.creativeControls || {});
-        else if (body.creativeControls || created.creativeControls) live.creativeControls = normalizeCreativeControls(body.creativeControls || created.creativeControls);
-        live.vision = resolveVisionConfig({
-          project: live,
-          visionConfig: { mode: live.creativeControls?.visionMode },
-        });
-        live.observatory = buildObservatoryProgress(live);
-        live.voiceEnabled = false;
-        durable.saveProduction(live);
-      }
-      if (body.wait !== true && body.run !== false) {
-        inflight.set(productionId, true);
-      }
-      return publicizeProduction(snap);
+      return { productionId, id: productionId, status: result.status };
     },
     async controlProduction(productionId, command = {}) {
       const runner = await ensureRunner(productionId, command);
       const action = command.action || command.type;
-      if (action === 'resume') {
-        const snap = await runner.resumeProduction(productionId);
-        return publicizeProduction(snap);
+      if (EDIT_ACTIONS.includes(action)) {
+        const { edit } = runner.edit(productionId, command);
+        return { productionId, edit };
       }
-      if (action === 'retry_task') {
-        const live = durable.loadProduction(productionId);
-        const task = (live?.tasks || []).find(item => item.taskId === command.taskId);
-        if (task) {
-          task.status = 'retrying';
-          task.cancelRequested = false;
-          task.error = null;
-          durable.saveProduction(live);
-        }
-        const snap = await runner.resumeProduction(productionId);
-        return publicizeProduction(snap);
-      }
-      if (action === 'regenerate_scene') {
-        runner.applyIntervention(productionId, {
-          type: 'redo_scene',
-          sceneId: command.sceneId,
-          sceneIndex: command.sceneIndex,
-        });
-        const snap = await runner.resumeProduction(productionId);
-        return publicizeProduction(snap);
-      }
-      if (action === 'cancel' && !command.taskId) {
-        const live = durable.loadProduction(productionId);
-        if (live) {
-          live.cancellation = { cancelled: true, reason: command.reason || 'cancelled', at: new Date().toISOString() };
-          live.status = 'cancelled';
-          live.paused = false;
-          durable.saveProduction(live);
-          journal.append({
-            type: 'production.cancelled',
-            productionId,
-            status: 'cancelled',
-            summary: 'Human cancelled production',
-          });
-        }
-        return publicizeProduction(durable.loadProduction(productionId));
-      }
-      if (action === 'intervene') {
-        const instruction = String(command.instruction || command.text || command.prompt || '');
-        const live = durable.loadProduction(productionId);
-        const assignments = decomposeRevisionPrompt(instruction, live || {});
-        if (assignments.length >= 2 && live?.status === 'completed') {
-          const revision = await runner.planAndRunRevisionSwarm(productionId, instruction);
-          return publicizeProduction(revision.production || durable.loadProduction(productionId));
-        }
-        runner.applyIntervention(productionId, { type: 'pause' });
-        if (typeof runner.waitForIdle === 'function') await runner.waitForIdle(productionId);
-        const pauseDeadline = Date.now() + 4000;
-        while (Date.now() < pauseDeadline) {
-          const snap = durable.loadProduction(productionId);
-          const busy = (snap?.tasks || []).some(task => task.status === 'running' || task.status === 'assigned');
-          if (!busy) break;
-          await new Promise(resolve => setTimeout(resolve, 25));
-        }
-        runner.applyIntervention(productionId, {
-          type: command.vehicle || /submarine/i.test(instruction) ? 'pivot' : (command.type || 'pivot'),
-          text: instruction,
-          vehicle: command.vehicle,
-          instruction,
-        });
-        const current = durable.loadProduction(productionId);
-        for (const task of current.tasks || []) {
-          if (task.status === 'completed') continue;
-          if ((current.locks?.scenes || []).includes(task.sceneId)) continue;
-          task.status = 'pending';
-          task.cancelRequested = false;
-          task.error = null;
-          task.sourceRevision = task.sceneId ? (current.sceneRevisions?.[task.sceneId] || current.revision) : current.revision;
-        }
-        current.paused = false;
-        current.status = 'running';
-        durable.saveProduction(current);
-        await runner.resumeProduction(productionId);
-        return publicizeProduction(durable.loadProduction(productionId) || current);
-      }
-      const mapped = {
-        pause: 'pause',
-        lock_scene: 'lock_scene',
-        lock_character: 'lock_character',
-        cancel_task: 'cancel_task',
-        approve_artifact: 'approve_artifact',
-        reject_artifact: 'reject_artifact',
-        pause_department: 'pause_department',
-      }[action] || action;
-      const snap = runner.applyIntervention(productionId, { ...command, type: mapped, action: mapped });
-      return publicizeProduction(snap);
+      if (action === 'resume') await runner.resumeProduction(productionId, { background: true });
+      else if (action === 'retry_task') runner.retryTask(productionId, command.taskId);
+      else if (action === 'regenerate_scene') {
+        runner.applyIntervention(productionId, { type: 'redo_scene', sceneId: command.sceneId, sceneIndex: command.sceneIndex });
+        runner.keepGoing(runner.production(productionId));
+      } else if (action === 'cancel' && !command.taskId) runner.cancelProduction(productionId, command.reason);
+      else if (action === 'intervene') return { productionId, edit: await intervene(runner, productionId, command) };
+      else runner.applyIntervention(productionId, { ...command, type: action, action });
+      return { productionId, edit: null };
+    },
+  };
+
+  /** A plain-language note. Nothing pauses; only what the note touches runs again. */
+  async function intervene(runner, productionId, command) {
+    const instruction = String(command.instruction || command.text || command.prompt || '').trim();
+    if (!instruction && !command.vehicle) throw Object.assign(new Error('instruction is required'), { status: 400 });
+    const production = runner.production(productionId);
+    if (!Array.isArray(production.tasks) || !production.tasks.length) throw Object.assign(new Error('This production has not started yet'), { status: 409 });
+    if (production.cancellation?.cancelled) throw Object.assign(new Error('This production was cancelled'), { status: 409 });
+    const vehicle = command.vehicle || /\b(?:to|into) an? (submarine|spaceship|starship)\b/i.exec(instruction)?.[1]?.toLowerCase();
+    if (vehicle) {
+      runner.applyIntervention(productionId, { type: 'pivot', text: instruction, vehicle });
+      runner.keepGoing(production);
+      return null;
+    }
+    const assignments = decomposeRevisionPrompt(instruction, production);
+    const wide = assignments.length >= 2 || assignments.some(item => ['casting_director', 'art_director', 'set_designer'].includes(item.role));
+    if (wide && production.bible?.approvedScreenplay?.scenes?.some(scene => scene.lines?.length)) {
+      const work = runner.planAndRunRevisionSwarm(productionId, instruction);
+      work.catch(() => {});
+      // A quick revision is in the reply; a long one carries on and reports by event.
+      let timer;
+      await Promise.race([work, new Promise(resolve => { timer = setTimeout(resolve, 2500); })]).finally(() => clearTimeout(timer));
+      return null;
+    }
+    const applied = runner.noteProduction(production, instruction);
+    if (!applied.length) return null;
+    return { editId: applied[0].edit.editId, affectedTasks: [...new Set(applied.flatMap(item => item.edit.affectedTasks))] };
+  }
+
+  const reader = {
+    live(productionId) {
+      const production = durable.loadProduction(productionId);
+      return production ? liveSnapshot(production, { limiter: runners.get(productionId)?.limiter || null }) : null;
+    },
+    episode(productionId, sceneId) {
+      const production = durable.loadProduction(productionId);
+      return production && Array.isArray(production.tasks) && production.bible ? currentEpisode(production, sceneId) : null;
     },
   };
 
@@ -556,6 +531,7 @@ export function createSwarmRuntime({
     store: apiStore,
     journal: apiJournal,
     runner: apiRunner,
+    reader,
   });
 
   async function handle(req, res, pathname, url) {
@@ -571,7 +547,8 @@ export function createSwarmRuntime({
 
   async function startFromConversation(brief, options = {}) {
     const created = await apiStore.createProduction({ brief, profile: options.profile || 'balanced' });
-    return apiRunner.startProduction(created, { brief, ...options, wait: options.wait === true });
+    await apiRunner.startProduction(created, { brief, ...options, wait: options.wait === true });
+    return apiStore.getProduction(created.productionId);
   }
 
   async function runCompoundRevision(productionId, prompt) {
@@ -579,7 +556,11 @@ export function createSwarmRuntime({
     return runner.planAndRunRevisionSwarm(productionId, prompt);
   }
 
+  let closed = false;
   function close() {
+    if (closed) return;
+    closed = true;
+    for (const runner of runners.values()) runner.close();
     durable.close();
   }
 

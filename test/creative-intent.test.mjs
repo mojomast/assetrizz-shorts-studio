@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   extractCreativeIntent, verifyRequirements, planTargetedCorrections, correctLostRequirements, REQUIREMENT_STATUSES,
+  preflightRequirements, requirementFindings,
 } from '../lib/creative-intent.mjs';
+import { validateReviewFinding } from '../lib/writers-room.mjs';
 import { planDirector, extractCreativeIntent as directorExtract } from '../lib/director.mjs';
 import { maxTokensForTask, normalizeProviderAttempt, recordProviderAttempt, buildRequest, buildCatalog, resolveModel } from '../lib/providers.mjs';
 
@@ -146,4 +148,41 @@ test('suggest-mode Director extracts a production brief instead of failing unrec
   assert.equal(plan.intent.id, 'creative.intent');
   assert.equal(plan.creativeIntent.durationSeconds, 300);
   assert.ok(plan.requirementReport.requirements.length >= 8);
+});
+
+// ---- brief preflight: a false alarm costs a model call ----------------------------
+
+const scriptOf = (...scenes) => ({ scenes: scenes.map((lines, i) => ({ id: `s${i + 1}`, title: `Scene ${i + 1}`, lines: lines.map(l => (typeof l === 'string' ? { speaker: 'a', text: l } : { speaker: null, silent: true, text: '', ...l })) })) });
+
+test('preflight accepts paraphrased scripts that do what the brief asked', () => {
+  const SANDWICH = 'Create a 60-second comedy about a lighthouse keeper and a plumber who argue about a missing sandwich.';
+  const cases = [
+    [SANDWICH, [{ name: 'Kai', role: 'beacon warden' }, { name: 'Zara', role: 'pipe fitter' }], scriptOf(['My lunch was right here. Somebody took it.', 'I came for the leak, not your lunch.'], ['You have mustard on your wrench.', 'You always blame me.'])],
+    ['A short mystery about a detective who finds a stolen clock. End with the detective and the thief becoming friends.', [{ name: 'Mo', role: 'inspector' }], scriptOf(['The watch was taken at noon.'], ['We could share a cab.', { action: 'They walk off side by side.' }])],
+    ['Make a comedy about a chef and a food critic. End with a wedding on the moon.', [{ name: 'Al', role: 'head cook' }, { name: 'Di', role: 'restaurant reviewer' }], scriptOf(['Two stars? Two?'], ['I do.', { action: 'The bride throws a ladle across the lunar dust.' }])],
+    ['Make a comedy about a robot who is over the moon with its new job, with no narrator and a host of problems.', [{ name: 'Bolt', role: 'android' }], scriptOf(['My first shift!'], ['I love filing.'])],
+    ['Make a drama about two sisters who sell the family bakery. End with a birthday cake.', [{ name: 'Jo', role: 'older sister' }, { name: 'Em', role: 'younger sister' }], scriptOf(['We sign the papers today.'], [{ action: 'Em lights one candle on a lopsided dessert.' }])],
+    ['Write a comedy where the captain says "Nobody panic!" to a crew named Pip.', [{ name: 'Rex', role: 'skipper' }, { name: 'Pip', role: 'deckhand' }], scriptOf(['Nobody panic.'], ['Too late.'])],
+  ];
+  for (const [brief, characters, screenplay] of cases) {
+    const report = preflightRequirements(extractCreativeIntent(brief), { screenplay, characters, concept: { genre: 'comedy' } });
+    assert.deepEqual(requirementFindings(report, screenplay), [], `${brief}\n${JSON.stringify(report.requirements.filter(r => r.status !== 'satisfied'))}`);
+  }
+});
+
+test('preflight reports what is plainly missing, once, against a real turn', () => {
+  const brief = 'Create a mystery about a detective named Odette Vane. She says "The kettle was the witness." Show a map. End with a parade of elephants crossing the frozen harbour.';
+  const screenplay = scriptOf(['Good morning.', 'Is it?'], ['I suppose we are done.', 'I suppose so.']);
+  const characters = [{ id: 'a', name: 'Lou', role: 'baker' }];
+  const report = preflightRequirements(extractCreativeIntent(brief), { screenplay, characters });
+  const findings = requirementFindings(report, screenplay);
+  assert.deepEqual(findings.map(f => f.findingId.replace(/-\d+$/, '')).sort(), ['brief-character', 'brief-ending', 'brief-line', 'brief-name', 'brief-prop']);
+  for (const f of findings) assert.equal(validateReviewFinding(f, screenplay).ok, true, JSON.stringify(validateReviewFinding(f, screenplay)));
+  assert.equal(findings.find(f => f.findingId === 'brief-ending').artifactRef.turnId, 's2:turn-02');
+  // The brief is never evidence for itself, and a style is not a script defect.
+  assert.ok(!findings.some(f => /genre|tone|aesthetic|camera|duration/.test(f.findingId)));
+  assert.equal(report.ok, false);
+  const fixed = scriptOf(['Odette Vane, detective. Unroll that map.'], ['The kettle was the witness.', { action: 'Elephants cross the frozen harbour in a long parade.' }]);
+  assert.deepEqual(preflightRequirements(extractCreativeIntent(brief), { screenplay: fixed, characters }).lost, []);
+  assert.equal(preflightRequirements(extractCreativeIntent(brief), {}).lost.length, 0, 'nothing is missing before a script exists');
 });

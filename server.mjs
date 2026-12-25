@@ -454,8 +454,17 @@ const MIME = {
 };
 
 function serveFile(res, file, cache = "no-cache") {
-  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
-  res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream", "Cache-Control": cache });
+  const stat = fs.statSync(file, { throwIfNoEntry: false });
+  if (!stat?.isFile()) return false;
+  // Validators let "no-cache" revalidate with a 304 instead of resending every module on each page.
+  const etag = `W/"${stat.size.toString(36)}-${Math.round(stat.mtimeMs).toString(36)}"`;
+  const headers = { "Content-Type": MIME[path.extname(file)] || "application/octet-stream", "Cache-Control": cache, ETag: etag };
+  if (res.req?.headers["if-none-match"] === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return true;
+  }
+  res.writeHead(200, headers);
   fs.createReadStream(file).pipe(res);
   return true;
 }
@@ -993,6 +1002,10 @@ const swarmRuntime = createSwarmRuntime({
   getCatalog: currentCatalog,
   env: process.env,
 });
+// Swarm saves are batched, so write the last batch before the process goes.
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.once(signal, () => { try { swarmRuntime.close(); } finally { process.kill(process.pid, signal); } });
+}
 const tv=createNetwork(DATA,{send,readBody,assets,serveFile,settings:{getSettings,getCatalog:currentCatalog,swarmRuntime}});
 const series=createSeries(DATA,{send,readBody,writeJson});
 const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
@@ -1002,6 +1015,7 @@ viewerFiles.set('/lib/branching.mjs',path.join(LIB,'branching.mjs'));
 for(const module of ['motions','visemes','stage','scenery-vocabulary','performance','vector-art'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['rig','assets','rig-animation','tv-rigs','tv-stage','scenery','assetrizz-renderer','assetrizz-images'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
 for(const module of ['backgrounds','parallax','props'])viewerFiles.set(`/lib/assetrizz/${module}.mjs`,path.join(LIB,'assetrizz',module+'.mjs'));
+for(const f of fs.readdirSync(path.join(PUBLIC,'core/overlays')).filter(f=>f.endsWith('.mjs')))viewerFiles.set('/core/overlays/'+f,path.join(PUBLIC,'core/overlays',f));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['sound-library','sound-cues','sound-episode']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));

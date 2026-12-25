@@ -13,255 +13,145 @@
 <script type="module" src="/creative-controls.mjs"></script>
 <script type="module" src="/unification-shell.mjs"></script>
 </head>
-<body class="rz-obs-body">
+<body class="obs-body">
 <a class="rz-skip" href="#rz-main-target">Skip to observatory</a>
-<main id="rz-main-target" class="rz-page rz-obs" tabindex="-1">
-  <header class="rz-page-head rz-obs-head">
-    <div class="rz-page-heading">
-      <p class="rz-eyebrow">RizzTV Studio · Production Swarm</p>
-      <h1 class="rz-page-title">Live Production Observatory</h1>
-      <p class="rz-page-sub">Watch the crew build the episode from real production events. Manual editing stays available while the floor is collapsed.</p>
-    </div>
-    <div class="rz-page-actions rz-obs-head-actions">
+<main id="rz-main-target" class="rz-page obs" tabindex="-1" data-mode="loading">
+  <header class="obs-bar">
+    <div class="obs-bar-title">
+      <h1 id="obsEpisodeTitle">Observatory</h1>
       <span class="rz-status-pill" id="obsLivePill" data-tone="neutral">Idle</span>
-      <div class="rz-segmented" role="tablist" aria-label="Observatory detail level" id="obsViewSwitch">
-        <button type="button" role="tab" id="view-simple" data-view="simple" aria-selected="true">Simple</button>
-        <button type="button" role="tab" id="view-crew" data-view="crew" aria-selected="false">Crew</button>
-        <button type="button" role="tab" id="view-technical" data-view="technical" aria-selected="false">Technical</button>
-      </div>
-      <button type="button" class="rz-btn rz-btn-secondary" id="obsCompactBtn" aria-pressed="false">Collapse floor</button>
-      <button type="button" class="rz-btn rz-btn-secondary" id="ccLaunchBtn" aria-expanded="false" aria-controls="ccDrawer">Creative controls</button>
+      <span class="obs-provider" id="obsProvider" hidden></span>
+      <p id="obsActivity" class="obs-quiet">Watch a crew build an episode, and change any piece while they work.</p>
     </div>
+    <div class="obs-bar-actions">
+      <span class="obs-crew-size" id="obsCrewSize" hidden>
+        <span id="obsCrewSizeLabel">Crew</span>
+        <button type="button" id="obsCrewLess" aria-label="Smaller crew">−</button>
+        <output id="obsCrewLimit" class="rz-num">5</output>
+        <button type="button" id="obsCrewMore" aria-label="Bigger crew">+</button>
+      </span>
+      <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="obsPauseBtn" hidden>Pause</button>
+      <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="obsResumeBtn" hidden>Resume</button>
+      <button type="button" class="rz-btn rz-btn-ghost rz-btn-sm" id="obsCancelBtn" hidden>Stop the build</button>
+      <label class="obs-pick"><span class="rz-sr-only">Production</span><select class="rz-select" id="obsProductionPick"></select></label>
+      <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="obsNewBtn">New episode</button>
+    </div>
+    <div class="obs-progress" id="obsProgress" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
   </header>
 
-  <section class="rz-obs-toolbar" aria-label="Production controls">
-    <label class="rz-obs-field">
-      <span>Production</span>
-      <select class="rz-select" id="obsProductionPick" aria-label="Choose production"></select>
-    </label>
-    <label class="rz-obs-field rz-obs-brief-field">
-      <span>New brief</span>
-      <input class="rz-input" id="obsBriefInput" type="text" maxlength="400" placeholder="Describe an original episode">
-    </label>
-    <label class="rz-obs-field">
-      <span>Profile</span>
-      <select class="rz-select" id="obsProfilePick" aria-label="Execution profile">
-        <option value="economy">Economy</option>
-        <option value="balanced" selected>Balanced</option>
-        <option value="fast">Fast</option>
-        <option value="quality">Quality</option>
-        <option value="custom">Custom</option>
-      </select>
-    </label>
-    <button type="button" class="rz-btn rz-btn-primary" id="obsStartBtn">Start production</button>
-    <button type="button" class="rz-btn rz-btn-secondary" id="obsPauseBtn" disabled>Pause</button>
-    <button type="button" class="rz-btn rz-btn-secondary" id="obsResumeBtn" disabled>Resume</button>
-    <button type="button" class="rz-btn rz-btn-danger" id="obsCancelBtn" disabled>Cancel</button>
+  <div class="obs-notice" id="obsFallback" role="alert" hidden><strong>The live model was not used.</strong> <span id="obsFallbackText"></span> <a href="/settings.html">Check model settings</a></div>
+  <p class="obs-notice obs-notice-quiet" id="obsBanner" role="status" hidden></p>
+
+  <section class="obs-start" id="obsStart" aria-labelledby="obsStartTitle" hidden>
+    <form id="obsStartForm">
+      <h2 id="obsStartTitle">What should the crew make?</h2>
+      <label class="obs-field"><span class="rz-sr-only">Brief</span><textarea class="rz-textarea" id="obsBriefInput" rows="4" maxlength="2000" placeholder="A five-scene comedy set in a harbour diner. The lantern that guides the boats goes out, and three regulars have one night to fix it."></textarea></label>
+      <fieldset class="obs-provider-choice"><legend>Who does the work</legend>
+        <label><input type="radio" name="obsProviderChoice" value="demo" checked><span><b>Demo crew</b>Scripted specialists at a pace you can watch. No model is called and nothing is billed.</span></label>
+        <label><input type="radio" name="obsProviderChoice" value="live"><span><b>Your model</b>Uses the model set in Settings and may cost money. If it is not available, this page says so.</span></label>
+      </fieldset>
+      <div class="obs-start-options">
+        <label class="obs-field"><span>Profile</span><select class="rz-select" id="obsProfilePick">
+          <option value="economy">Economy</option><option value="balanced" selected>Balanced</option><option value="fast">Fast</option><option value="quality">Quality</option><option value="custom">Custom</option></select></label>
+        <label class="obs-field"><span>Crew size <output id="obsStartCrewOut" class="rz-num">6</output></span><input class="rz-range" id="obsStartCrew" aria-label="Crew size" type="range" min="1" max="12" value="6"></label>
+        <button type="submit" class="rz-btn rz-btn-primary rz-btn-lg" id="obsStartBtn">Start the build</button>
+        <button type="button" class="rz-btn rz-btn-ghost" id="obsStartCancel" hidden>Back to the build</button>
+      </div>
+      <p class="obs-line-error" id="obsStartError" role="alert" hidden></p>
+    </form>
+    <div class="obs-recent" id="obsRecentBox" hidden><h2>Recent builds</h2><ul id="obsRecent"></ul></div>
   </section>
 
-  <p class="rz-obs-banner" id="obsBanner" role="status">No production is active. Start one from a brief, or wait for the Director to dispatch the crew.</p>
+  <div class="obs-floor" id="obsDesk" hidden>
+    <div class="obs-desk">
+      <section class="obs-stage" id="obsStage" aria-label="Episode so far">
+        <div class="obs-screen" id="obsScreen">
+          <canvas id="obsCanvas" width="960" height="540" role="img" aria-label="The episode as it stands"></canvas>
+          <div class="obs-slate" id="obsSlate"><strong id="obsSlateTitle">No picture yet</strong><p id="obsSlateText">The first picture appears as soon as there is a script.</p></div>
+          <p class="obs-preview-tag" id="obsPreviewTag" hidden>Overlay preview, not saved</p>
+        </div>
+        <div class="obs-scrub"><div class="obs-scrub-scenes" id="obsScrubScenes" aria-hidden="true"></div><input type="range" id="obsScrub" min="0" max="1" step="0.01" value="0" aria-label="Episode position"></div>
+        <div class="obs-transport">
+          <button type="button" class="obs-icon obs-play" id="obsPlayPause" aria-label="Play"></button>
+          <span class="rz-num" id="obsClock">0:00 / 0:00</span>
+          <span class="obs-now"><span id="obsNowScene"></span><span class="obs-landed" id="obsLanded" hidden></span></span>
+          <button type="button" class="obs-icon" id="obsSound" aria-pressed="false" aria-label="Sound"></button>
+          <button type="button" class="obs-follow" id="obsFollowBtn" aria-pressed="true">Following the crew</button>
+        </div>
+        <ol class="obs-strip" id="obsSceneStrip" aria-label="Scenes"></ol>
+      </section>
 
-  <div class="rz-obs-layout" id="obsLayout">
-    <section class="rz-obs-preview" aria-labelledby="obsPreviewTitle">
-      <div class="rz-obs-preview-head">
-        <h2 id="obsPreviewTitle">Production preview</h2>
-        <span class="rz-muted" id="obsPreviewMeta">Waiting for the first useful frame</span>
-      </div>
-      <div class="rz-obs-stage" id="obsStage">
-        <div class="rz-obs-stage-empty" id="obsStageEmpty">
-          <strong>No preview yet</strong>
-          <p>The stage stays empty until a real scene, storyboard, or assembled episode is published.</p>
+      <aside class="obs-side" id="obsSide" aria-label="Crew and scene editor">
+        <div class="obs-tabs" role="tablist" aria-label="Side panel">
+          <button type="button" role="tab" id="obsTabFloor" aria-controls="obsFloorPanel" aria-selected="true">On the floor</button>
+          <button type="button" role="tab" id="obsTabScene" aria-controls="obsEditor" aria-selected="false" hidden>Scene</button>
+          <button type="button" class="obs-icon obs-sheet-close" id="obsSheetClose" aria-label="Close the editor"></button>
         </div>
-        <div class="rz-obs-stage-live" id="obsStageLive" hidden>
-          <p class="rz-eyebrow" id="obsStageKicker">Preview</p>
-          <h3 id="obsStageTitle"></h3>
-          <p id="obsStageBody"></p>
+        <div class="obs-receipt" id="obsReceipt" role="status" hidden></div>
+        <div class="obs-side-body">
+          <section id="obsFloorPanel" role="tabpanel" aria-labelledby="obsTabFloor">
+            <div id="obsFinish" class="obs-finish" hidden></div>
+            <div class="obs-floor-cols"><div><h2 id="obsWorkingTitle">Working now</h2><ul class="obs-working" id="obsWorking"></ul></div>
+            <div><h2>Just in</h2><ul class="obs-feed" id="obsFeed"></ul></div></div>
+          </section>
+          <section id="obsEditor" class="obs-editor" role="tabpanel" aria-labelledby="obsTabScene" hidden></section>
         </div>
-      </div>
-      <div class="rz-obs-progress-row">
-        <div class="rz-progress" id="obsProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
-        <span class="rz-mono" id="obsProgressLabel">0%</span>
-        <span class="rz-muted" id="obsElapsed">Elapsed 0:00</span>
-        <span class="rz-muted" id="obsEta">ETA —</span>
-      </div>
+      </aside>
+    </div>
+
+    <section class="obs-lanes" id="obsLanes" aria-labelledby="obsLanesTitle">
+      <div class="obs-lanes-head"><h2 id="obsLanesTitle">Who worked when</h2>
+        <div class="obs-playback" id="obsPlayback">
+          <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="obsPlayBtn" disabled>Replay the build</button>
+          <span id="obsReplayTools" class="obs-row" hidden>
+            <button type="button" class="rz-btn rz-btn-ghost rz-btn-sm" id="obsPlayPauseBtn">Pause replay</button>
+            <input id="obsPlayhead" type="range" min="0" max="1000" value="0" aria-label="Replay position">
+            <label class="rz-sr-only" for="obsReplaySpeed">Replay speed</label><select id="obsReplaySpeed" class="obs-speaker"><option value="1">1x</option><option value="4" selected>4x</option><option value="12">12x</option></select>
+            <span class="rz-num" id="obsPlayheadLabel"></span>
+            <button type="button" class="rz-btn rz-btn-ghost rz-btn-sm" id="obsReplayExit">Leave replay</button>
+          </span>
+          <button type="button" class="rz-btn rz-btn-ghost rz-btn-sm" id="obsCompactBtn" aria-pressed="false">Hide lanes</button>
+        </div></div>
+      <div id="obsLaneBody"></div>
     </section>
 
-    <section class="rz-obs-floor" id="obsFloor" aria-live="polite">
-      <div class="rz-obs-view" id="obsSimpleView" data-view-panel="simple">
-        <div class="rz-obs-simple-grid">
-          <article class="rz-obs-card">
-            <h2 id="obsEpisodeTitle">No episode</h2>
-            <p class="rz-muted" id="obsActivity">The floor is idle.</p>
-            <dl class="rz-obs-stats">
-              <div><dt>Completed scenes</dt><dd id="obsSceneCount">0</dd></div>
-              <div><dt>New assets</dt><dd id="obsAssetCount">0</dd></div>
-              <div><dt>Status</dt><dd id="obsStatusText">idle</dd></div>
-            </dl>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Completed scenes</h3>
-            <div class="rz-obs-strip" id="obsSceneStrip"></div>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Emerging storyboard</h3>
-            <div class="rz-obs-thumbs" id="obsStoryboard"></div>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Newly created assets</h3>
-            <div class="rz-obs-thumbs" id="obsAssetStrip"></div>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Current blockers</h3>
-            <ul class="rz-obs-blockers" id="obsBlockers"><li class="rz-muted">None</li></ul>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Active writer and scene</h3>
-            <p id="obsActiveWriter">Waiting for a writer assignment</p>
-            <p class="rz-muted" id="obsActiveScene">No scene is active yet</p>
-            <p class="rz-obs-vision-badge" id="obsVisionBadge" data-status="awaiting_visual_review">Awaiting visual review</p>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Screenplay revisions</h3>
-            <ol class="rz-obs-revisions" id="obsScreenplayDiffs"><li class="rz-muted">No screenplay revisions published yet</li></ol>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Review findings</h3>
-            <ul class="rz-obs-findings" id="obsReviewFindings"><li class="rz-muted">No grounded review findings yet</li></ul>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Preview thumbnails</h3>
-            <div class="rz-obs-thumbs" id="obsPreviewThumbs"></div>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Visual repairs</h3>
-            <div class="rz-obs-repairs" id="obsRepairPairs"><span class="rz-muted">Before/after repair pairs appear after a proposed correction.</span></div>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Model usage and unresolved defects</h3>
-            <p id="obsUsageCost">Requests 0 · Cost $0.00</p>
-            <ul class="rz-obs-blockers" id="obsUnresolved"><li class="rz-muted">None</li></ul>
-          </article>
+    <details class="obs-advanced" id="obsAdvanced">
+      <summary>Advanced</summary>
+      <div class="obs-advanced-body">
+        <div class="obs-row">
+          <button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="ccLaunchBtn" aria-expanded="false" aria-controls="ccDrawer">Creative controls</button>
+          <a class="rz-btn rz-btn-secondary rz-btn-sm" id="obsReportBtn" href="#" download>Download the report</a>
         </div>
-      </div>
-
-      <div class="rz-obs-view" id="obsCrewView" data-view-panel="crew" hidden>
-        <div class="rz-obs-crew-grid">
-          <article class="rz-obs-card rz-obs-span-2">
-            <h3>Production floor</h3>
-            <div class="rz-obs-departments" id="obsDepartments"></div>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Dependency graph</h3>
-            <div class="rz-obs-dag-wrap"><svg id="obsDag" class="rz-obs-dag" role="img" aria-label="Task dependency graph"></svg></div>
-          </article>
-          <article class="rz-obs-card rz-obs-span-2">
-            <h3>Parallel production timeline</h3>
-            <div class="rz-obs-gantt" id="obsGantt"></div>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Live previews</h3>
-            <div class="rz-obs-thumbs" id="obsCrewPreviews"></div>
-          </article>
+        <div class="obs-advanced-grid">
+          <section><h3>Task</h3><div class="obs-row"><select class="rz-select" id="obsTaskPick" aria-label="Task"></select><button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="obsRetryTaskBtn">Run it again</button><button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="obsCancelTaskBtn">Cancel it</button></div></section>
+          <section><h3>Lock a character</h3><div class="obs-row"><select class="rz-select" id="obsCharacterInput" aria-label="Character"></select><button type="button" class="rz-btn rz-btn-secondary rz-btn-sm" id="obsLockCharBtn">Lock character</button></div></section>
+          <section><h3>Usage</h3><dl class="obs-kv" id="obsTechUsage"></dl></section>
+          <section><h3>Identity</h3><dl class="obs-kv" id="obsTechIds"></dl></section>
+          <section><h3>Review findings</h3><ul id="obsReviewFindings"></ul></section>
+          <section><h3>Visual repairs</h3><div id="obsRepairPairs"></div></section>
+          <section><h3>Assets</h3><ul id="obsAssetStrip"></ul></section>
         </div>
+        <h3>Tasks</h3><div class="obs-table-wrap"><table class="obs-table" id="obsTaskTable"><thead><tr><th>Task</th><th>Role</th><th>Status</th><th>Attempts</th><th>Took</th><th>Waits for</th></tr></thead><tbody></tbody></table></div>
+        <div class="obs-lines-head"><h3>Event journal</h3><input class="rz-input" id="obsEventFilter" type="search" placeholder="Filter events" aria-label="Filter events"></div>
+        <div class="obs-table-wrap"><table class="obs-table" id="obsEventTable"><thead><tr><th>#</th><th>Time</th><th>Event</th><th>Task</th><th>Summary</th></tr></thead><tbody></tbody></table></div>
       </div>
-
-      <div class="rz-obs-view" id="obsTechView" data-view-panel="technical" hidden>
-        <div class="rz-obs-tech-grid">
-          <article class="rz-obs-card">
-            <h3>Production identity</h3>
-            <dl class="rz-obs-kv" id="obsTechIds"></dl>
-          </article>
-          <article class="rz-obs-card">
-            <h3>Usage and latency</h3>
-            <dl class="rz-obs-kv" id="obsTechUsage"></dl>
-          </article>
-          <article class="rz-obs-card rz-obs-span-2">
-            <div class="rz-obs-tech-head">
-              <h3>Event journal</h3>
-              <div class="rz-obs-tech-tools">
-                <input class="rz-input" id="obsEventFilter" type="search" placeholder="Filter events" aria-label="Filter event journal">
-                <a class="rz-btn rz-btn-secondary" id="obsReportBtn" href="#" download>Download sanitized report</a>
-              </div>
-            </div>
-            <div class="rz-obs-table-wrap">
-              <table class="rz-obs-table" id="obsEventTable">
-                <thead>
-                  <tr>
-                    <th>Seq</th><th>Type</th><th>Task</th><th>Role</th><th>Status</th><th>Summary</th><th>Trace</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </article>
-          <article class="rz-obs-card rz-obs-span-2">
-            <h3>Tasks</h3>
-            <div class="rz-obs-table-wrap">
-              <table class="rz-obs-table" id="obsTaskTable">
-                <thead>
-                  <tr>
-                    <th>Task</th><th>Parent deps</th><th>Role</th><th>Status</th><th>Attempts</th><th>Revision</th><th>Duration</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+    </details>
   </div>
 
-  <section class="rz-obs-human" aria-label="Human intervention">
-    <h2>Human controls</h2>
-    <div class="rz-obs-human-row">
-      <label class="rz-obs-field">
-        <span>Task</span>
-        <select class="rz-select" id="obsTaskPick" aria-label="Choose task"></select>
-      </label>
-      <button type="button" class="rz-btn rz-btn-secondary" id="obsCancelTaskBtn" disabled>Cancel task</button>
-      <button type="button" class="rz-btn rz-btn-secondary" id="obsRetryTaskBtn" disabled>Retry task</button>
-      <label class="rz-obs-field">
-        <span>Scene</span>
-        <input class="rz-input" id="obsSceneInput" type="text" placeholder="scene-01">
-      </label>
-      <button type="button" class="rz-btn rz-btn-secondary" id="obsLockSceneBtn" disabled>Lock scene</button>
-      <button type="button" class="rz-btn rz-btn-secondary" id="obsRegenSceneBtn" disabled>Regenerate scene</button>
-      <label class="rz-obs-field">
-        <span>Character</span>
-        <input class="rz-input" id="obsCharacterInput" type="text" placeholder="char-a">
-      </label>
-      <button type="button" class="rz-btn rz-btn-secondary" id="obsLockCharBtn" disabled>Lock character</button>
-    </div>
-    <form class="rz-obs-intervene" id="obsInterveneForm">
-      <label class="rz-obs-field rz-obs-brief-field">
-        <span>Mid-run instruction</span>
-        <input class="rz-input" id="obsInterveneInput" type="text" maxlength="400" placeholder="Change the spaceship to a submarine">
-      </label>
-      <button type="submit" class="rz-btn rz-btn-primary" id="obsInterveneBtn" disabled>Send intervention</button>
-    </form>
-    <div class="rz-obs-playback" id="obsPlayback">
-      <h3>Historical playback</h3>
-      <div class="rz-obs-human-row">
-        <button type="button" class="rz-btn rz-btn-secondary" id="obsPlayBtn" disabled>Play history</button>
-        <button type="button" class="rz-btn rz-btn-ghost" id="obsPlayPauseBtn" disabled>Pause playback</button>
-        <label class="rz-obs-field rz-obs-brief-field">
-          <span>Timeline</span>
-          <input id="obsPlayhead" type="range" min="0" max="0" value="0" disabled>
-        </label>
-        <span class="rz-mono" id="obsPlayheadLabel">0 / 0</span>
-      </div>
-    </div>
-  </section>
-
-  <aside class="rz-obs-inspect" id="obsInspect" hidden>
-    <div class="rz-obs-inspect-head">
-      <h2 id="obsInspectTitle">Inspector</h2>
-      <button type="button" class="rz-btn rz-btn-ghost" id="obsInspectClose">Close</button>
-    </div>
-    <div id="obsInspectBody"></div>
-  </aside>
+  <form class="obs-command" id="obsInterveneForm" hidden>
+    <label class="obs-command-target"><span>Note to</span><select id="obsCommandTarget" aria-label="Who gets this note"></select></label>
+    <input id="obsCommandInput" type="text" maxlength="400" autocomplete="off" aria-label="Note" placeholder="Make the ending warmer">
+    <kbd aria-hidden="true">/</kbd>
+    <button type="submit" class="rz-btn rz-btn-primary rz-btn-sm" id="obsInterveneBtn">Send note</button>
+  </form>
 </main>
+<dialog class="rz-dialog obs-help" id="obsHelp" aria-labelledby="obsHelpTitle">
+  <div class="rz-dialog-head"><h2 id="obsHelpTitle">Keyboard</h2><button type="button" class="obs-icon" id="obsHelpClose" aria-label="Close"></button></div>
+  <div class="rz-dialog-body"><dl class="obs-keys">
+    <div><dt><kbd>Space</kbd></dt><dd>Play or pause</dd></div><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next scene</dd></div><div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous or next line</dd></div>
+    <div><dt><kbd>E</kbd></dt><dd>Edit the selected line</dd></div><div><dt><kbd>L</kbd></dt><dd>Lock or unlock the scene</dd></div><div><dt><kbd>U</kbd></dt><dd>Undo the last change to the scene</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>Follow the crew</dd></div><div><dt><kbd>/</kbd></dt><dd>Write a note</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Cancel an edit, or close the editor</dd></div><div><dt><kbd>?</kbd></dt><dd>This list</dd></div></dl></div>
+</dialog>
 <div class="rz-cc-backdrop" id="ccBackdrop" hidden></div>
 <aside class="rz-cc-drawer" id="ccDrawer" hidden aria-labelledby="ccHeading">
   <div class="rz-cc-head">

@@ -752,7 +752,7 @@ function renderMode() {
 function renderProjectList() { renderHeader(); }
 function renderHeader() {
   const p = state.project;
-  const list = state.projects.slice();
+  const list = state.projects.map(x => x.id === p?.id ? { ...x, title: p.title, status: p.status } : x);
   if (p && !list.some(x => x.id === p.id)) list.unshift({ id: p.id, title: p.title, status: p.status, mode: p.mode });
   const sig = JSON.stringify(list.map(x => [x.id, x.title || '', x.status || '', x.mode || ''])) + '|' + (p?.id || '');
   if (state.keys.header !== sig) {
@@ -792,7 +792,6 @@ function renderModelSummary() {
   else { text = 'No model configured — open Configure model'; sig = 'none'; }
   if (state.keys.modelSummary === sig) return;
   state.keys.modelSummary = sig; el.textContent = text;
-  $('mockBadge').hidden = !mockActive();
 }
 
 /* ---------------- rendering: chat ---------------- */
@@ -810,7 +809,7 @@ function renderMessages() {
   const box = $('messages');
   box.querySelectorAll('.msg').forEach(n => n.remove());
   $('welcome').hidden = msgs.length > 0 || Boolean(state.optimistic);
-  const modelTag = eff.kind === 'mock' ? 'mock writer' : eff.model?.name || 'Director';
+  const modelTag = p?.provider?.kind === 'mock' || eff.kind === 'mock' ? 'mock writer' : eff.model?.name || 'Director';
   const frag = document.createDocumentFragment();
   for (const m of msgs) {
     const role = ['user', 'assistant', 'system'].includes(m.role) ? m.role : 'assistant';
@@ -818,7 +817,7 @@ function renderMessages() {
     wrap.dataset.role = role;
     const meta = node('div', 'msgMeta');
     meta.append(node('b', '', ROLE_LABEL[role]));
-    if (role === 'assistant') meta.append(node('span', '', m.meta?.model || modelTag));
+    if (role === 'assistant') meta.append(node('span', '', m.meta?.model || (m.meta?.kind === 'error' ? 'Director' : modelTag)));
     if (m.at) meta.append(node('span', '', fmtRel(m.at)));
     wrap.append(meta, document.createTextNode(m.text || ''));
     const sel = m.selection && typeof m.selection === 'object' ? m.selection : null;
@@ -1092,6 +1091,7 @@ function errorText(p) {
   return msg || 'The Director stopped before finishing. Retry the failed stage or resume from the last completed step.';
 }
 import { renderDebug, bindDebug } from './model-debug.mjs';
+import { productionSummary, placeholderCopy } from './production-summary.mjs';
 function renderProgress() {
   const p = state.project;
   if ($('debugDialog').open) renderDebug(p);
@@ -1108,6 +1108,7 @@ function renderProgress() {
   pill.textContent = STATUS_LABEL[st] || st; pill.dataset.status = st;
   const latest = latestActivityMessage(p) || statusFallbackText(p);
   $('latestMessage').textContent = latest;
+  renderLiveSummary(p);
   const sig = `${p?.id || ''}|${st}|${p?.lastError ? JSON.stringify(p.lastError) : ''}|${stages.map(s => `${s.id}:${s.status}:${s.attempts || 0}:${s.error || ''}`).join(',')}`;
   if (state.keys.stageList !== sig) {
     state.keys.stageList = sig;
@@ -1140,6 +1141,28 @@ function renderProgress() {
       $('resumeBtn').textContent = st === 'interrupted' ? 'Resume production' : 'Resume from last step';
     }
   }
+}
+function renderLiveSummary(p) {
+  const active = isJobActive(p);
+  const box = $('liveSummary');
+  box.hidden = !active;
+  clearInterval(state.liveClock);
+  if (active) {
+    const tick = () => {
+      const s = productionSummary(p?.stages, p?.job, Date.now());
+      $('liveStage').textContent = s.current || 'Starting…';
+      $('liveCount').textContent = [s.total ? `${s.done} of ${s.total} steps` : '', s.elapsed ? `${fmtTime(s.elapsed)} elapsed` : ''].filter(Boolean).join(' · ');
+      $('liveBar').hidden = !s.total;
+      $('liveBar').max = s.total || 1;
+      $('liveBar').value = s.done;
+    };
+    tick();
+    state.liveClock = setInterval(tick, 1000);
+  }
+  const id = p?.creative?.swarmProductionId;
+  const link = $('controlRoomLink');
+  link.href = id ? `/observatory.html?productionId=${enc(id)}` : '/observatory.html';
+  link.textContent = id ? 'Watch this production in the live control room' : 'Open the live swarm control room';
 }
 function renderActivity() {
   const events = state.activity;
@@ -1269,7 +1292,9 @@ function renderLinks() {
   setLink($('packageLink'), p ? `/api/creative/projects/${enc(p.id)}/package` : '#', hasEp);
   setLink($('publishLink'), p ? `/publish.html?project=${enc(p.id)}&episodeId=${enc(epub || '')}&return=${encodeURIComponent('/create.html')}` : '#', Boolean(p));
   setLink($('advancedEditorLink'), `/produce.html?episodeId=${enc(epub || '')}${p?.id ? `&project=${enc(p.id)}` : ''}`, hasEp && Boolean(epub));
-  $('renderPreviewBtn').disabled = !hasEp || !p || isJobActive();
+  const previewBusy = Boolean(p?.renders?.some(r => r?.kind === 'preview' && ['queued', 'running'].includes(r.status)));
+  $('renderPreviewBtn').disabled = !hasEp || !p || isJobActive() || previewBusy;
+  $('renderPreviewBtn').title = previewBusy ? 'A preview clip is already rendering' : '';
   $('renderFinalBtn').disabled = !hasEp || !p || isJobActive() || hasActiveRender();
 }
 function renderSchedule() {
@@ -1384,13 +1409,11 @@ function renderAdvanced() {
 /* ---------------- preview metadata ---------------- */
 function renderPreviewMeta() {
   const p = state.project, ep = state.ep;
+  $('mockBadge').hidden = !(ep ? p?.provider?.kind === 'mock' || mockActive() : mockActive());
   const ph = $('screenPlaceholder');
-  const phMode = p ? 'working' : 'empty';
-  if (ph.dataset.mode !== phMode) {
-    ph.dataset.mode = phMode;
-    ph.querySelector('strong').textContent = p ? 'Lights, camera, action…' : 'Your preview stage';
-    ph.querySelector('span').textContent = p ? 'The Director is building your episode — the live preview is drawn here as soon as the first scene is staged.' : 'Send a prompt and the episode is drawn here live, frame by frame.';
-  }
+  const [heading, detail] = placeholderCopy(p, { error: p?.status === 'failed' ? errorText(p) : '', latest: latestActivityMessage(p) });
+  ph.querySelector('strong').textContent = heading;
+  ph.querySelector('span').textContent = detail;
   if (!ep || !state.timeline.scenes.length) {
     const title = p?.status && p.status !== 'idle' ? (p.title || 'Untitled project') : 'No episode yet';
     $('previewTitle').textContent = title;
@@ -1900,6 +1923,7 @@ function bindEvents() {
   });
   window.addEventListener('rz:shell-ready', () => { renderWorkspaceLinks(); if (state.project) syncShellProject(state.project, { force: true }); });
   $('retryBtn').addEventListener('click', () => resumeOrRetry('retry'));
+  $('errorWriterBtn').addEventListener('click', () => openSetup());
   $('resumeBtn').addEventListener('click', () => resumeOrRetry('resume'));
   // Setup dialog
   $('setupClose').addEventListener('click', closeSetup);

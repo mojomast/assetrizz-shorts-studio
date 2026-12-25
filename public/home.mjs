@@ -288,6 +288,7 @@ function normalizeSummary(raw) {
     updatedAt: toMs(raw?.updatedAt),
     createdAt: toMs(raw?.createdAt),
     episodeId: str(raw?.episodeId),
+    statusTag: str(raw?.statusTag),
   };
 }
 
@@ -337,6 +338,7 @@ function allViews() {
       title: str(detail?.title) || str(detail?.creative?.concept?.title) || summary.title || 'Untitled production',
       status,
       mode: str(detail?.mode) || summary.mode || '',
+      demo: (str(detail?.provider?.kind) || summary.statusTag) === 'mock',
       episodeId: str(detail?.episodeId) || str(detail?.episode?.id) || summary.episodeId || '',
       updatedAt: toMs(detail?.updatedAt) || summary.updatedAt,
       durationSeconds: episodeDuration(detail),
@@ -482,6 +484,8 @@ function stageHint(view) {
 
 // ------------------------------------------------------------------ Continue
 
+const DEMO_CHIP = '<span class="rz-chip" title="Written by the built-in demo writer, not an AI model">Demo writer</span>';
+
 function continueCardHtml(view, index) {
   const createHref = linkFor('/create.html', { project: view.id });
   const meta = statusMeta(view.status);
@@ -503,6 +507,7 @@ function continueCardHtml(view, index) {
         ${hint.extra ? `<p class="rz-home-hint rz-home-hint-sub">${esc(hint.extra)}</p>` : ''}
         <p class="rz-home-meta">
           ${mode ? `<span class="rz-chip">${esc(mode)}</span>` : ''}
+          ${view.demo ? DEMO_CHIP : ''}
           ${view.durationSeconds ? `<span class="rz-chip">${esc(formatDuration(view.durationSeconds))} episode</span>` : ''}
           <span class="rz-muted">Updated ${timeHtml(view.updatedAt)}</span>
         </p>
@@ -611,6 +616,7 @@ function recentRowHtml(view) {
   const mode = modeLabel(view.mode);
   const chips = [];
   if (mode) chips.push(`<span class="rz-chip">${esc(mode)}</span>`);
+  if (view.demo) chips.push(DEMO_CHIP);
   if (view.durationSeconds) chips.push(`<span class="rz-chip" title="Episode duration">${esc(formatDuration(view.durationSeconds))}</span>`);
   const safeTitle = esc(view.title);
   const actions = [`<a class="rz-btn rz-btn-secondary rz-btn-sm" href="${esc(createHref)}" aria-label="Open ${safeTitle} in Create with Director">Open in Create</a>`];

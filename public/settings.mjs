@@ -431,9 +431,9 @@ async function handleProviderSave(form) {
     renderProviders(new Set([providerId]));
     const fresh = catalogProviders().get(providerId);
     if (fresh?.configured) {
-      setFeedback('providersFeedback', `Saved ${name}. It is configured and ready. No model request was sent.`, 'success');
+      setFeedback('providersFeedback', `Saved ${name}. The key is not checked until you produce; no model request was sent.`, 'success');
       setShellSave('saved', 'Provider saved');
-      notify(`Saved ${name}. It is configured and ready.`, 'success');
+      notify(`Saved ${name}. The key is checked when you first produce.`, 'success');
     } else {
       setFeedback('providersFeedback', `Saved ${name}, but it is not ready yet — paste a valid API key and save again, or use the demo writer.`, 'warning');
       setShellSave('saved', 'Provider saved (not ready)');

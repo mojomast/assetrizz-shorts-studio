@@ -195,7 +195,7 @@ test('validated vision evidence keeps requestHadImage and repaired mugs sit abov
   });
   assert.equal(framed.cues[0].y, 508);
   assert.equal(framed.cues[0].height, 36);
-  assert.ok(CUE_LANES['lower-third'].y >= 508);
+  assert.ok(CUE_LANES['lower-third'].y >= 438);
   assert.ok(CUE_LANES['lower-third'].y + CUE_LANES['lower-third'].height <= 546);
   const framedMug = framed.stage.scenes[0].props.find(prop => prop.id === 'mug-1');
   const framedCounter = framed.stage.scenes[0].props.find(prop => prop.id === 'counter-1');

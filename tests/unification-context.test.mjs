@@ -23,7 +23,7 @@ test('navigation registry has required primary areas plus viewer and legacy rout
   assert.equal(navItemForPath('/library.html?episodeId=e1').id, 'library');
   assert.equal(navItemForPath('/').id, 'studio');
   assert.equal(navItemForPath('/unknown.html'), null);
-  assert.equal(NAV_REGISTRY.filter(n => n.primary && n.id !== 'watch').length, 6);
+  assert.equal(NAV_REGISTRY.filter(n => n.primary && n.id !== 'watch').length, 8);
   assert.ok(WORKSPACE_RAIL.some(w => w.id === 'publish'));
   assert.ok(WORKSPACE_RAIL.some(w => w.id === 'stage'));
 });

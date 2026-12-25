@@ -398,7 +398,9 @@ test('normal episode renders hide debug prop labels and keep lower-thirds compac
   assert.equal(sanitized.hidePropLabels, true);
   assert.equal(sanitized.cues[0].compact, true);
   assert.ok(sanitized.cues[0].y >= 508);
-  assert.ok(CUE_LANES['lower-third'].y >= 508);
+  // The lane is the shared strap: tall enough for legible copy, clear of faces
+  // above and of the caption band below.
+  assert.ok(CUE_LANES['lower-third'].y >= 438);
   assert.ok(CUE_LANES['lower-third'].y + CUE_LANES['lower-third'].height <= 546);
-  assert.ok(CUE_LANES['lower-third'].height <= 36);
+  assert.ok(CUE_LANES['lower-third'].height <= 102);
 });
