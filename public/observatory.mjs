@@ -291,7 +291,7 @@ function render() {
   const limit = view.concurrency?.limit || 1; $('obsCrewLess').disabled = limit <= 1; $('obsCrewMore').disabled = limit >= 12;
   // `max` is the ceiling the server is climbing back to after a rate limit.
   attr($('obsCrewSize'), 'title', limit < (view.concurrency?.max || 0) ? `Slowed down for now. The server is working back up to ${view.concurrency.max}.` : 'How many specialists work at once');
-  const scene = view.scenes.find(s => s.sceneId === stage.sceneId), at = view.scenes.indexOf(scene), words = { sketch: 'rough: script only', staged: 'rough: not animated yet', finished: '' };
+  const scene = view.scenes.find(s => s.sceneId === stage.sceneId), at = view.scenes.indexOf(scene), words = { sketch: 'rough: script only', staged: ['done', 'locked', 'stale'].includes(scene?.layers?.animation) || scene?.landed?.includes('animation') ? 'rough: no camera work yet' : 'rough: not animated yet', finished: '' };
   text($('obsNowScene'), replay && scene ? `Scene ${at + 1}, picture from the finished episode` : scene && stage.episode ? `Scene ${at + 1}${words[pictureState(scene)] ? `, ${words[pictureState(scene)]}` : ''}` : '');
   const f = $('obsFollowBtn'); show(f, !over && !replay); attr(f, 'aria-pressed', String(follow)); text(f, follow ? 'Following the crew' : 'Return to the live action');
   const slate = !stage.episode || replay && !view.scenes.some(s => s.lines.length); show($('obsSlate'), slate);

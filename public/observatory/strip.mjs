@@ -7,7 +7,7 @@ import { clock, indexEpisode } from './playback.mjs';
 import { attr, glyph, h, keyed, reducedMotion, show, text } from './dom.mjs';
 
 const W = 320, H = 180;
-const WORDS = { empty: 'Not written yet', sketch: 'Sketch: script only', staged: 'Staged: not animated yet', finished: 'Finished picture' };
+const WORDS = { empty: 'Not written yet', sketch: 'Sketch: script only', staged: 'Staged: animation or camera still to come', finished: 'Finished picture' };
 const STATE_WORDS = { none: 'not started', working: 'in progress', done: 'done', stale: 'being redone', locked: 'locked' };
 
 function develop(source, target, state) {
