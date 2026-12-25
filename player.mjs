@@ -82,7 +82,7 @@ function renderTabs() {
     b.type = 'button'; b.className = 'movie-tab'; b.setAttribute('role', 'tab'); b.dataset.movie = m.id;
     b.innerHTML = '<span class="mt"></span><span class="mm"></span>';
     b.querySelector('.mt').textContent = m.title;
-    b.querySelector('.mm').textContent = m.chapterCount + ' chapters · ' + fmt(m.duration);
+    b.querySelector('.mm').textContent = m.chapterCount + ' ' + unitOf(m) + ' · ' + fmt(m.duration);
     b.addEventListener('click', () => { if (state.movie !== m) selectMovie(m, 0, { play: false }); });
     ui.tabs.appendChild(b);
   });
@@ -114,7 +114,7 @@ function applyMovieChrome() {
   ui.brandLogo.textContent = logo; ui.brandSub.textContent = sub;
   document.title = m.title + ' — RizzTV Live Theater';
   canvas.setAttribute('aria-label', m.title + ' animation stage');
-  ui.chaptersHead.textContent = m.title + ' · Chapters';
+  ui.chaptersHead.textContent = m.title + ' · ' + UnitOf(m);
   ui.castTitle.textContent = 'Cast & Assets — ' + m.title;
   ui.castImg.src = m.castSheet;
   ui.castImg.alt = m.title + ' chosen AssetRizz cast and props sheet';
@@ -139,10 +139,10 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   state.index = i;
   markActive();
   ui.loading.hidden = false;
-  const label = 'Ch ' + ch.number + ': ' + shortTitle2(ch.title);
+  const label = (movie.unit === 'episodes' ? 'Ep ' : 'Ch ') + ch.number + ': ' + shortTitle2(ch.title);
   ui.nowTitle.textContent = movie.title + ' · ' + label;
   ui.overlayTitle.textContent = state.started ? label : movie.title;
-  if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' chapters · rendered live in your browser';
+  if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' ' + unitOf(movie) + ' · rendered live in your browser';
   history.replaceState(null, '', '#' + movie.id + '/' + ch.id);
   const ep = await fetchChapter(movie, i);
   if (token !== state.loadToken) return;
@@ -256,7 +256,7 @@ function parseHash(hash) {
   const movie = state.movies.find(m => m.id === mid);
   if (!movie) return null;
   let index = 0;
-  if (cid) { const mm = cid.match(/^ch(\d{1,2})$/); const i = mm ? movie.chapters.findIndex(c => c.number === Number(mm[1])) : -1; if (i >= 0) index = i; }
+  if (cid) { const mm = cid.match(/^(?:ch|ep)(\d{1,2})$/); const i = mm ? movie.chapters.findIndex(c => c.number === Number(mm[1])) : -1; if (i >= 0) index = i; }
   return { movie, index };
 }
 window.addEventListener('hashchange', onRoute);
@@ -341,7 +341,11 @@ const FEATURED = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-t
 const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
 const FILMS = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street'];
-const ORDER = [...FILMS, ...SERIES];
+const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop'];
+const ORDER = [...FILMS, ...SERIES, ...ORIGINALS];
+const unitOf = (m) => (m && m.unit === 'episodes') ? 'episodes' : 'chapters';
+const UnitOf = (m) => (m && m.unit === 'episodes') ? 'Episodes' : 'Chapters';
+const unitShort = (m) => (m && m.unit === 'episodes') ? 'ep' : 'ch';
 const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 const bb = { ids: [], idx: 0, timer: null, built: false };
 const browseState = { filter: 'home', query: '' };
@@ -362,11 +366,11 @@ function cardFor(m, { progress = null } = {}) {
   const pct = progress ? Math.max(2, Math.min(100, 100 * (progress.watched || 0) / (m.duration || 1))) : 0;
   b.innerHTML = '<img loading="lazy" alt="" src="' + esc(m.cover || ('movies/' + m.id + '/cover.webp')) + '">'
     + '<span class="card-hover"><span class="cplay"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span>'
-    + '<span class="ct">' + esc(m.title) + '</span><span class="cm"><span class="live">▶ Play</span><span>' + m.chapterCount + ' ch · ' + mins(m.duration) + '</span></span>'
+    + '<span class="ct">' + esc(m.title) + '</span><span class="cm"><span class="live">▶ Play</span><span>' + m.chapterCount + ' ' + unitShort(m) + ' · ' + mins(m.duration) + '</span></span>'
     + (progress ? '<span class="prog"><i style="width:' + pct.toFixed(1) + '%"></i></span>' : '') + '</span>';
   if (progress) {
     const hover = b.querySelector('.card-hover');
-    hover.querySelector('.cm').innerHTML = '<span class="live">▶ Resume</span><span>Ch ' + (progress.index + 1) + ' · ' + fmt(progress.time) + '</span>';
+    hover.querySelector('.cm').innerHTML = '<span class="live">▶ Resume</span><span>' + (m.unit === 'episodes' ? 'Ep ' : 'Ch ') + (progress.index + 1) + ' · ' + fmt(progress.time) + '</span>';
     b.addEventListener('click', () => openTitle(m, { play: true, index: progress.index || 0, chapter: progress.chapter, time: progress.time || 0 }));
   } else {
     b.addEventListener('click', () => openTitle(m, { play: true }));
@@ -424,6 +428,7 @@ function renderRows() {
   rows.appendChild(makeRow('🎄 Holiday Specials', HOLIDAY.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
+  rows.appendChild(makeRow('Matthew & Kyle Originals', ORIGINALS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('All ' + state.movies.length + ' Titles', ordered(state.movies), { grid: true }));
 }
 
@@ -437,7 +442,7 @@ function showBillboard(i) {
   document.getElementById('bbKind').textContent = m.kind === 'series' ? 'SERIES' : 'FILM';
   document.getElementById('bbTitle').textContent = m.title;
   const prog = readProgress()[m.id];
-  document.getElementById('bbMeta').innerHTML = '<span class="live">Live Canvas2D • Voiced</span><span class="dot">•</span><span>' + esc(m.year || '') + '</span><span class="dot">•</span><span>' + mins(m.duration) + '</span><span class="dot">•</span><span>' + m.chapterCount + ' chapters</span>'
+  document.getElementById('bbMeta').innerHTML = '<span class="live">Live Canvas2D • Voiced</span><span class="dot">•</span><span>' + esc(m.year || '') + '</span><span class="dot">•</span><span>' + mins(m.duration) + '</span><span class="dot">•</span><span>' + m.chapterCount + ' ' + unitOf(m) + '</span>'
     + (m.maturity ? '<span class="tag">' + esc(m.maturity) + '</span>' : '') + '<span class="dot">•</span><span>' + esc((m.genres || []).join(' · ')) + '</span>';
   document.getElementById('bbSyn').textContent = m.synopsis || '';
   const playBtn = document.getElementById('bbPlay');

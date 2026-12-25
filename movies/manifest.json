@@ -2200,6 +2200,321 @@
    "maturity": "Mature",
    "cover": "movies/the-room/cover.webp",
    "backdrop": "movies/the-room/backdrop.webp"
+  },
+  {
+   "id": "sub-standard",
+   "title": "SUB-STANDARD",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200.0,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/sub-standard-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "SUB-STANDARD — Episode 1: The Morale Pool",
+     "duration": 300.0,
+     "lines": 96,
+     "voicedLines": 66,
+     "audio": "movies/sub-standard/audio/ep01.m4a",
+     "data": "movies/sub-standard/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "SUB-STANDARD — Episode 2: Boiled Ham",
+     "duration": 300.0,
+     "lines": 97,
+     "voicedLines": 71,
+     "audio": "movies/sub-standard/audio/ep02.m4a",
+     "data": "movies/sub-standard/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "SUB-STANDARD — Episode 3: Terms and Conditions",
+     "duration": 300.0,
+     "lines": 100,
+     "voicedLines": 75,
+     "audio": "movies/sub-standard/audio/ep03.m4a",
+     "data": "movies/sub-standard/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "SUB-STANDARD — Episode 4: White Glove",
+     "duration": 300.0,
+     "lines": 105,
+     "voicedLines": 82,
+     "audio": "movies/sub-standard/audio/ep04.m4a",
+     "data": "movies/sub-standard/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Submarine",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Two submarine janitors find a magic lamp in the grease trap and a polite corporate genie named Tanaka-san. Their first wish makes the Captain love them unconditionally, and every plan after that goes underwater.",
+   "maturity": "TV-PG",
+   "cover": "movies/sub-standard/cover.webp",
+   "backdrop": "movies/sub-standard/backdrop.webp"
+  },
+  {
+   "id": "dead-weight",
+   "title": "DEAD WEIGHT",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200.0,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/dead-weight-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "DEAD WEIGHT — Episode 1: Orientation",
+     "duration": 300.0,
+     "lines": 126,
+     "voicedLines": 93,
+     "audio": "movies/dead-weight/audio/ep01.m4a",
+     "data": "movies/dead-weight/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "DEAD WEIGHT — Episode 2: Number Two",
+     "duration": 300.0,
+     "lines": 113,
+     "voicedLines": 88,
+     "audio": "movies/dead-weight/audio/ep02.m4a",
+     "data": "movies/dead-weight/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "DEAD WEIGHT — Episode 3: Extravehicular",
+     "duration": 300.0,
+     "lines": 131,
+     "voicedLines": 106,
+     "audio": "movies/dead-weight/audio/ep03.m4a",
+     "data": "movies/dead-weight/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "DEAD WEIGHT — Episode 4: First Contact",
+     "duration": 300.0,
+     "lines": 120,
+     "voicedLines": 96,
+     "audio": "movies/dead-weight/audio/ep04.m4a",
+     "data": "movies/dead-weight/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Sci-Fi",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle applied to clean the National Space Museum. A form went to the wrong desk, and now they are the cleaning staff of the space station Halcyon, 400 km up.",
+   "maturity": "TV-PG",
+   "cover": "movies/dead-weight/cover.webp",
+   "backdrop": "movies/dead-weight/backdrop.webp"
+  },
+  {
+   "id": "nobody-asked",
+   "title": "NOBODY ASKED",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200.0,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/nobody-asked-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "NOBODY ASKED — Episode 1: Pilot",
+     "duration": 300.0,
+     "lines": 115,
+     "voicedLines": 84,
+     "audio": "movies/nobody-asked/audio/ep01.m4a",
+     "data": "movies/nobody-asked/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "NOBODY ASKED — Episode 2: The Sponsor",
+     "duration": 300.0,
+     "lines": 119,
+     "voicedLines": 89,
+     "audio": "movies/nobody-asked/audio/ep02.m4a",
+     "data": "movies/nobody-asked/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "NOBODY ASKED — Episode 3: The Guest",
+     "duration": 300.0,
+     "lines": 126,
+     "voicedLines": 91,
+     "audio": "movies/nobody-asked/audio/ep03.m4a",
+     "data": "movies/nobody-asked/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "NOBODY ASKED — Episode 4: Live",
+     "duration": 300.0,
+     "lines": 139,
+     "voicedLines": 104,
+     "audio": "movies/nobody-asked/audio/ep04.m4a",
+     "data": "movies/nobody-asked/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Podcast",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle host a podcast from the back room of the Spin Cycle laundromat. It has one listener, and they do not know who it is.",
+   "maturity": "TV-PG",
+   "cover": "movies/nobody-asked/cover.webp",
+   "backdrop": "movies/nobody-asked/backdrop.webp"
+  },
+  {
+   "id": "carry-on",
+   "title": "CARRY ON",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200.0,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/carry-on-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "CARRY ON — Episode 1: Light Lifting",
+     "duration": 300.0,
+     "lines": 118,
+     "voicedLines": 97,
+     "audio": "movies/carry-on/audio/ep01.m4a",
+     "data": "movies/carry-on/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "CARRY ON — Episode 2: Nothing to Declare",
+     "duration": 300.0,
+     "lines": 123,
+     "voicedLines": 95,
+     "audio": "movies/carry-on/audio/ep02.m4a",
+     "data": "movies/carry-on/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "CARRY ON — Episode 3: Lost Luggage",
+     "duration": 300.0,
+     "lines": 112,
+     "voicedLines": 88,
+     "audio": "movies/carry-on/audio/ep03.m4a",
+     "data": "movies/carry-on/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "CARRY ON — Episode 4: Handover",
+     "duration": 300.0,
+     "lines": 119,
+     "voicedLines": 90,
+     "audio": "movies/carry-on/audio/ep04.m4a",
+     "data": "movies/carry-on/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Crime",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle answer an advert. Kyle thinks it is a tour-guide job, and nobody has the heart to tell him otherwise.",
+   "maturity": "TV-PG",
+   "cover": "movies/carry-on/cover.webp",
+   "backdrop": "movies/carry-on/backdrop.webp"
+  },
+  {
+   "id": "human-in-the-loop",
+   "title": "HUMAN IN THE LOOP",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200.0,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/human-in-the-loop-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "HUMAN IN THE LOOP — Episode 1: Onboarding",
+     "duration": 300.0,
+     "lines": 119,
+     "voicedLines": 96,
+     "audio": "movies/human-in-the-loop/audio/ep01.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "HUMAN IN THE LOOP — Episode 2: Alignment",
+     "duration": 300.0,
+     "lines": 130,
+     "voicedLines": 104,
+     "audio": "movies/human-in-the-loop/audio/ep02.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "HUMAN IN THE LOOP — Episode 3: Red Team",
+     "duration": 300.0,
+     "lines": 123,
+     "voicedLines": 97,
+     "audio": "movies/human-in-the-loop/audio/ep03.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "HUMAN IN THE LOOP — Episode 4: Launch Day",
+     "duration": 300.0,
+     "lines": 119,
+     "voicedLines": 92,
+     "audio": "movies/human-in-the-loop/audio/ep04.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Satire",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle are hired for being human, and BASIL, a polite prototype, starts asking questions of its own.",
+   "maturity": "TV-PG",
+   "cover": "movies/human-in-the-loop/cover.webp",
+   "backdrop": "movies/human-in-the-loop/backdrop.webp"
   }
  ]
 }

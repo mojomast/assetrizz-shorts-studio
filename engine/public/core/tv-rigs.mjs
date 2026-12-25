@@ -34,7 +34,7 @@ function loadBrowserRig(spec){
         try{await img.decode();return img;}catch{return null;}
       }
     };
-    if(spec.accessories||spec.clothing) catalog??=fetch('/api/tv/catalog').then(r=>{
+    if(spec.accessories||spec.clothing) catalog??=fetch(new URL('api/tv/catalog.json',document.baseURI)).then(r=>{
       if(!r.ok) throw new Error('Catalog unavailable');return r.json();
     }).catch(e=>{catalog=null;throw e});
     return load(spec,io,await catalog);
@@ -390,6 +390,12 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
   const layers=perf.layers.slice();
   if(gaze.targetId) layers.push({name:'gaze',mask:['head_angle','head','torso'],offsets:{
     head_angle:gaze.angle*1.35,head:[gaze.angle*0.28,gaze.down*8*sk.unit],torso:[gaze.angle*0.08,0]}});
+  // Optional episode-wide restraint for how far heads lean into a look.
+  const turn=episode.studio?.headTurn;
+  if(Number.isFinite(turn)&&layers.at(-1)?.name==='gaze'){
+    const k=pclamp(turn,0,1),o=layers.at(-1).offsets;
+    layers[layers.length-1]={...layers.at(-1),offsets:{...o,head_angle:o.head_angle*k,torso:[o.torso[0]*k,o.torso[1]]}};
+  }
   const proc=composeLayers(layers);
   for(const key of ['left_wrist','right_wrist','left_ankle','right_ankle']) pose[key]=[pose[key][0]+proc[key][0],pose[key][1]+proc[key][1]];
   pose.torso=[(pose.torso?.[0]??0)+proc.torso[0],(pose.torso?.[1]??0)+proc.torso[1]];
