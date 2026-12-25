@@ -4,14 +4,16 @@ import {resolve,join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {substandard} from '../lib/substandard.mjs';
 import {substandard102} from '../lib/substandard-102.mjs';
+import {substandard103} from '../lib/substandard-103.mjs';
+import {substandard104} from '../lib/substandard-104.mjs';
 import {episode} from '../lib/network.mjs';
 import {storyboard,renderMp4,subtitles} from '../server/render.mjs';
 
 const {values}=parseArgs({options:{episode:{type:'string',default:'1'},render:{type:'boolean'},install:{type:'string'},out:{type:'string',default:'data/substandard'},preset:{type:'string',default:'720p'}}});
 const dir=resolve(values.out);
 mkdirSync(dir,{recursive:true});
-const make={1:substandard,2:substandard102}[values.episode];
-if(!make)throw Error('Episodes available: 1, 2');
+const make={1:substandard,2:substandard102,3:substandard103,4:substandard104}[values.episode];
+if(!make)throw Error('Unknown episode');
 const show=episode(make());
 const station={id:'substandard-tv',number:'20',name:'Below Deck Television',logo:'BDT',accent:'#f3d27a',enabled:true,start:Date.now(),playlist:[show.id]};
 const operations=[{type:'episode.save',episode:show},{type:'station.save',station}];
