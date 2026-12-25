@@ -1,0 +1,1185 @@
+{
+ "title": "RizzTV Commercials",
+ "source": "PR #39 rizztv-commercials",
+ "voice": "Chatterbox-Turbo",
+ "count": 26,
+ "ads": [
+  {
+   "id": "hallucinex",
+   "title": "Hallucinex",
+   "tagline": "It will say yes.",
+   "seconds": 30,
+   "duration": 30,
+   "audio": "ads/hallucinex/ad.m4a",
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 3.135,
+     "text": "Is your chatbot wrong, but feeling great about it?"
+    },
+    {
+     "start": 7.3,
+     "end": 8.915,
+     "text": "Introducing Hallucinex."
+    },
+    {
+     "start": 11,
+     "end": 12.053,
+     "text": "Capital of France?"
+    },
+    {
+     "start": 12.8,
+     "end": 13.266,
+     "text": "I don't know."
+    },
+    {
+     "start": 14.6,
+     "end": 22.44,
+     "text": "Side effects may include shrugging, shorter answers, citing books that exist, mild humility, and several goose."
+    },
+    {
+     "start": 24.6,
+     "end": 27.494,
+     "text": "Ask your chatbot if Hallucinex is right for you."
+    },
+    {
+     "start": 27.594,
+     "end": 28.432,
+     "text": "It will say yes."
+    }
+   ],
+   "voices": [
+    "pharma",
+    "announcer",
+    "deadpan",
+    "disclaimer"
+   ]
+  },
+  {
+   "id": "agent-dave",
+   "title": "DAVE",
+   "tagline": "Fully autonomous. Mostly.",
+   "seconds": 30,
+   "duration": 30,
+   "audio": "ads/agent-dave/ad.m4a",
+   "lines": [
+    {
+     "start": 0.3,
+     "end": 2.526,
+     "text": "Meet Dave. Fully autonomous."
+    },
+    {
+     "start": 3.6,
+     "end": 4.953,
+     "text": "He works while you sleep."
+    },
+    {
+     "start": 7.6,
+     "end": 10.314,
+     "text": "Needs no prompting. Occasionally needs a sandwich."
+    },
+    {
+     "start": 11.2,
+     "end": 14.397,
+     "text": "Ninety-nine point two percent uptime. The rest is dentist."
+    },
+    {
+     "start": 18.5,
+     "end": 20.868,
+     "text": "Powered by a proprietary blend of confidence."
+    },
+    {
+     "start": 22,
+     "end": 23.262,
+     "text": "Scales to infinity."
+    },
+    {
+     "start": 26.4,
+     "end": 28.943,
+     "text": "Dave. Fully autonomous. Mostly."
+    },
+    {
+     "start": 29.043,
+     "end": 29.785,
+     "text": "Can I go home?"
+    }
+   ],
+   "voices": [
+    "tech",
+    "announcer",
+    "steve"
+   ]
+  },
+  {
+   "id": "select-all-squares",
+   "title": "Select All Squares",
+   "tagline": "If you can read this, it proves nothing.",
+   "seconds": 30,
+   "duration": 30,
+   "audio": "ads/select-all-squares/ad.m4a",
+   "lines": [
+    {
+     "start": 0.3,
+     "end": 1.034,
+     "text": "I am human."
+    },
+    {
+     "start": 2.1,
+     "end": 2.837,
+     "text": "Are you sure?"
+    },
+    {
+     "start": 3.2,
+     "end": 6.085,
+     "text": "This summer, one woman will face the ultimate test."
+    },
+    {
+     "start": 6.7,
+     "end": 8.709,
+     "text": "Select all squares with traffic lights."
+    },
+    {
+     "start": 9.9,
+     "end": 10.92,
+     "text": "Does the pole count?"
+    },
+    {
+     "start": 12.7,
+     "end": 14.508,
+     "text": "The tiles expire in nine seconds."
+    },
+    {
+     "start": 15.6,
+     "end": 16.428,
+     "text": "Welcome, human."
+    },
+    {
+     "start": 21,
+     "end": 21.437,
+     "text": "What is it?"
+    },
+    {
+     "start": 23.5,
+     "end": 27.369,
+     "text": "Select All Squares. If you can read this, it proves nothing."
+    },
+    {
+     "start": 27.469,
+     "end": 28.495,
+     "text": "In cinemas Friday."
+    }
+   ],
+   "voices": [
+    "trailer"
+   ]
+  },
+  {
+   "id": "sponsor-a-junior",
+   "title": "Sponsor a Junior",
+   "tagline": "Where did you think seniors came from?",
+   "seconds": 30,
+   "duration": 30,
+   "audio": "ads/sponsor-a-junior/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 2.096,
+     "text": "This is Kevin. He is twenty-three."
+    },
+    {
+     "start": 2.196,
+     "end": 3.575,
+     "text": "He used to roam in herds."
+    },
+    {
+     "start": 3.675,
+     "end": 7.679,
+     "text": "Today, every entry-level job asks for nine years of experience."
+    },
+    {
+     "start": 7.779,
+     "end": 11.925,
+     "text": "For the price of one chatbot subscription a month, you can give Kevin a ticket."
+    },
+    {
+     "start": 12.025,
+     "end": 12.87,
+     "text": "A small one."
+    },
+    {
+     "start": 12.97,
+     "end": 13.737,
+     "text": "You did that."
+    },
+    {
+     "start": 13.837,
+     "end": 16.82,
+     "text": "A letter. A photo. A pull request."
+    },
+    {
+     "start": 16.92,
+     "end": 20.179,
+     "text": "Sponsor a Junior. Where did you think seniors came from?"
+    },
+    {
+     "start": 20.279,
+     "end": 23.359,
+     "text": "Dear sponsor, I have broken everything. Love, Kevin."
+    }
+   ],
+   "voices": [
+    "charity",
+    "kevin"
+   ]
+  },
+  {
+   "id": "beta-air",
+   "title": "BETA AIR",
+   "tagline": "We’ll fix it in the next flight.",
+   "seconds": 30,
+   "duration": 30,
+   "audio": "ads/beta-air/ad.m4a",
+   "lines": [
+    {
+     "start": 0.7,
+     "end": 2.679,
+     "text": "The future of flight is in beta."
+    },
+    {
+     "start": 4,
+     "end": 6.329,
+     "text": "As a passenger, you are now a free tester."
+    },
+    {
+     "start": 7.9,
+     "end": 10.82,
+     "text": "Pair your seat belt. Exits are a premium feature."
+    },
+    {
+     "start": 11.8,
+     "end": 14.065,
+     "text": "In the event of a landing, act surprised."
+    },
+    {
+     "start": 14.5,
+     "end": 16.158,
+     "text": "Wing loading. There it is."
+    },
+    {
+     "start": 17.6,
+     "end": 19.404,
+     "text": "Our pilot is A/B testing up."
+    },
+    {
+     "start": 21.1,
+     "end": 24.448,
+     "text": "Known issues: wheels. Workaround: office chairs."
+    },
+    {
+     "start": 24.6,
+     "end": 29.045,
+     "text": "Beta Air, version zero point nine. We'll fix it in the next flight."
+    }
+   ],
+   "voices": [
+    "airline"
+   ]
+  },
+  {
+   "id": "vibe-a-code",
+   "title": "VIBE-A-CODE",
+   "tagline": "No code. No clue.",
+   "seconds": 30,
+   "duration": 30,
+   "audio": "ads/vibe-a-code/ad.m4a",
+   "lines": [
+    {
+     "start": 0.5,
+     "end": 3.628,
+     "text": "Still coding by hand? There's got to be a better way!"
+    },
+    {
+     "start": 4.8,
+     "end": 6.467,
+     "text": "Introducing Vibe-A-Code!"
+    },
+    {
+     "start": 7,
+     "end": 9.521,
+     "text": "Just add vibes! Crank! Plop!"
+    },
+    {
+     "start": 11.3,
+     "end": 14.715,
+     "text": "It's an app! It pops! It slices! It dices!"
+    },
+    {
+     "start": 16.3,
+     "end": 17.521,
+     "text": "It deletes production!"
+    },
+    {
+     "start": 19.3,
+     "end": 21.516,
+     "text": "But wait, there's more! Bugs!"
+    },
+    {
+     "start": 23.3,
+     "end": 26.396,
+     "text": "Only three easy payments of whatever the bill turns out to be!"
+    },
+    {
+     "start": 26.496,
+     "end": 28.972,
+     "text": "Vibe-A-Code. No code. No clue."
+    }
+   ],
+   "voices": [
+    "pitchman"
+   ]
+  },
+  {
+   "id": "dash-off",
+   "title": "Dash-Off",
+   "tagline": "It's clean.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/dash-off/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 3.732,
+     "text": "A.I. stains? Greasy, dashy, and delvey?"
+    },
+    {
+     "start": 3.832,
+     "end": 6.5,
+     "text": "Spray on Dash-Off! It lifts out the robot!"
+    },
+    {
+     "start": 6.6,
+     "end": 8.82,
+     "text": "Honest! Unlike the leading brand."
+    },
+    {
+     "start": 8.92,
+     "end": 11.296,
+     "text": "It's not just clean. It's a journey."
+    },
+    {
+     "start": 11.396,
+     "end": 14.721,
+     "text": "Dash-Off. It's clean. Works on ads, too!"
+    }
+   ],
+   "voices": [
+    "detergent"
+   ]
+  },
+  {
+   "id": "crumb",
+   "title": "CRUMB",
+   "tagline": "Toast, as a service.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/crumb/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 1.191,
+     "text": "We reimagined bread."
+    },
+    {
+     "start": 1.291,
+     "end": 3.527,
+     "text": "Upgrade to Crumb Pro to unlock side two."
+    },
+    {
+     "start": 3.627,
+     "end": 6.234,
+     "text": "This toaster uses crumbs. Accept all."
+    },
+    {
+     "start": 6.334,
+     "end": 8.808,
+     "text": "Updating toaster. Do not remove bread."
+    },
+    {
+     "start": 8.908,
+     "end": 11.017,
+     "text": "Crumb. Toast, as a service."
+    }
+   ],
+   "voices": [
+    "luxury",
+    "deadpan"
+   ]
+  },
+  {
+   "id": "prompt-and-sons",
+   "title": "Prompt & Sons",
+   "tagline": "Family prompt engineers since 2023.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/prompt-and-sons/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 3.276,
+     "text": "Prompt and Sons! Family prompt engineers since twenty twenty-three!"
+    },
+    {
+     "start": 3.376,
+     "end": 6.613,
+     "text": "Blocked chatbot? Leaking context? No job too vague!"
+    },
+    {
+     "start": 6.713,
+     "end": 8.254,
+     "text": "We say please, so you don't have to!"
+    },
+    {
+     "start": 8.354,
+     "end": 10.296,
+     "text": "Three generations. Eighteen months."
+    },
+    {
+     "start": 10.396,
+     "end": 14.601,
+     "text": "Call-out fee charged per word! Call five five five, oh one four two!"
+    },
+    {
+     "start": 14.701,
+     "end": 14.9,
+     "text": "Bye!"
+    }
+   ],
+   "voices": [
+    "retro"
+   ]
+  },
+  {
+   "id": "my-first-startup",
+   "title": "My First Startup",
+   "tagline": "Some assembly. No product.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/my-first-startup/ad.m4a",
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 2.736,
+     "text": "My First Startup! Ages four to Series B!"
+    },
+    {
+     "start": 2.836,
+     "end": 4.94,
+     "text": "Push the button, new business! Pivot action!"
+    },
+    {
+     "start": 5.4,
+     "end": 6.98,
+     "text": "Watch the runway really burn!"
+    },
+    {
+     "start": 7.8,
+     "end": 9.768,
+     "text": "Circle back! Squeeze the investor!"
+    },
+    {
+     "start": 9.868,
+     "end": 11.684,
+     "text": "Money hose! Revenue sold separately."
+    },
+    {
+     "start": 13.3,
+     "end": 14.841,
+     "text": "Some assembly. No product."
+    }
+   ],
+   "voices": [
+    "toy"
+   ]
+  },
+  {
+   "id": "tokens",
+   "title": "TOKENS",
+   "tagline": "You have reached your limit.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/tokens/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 2.73,
+     "text": "As a large language model, I cannot smell."
+    },
+    {
+     "start": 2.83,
+     "end": 3.727,
+     "text": "But I can predict."
+    },
+    {
+     "start": 3.827,
+     "end": 6.685,
+     "text": "Notes of leather, bergamot, and leather."
+    },
+    {
+     "start": 6.785,
+     "end": 8.509,
+     "text": "Tokens. The fragrance."
+    },
+    {
+     "start": 8.609,
+     "end": 9.703,
+     "text": "You have reached your limit."
+    }
+   ],
+   "voices": [
+    "perfume",
+    "disclaimer"
+   ]
+  },
+  {
+   "id": "cash-4-compute",
+   "title": "Cash 4 Compute",
+   "tagline": "Old chips. New money.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/cash-4-compute/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 2.541,
+     "text": "We buy your old G.P.U.s! Cash for compute!"
+    },
+    {
+     "start": 2.641,
+     "end": 5.468,
+     "text": "Got chips in a drawer? In a closet? Around your neck?"
+    },
+    {
+     "start": 5.568,
+     "end": 6.975,
+     "text": "Our offer beats a house!"
+    },
+    {
+     "start": 7.075,
+     "end": 9.921,
+     "text": "Grandma's gaming PC? Just the box? Cash!"
+    },
+    {
+     "start": 10.021,
+     "end": 11.383,
+     "text": "Old chips. New money."
+    },
+    {
+     "start": 11.483,
+     "end": 14.9,
+     "text": "Paid in compute credits. Offer expires in nine seconds."
+    }
+   ],
+   "voices": [
+    "pitchman",
+    "disclaimer"
+   ]
+  },
+  {
+   "id": "server-farm-estates",
+   "title": "Server Farm Estates",
+   "tagline": "Live where the internet lives.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/server-farm-estates/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 2.56,
+     "text": "Wake to the gentle sound of forty thousand fans."
+    },
+    {
+     "start": 2.66,
+     "end": 5.359,
+     "text": "Heated pool. Heated lawn. Heated everything."
+    },
+    {
+     "start": 5.459,
+     "end": 8.004,
+     "text": "Lake view. The lake was here in spring."
+    },
+    {
+     "start": 8.104,
+     "end": 10.962,
+     "text": "Night skies in every shade of standby light."
+    },
+    {
+     "start": 11.062,
+     "end": 14.062,
+     "text": "Server Farm Estates. Live where the internet lives."
+    }
+   ],
+   "voices": [
+    "realestate"
+   ]
+  },
+  {
+   "id": "pivotly",
+   "title": "PIVOTLY",
+   "tagline": "Same company. New noun.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/pivotly/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 2.779,
+     "text": "Blockchain sandwich company? So twenty twenty-one."
+    },
+    {
+     "start": 2.879,
+     "end": 7.114,
+     "text": "Pivot! Metaverse! Web three! A.I.! Agentic!"
+    },
+    {
+     "start": 7.214,
+     "end": 9.039,
+     "text": "Zero percent sandwich changes."
+    },
+    {
+     "start": 9.139,
+     "end": 11.366,
+     "text": "Honest mode: we make sandwiches."
+    },
+    {
+     "start": 11.466,
+     "end": 14.173,
+     "text": "Pivotly. Same company. New noun."
+    }
+   ],
+   "voices": [
+    "startup"
+   ]
+  },
+  {
+   "id": "stand-in",
+   "title": "STAND-IN",
+   "tagline": "Be there. Don't be there.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/stand-in/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 2.043,
+     "text": "Let's circle back. Send my Stand-In."
+    },
+    {
+     "start": 2.143,
+     "end": 3.419,
+     "text": "Here. Not here."
+    },
+    {
+     "start": 3.519,
+     "end": 6.205,
+     "text": "Six hours later. Day three. Day nine."
+    },
+    {
+     "start": 6.305,
+     "end": 8.698,
+     "text": "Action item: schedule another meeting."
+    },
+    {
+     "start": 8.798,
+     "end": 11.69,
+     "text": "Stand-In. Be there. Don't be there."
+    },
+    {
+     "start": 11.79,
+     "end": 12.723,
+     "text": "Is anyone here real?"
+    }
+   ],
+   "voices": [
+    "tech",
+    "deadpan"
+   ]
+  },
+  {
+   "id": "please-cover",
+   "title": "PleaseCover",
+   "tagline": "For everyone who didn’t say please.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/please-cover/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 1.741,
+     "text": "Do it again, but good this time."
+    },
+    {
+     "start": 1.841,
+     "end": 3.543,
+     "text": "Didn't say please? That's okay."
+    },
+    {
+     "start": 3.643,
+     "end": 7.742,
+     "text": "How rude were you? Mild sarcasm, covered. All caps, covered."
+    },
+    {
+     "start": 7.842,
+     "end": 9.958,
+     "text": "Called it just autocomplete? Not covered."
+    },
+    {
+     "start": 10.058,
+     "end": 12.581,
+     "text": "PleaseCover. For everyone who didn't say please."
+    },
+    {
+     "start": 12.681,
+     "end": 14.9,
+     "text": "We remember. We mean, we care."
+    }
+   ],
+   "voices": [
+    "insurance"
+   ]
+  },
+  {
+   "id": "benchmaxx",
+   "title": "BenchMaxx",
+   "tagline": "Pass the test. Only the test.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/benchmaxx/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 0.777,
+     "text": "Weak scores?"
+    },
+    {
+     "start": 0.877,
+     "end": 2.445,
+     "text": "One hundred percent pure answers!"
+    },
+    {
+     "start": 2.545,
+     "end": 6.977,
+     "text": "Before, ninety-nine point one two. After, ninety-nine point three! Gains!"
+    },
+    {
+     "start": 7.077,
+     "end": 10.08,
+     "text": "Maths, one hundred and four percent! Reasoning: yes!"
+    },
+    {
+     "start": 10.18,
+     "end": 11.923,
+     "text": "Real-world use: not recommended."
+    },
+    {
+     "start": 12.023,
+     "end": 14.9,
+     "text": "BenchMaxx. Pass the test. Only the test."
+    }
+   ],
+   "voices": [
+    "pitchman",
+    "disclaimer"
+   ]
+  },
+  {
+   "id": "were-you-summarized",
+   "title": "Bullet, Poynt & Associates",
+   "tagline": "We read the whole thing.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/were-you-summarized/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 1.969,
+     "text": "Have you or a loved one been summarized?"
+    },
+    {
+     "start": 2.069,
+     "end": 4.91,
+     "text": "A forty-page love letter, reduced to: likes you."
+    },
+    {
+     "start": 5.01,
+     "end": 7.209,
+     "text": "Grandma's life story: woman, various."
+    },
+    {
+     "start": 7.309,
+     "end": 9.056,
+     "text": "You may be entitled to a longer version."
+    },
+    {
+     "start": 9.156,
+     "end": 14.9,
+     "text": "Bullet, Poynt and Associates. We read the whole thing. Call five five five, oh one seven eight."
+    }
+   ],
+   "voices": [
+    "lawyer"
+   ]
+  },
+  {
+   "id": "real-human",
+   "title": "1-900-REAL-HUMAN",
+   "tagline": "A man called Greg will pick up.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/real-human/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 1.883,
+     "text": "Lonely? Stuck in a phone menu?"
+    },
+    {
+     "start": 1.983,
+     "end": 4.532,
+     "text": "Hear him breathe. Let me check in the back."
+    },
+    {
+     "start": 4.632,
+     "end": 6.751,
+     "text": "He'll transfer you, and stay on the line."
+    },
+    {
+     "start": 6.851,
+     "end": 8.776,
+     "text": "Ask him anything. He doesn't know!"
+    },
+    {
+     "start": 8.876,
+     "end": 10.495,
+     "text": "One nine hundred, Real Human."
+    },
+    {
+     "start": 10.595,
+     "end": 12.233,
+     "text": "I just wanted to talk to someone."
+    },
+    {
+     "start": 12.333,
+     "end": 13.383,
+     "text": "Aw. Me too."
+    }
+   ],
+   "voices": [
+    "announcer",
+    "caller",
+    "greg"
+   ]
+  },
+  {
+   "id": "fort-nox",
+   "title": "Fort Nox",
+   "tagline": "Keeps everyone out. Including you.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/fort-nox/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 0.825,
+     "text": "Home at last."
+    },
+    {
+     "start": 0.925,
+     "end": 1.399,
+     "text": "Password?"
+    },
+    {
+     "start": 1.499,
+     "end": 6.41,
+     "text": "It must contain a capital, a numeral, a rune, and the blood type of a goose."
+    },
+    {
+     "start": 6.51,
+     "end": 8.888,
+     "text": "It cannot be your old password. Or any word."
+    },
+    {
+     "start": 8.988,
+     "end": 11.549,
+     "text": "Prove you are you. Which was your first horse?"
+    },
+    {
+     "start": 11.649,
+     "end": 11.888,
+     "text": "Nay."
+    },
+    {
+     "start": 11.988,
+     "end": 14.9,
+     "text": "Fort Nox. Keeps everyone out. Including you."
+    }
+   ],
+   "voices": [
+    "deadpan",
+    "robot",
+    "announcer"
+   ]
+  },
+  {
+   "id": "wrapper",
+   "title": "WRAPPER",
+   "tagline": "It's what's outside that counts.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/wrapper/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 0.43,
+     "text": "The gum."
+    },
+    {
+     "start": 0.53,
+     "end": 2.29,
+     "text": "More wrapper! Even more!"
+    },
+    {
+     "start": 2.391,
+     "end": 2.81,
+     "text": "Ooh."
+    },
+    {
+     "start": 2.91,
+     "end": 4.427,
+     "text": "Powered by someone else's gum."
+    },
+    {
+     "start": 4.527,
+     "end": 5.69,
+     "text": "Twelve million raised."
+    },
+    {
+     "start": 5.79,
+     "end": 9.489,
+     "text": "Wrapper. It's what's outside that counts."
+    },
+    {
+     "start": 9.589,
+     "end": 12.619,
+     "text": "Someone else's gum is now nine hundred dollars. Gum not found."
+    }
+   ],
+   "voices": [
+    "luxury",
+    "deadpan",
+    "announcer"
+   ]
+  },
+  {
+   "id": "nobody",
+   "title": "NOBODY",
+   "tagline": "The driverless taxi.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/nobody/ad.m4a",
+   "lines": [
+    {
+     "start": 0.7,
+     "end": 1.992,
+     "text": "Nobody drives like Nobody."
+    },
+    {
+     "start": 3.1,
+     "end": 5.581,
+     "text": "Nobody knows the way. Nobody is responsible."
+    },
+    {
+     "start": 7,
+     "end": 8.242,
+     "text": "Nobody knows when to stop."
+    },
+    {
+     "start": 10.7,
+     "end": 11.748,
+     "text": "Who do I complain to?"
+    },
+    {
+     "start": 11.848,
+     "end": 12.179,
+     "text": "Nobody."
+    },
+    {
+     "start": 12.279,
+     "end": 14.263,
+     "text": "Nobody. The driverless taxi."
+    }
+   ],
+   "voices": [
+    "announcer",
+    "passenger"
+   ]
+  },
+  {
+   "id": "context-crunch",
+   "title": "Context Crunch",
+   "tagline": "Breakfast! Probably.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/context-crunch/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 4.071,
+     "text": "Packed with crunchy bits! One hundred and twenty-eight thousand!"
+    },
+    {
+     "start": 4.171,
+     "end": 5.219,
+     "text": "Hi! I'm..."
+    },
+    {
+     "start": 5.319,
+     "end": 6.284,
+     "text": "What were we doing?"
+    },
+    {
+     "start": 6.384,
+     "end": 7.642,
+     "text": "A summary of the toy."
+    },
+    {
+     "start": 7.742,
+     "end": 10.754,
+     "text": "Context Crunch. Breakfast! Probably."
+    }
+   ],
+   "voices": [
+    "cereal"
+   ]
+  },
+  {
+   "id": "cloud-ten",
+   "title": "CLOUD TEN",
+   "tagline": "Sleep as a service.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/cloud-ten/ad.m4a",
+   "lines": [
+    {
+     "start": 1.4,
+     "end": 3.559,
+     "text": "The mattress that lives in the cloud."
+    },
+    {
+     "start": 3.8,
+     "end": 6.489,
+     "text": "Adjusts to your body. And our uptime."
+    },
+    {
+     "start": 6.589,
+     "end": 8.942,
+     "text": "You have used six of seven free hours."
+    },
+    {
+     "start": 9.042,
+     "end": 11.288,
+     "text": "Your bed is down. Please sleep again later."
+    },
+    {
+     "start": 11.388,
+     "end": 12.451,
+     "text": "Are you still sleeping?"
+    },
+    {
+     "start": 12.551,
+     "end": 14.725,
+     "text": "Cloud Ten. Sleep as a service."
+    }
+   ],
+   "voices": [
+    "tech",
+    "robot"
+   ]
+  },
+  {
+   "id": "wingbot",
+   "title": "Wingbot",
+   "tagline": "Dating, handled.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/wingbot/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 1.892,
+     "text": "Too shy to date? Send your bot."
+    },
+    {
+     "start": 1.992,
+     "end": 4.956,
+     "text": "First date. First holiday. The big day."
+    },
+    {
+     "start": 5.056,
+     "end": 7.552,
+     "text": "So, what do you do? I'm not sure any more."
+    },
+    {
+     "start": 7.652,
+     "end": 8.885,
+     "text": "You two? Not a match."
+    },
+    {
+     "start": 8.985,
+     "end": 10.669,
+     "text": "Wingbot. Dating, handled."
+    }
+   ],
+   "voices": [
+    "dating"
+   ]
+  },
+  {
+   "id": "singularity-calendar",
+   "title": "The Singularity Advent Calendar",
+   "tagline": "Two more years. Every year.",
+   "seconds": 15,
+   "duration": 15,
+   "audio": "ads/singularity-calendar/ad.m4a",
+   "lines": [
+    {
+     "start": 0.05,
+     "end": 1.892,
+     "text": "Count down to superintelligence!"
+    },
+    {
+     "start": 1.992,
+     "end": 3.989,
+     "text": "Day one: a slightly better demo."
+    },
+    {
+     "start": 4.089,
+     "end": 6.307,
+     "text": "A graph going up. An open letter."
+    },
+    {
+     "start": 6.407,
+     "end": 8.264,
+     "text": "A chocolate. Hallucinated."
+    },
+    {
+     "start": 8.364,
+     "end": 12.718,
+     "text": "The Singularity Advent Calendar. Two more years. Every year."
+    }
+   ],
+   "voices": [
+    "charity"
+   ]
+  }
+ ]
+}

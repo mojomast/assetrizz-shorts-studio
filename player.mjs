@@ -29,7 +29,17 @@ const ui = {
   castBtn: $('castBtn'), castDialog: $('castDialog'), castClose: $('castClose'), totalLen: $('totalLen'),
   tabs: $('movieTabs'), brandLogo: $('brandLogo'), brandSub: $('brandSub'), chaptersHead: $('chaptersHead'),
   castTitle: $('castTitle'), castImg: $('castImg'),
+  topEpisode: $('topEpisode'), back10: $('back10Btn'), fwd10: $('fwd10Btn'), ccBtn: $('ccBtn'), adsBtn: $('adsBtn'),
+  adsBtnLabel: $('adsBtnLabel'), listBtnLabel: $('listBtnLabel'), drawerClose: $('drawerClose'), played: $('played'),
+  thumb: $('thumb'), marks: $('marks'), timeline: $('timeline'), seekTip: $('seekTip'), settingsBtn: $('settingsBtn'),
+  settingsMenu: $('settingsMenu'), watchAdBtn: $('watchAdBtn'), castMenuBtn: $('castMenuBtn'), spinner: $('spinner'),
+  adPill: $('adPill'), adName: $('adName'), adCount: $('adCount'), adActions: $('adActions'), skipAdBtn: $('skipAdBtn'),
+  adNext: $('adNext'), adFade: $('adFade'),
 };
+const adAudio = new Audio();
+adAudio.preload = 'auto';
+adAudio.id = 'adAudio';
+document.body.appendChild(adAudio);
 
 const state = { manifest: null, movies: [], movie: null, chapters: [], index: -1, episode: null, started: false, loadToken: 0, seeking: false, wantPlay: false, cache: new Map() };
 
@@ -75,6 +85,13 @@ function fetchChapter(movie, i) {
   return state.cache.get(key);
 }
 
+function cleanEpLabel(movie, ch) {
+  let t = shortTitle2(ch.title);
+  const esc2 = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  t = t.replace(new RegExp('^' + esc2(movie.title) + '\\s*[—–:-]\\s*', 'i'), '');
+  t = t.replace(/^(Episode|Ep|Chapter|Ch)\s*\d+\s*[:—–-]\s*/i, '');
+  return t;
+}
 function renderTabs() {
   ui.tabs.innerHTML = '';
   state.movies.forEach(m => {
@@ -114,7 +131,10 @@ function applyMovieChrome() {
   ui.brandLogo.textContent = logo; ui.brandSub.textContent = sub;
   document.title = m.title + ' — RizzTV Live Theater';
   canvas.setAttribute('aria-label', m.title + ' animation stage');
-  ui.chaptersHead.textContent = m.title + ' · ' + UnitOf(m);
+  ui.chaptersHead.textContent = UnitOf(m);
+  ui.listBtnLabel.textContent = UnitOf(m);
+  ui.listBtn.setAttribute('aria-label', UnitOf(m));
+  ui.chapters.setAttribute('aria-label', UnitOf(m));
   ui.castTitle.textContent = 'Cast & Assets — ' + m.title;
   ui.castImg.src = m.castSheet;
   ui.castImg.alt = m.title + ' chosen AssetRizz cast and props sheet';
@@ -141,6 +161,10 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   ui.loading.hidden = false;
   const label = (movie.unit === 'episodes' ? 'Ep ' : 'Ch ') + ch.number + ': ' + shortTitle2(ch.title);
   ui.nowTitle.textContent = movie.title + ' · ' + label;
+  ui.topEpisode.textContent = (movie.unit === 'episodes' ? 'E' + ch.number + ' ' : 'Ch ' + ch.number + ': ') + cleanEpLabel(movie, ch);
+  ui.nextBtn.disabled = false;
+  ui.nextBtn.title = i < state.chapters.length - 1 ? 'Next ' + (movie.unit === 'episodes' ? 'episode' : 'chapter') + ' (N)' : 'Next';
+  renderMarks();
   ui.overlayTitle.textContent = state.started ? label : movie.title;
   if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' ' + unitOf(movie) + ' · rendered live in your browser';
   history.replaceState(null, '', '#' + movie.id + '/' + ch.id);
@@ -155,7 +179,6 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   ui.dur.textContent = fmt(ch.duration);
   ui.seek.max = String(ch.duration);
   ui.prevBtn.disabled = i === 0;
-  ui.nextBtn.disabled = i === state.chapters.length - 1;
   draw();
   ui.loading.hidden = true;
   if (play) await playAudio();
@@ -170,6 +193,7 @@ async function playAudio() {
   updateButtons();
 }
 function togglePlay() {
+  if (ads.active) { toggleAdPlay(); return; }
   if (!state.started) { playAudio(); return; }
   if (audio.paused || audio.ended) {
     if (audio.ended) { if (state.index < state.chapters.length - 1) loadChapter(state.index + 1, { play: true }); else { audio.currentTime = 0; playAudio(); } return; }
@@ -178,7 +202,7 @@ function togglePlay() {
 }
 function updateButtons() {
   const playing = state.started && !audio.paused && !audio.ended;
-  ui.playBtn.textContent = playing ? '❚❚' : '▶';
+  ui.playBtn.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
   ui.playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
 
@@ -188,7 +212,7 @@ function draw() {
   const len = episodeLength(ep);
   let t = audio.currentTime || 0;
   if (len > 0) t = Math.min(t, Math.max(0, len - 1 / 120));
-  try { drawFrame(ctx, ep, STATION, Math.max(0, t)); }
+  try { drawFrame(ctx, ep, STATION, Math.max(0, t), state.cc === false ? { captions: false } : undefined); }
   catch (e) { console.error('drawFrame failed', e); state.drawError = String(e); }
 }
 function loop() { draw(); if (!state.seeking) updateTime(); requestAnimationFrame(loop); }
@@ -197,7 +221,10 @@ function updateTime() {
   ui.cur.textContent = fmt(t);
   ui.seek.value = String(t);
   const d = chapterDuration();
-  ui.seek.style.setProperty('--p', d ? (100 * t / d) + '%' : '0%');
+  const p = d ? Math.min(100, 100 * t / d) : 0;
+  ui.seek.style.setProperty('--p', p + '%');
+  ui.played.style.width = p + '%';
+  ui.thumb.style.left = p + '%';
 }
 
 audio.addEventListener('loadedmetadata', () => { ui.dur.textContent = fmt(audio.duration); ui.seek.max = String(audio.duration); });
@@ -205,7 +232,8 @@ audio.addEventListener('play', updateButtons);
 audio.addEventListener('pause', () => { updateButtons(); saveProgress(); });
 audio.addEventListener('ended', () => {
   updateButtons();
-  if (ui.autoNext.checked && state.index < state.chapters.length - 1) loadChapter(state.index + 1, { play: true });
+  if (ads.active) return;
+  if (ui.autoNext.checked && state.index < state.chapters.length - 1) advanceTo(state.index + 1, { auto: true });
   else if (state.index === state.chapters.length - 1) { ui.overlay.classList.remove('hidden'); ui.overlayTitle.textContent = state.movie.title; ui.overlaySub.textContent = 'The End · press play to watch again'; state.started = false; }
 });
 audio.addEventListener('seeked', () => { draw(); updateTime(); saveProgress(); });
@@ -213,15 +241,26 @@ audio.addEventListener('seeked', () => { draw(); updateTime(); saveProgress(); }
 ui.bigPlay.addEventListener('click', () => playAudio());
 ui.playBtn.addEventListener('click', togglePlay);
 canvas.addEventListener('click', () => { if (state.started) togglePlay(); });
-ui.prevBtn.addEventListener('click', () => loadChapter(state.index - 1, { play: state.started && !audio.paused }));
-ui.nextBtn.addEventListener('click', () => loadChapter(state.index + 1, { play: state.started && !audio.paused }));
+ui.prevBtn.addEventListener('click', () => { if (!ads.active && state.index > 0) loadChapter(state.index - 1, { play: state.started && !audio.paused }); });
+ui.nextBtn.addEventListener('click', () => {
+  if (ads.active) { endAdBreak({ skipped: true }); return; }
+  if (state.index < state.chapters.length - 1) advanceTo(state.index + 1, { auto: false });
+  else showUpNext();
+});
+ui.list.addEventListener('click', () => { if (ads.active) endAdBreak({ skipped: true, resume: false }); }, true);
 
-ui.seek.addEventListener('input', () => { state.seeking = true; ui.cur.textContent = fmt(Number(ui.seek.value)); if (audio.readyState >= 1) { audio.currentTime = Number(ui.seek.value); } draw(); });
-ui.seek.addEventListener('change', () => { if (audio.readyState >= 1) audio.currentTime = Number(ui.seek.value); state.seeking = false; draw(); updateTime(); });
+ui.seek.addEventListener('input', () => { if (ads.active) return; state.seeking = true; ui.cur.textContent = fmt(Number(ui.seek.value)); if (audio.readyState >= 1) { audio.currentTime = Number(ui.seek.value); } draw(); });
+ui.seek.addEventListener('change', () => { if (ads.active) return; if (audio.readyState >= 1) audio.currentTime = Number(ui.seek.value); state.seeking = false; draw(); updateTime(); });
 
 ui.vol.addEventListener('input', () => { audio.volume = Number(ui.vol.value); audio.muted = audio.volume === 0; syncMute(); });
 ui.muteBtn.addEventListener('click', () => { audio.muted = !audio.muted; syncMute(); });
-function syncMute() { ui.muteBtn.textContent = audio.muted || audio.volume === 0 ? '🔇' : (audio.volume < 0.5 ? '🔉' : '🔊'); }
+function syncMute() {
+  const muted = audio.muted || audio.volume === 0;
+  ui.muteBtn.innerHTML = muted
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  adAudio.muted = audio.muted; adAudio.volume = audio.volume;
+}
 
 ui.fsBtn.addEventListener('click', () => {
   const el = ui.stageWrap;
@@ -237,9 +276,13 @@ ui.castDialog.addEventListener('click', (e) => { if (e.target === ui.castDialog)
 window.addEventListener('keydown', (e) => {
   if (document.body.dataset.view !== 'theater') return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.code !== 'Space') return;
+  showChrome();
   if (e.code === 'Space' || e.code === 'KeyK') { e.preventDefault(); togglePlay(); }
-  else if (e.code === 'ArrowRight') { e.preventDefault(); audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 5); draw(); }
-  else if (e.code === 'ArrowLeft') { e.preventDefault(); audio.currentTime = Math.max(0, audio.currentTime - 5); draw(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); if (!ads.active) { audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 10); draw(); } }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); if (!ads.active) { audio.currentTime = Math.max(0, audio.currentTime - 10); draw(); } }
+  else if (e.code === 'KeyC') ui.ccBtn.click();
+  else if (e.code === 'KeyS' && ads.active) endAdBreak({ skipped: true });
+  else if (e.code === 'Escape') { if (ads.active && ads.standalone) endAdBreak({ skipped: true }); else if (ui.chapters.classList.contains('open')) closeDrawer(); else if (!document.fullscreenElement) goBrowse(); }
   else if (e.code === 'KeyM') ui.muteBtn.click();
   else if (e.code === 'KeyF') ui.fsBtn.click();
   else if (e.code === 'KeyN') ui.nextBtn.click();
@@ -277,7 +320,7 @@ function writeProgress(p) { try { localStorage.setItem(PROG_KEY, JSON.stringify(
 let lastSave = 0;
 function saveProgress(force = false) {
   const m = state.movie;
-  if (!m || state.index < 0 || !state.started || document.body.dataset.view !== 'theater') return;
+  if (!m || state.index < 0 || !state.started || document.body.dataset.view !== 'theater' || ads.active) return;
   const now = Date.now();
   if (!force && now - lastSave < 3000) return;
   lastSave = now;
@@ -302,7 +345,10 @@ async function onRoute() {
 function showBrowse() {
   routeToken++;
   saveProgress(true);
+  if (ads.active) endAdBreak({ skipped: true, resume: false });
   audio.pause();
+  closeDrawer();
+  ui.settingsMenu.hidden = true;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   document.body.dataset.view = 'browse';
   document.title = 'RizzTV — Live Animated Movies & Series';
@@ -448,7 +494,9 @@ function showBillboard(i) {
   const playBtn = document.getElementById('bbPlay');
   playBtn.querySelector('span').textContent = prog && !prog.finished && (prog.watched || 0) > 2 ? 'Resume' : 'Play';
   playBtn.onclick = () => prog && !prog.finished && (prog.watched || 0) > 2 ? openTitle(m, { play: true, index: prog.index || 0, chapter: prog.chapter, time: prog.time || 0 }) : openTitle(m, { play: true });
-  document.getElementById('bbChapters').onclick = () => openTitle(m, { chapters: true });
+  const bbList = document.getElementById('bbChapters');
+  bbList.querySelector('span').textContent = UnitOf(m);
+  bbList.onclick = () => openTitle(m, { chapters: true });
   [...document.getElementById('bbDots').children].forEach((d, k) => d.classList.toggle('on', k === bb.idx));
 }
 function startBillboardTimer() {
@@ -508,7 +556,291 @@ async function main() {
   }
   fitCanvas();
   requestAnimationFrame(loop);
+  syncAdsBtn(); syncCcBtn(); showChrome();
+  loadAdManifest().then(() => { renderMarks(); maybeDirectAd(); });
   window.__swPlayer = { state, audio, canvas, loadChapter, selectMovie, parseHash, openTheater, showBrowse };
   document.documentElement.dataset.ready = '1';
 }
 main().catch(e => { console.error(e); ui.loading.hidden = false; ui.loading.textContent = 'Failed to load: ' + e.message; });
+
+// ======================= Ad breaks (PR #39 commercials) =======================
+const ads = { manifest: null, module: null, deck: [], last: null, active: false, standalone: false, meta: null, entry: null,
+  resume: null, enabled: true, token: 0, startedAt: 0, ending: false };
+try { ads.enabled = localStorage.getItem('rizztv.ads') !== 'off'; } catch {}
+try { state.cc = localStorage.getItem('rizztv.cc') !== 'off'; } catch { state.cc = true; }
+const AD_KEY = 'rizztv.addeck.v1';
+
+async function loadAdManifest() {
+  if (ads.manifest) return ads.manifest;
+  try { ads.manifest = await fetch('ads/manifest.json').then(r => { if (!r.ok) throw new Error('ads manifest HTTP ' + r.status); return r.json(); }); }
+  catch (e) { console.warn('ads unavailable', e); ads.manifest = { ads: [] }; }
+  return ads.manifest;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function nextAdId() {
+  const ids = (ads.manifest?.ads || []).map(a => a.id);
+  if (!ids.length) return null;
+  if (!ads.deck.length) {
+    try { const saved = JSON.parse(localStorage.getItem(AD_KEY) || 'null'); if (saved && Array.isArray(saved.deck)) { ads.deck = saved.deck.filter(id => ids.includes(id)); ads.last = saved.last || null; } } catch {}
+  }
+  if (!ads.deck.length) {
+    ads.deck = shuffle(ids);
+    if (ads.deck.length > 1 && ads.deck[0] === ads.last) ads.deck.push(ads.deck.shift());
+  }
+  const id = ads.deck.shift();
+  ads.last = id;
+  try { localStorage.setItem(AD_KEY, JSON.stringify({ deck: ads.deck, last: ads.last })); } catch {}
+  return id;
+}
+async function adModule() {
+  if (!ads.module) ads.module = await import('./engine/ads/ads-entry.mjs');
+  return ads.module;
+}
+async function ensureAdFonts() {
+  if (!document.fonts || ads.fontsReady) return;
+  const fams = ['Anton', 'Archivo Black', 'Inter', 'Poppins', 'Montserrat', 'DM Sans', 'Bitter', 'Lora', 'Crimson Text', 'Cardo', 'Gelasio', 'Comic Relief', 'DejaVu Sans Mono', 'Liberation Sans Narrow', 'Courier 10 Pitch', 'Bitstream Charter'];
+  try { await Promise.race([Promise.all(fams.flatMap(f => [document.fonts.load(`700 48px "${f}"`, 'Ag0'), document.fonts.load(`400 48px "${f}"`, 'Ag0')])), new Promise(r => setTimeout(r, 2500))]); } catch {}
+  ads.fontsReady = true;
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function fade(on) { ui.adFade.classList.toggle('on', on); await sleep(280); }
+
+// Move from chapter state.index to chapter target, with a random mid-roll ad if ads are on.
+async function advanceTo(target, { auto = false } = {}) {
+  if (ads.active) return;
+  await loadAdManifest();
+  const canAd = ads.enabled && (ads.manifest.ads || []).length && target >= 0 && target < state.chapters.length;
+  if (!canAd) { await loadChapter(target, { play: true }); return; }
+  await startAdBreak({ target, standalone: false });
+}
+
+async function startAdBreak({ target = null, standalone = false, adId = null } = {}) {
+  await loadAdManifest();
+  const id = adId || nextAdId();
+  const meta = (ads.manifest.ads || []).find(a => a.id === id);
+  if (!meta) { if (!standalone && target != null) await loadChapter(target, { play: true }); return; }
+  const token = ++ads.token;
+  const wasPlaying = state.started && !audio.paused;
+  ads.resume = { target: standalone ? null : target, wasPlaying, standalone, index: state.index, time: audio.currentTime };
+  audio.pause();
+  await fade(true);
+  if (token !== ads.token) return;
+  ui.loading.hidden = false;
+  try {
+    const mod = await adModule();
+    await ensureAdFonts();
+    ads.entry = await mod.loadAd(id);
+  } catch (e) {
+    console.error('ad load failed', e);
+    ui.loading.hidden = true;
+    await fade(false);
+    if (!standalone && target != null) await loadChapter(target, { play: true });
+    return;
+  }
+  if (token !== ads.token) return;
+  ads.active = true; ads.standalone = standalone; ads.meta = meta; ads.ending = false;
+  ui.loading.hidden = true;
+  ui.stageWrap.classList.add('ad-mode');
+  ui.overlay.classList.add('hidden');
+  ui.adName.textContent = meta.title;
+  ui.adPill.hidden = false; ui.adActions.hidden = false;
+  if (!standalone && target != null) {
+    const ch = state.chapters[target];
+    ui.adNext.hidden = false;
+    ui.adNext.textContent = 'Up next: ' + (state.movie.unit === 'episodes' ? 'E' + ch.number + ' ' : 'Ch ' + ch.number + ' ') + cleanEpLabel(state.movie, ch);
+  } else { ui.adNext.hidden = standalone ? false : true; if (standalone) ui.adNext.textContent = 'Ad preview'; }
+  adAudio.src = meta.audio;
+  adAudio.muted = audio.muted; adAudio.volume = audio.volume;
+  try { adAudio.currentTime = 0; } catch {}
+  state.started = true;
+  draw();
+  await fade(false);
+  if (token !== ads.token) return;
+  try { await adAudio.play(); } catch (e) { /* autoplay blocked: user can press play */ }
+  updateButtons();
+  showChrome();
+}
+
+function toggleAdPlay() {
+  if (adAudio.paused || adAudio.ended) adAudio.play().catch(() => {});
+  else adAudio.pause();
+  updateButtons();
+}
+
+async function endAdBreak({ skipped = false, resume = true } = {}) {
+  if (!ads.active || ads.ending) return;
+  ads.ending = true;
+  const token = ads.token;
+  const r = ads.resume || {};
+  adAudio.pause();
+  await fade(true);
+  if (token !== ads.token) return;
+  ads.active = false; ads.standalone = false; ads.entry = null; ads.meta = null;
+  ui.stageWrap.classList.remove('ad-mode');
+  ui.adPill.hidden = true; ui.adActions.hidden = true; ui.adNext.hidden = true;
+  if (resume) {
+    if (r.standalone) {
+      draw();
+      if (r.wasPlaying) await playAudio(); else updateButtons();
+    } else if (r.target != null) {
+      await loadChapter(r.target, { play: true, time: 0 });
+    }
+  } else {
+    draw();
+  }
+  await fade(false);
+  ads.ending = false;
+  updateButtons();
+}
+adAudio.addEventListener('ended', () => { if (ads.active) endAdBreak({ skipped: false }); });
+adAudio.addEventListener('play', updateButtons);
+adAudio.addEventListener('pause', updateButtons);
+adAudio.addEventListener('error', () => { if (ads.active) endAdBreak({ skipped: true }); });
+ui.skipAdBtn.addEventListener('click', (e) => { e.stopPropagation(); endAdBreak({ skipped: true }); });
+
+function updateAdUi() {
+  if (!ads.active || !ads.meta) return;
+  const d = Number.isFinite(adAudio.duration) && adAudio.duration > 0 ? adAudio.duration : ads.meta.duration;
+  const t = adAudio.currentTime || 0;
+  const left = Math.max(0, d - t);
+  ui.adCount.textContent = fmt(Math.ceil(left)) + ' remaining';
+  ui.cur.textContent = fmt(t);
+  ui.dur.textContent = fmt(d);
+  const p = d ? Math.min(100, 100 * t / d) : 0;
+  ui.seek.value = String(t); ui.seek.max = String(d);
+  ui.played.style.width = p + '%'; ui.thumb.style.left = p + '%';
+  const playing = !adAudio.paused && !adAudio.ended;
+  ui.playBtn.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+  ui.playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+
+// Draw hook: ads replace the show frame while an ad break is active.
+const _drawShow = draw;
+function drawAdFrame() {
+  if (!ads.entry || !ads.module) return;
+  try { ads.module.drawAd(ctx, ads.entry, adAudio.currentTime || 0); }
+  catch (e) { console.error('drawAd failed', e); state.drawError = String(e); }
+  if (state.cc !== false && ads.meta?.lines?.length) drawAdCaption();
+}
+function drawAdCaption() {
+  const t = adAudio.currentTime || 0;
+  const ln = ads.meta.lines.find(l => t >= l.start && t < l.end + 0.15);
+  if (!ln) return;
+  const W = canvas.width, H = canvas.height, s = W / 1280;
+  ctx.save();
+  ctx.font = `600 ${Math.round(34 * s)}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const text = ln.text;
+  const w = ctx.measureText(text).width;
+  const y = H - 215 * s;
+  ctx.fillStyle = '#000000b8';
+  ctx.fillRect(W / 2 - w / 2 - 18 * s, y - 27 * s, w + 36 * s, 54 * s);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(text, W / 2, y);
+  ctx.restore();
+}
+draw = function () { if (ads.active) { drawAdFrame(); return; } _drawShow(); };
+const _updateTime = updateTime;
+updateTime = function () { if (ads.active) { updateAdUi(); return; } _updateTime(); };
+
+// Scrubber markers: chapter is one segment; an amber tick at the end marks the upcoming ad break.
+function renderMarks() {
+  if (!ui.marks) return;
+  ui.marks.innerHTML = '';
+  const m = state.movie;
+  if (!m || state.index < 0) return;
+  if (ads.enabled && state.index < state.chapters.length - 1 && (ads.manifest?.ads || []).length) {
+    const i = document.createElement('i'); i.className = 'ad'; i.style.left = '100%'; i.title = 'Ad break';
+    ui.marks.appendChild(i);
+  }
+}
+function syncAdsBtn() {
+  ui.adsBtn.setAttribute('aria-pressed', String(ads.enabled));
+  ui.adsBtnLabel.textContent = ads.enabled ? 'Ads: On' : 'Ads: Off';
+  ui.adsBtn.title = ads.enabled ? 'Ad breaks are on — click to turn ads off' : 'Ad breaks are off — click to turn ads on';
+  renderMarks();
+}
+ui.adsBtn.addEventListener('click', () => {
+  ads.enabled = !ads.enabled;
+  try { localStorage.setItem('rizztv.ads', ads.enabled ? 'on' : 'off'); } catch {}
+  syncAdsBtn();
+  if (!ads.enabled && ads.active && !ads.standalone) endAdBreak({ skipped: true });
+});
+function syncCcBtn() { ui.ccBtn.setAttribute('aria-pressed', String(state.cc !== false)); ui.ccBtn.title = (state.cc !== false ? 'Subtitles on' : 'Subtitles off') + ' (C)'; }
+ui.ccBtn.addEventListener('click', () => {
+  state.cc = state.cc === false;
+  try { localStorage.setItem('rizztv.cc', state.cc ? 'on' : 'off'); } catch {}
+  syncCcBtn(); draw();
+});
+
+// ±10 s
+ui.back10.addEventListener('click', () => { if (ads.active) return; audio.currentTime = Math.max(0, audio.currentTime - 10); draw(); updateTime(); showChrome(); });
+ui.fwd10.addEventListener('click', () => { if (ads.active) return; audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 10); draw(); updateTime(); showChrome(); });
+
+// Drawer
+function closeDrawer() { ui.chapters.classList.remove('open'); ui.listBtn.setAttribute('aria-expanded', 'false'); }
+ui.drawerClose.addEventListener('click', closeDrawer);
+
+// Settings menu
+ui.settingsBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = ui.settingsMenu.hidden; ui.settingsMenu.hidden = !open; ui.settingsBtn.setAttribute('aria-expanded', String(open)); });
+ui.castMenuBtn.addEventListener('click', () => { ui.settingsMenu.hidden = true; ui.castDialog.showModal(); });
+ui.watchAdBtn.addEventListener('click', async () => {
+  ui.settingsMenu.hidden = true;
+  if (ads.active) return;
+  await loadAdManifest();
+  await startAdBreak({ standalone: true });
+});
+document.addEventListener('click', (e) => { if (!ui.settingsMenu.hidden && !ui.settingsMenu.contains(e.target) && e.target !== ui.settingsBtn) ui.settingsMenu.hidden = true; });
+
+// Hover time preview on the scrubber
+ui.timeline.addEventListener('mousemove', (e) => {
+  const r = ui.timeline.getBoundingClientRect();
+  const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  const d = ads.active ? (adAudio.duration || ads.meta?.duration || 0) : chapterDuration();
+  ui.seekTip.hidden = false;
+  ui.seekTip.style.left = (f * 100) + '%';
+  ui.seekTip.textContent = fmt(f * d);
+});
+ui.timeline.addEventListener('mouseleave', () => { ui.seekTip.hidden = true; });
+ui.seek.addEventListener('pointerdown', () => ui.timeline.classList.add('dragging'));
+window.addEventListener('pointerup', () => ui.timeline.classList.remove('dragging'));
+
+// Auto-hiding chrome after ~2.5 s of idle playback
+let idleTimer = null;
+function playingNow() { return ads.active ? !adAudio.paused : (state.started && !audio.paused); }
+function showChrome() {
+  ui.stageWrap.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (playingNow() && ui.chapters.classList.contains('open') === false && ui.settingsMenu.hidden && !ui.timeline.classList.contains('dragging')) ui.stageWrap.classList.add('idle');
+  }, 2500);
+}
+['mousemove', 'pointerdown', 'touchstart', 'keydown'].forEach(ev => ui.stageWrap.addEventListener(ev, showChrome, { passive: true }));
+audio.addEventListener('pause', () => { if (!ads.active) { ui.stageWrap.classList.remove('idle'); clearTimeout(idleTimer); } });
+audio.addEventListener('play', showChrome);
+adAudio.addEventListener('pause', () => { if (ads.active && !ads.ending) { ui.stageWrap.classList.remove('idle'); clearTimeout(idleTimer); } });
+adAudio.addEventListener('play', showChrome);
+
+// Fullscreen: the whole player (stage + chrome) goes fullscreen.
+// (the original handler fullscreens stageWrap, which now contains the chrome)
+
+function showUpNext() {
+  ui.overlay.classList.remove('hidden');
+  ui.overlayTitle.textContent = state.movie.title;
+  ui.overlaySub.textContent = 'The End · press play to watch again';
+}
+
+// Direct ad testing: ?ad=<id> plays that commercial; ?ad=random plays a random one.
+async function maybeDirectAd() {
+  const q = new URLSearchParams(location.search).get('ad');
+  if (!q) return;
+  await loadAdManifest();
+  const id = q === 'random' ? nextAdId() : q;
+  if (!(ads.manifest.ads || []).some(a => a.id === id)) { console.warn('unknown ad', q); return; }
+  if (document.body.dataset.view !== 'theater') {
+    const m = state.movies[0];
+    await openTheater(m, 0, {});
+  }
+  state.started = true;
+  await startAdBreak({ standalone: true, adId: id });
+}

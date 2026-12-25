@@ -494,7 +494,7 @@ export function drawFrame(ctx, episode, station, t, options) {
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   masthead(ctx, episode, station, current.t, accent, onAccent);
-  if (current.line&&!current.line.silent&&name!=null) lowerThird(ctx, name, current, accent, onAccent);
+  if (current.line&&!current.line.silent&&name!=null&&options?.captions!==false) lowerThird(ctx, name, current, accent, onAccent);
   if (episode.cues?.length) drawCues(ctx,episode,station,current.t);
   ctx.restore();
 }
