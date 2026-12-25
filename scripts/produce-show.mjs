@@ -25,7 +25,7 @@ async function slot(limit,work){
     for(let i=0;i<limit;i++){
       const path=join(root,`slot-${i}`);
       try{closeSync(openSync(path,'wx'))}catch{try{if(Date.now()-statSync(path).mtimeMs>15*60e3)unlinkSync(path)}catch{}continue}
-      const free=()=>{try{unlinkSync(path)}catch{}};
+      let held=true;const free=()=>{if(!held)return;held=false;try{unlinkSync(path)}catch{}};
       process.once('exit',free);for(const s of ['SIGINT','SIGTERM'])process.once(s,()=>process.exit(1));
       try{return await work()}finally{free()}
     }
