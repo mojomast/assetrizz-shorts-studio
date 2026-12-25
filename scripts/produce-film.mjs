@@ -30,13 +30,13 @@ function painter(scale,log){
   return {canvas,ctx,paint(t){ctx.setTransform(scale,0,0,scale,0,0);ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();k.at(t);k.captionStyle=null;film.draw(k);ctx.restore();k.captions();
     k.text('RizzTV ORIGINAL',24,30,{size:15,weight:800,align:'left',fill:'#ffffff',alpha:.6,stroke:'#000',width:3,quiet:true});return canvas}};
 }
-function sheet(times,tile,name){
+async function sheet(times,tile,name){
   const w=tile,h=Math.round(w*9/16),cols=Math.max(1,Math.min(times.length,Math.floor(2000/w))),out=createCanvas(cols*w,Math.ceil(times.length/cols)*(h+18)),x=out.getContext('2d'),p=painter(Math.max(1,w/W));
-  times.forEach((t,i)=>{const X=i%cols*w,Y=Math.floor(i/cols)*(h+18);x.drawImage(p.paint(t),X,Y,w,h);x.fillStyle='#fff';x.font='13px sans-serif';x.fillText(`${t.toFixed(2)}s`,X+4,Y+h+14)});
+  for(const [i,t] of times.entries()){await new Promise(setImmediate);const X=i%cols*w,Y=Math.floor(i/cols)*(h+18);x.drawImage(p.paint(t),X,Y,w,h);x.fillStyle='#fff';x.font='13px sans-serif';x.fillText(`${t.toFixed(2)}s`,X+4,Y+h+14)}
   const path=join(dir,`${film.id}-${name}.png`);writeFileSync(path,out.toBuffer('image/png'));console.log('Wrote',path);
 }
-if(v.sheet){const a=+(v.from??0),b=+(v.to??film.seconds),n=+(v.count??30);sheet(Array.from({length:n},(_,i)=>a+(i+.5)*(b-a)/n),+(v.tile??400),v.name??'sheet')}
-if(v.at)sheet(v.at.split(',').map(t=>Math.min(film.seconds-.05,+t)),+(v.tile??640),v.name??'frames');
+if(v.sheet){const a=+(v.from??0),b=+(v.to??film.seconds),n=+(v.count??30);await sheet(Array.from({length:n},(_,i)=>a+(i+.5)*(b-a)/n),+(v.tile??400),v.name??'sheet')}
+if(v.at)await sheet(v.at.split(',').map(t=>Math.min(film.seconds-.05,+t)),+(v.tile??640),v.name??'frames');
 if(v.check){
   const problems=[],seen=new Map();let now=0;const step=.2;
   const t0=Date.now(),p=painter(1,e=>{
@@ -44,7 +44,7 @@ if(v.check){
     let s=seen.get(e.text);if(!s)seen.set(e.text,s={time:0,last:-1,first:now,size:0,edge:0,small:e.small});
     if(s.last!==now){s.time+=step;s.last=now}s.size=Math.max(s.size,e.size);if(e.x1<24||e.x2>W-24||e.y>H-8)s.edge+=step;
   });
-  for(now=0;now<film.seconds;now+=step)p.paint(now);
+  for(now=0;now<film.seconds;now+=step){p.paint(now);await new Promise(setImmediate)}   // lets scratch canvases be freed
   for(const l of film.lines){const need=.6+l.text.length/20;if(l.to-l.from<need-.05)problems.push(`Line "${l.text}" lasts ${(l.to-l.from).toFixed(1)}s but needs ${need.toFixed(1)}s`)}
   film.lines.forEach((l,i)=>{const n=film.lines[i+1];if(n&&n.from<l.to-.001)problems.push(`Lines overlap or are out of order at ${n.from}s`)});
   for(const [text,s] of seen){
@@ -63,6 +63,6 @@ if(v.render){
   const fps=24,scale=1.5,frames=film.seconds*fps,wav=base+'.wav',m=mixAd(film);writeFileSync(wav,encodeWav(m.left,m.right));
   const p=painter(scale),ff=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${W*scale}x${H*scale}`,'-r',fps,'-i','-','-i',wav,'-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-t',film.seconds,'-movflags','+faststart',base+'.mp4'].map(String),{stdio:['pipe','inherit','inherit']});
   const done=new Promise((ok,no)=>{ff.on('close',c=>c?no(Error('ffmpeg failed '+c)):ok());ff.stdin.on('error',no)});
-  for(let i=0;i<frames;i++){p.paint(i/fps);const b=p.canvas.data();if(!ff.stdin.write(Buffer.from(b)))await new Promise(r=>ff.stdin.once('drain',r))}
+  for(let i=0;i<frames;i++){await new Promise(setImmediate);p.paint(i/fps);const b=p.canvas.data();if(!ff.stdin.write(Buffer.from(b)))await new Promise(r=>ff.stdin.once('drain',r))}
   ff.stdin.end();await done;unlinkSync(wav);console.log('Rendered',base+'.mp4');
 }
