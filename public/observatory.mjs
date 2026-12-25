@@ -240,7 +240,7 @@ function openScene(sceneId, { layer = null, seek = true } = {}) {
   leaveFollow();
   if (seek && stage.sceneId !== sceneId) stage.seekScene(sceneId);
   strip.reveal(sceneId);
-  if (!replay) { editor.open(view, sceneId, { layer }); tab('scene'); if (phone.matches) scrollTo({ top: $('obsStage').getBoundingClientRect().top + scrollY - 52 }); }
+  if (!replay) { editor.open(view, sceneId, { layer }); tab('scene'); }
   changed();
 }
 function stepScene(by) { const view = current(); if (!view) return; const at = view.scenes.findIndex(s => s.sceneId === (editor.sceneId || stage.sceneId)); const next = view.scenes[Math.max(0, Math.min(view.scenes.length - 1, at + by))]; if (next) openScene(next.sceneId); }
@@ -265,7 +265,7 @@ function drawClocks(view) {
   const done = view.tasks.filter(isDone).length, working = view.tasks.filter(t => t.status === 'running').length;
   const all = runs(), started = all[0]?.start, over = isOver(view.status);
   const elapsed = replay ? replay.now - started : over || !started ? view.elapsedMs : Math.max(view.elapsedMs || 0, serverNow() - started);
-  const parts = [`${done} of ${view.tasks.length} tasks done`];
+  const parts = [`${done} of ${view.tasks.filter(t => t.status !== 'cancelled' || view.status === 'cancelled').length} tasks done`];
   if (!over) parts.push(`${working} working`); parts.push(`${spell(elapsed)}${over ? ' in all' : ' so far'}`);
   if (!over && view.etaMs && !replay) parts.push(`about ${spell(view.etaMs)} left`);
   text($('obsActivity'), parts.join(', '));
