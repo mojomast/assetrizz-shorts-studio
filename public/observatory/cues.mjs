@@ -61,7 +61,7 @@ export function createCueEditor({ send, previewCue }) {
     if (about?.purpose) parts.push(h('p', { class: 'obs-quiet obs-wide' }, about.purpose));
     parts.push(input('title', 'Title', { maxlength: board ? 12 : 48 }), input('detail', 'Detail', { maxlength: board ? 12 : type === 'ticker' ? 240 : 80 }));
     if (wants('kicker')) parts.push(input('kicker', 'Kicker', { maxlength: 24 }));
-    if (about?.variants?.length) parts.push(select('variant', 'Style', [['', 'Default'], ...about.variants.map(v => [v?.id || v, words(v?.label || v?.id || v)])])));
+    if (about?.variants?.length) parts.push(select('variant', 'Style', [['', 'Default'], ...about.variants.map(v => [v?.id || v, words(v?.label || v?.id || v)])]));
     if (wants('icon') && library.cueIcons) parts.push(select('icon', 'Icon', [['', 'None'], ...(Array.isArray(library.cueIcons) ? library.cueIcons : Object.keys(library.cueIcons)).map(i => [i, words(i)])]));
     if (metric) parts.push(input(metric.key, metric.label, { type: 'number', min: metric.min, max: metric.max }));
     if (board) parts.push(input('scoreA', 'First score', { type: 'number', min: 0, max: 999 }), input('scoreB', 'Second score', { type: 'number', min: 0, max: 999 }));
