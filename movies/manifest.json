@@ -1426,6 +1426,393 @@
    "maturity": "Teen",
    "cover": "movies/arrested-development-s3/cover.webp",
    "backdrop": "movies/arrested-development-s3/backdrop.webp"
+  },
+  {
+   "id": "jingle-all-the-way",
+   "title": "Jingle All the Way",
+   "subtitle": "Live animated recreation",
+   "duration": 1783.378,
+   "chapterCount": 12,
+   "castSheet": "assets/jingle-all-the-way-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Jingle All the Way — The Promise",
+     "duration": 177.77,
+     "lines": 53,
+     "audio": "movies/jingle-all-the-way/audio/ch01.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Jingle All the Way — Christmas Eve",
+     "duration": 184.853,
+     "lines": 53,
+     "audio": "movies/jingle-all-the-way/audio/ch02.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Jingle All the Way — Sold Out",
+     "duration": 157.674,
+     "lines": 42,
+     "audio": "movies/jingle-all-the-way/audio/ch03.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Jingle All the Way — Mall Madness",
+     "duration": 148.352,
+     "lines": 43,
+     "audio": "movies/jingle-all-the-way/audio/ch04.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Jingle All the Way — The Neighbor Next Door",
+     "duration": 133.376,
+     "lines": 40,
+     "audio": "movies/jingle-all-the-way/audio/ch05.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Jingle All the Way — The Alley Deal",
+     "duration": 131.925,
+     "lines": 39,
+     "audio": "movies/jingle-all-the-way/audio/ch06.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Jingle All the Way — The Crooked Santas",
+     "duration": 127.253,
+     "lines": 40,
+     "audio": "movies/jingle-all-the-way/audio/ch07.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Jingle All the Way — The Radio Contest",
+     "duration": 179.541,
+     "lines": 54,
+     "audio": "movies/jingle-all-the-way/audio/ch08.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Jingle All the Way — Downtown Dash",
+     "duration": 172.181,
+     "lines": 50,
+     "audio": "movies/jingle-all-the-way/audio/ch09.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Jingle All the Way — The Turbo Man Suit",
+     "duration": 123.008,
+     "lines": 36,
+     "audio": "movies/jingle-all-the-way/audio/ch10.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Jingle All the Way — The Wintertainment Parade",
+     "duration": 107.925,
+     "lines": 31,
+     "audio": "movies/jingle-all-the-way/audio/ch11.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Jingle All the Way — The Real Gift",
+     "duration": 139.52,
+     "lines": 42,
+     "audio": "movies/jingle-all-the-way/audio/ch12.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1996",
+   "genres": [
+    "Comedy",
+    "Holiday",
+    "Family"
+   ],
+   "synopsis": "On Christmas Eve, a busy dad races across the city to find the sold-out Turbo-Man action figure for his son, battling a rival dad and a crew of crooked Santas.",
+   "maturity": "PG",
+   "cover": "movies/jingle-all-the-way/cover.webp",
+   "backdrop": "movies/jingle-all-the-way/backdrop.webp"
+  },
+  {
+   "id": "bad-santa",
+   "title": "Bad Santa",
+   "subtitle": "Live animated recreation",
+   "duration": 1678.802,
+   "chapterCount": 12,
+   "castSheet": "assets/bad-santa-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Bad Santa — The Night Before the Job",
+     "duration": 161.109,
+     "lines": 41,
+     "audio": "movies/bad-santa/audio/ch01.m4a",
+     "data": "movies/bad-santa/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Bad Santa — Welcome to Phoenix",
+     "duration": 190.101,
+     "lines": 53,
+     "audio": "movies/bad-santa/audio/ch02.m4a",
+     "data": "movies/bad-santa/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Bad Santa — Santa's Worst Day on the Job",
+     "duration": 151.168,
+     "lines": 43,
+     "audio": "movies/bad-santa/audio/ch03.m4a",
+     "data": "movies/bad-santa/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Bad Santa — The Bartender and the Security Chief",
+     "duration": 150.677,
+     "lines": 40,
+     "audio": "movies/bad-santa/audio/ch04.m4a",
+     "data": "movies/bad-santa/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Bad Santa — The Kid Follows Santa Home",
+     "duration": 140.181,
+     "lines": 48,
+     "audio": "movies/bad-santa/audio/ch05.m4a",
+     "data": "movies/bad-santa/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Bad Santa — Santa Moves In",
+     "duration": 147.349,
+     "lines": 47,
+     "audio": "movies/bad-santa/audio/ch06.m4a",
+     "data": "movies/bad-santa/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Bad Santa — Bullies, Bars, and Bad Ideas",
+     "duration": 147.008,
+     "lines": 52,
+     "audio": "movies/bad-santa/audio/ch07.m4a",
+     "data": "movies/bad-santa/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Bad Santa — Gin Closes In",
+     "duration": 119.168,
+     "lines": 37,
+     "audio": "movies/bad-santa/audio/ch08.m4a",
+     "data": "movies/bad-santa/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Bad Santa — Christmas Eve Approaches",
+     "duration": 127.509,
+     "lines": 43,
+     "audio": "movies/bad-santa/audio/ch09.m4a",
+     "data": "movies/bad-santa/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Bad Santa — The Night of the Vault",
+     "duration": 116.096,
+     "lines": 44,
+     "audio": "movies/bad-santa/audio/ch10.m4a",
+     "data": "movies/bad-santa/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Bad Santa — The Chase Through the Mall",
+     "duration": 111.018,
+     "lines": 45,
+     "audio": "movies/bad-santa/audio/ch11.m4a",
+     "data": "movies/bad-santa/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Bad Santa — A Different Kind of Christmas",
+     "duration": 117.418,
+     "lines": 42,
+     "audio": "movies/bad-santa/audio/ch12.m4a",
+     "data": "movies/bad-santa/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2003",
+   "genres": [
+    "Comedy",
+    "Holiday",
+    "Crime"
+   ],
+   "synopsis": "A foul-mouthed mall Santa and his partner use the holiday job to case department stores, until a lonely kid and a suspicious security chief complicate the heist.",
+   "maturity": "Mature",
+   "cover": "movies/bad-santa/cover.webp",
+   "backdrop": "movies/bad-santa/backdrop.webp"
+  },
+  {
+   "id": "the-grinch",
+   "title": "How the Grinch Stole Christmas",
+   "subtitle": "Live animated recreation",
+   "duration": 1716.006,
+   "chapterCount": 12,
+   "castSheet": "assets/the-grinch-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "How the Grinch Stole Christmas — Every Who Down in Whoville",
+     "duration": 129.173,
+     "lines": 31,
+     "audio": "movies/the-grinch/audio/ch01.m4a",
+     "data": "movies/the-grinch/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "How the Grinch Stole Christmas — The Post Office Mystery",
+     "duration": 123.562,
+     "lines": 33,
+     "audio": "movies/the-grinch/audio/ch02.m4a",
+     "data": "movies/the-grinch/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "How the Grinch Stole Christmas — The Whobilation Announcement",
+     "duration": 140.096,
+     "lines": 36,
+     "audio": "movies/the-grinch/audio/ch03.m4a",
+     "data": "movies/the-grinch/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "How the Grinch Stole Christmas — An Invitation to the Cave",
+     "duration": 144.042,
+     "lines": 41,
+     "audio": "movies/the-grinch/audio/ch04.m4a",
+     "data": "movies/the-grinch/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "How the Grinch Stole Christmas — The Whobilation",
+     "duration": 202.922,
+     "lines": 58,
+     "audio": "movies/the-grinch/audio/ch05.m4a",
+     "data": "movies/the-grinch/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "How the Grinch Stole Christmas — A Terrible, Wonderful Idea",
+     "duration": 124.266,
+     "lines": 39,
+     "audio": "movies/the-grinch/audio/ch06.m4a",
+     "data": "movies/the-grinch/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "How the Grinch Stole Christmas — Christmas Eve in Whoville",
+     "duration": 126.634,
+     "lines": 34,
+     "audio": "movies/the-grinch/audio/ch07.m4a",
+     "data": "movies/the-grinch/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "How the Grinch Stole Christmas — Cindy Lou Catches Santa",
+     "duration": 142.25,
+     "lines": 37,
+     "audio": "movies/the-grinch/audio/ch08.m4a",
+     "data": "movies/the-grinch/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "How the Grinch Stole Christmas — Christmas Morning in Whoville",
+     "duration": 140.352,
+     "lines": 43,
+     "audio": "movies/the-grinch/audio/ch09.m4a",
+     "data": "movies/the-grinch/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "How the Grinch Stole Christmas — The Sleigh on the Ridge",
+     "duration": 126.848,
+     "lines": 42,
+     "audio": "movies/the-grinch/audio/ch10.m4a",
+     "data": "movies/the-grinch/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "How the Grinch Stole Christmas — A Heart Grows Three Sizes",
+     "duration": 165.269,
+     "lines": 51,
+     "audio": "movies/the-grinch/audio/ch11.m4a",
+     "data": "movies/the-grinch/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "How the Grinch Stole Christmas — The Feast of the Roast Beast",
+     "duration": 150.592,
+     "lines": 45,
+     "audio": "movies/the-grinch/audio/ch12.m4a",
+     "data": "movies/the-grinch/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2000",
+   "genres": [
+    "Holiday",
+    "Family",
+    "Fantasy"
+   ],
+   "synopsis": "A bitter green hermit who hates Christmas plots to steal every present in Whoville, until a small girl named Cindy Lou Who shows him what the holiday really means.",
+   "maturity": "PG",
+   "cover": "movies/the-grinch/cover.webp",
+   "backdrop": "movies/the-grinch/backdrop.webp"
   }
  ]
 }

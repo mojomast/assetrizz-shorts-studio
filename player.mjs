@@ -66,7 +66,7 @@ const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s
 const chapterDuration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : state.chapters[state.index]?.duration || 0);
 const episodeLength = (ep) => ep.lines.reduce((a, l) => a + (Number(l.duration) || 0), 0);
 const shortTitle = (t) => String(t || '').replace(/^(Star Wars|Harry Potter|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
-const shortTitle2 = (t) => String(t || '').replace(/^(Star Wars(: A New Hope)?|Harry Potter( and the Sorcerer's Stone)?|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street|Back to the Future|Talladega Nights(: The Ballad of Ricky Bobby)?|Arrested Development( S\d| Season \d)?)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
+const shortTitle2 = (t) => String(t || '').replace(/^(Star Wars(: A New Hope)?|Harry Potter( and the Sorcerer's Stone)?|Ghostbusters|Beavis and Butt-Head Do America|Pulp Fiction|Sesame Street|Back to the Future|Talladega Nights(: The Ballad of Ricky Bobby)?|Arrested Development( S\d| Season \d)?|Jingle All the Way|Bad Santa|How the Grinch Stole Christmas|The Grinch)\s*[—–-]\s*/, '').replace(/^Ch(apter)? \d+:\s*/, '');
 
 function fetchChapter(movie, i) {
   const ch = movie.chapters[i];
@@ -337,8 +337,9 @@ function goBrowse() {
 document.getElementById('backBtn').addEventListener('click', goBrowse);
 
 // ---------------- Netflix-style browse ----------------
-const FEATURED = ['back-to-the-future', 'star-wars', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
-const FILMS = ['star-wars', 'back-to-the-future', 'pulp-fiction', 'ghostbusters', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
+const FEATURED = ['jingle-all-the-way', 'back-to-the-future', 'the-grinch', 'star-wars', 'bad-santa', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
+const HOLIDAY = ['jingle-all-the-way', 'the-grinch', 'bad-santa'];
+const FILMS = ['jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street'];
 const ORDER = [...FILMS, ...SERIES];
 const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
@@ -406,12 +407,13 @@ function renderRows() {
   let pool = state.movies.filter(m => matchesQuery(m, q));
   if (f === 'movies') pool = pool.filter(m => m.kind !== 'series');
   if (f === 'series') pool = pool.filter(m => m.kind === 'series');
+  if (f === 'holiday') pool = pool.filter(m => HOLIDAY.includes(m.id) || (m.genres || []).includes('Holiday'));
   document.getElementById('nfEmpty').hidden = pool.length > 0;
   document.getElementById('billboard').style.display = (q || f !== 'home') ? 'none' : '';
   if (q || f !== 'home') {
     rows.style.marginTop = '0';
     rows.style.paddingTop = window.matchMedia('(max-width: 760px)').matches ? '110px' : '96px';
-    const label = q ? 'Results for “' + q + '”' : (f === 'movies' ? 'Movies' : 'Series & Specials');
+    const label = q ? 'Results for “' + q + '”' : (f === 'movies' ? 'Movies' : f === 'holiday' ? 'Holiday Specials' : 'Series & Specials');
     rows.appendChild(makeRow(label + ' · ' + pool.length, ordered(pool), { grid: true }));
     return;
   }
@@ -419,6 +421,7 @@ function renderRows() {
   const prog = readProgress();
   const cont = Object.entries(prog).filter(([id, p]) => byId(id) && p && !p.finished && (p.watched || 0) > 2).sort((a, b) => b[1].updated - a[1].updated).map(([id]) => byId(id));
   if (cont.length) rows.appendChild(makeRow('Continue Watching', cont, { progressMap: prog }));
+  rows.appendChild(makeRow('🎄 Holiday Specials', HOLIDAY.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('All ' + state.movies.length + ' Titles', ordered(state.movies), { grid: true }));
@@ -479,7 +482,7 @@ document.querySelectorAll('.nf-pill[data-filter]').forEach(b => b.addEventListen
   window.scrollTo({ top: 0 });
 }));
 document.querySelector('.nf-pill[data-action=surprise]').addEventListener('click', () => {
-  const pool = state.movies.filter(m => browseState.filter === 'movies' ? m.kind !== 'series' : browseState.filter === 'series' ? m.kind === 'series' : true);
+  const pool = state.movies.filter(m => browseState.filter === 'movies' ? m.kind !== 'series' : browseState.filter === 'series' ? m.kind === 'series' : browseState.filter === 'holiday' ? (HOLIDAY.includes(m.id) || (m.genres || []).includes('Holiday')) : true);
   const m = pool[Math.floor(Math.random() * pool.length)];
   if (m) openTitle(m, { play: true });
 });
