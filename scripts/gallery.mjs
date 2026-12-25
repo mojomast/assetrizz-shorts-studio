@@ -80,9 +80,13 @@ try {
   await cue('headline').fill('Lantern Bay');
   await cue('detail').fill('The fog bell rings again');
   await cue('take').click();
-  await $('#cues output').filter({hasText:'published'}).waitFor();
+  await $('#cues output').filter({hasText:/saved|updated/}).waitFor();
   await cue('seek').fill('2');
   await shot('graphics',1100);
+  await page.goto(editor + '/graphics.html');
+  await $('#status').filter({hasText:'Ready'}).waitFor();
+  await $('#motion').click();
+  await shot('graphics-gallery',1500);
   await page.goto(editor + '/timeline.html');
   await $('#fit').click();
   await $('#seek').fill('8');

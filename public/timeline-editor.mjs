@@ -1,7 +1,10 @@
 import {drawFrame} from './core/tv-frame.mjs';
 import {syncAudio} from './core/tv-audio.mjs';
 import {clamp, cuts, editTimeline, round, snap, addCues} from '/lib/tv-timeline.mjs';
-import {openingSequence, defaultCue} from '/lib/graphics.mjs';
+import {openingSequence, defaultCue, normalizeCues, cueCatalog, cueTextLimits} from '/lib/graphics.mjs';
+import {resolveArtDirection} from './core/tv-art.mjs';
+import {laneNames, mountCueFields, pickCue} from './cue-editor.mjs';
+import {createPlayer, stillTime} from './graphics-preview.mjs';
 import {syncStage, absorbStage} from '/lib/stage.mjs';
 
 const $ = id => document.getElementById(id);
@@ -13,6 +16,8 @@ let network, draft, saved, times, total, scale, extent, gesture;
 let time = 0, playing = false, animation, track = 'lines', index = 0;
 const message = text => $('status').textContent = text;
 const selected = () => draft[track][index];
+// Graphics animate in, so inspect them once they have settled.
+const viewAt = (key,i) => key === 'cues' ? stillTime(draft.cues[i]) : at(key,i);
 const at = (key,i) => key === 'lines' ? times[i] : key === 'markers' ? draft.markers[i].time : draft.cues[i].start;
 const keyFor = (key,i) => `${key}:${i}`;
 const snapshot = () => ({draft,track,index,time});
@@ -186,16 +191,25 @@ function inspect() {
   $('name').value = item.label ?? '';
   $('cueTitleLabel').hidden = track !== 'cues';
   $('cueDetailLabel').hidden = track !== 'cues';
+  $('cueDesk').hidden = track !== 'cues';
   if (track === 'cues') {
-    $('cueTitle').maxLength = item.type === 'scoreboard' ? 12 : 48;
-    $('cueDetail').maxLength = item.type === 'scoreboard' ? 12 : item.type === 'ticker' ? 240 : 80;
+    const {copy, label, purpose, lane, minDuration} = cueCatalog[item.type], limits = cueTextLimits(item.type);
+    $('cueTitle').maxLength = limits.title;
+    $('cueDetail').maxLength = limits.detail;
     $('cueTitle').value = item.title ?? '';
     $('cueDetail').value = item.detail ?? '';
+    $('cueTitleLabel').firstElementChild.textContent = copy.title;
+    $('cueDetailLabel').firstElementChild.textContent = copy.detail;
+    $('description').textContent = `${label} · ${laneNames[lane].toLowerCase()}`;
+    $('cueNote').textContent = `${purpose}.${item.duration < minDuration ? ` Reads best at ${minDuration} seconds or longer.` : ''}`;
+    $('cueType').disabled = !!locked.cues;
+    cueFields.set(item,{locked:!!locked.cues,...cueLook()});
+    cuePlayer.refresh();
   }
   for (const id of ['name','cueTitle','cueDetail','duration','position','duplicate','remove']) $(id).disabled = !!locked[track];
   if (line && draft.lines.length === 1) $('remove').disabled = true;
   $('add').disabled = !!locked.markers;
-  $('addCue').disabled = $('opening').disabled = !!locked.cues;
+  $('addCue').disabled = $('browseCues').disabled = $('opening').disabled = !!locked.cues;
   $('undo').disabled = !past.length || changesLocked(past.at(-1));
   $('redo').disabled = !future.length || changesLocked(future.at(-1));
   $('revision').textContent = `Revision ${network.revision} · ${draft === saved ? 'Saved' : 'Unsaved'}`;
@@ -289,12 +303,12 @@ function choose(id) {
   track = key;
   index = Number(i);
   inspect();
-  preview(at(track,index));
+  preview(viewAt(track,index));
   reveal(at(track,index));
   reportTimeline(true);
 }
 $('clip').onchange = () => choose($('clip').value);
-$('jump').onclick = () => choose($('clip').value);
+$('jump').onclick = () => { choose($('clip').value); preview(at(track,index)); };
 $('board').onclick = e => {
   const button = e.target.closest('button');
   if (button && !e.detail) choose(button.dataset.key);
@@ -329,7 +343,7 @@ function commit(type,value,key = track) {
   index = Math.min(index,draft[track].length-1);
   render();
   const start = at(track,index);
-  const target = type === 'end' ? start+selected().duration : start;
+  const target = type === 'end' ? start+selected().duration : type === 'title' || type === 'detail' ? viewAt(track,index) : start;
   preview(target);
   reveal(target);
   message(`${labels[key]} edited · local draft`);
@@ -373,13 +387,49 @@ function addGraphicCues(cues, messageText) {
     track = 'cues';
     index = previous + cues.length - 1;
     render();
-    preview(at('cues', previous));
+    preview(viewAt('cues', previous));
     reveal(at('cues', previous));
     message(messageText);
     reportTimeline(true);
   } catch (error) { message(error.message); }
 }
 $('addCue').onclick = () => addGraphicCues([defaultCue('lower-third', round(time))], 'Graphic added · edit title and detail in the inspector');
+// The preview station and the look this episode would air with.
+const cueLook = () => { const station = network.stations[$('station').selectedIndex]; return {station,look:resolveArtDirection(draft.artDirection,station?.artDirection)?.id}; };
+function replaceCue(cue, text) {
+  if (track !== 'cues' || locked.cues) return;
+  pause();
+  const before = snapshot(), i = index;
+  try { draft = {...draft,cues:normalizeCues(draft.cues.map((old,k) => k === i ? cue : old))}; }
+  catch (error) { inspect(); message(error.message); return; }
+  past.push(before);
+  if (past.length > 80) past.shift();
+  future.length = 0;
+  render();
+  preview(viewAt('cues',i));
+  message(text ?? 'Graphic edited · local draft');
+  reportTimeline(true);
+}
+const cueFields = mountCueFields($('cueFields'),{onChange:cue => replaceCue(cue)});
+const cuePlayer = createPlayer();
+cuePlayer.add($('cuePreview'),() => track === 'cues' && draft?.cues?.[index] ? {...selected(),start:0,duration:Math.min(selected().duration,12)} : null,{options:cueLook});
+$('cueLoop').textContent = cuePlayer.playing ? 'Pause preview' : 'Play preview';
+$('cueLoop').onclick = () => { cuePlayer.playing = !cuePlayer.playing; $('cueLoop').textContent = cuePlayer.playing ? 'Pause preview' : 'Play preview'; };
+$('cueType').onclick = async () => {
+  const before = selected(), sample = await pickCue({...cueLook(),title:'Change graphic',start:before.start});
+  if (!sample || track !== 'cues' || selected() !== before || sample.type === before.type) return;
+  // Keep the author's words and timing where the new template can hold them.
+  const limits = cueTextLimits(sample.type), keep = {duration:sample.type === 'stinger' ? sample.duration : before.duration};
+  if (before.title.length <= limits.title) keep.title = before.title;
+  if (before.detail && before.detail.length <= limits.detail) keep.detail = before.detail;
+  for (const key of ['kicker','icon']) if (before[key]) keep[key] = before[key];
+  if (before.items && cueCatalog[sample.type].items) keep.items = before.items;
+  replaceCue({...sample,...keep},`Changed to ${cueCatalog[sample.type].label.toLowerCase()} · local draft`);
+};
+$('browseCues').onclick = async () => {
+  const cue = await pickCue({...cueLook(),start:round(Math.min(time,14999))});
+  if (cue) addGraphicCues([cue],`${cueCatalog[cue.type].label} added · edit it below the preview`);
+};
 $('opening').onclick = () => addGraphicCues(openingSequence(draft, 0), 'Opening sequence added · bumper, tonight card and title lower-third');
 for (const box of document.querySelectorAll('[data-lock]')) box.onchange = () => {
   locked[box.dataset.lock] = box.checked;
