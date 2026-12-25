@@ -163,3 +163,7 @@ dialog img{display:block;width:100%;height:auto}
   #back10Btn,#fwd10Btn{display:none}
   .time{font-size:11px;margin-left:4px}
 }
+
+/* Commercials reel drawer: brand + tagline */
+.chapters .t .reel-name{display:block}
+.chapters .t .reel-tag{display:block;font-size:12.5px;color:#a3a3a3;margin-top:2px}

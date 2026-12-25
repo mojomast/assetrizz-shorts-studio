@@ -115,7 +115,12 @@ function renderList() {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.index = i;
     b.innerHTML = '<span class="n">' + String(ch.number).padStart(2, '0') + '</span><span class="t"></span><span class="d">' + fmt(ch.duration) + '</span>';
-    b.querySelector('.t').textContent = shortTitle2(ch.title);
+    if (isReel(state.movie)) {
+      b.querySelector('.t').textContent = '';
+      const nm = document.createElement('span'); nm.className = 'reel-name'; nm.textContent = ch.title;
+      b.querySelector('.t').appendChild(nm);
+      if (ch.tagline) { const tg = document.createElement('span'); tg.className = 'reel-tag'; tg.textContent = '“' + ch.tagline + '” · ' + ch.seconds + 's spot'; b.querySelector('.t').appendChild(tg); }
+    } else b.querySelector('.t').textContent = shortTitle2(ch.title);
     b.addEventListener('click', () => { loadChapter(i, { play: true }); ui.chapters.classList.remove('open'); });
     li.appendChild(b); ui.list.appendChild(li);
   });
@@ -159,19 +164,36 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   state.index = i;
   markActive();
   ui.loading.hidden = false;
-  const label = (movie.unit === 'episodes' ? 'Ep ' : 'Ch ') + ch.number + ': ' + shortTitle2(ch.title);
+  const reel = isReel(movie);
+  const label = (reel ? 'Commercial ' : movie.unit === 'episodes' ? 'Ep ' : 'Ch ') + ch.number + ': ' + shortTitle2(ch.title);
   ui.nowTitle.textContent = movie.title + ' · ' + label;
-  ui.topEpisode.textContent = (movie.unit === 'episodes' ? 'E' + ch.number + ' ' : 'Ch ' + ch.number + ': ') + cleanEpLabel(movie, ch);
+  ui.topEpisode.textContent = (reel ? 'Commercial ' + ch.number + ' of ' + state.chapters.length + ': ' : movie.unit === 'episodes' ? 'E' + ch.number + ' ' : 'Ch ' + ch.number + ': ') + cleanEpLabel(movie, ch);
   ui.nextBtn.disabled = false;
-  ui.nextBtn.title = i < state.chapters.length - 1 ? 'Next ' + (movie.unit === 'episodes' ? 'episode' : 'chapter') + ' (N)' : 'Next';
+  ui.nextBtn.title = i < state.chapters.length - 1 ? 'Next ' + (reel ? 'commercial' : movie.unit === 'episodes' ? 'episode' : 'chapter') + ' (N)' : 'Next';
   renderMarks();
   ui.overlayTitle.textContent = state.started ? label : movie.title;
   if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' ' + unitOf(movie) + ' · rendered live in your browser';
   history.replaceState(null, '', '#' + movie.id + '/' + ch.id);
-  const ep = await fetchChapter(movie, i);
+  let ep;
+  if (reel) {
+    await loadAdManifest();
+    const mod = await adModule();
+    await ensureAdFonts();
+    const entry = await mod.loadAd(ch.adId);
+    if (token !== state.loadToken) return;
+    state.reelEntry = entry; state.reelMod = mod;
+    state.reelMeta = (ads.manifest.ads || []).find(a => a.id === ch.adId) || null;
+    ep = { reel: true, lines: [] };
+  } else {
+    state.reelEntry = null; state.reelMeta = null;
+    ep = await fetchChapter(movie, i);
+  }
   if (token !== state.loadToken) return;
   state.episode = ep;
-  if (i + 1 < state.chapters.length) fetchChapter(movie, i + 1).catch(() => {});
+  if (i + 1 < state.chapters.length) {
+    if (reel) adModule().then(mod => mod.loadAd(state.chapters[i + 1].adId)).catch(() => {});
+    else fetchChapter(movie, i + 1).catch(() => {});
+  }
   audio.pause();
   audio.src = ch.audio;
   audio.load();
@@ -209,6 +231,7 @@ function updateButtons() {
 function draw() {
   const ep = state.episode;
   if (!ep) return;
+  if (ep.reel) { drawReelFrame(); return; }
   const len = episodeLength(ep);
   let t = audio.currentTime || 0;
   if (len > 0) t = Math.min(t, Math.max(0, len - 1 / 120));
@@ -386,12 +409,13 @@ document.getElementById('backBtn').addEventListener('click', goBrowse);
 const FEATURED = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'back-to-the-future', 'the-grinch', 'star-wars', 'bad-santa', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
 const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
 const FILMS = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
-const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street'];
-const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop'];
+const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street', 'rizztv-commercials'];
+const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop', 'rizztv-commercials'];
 const ORDER = [...FILMS, ...SERIES, ...ORIGINALS];
-const unitOf = (m) => (m && m.unit === 'episodes') ? 'episodes' : 'chapters';
-const UnitOf = (m) => (m && m.unit === 'episodes') ? 'Episodes' : 'Chapters';
-const unitShort = (m) => (m && m.unit === 'episodes') ? 'ep' : 'ch';
+const isReel = (m) => !!(m && (m.type === 'commercials' || m.noMidrollAds));
+const unitOf = (m) => (m && m.unit === 'commercials') ? 'commercials' : (m && m.unit === 'episodes') ? 'episodes' : 'chapters';
+const UnitOf = (m) => (m && m.unit === 'commercials') ? 'Commercials' : (m && m.unit === 'episodes') ? 'Episodes' : 'Chapters';
+const unitShort = (m) => (m && m.unit === 'commercials') ? 'ads' : (m && m.unit === 'episodes') ? 'ep' : 'ch';
 const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 const bb = { ids: [], idx: 0, timer: null, built: false };
 const browseState = { filter: 'home', query: '' };
@@ -445,7 +469,7 @@ function makeRow(title, items, { grid = false, progressMap = null } = {}) {
 
 function matchesQuery(m, q) {
   if (!q) return true;
-  const hay = [m.title, m.year, m.kind, ...(m.genres || [])].join(' ').toLowerCase();
+  const hay = [m.title, m.subtitle, m.year, m.kind, m.type, ...(m.genres || []), ...(m.keywords || [])].filter(Boolean).join(' ').toLowerCase();
   return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
 }
 
@@ -609,7 +633,7 @@ async function fade(on) { ui.adFade.classList.toggle('on', on); await sleep(280)
 async function advanceTo(target, { auto = false } = {}) {
   if (ads.active) return;
   await loadAdManifest();
-  const canAd = ads.enabled && (ads.manifest.ads || []).length && target >= 0 && target < state.chapters.length;
+  const canAd = ads.enabled && !isReel(state.movie) && (ads.manifest.ads || []).length && target >= 0 && target < state.chapters.length;
   if (!canAd) { await loadChapter(target, { play: true }); return; }
   await startAdBreak({ target, standalone: false });
 }
@@ -749,7 +773,7 @@ function renderMarks() {
   ui.marks.innerHTML = '';
   const m = state.movie;
   if (!m || state.index < 0) return;
-  if (ads.enabled && state.index < state.chapters.length - 1 && (ads.manifest?.ads || []).length) {
+  if (ads.enabled && !isReel(m) && state.index < state.chapters.length - 1 && (ads.manifest?.ads || []).length) {
     const i = document.createElement('i'); i.className = 'ad'; i.style.left = '100%'; i.title = 'Ad break';
     ui.marks.appendChild(i);
   }
@@ -843,4 +867,27 @@ async function maybeDirectAd() {
   }
   state.started = true;
   await startAdBreak({ standalone: true, adId: id });
+}
+
+// ======================= Commercials reel title (all 26 ads back-to-back) =======================
+function drawReelFrame() {
+  if (!state.reelEntry || !state.reelMod) return;
+  try { state.reelMod.drawAd(ctx, state.reelEntry, audio.currentTime || 0); }
+  catch (e) { console.error('drawAd failed', e); state.drawError = String(e); }
+  if (state.cc !== false && state.reelMeta?.lines?.length) {
+    const t = audio.currentTime || 0;
+    const ln = state.reelMeta.lines.find(l => t >= l.start && t < l.end + 0.15);
+    if (!ln) return;
+    const W = canvas.width, H = canvas.height, s = W / 1280;
+    ctx.save();
+    ctx.font = `600 ${Math.round(34 * s)}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(ln.text).width;
+    const y = H - 215 * s;
+    ctx.fillStyle = '#000000b8';
+    ctx.fillRect(W / 2 - w / 2 - 18 * s, y - 27 * s, w + 36 * s, 54 * s);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(ln.text, W / 2, y);
+    ctx.restore();
+  }
 }
