@@ -1,22 +1,12 @@
-import { cueMetrics, normalizeCues } from '../lib/graphics.mjs';
+import { cueCatalog, cueMetrics, cueTextLimits, cueTypes, normalizeCues } from '../lib/graphics.mjs';
+import { resolveArtDirection } from './core/tv-art.mjs';
+import { mountCueFields, pickCue } from './cue-editor.mjs';
+import { stillTime } from './graphics-preview.mjs';
 import { activeCues, cueReadout } from './core/tv-cues.mjs';
 import { drawFrame } from './core/tv-frame.mjs';
 
-const templates = {
-  'lower-third': ['Lower third', 'Studio guest', 'In conversation'],
-  scoreboard: ['Scoreboard', 'North', 'South'],
-  bumper: ['Station bumper', 'Up next', 'Stay with us'],
-  explainer: ['Explainer', 'How it works', 'One point for every correct answer'],
-  ticker: ['Ticker', 'Headlines', 'Coming up next: the evening roundup'],
-  credits: ['Credits', 'Produced by', 'Studio team'],
-  standby: ['Standby', 'Back shortly', 'Please stay tuned'],
-  clock: ['Episode clock', 'Elapsed time', 'First half'],
-  chart: ['Percentage chart', 'Audience poll', 'Votes in favour', 'Measure', 'Context'],
-  'coming-up': ['Coming up promo', 'Evening edition', 'After the break', 'Program', 'When'],
-  location: ['Location', 'Central Station', 'East entrance', 'Place', 'Area'],
-  weather: ['Weather', 'North Bay', 'Clear skies', 'Place', 'Conditions'],
-  countdown: ['Countdown to cue end', 'Time remaining', 'Lock in your answer'],
-};
+// Scoreboard keeps its own field names; everything else comes from the catalogue.
+const nameOf = type => cueCatalog[type]?.label ?? type;
 
 function rzPref(key) {
   let explicit = '';
@@ -62,10 +52,11 @@ function mount(root) {
       <div class="controls"><button type="button" name="play">Play preview</button>
         <button type="button" name="mark">Set start here</button><span data-clock></span></div>
       <p id="cue-caption"></p>
-      <small>Scoreboard sits above the action. Other graphics share one strip above captions. The last active cue in each layer wins.</small>
+      <small>Graphics share five places: the strip above captions, the score slot, a side panel, a corner card and full screen. The last active cue in each place wins.</small>
     </div><div>
       <label>Cue list<select name="saved"></select></label>
       <label>Template<select name="kind"></select></label>
+      <div class="controls"><button type="button" name="browse">Browse graphics</button><a href="/graphics.html">Open the gallery</a></div>
       <div class="pair"><label>Start (s)<input name="start" required type="number" min="0" step="any"></label>
         <label>Duration (s)<input name="duration" required type="number" min="0.1" max="15000" step="any"></label></div>
       <label><span data-title>Title</span><input name="headline" required></label>
@@ -73,6 +64,7 @@ function mount(root) {
       <label data-metric hidden><span></span><input name="metric" type="number" required disabled></label>
       <div class="pair" data-scores><label>Score A<input name="scoreA" type="number" min="0" max="999" required></label>
         <label>Score B<input name="scoreB" type="number" min="0" max="999" required></label></div>
+      <div data-extras></div>
       <div class="controls"><button type="submit" name="take">Take cue</button>
         <button type="button" name="remove">Remove cue</button>
         <button type="button" name="resetCue">New cue</button></div>
@@ -81,9 +73,13 @@ function mount(root) {
   const get = selector => root.querySelector(selector);
   const form = get('form'), status = get('output'), reload = get('[data-reload]');
   const { program, station, seek, play, mark, saved, kind, start, duration, headline, detail,
-    scoreA, scoreB, metric, take, remove, resetCue } = form.elements;
+    scoreA, scoreB, metric, take, remove, resetCue, browse } = form.elements;
   const ctx = get('canvas').getContext('2d');
-  for (const [type, [name]] of Object.entries(templates)) kind.add(new Option(name, type));
+  for (const type of cueTypes) kind.add(new Option(nameOf(type), type));
+  // Style, small label, icon and rows live here until the cue is taken.
+  let extras = {};
+  const pickExtras = ({ variant, kicker, icon, items } = {}) => Object.fromEntries(Object.entries({ variant, kicker, icon, items }).filter(([, value]) => value !== undefined));
+  const fields = mountCueFields(get('[data-extras]'), { numbers: false, onChange: cue => { extras = pickExtras(cue); edit(); } });
   let network, episode, length, preview, frame;
   let dirty = false;
   function reportCue() {
@@ -109,14 +105,14 @@ function mount(root) {
     get('[data-clock]').textContent = `${t.toFixed(2)} / ${length.toFixed(2)} s`;
     const visible = activeCues(preview.cues, t).map(c => c.type === 'scoreboard'
       ? `${c.title} ${c.scoreA} : ${c.scoreB} ${c.detail}`
-      : `${templates[c.type][0]}: ${c.title} ${c.detail} ${cueReadout(c, t)}`.trim());
+      : `${nameOf(c.type)}: ${c.title} ${c.detail} ${cueReadout(c, t)}`.trim());
     get('#cue-caption').textContent = visible.join(' · ') || 'No graphic at this position.';
   }
 
   function draft() {
     const cues = [...(episode.cues ?? [])];
     const item = { type: kind.value, title: headline.value, detail: detail.value,
-      start: start.valueAsNumber, duration: duration.valueAsNumber };
+      start: start.valueAsNumber, duration: duration.valueAsNumber, ...extras };
     if (item.start >= length) throw new Error('Start must be before the episode ends.');
     if (item.type === 'scoreboard') Object.assign(item, { scoreA: scoreA.valueAsNumber, scoreB: scoreB.valueAsNumber });
     const spec = cueMetrics[item.type];
@@ -131,7 +127,9 @@ function mount(root) {
     reportCue();
     try {
       preview = draft();
-      seek.value = start.value;
+      const current = preview.cues[index() < 0 ? preview.cues.length - 1 : index()], station = brand();
+      seek.value = Math.min(stillTime(current), length - .001);
+      fields.set(current, { station, look: resolveArtDirection(episode.artDirection, station?.artDirection)?.id });
       status.textContent = start.valueAsNumber + duration.valueAsNumber > length
         ? 'Preview only · cue ends at the episode boundary.' : 'Preview only · changes are not yet saved.';
     } catch (error) {
@@ -143,9 +141,10 @@ function mount(root) {
 
   function fill(item) {
     const board = kind.value === 'scoreboard';
-    const [, , , titleLabel = 'Title', detailLabel = 'Detail'] = templates[kind.value];
-    get('[data-title]').textContent = board ? 'Team A' : titleLabel;
-    get('[data-detail]').textContent = board ? 'Team B' : kind.value === 'ticker' ? 'Scrolling text' : detailLabel;
+    const { copy, sample } = cueCatalog[kind.value], limits = cueTextLimits(kind.value);
+    extras = pickExtras(item ?? sample);
+    get('[data-title]').textContent = copy.title;
+    get('[data-detail]').textContent = copy.detail;
     const spec = cueMetrics[kind.value];
     get('[data-metric]').hidden = metric.disabled = !spec;
     if (spec) {
@@ -156,11 +155,11 @@ function mount(root) {
     }
     get('[data-scores]').hidden = !board;
     scoreA.disabled = scoreB.disabled = !board;
-    headline.maxLength = board ? 12 : 48;
-    detail.maxLength = board ? 12 : kind.value === 'ticker' ? 240 : 80;
+    headline.maxLength = limits.title;
+    detail.maxLength = limits.detail;
     detail.required = board;
-    headline.value = item?.title ?? templates[kind.value][1];
-    detail.value = item?.detail ?? templates[kind.value][2];
+    headline.value = item?.title ?? sample.title;
+    detail.value = item?.detail ?? sample.detail;
     scoreA.value = item?.scoreA ?? 0;
     scoreB.value = item?.scoreB ?? 0;
     edit();
@@ -188,7 +187,7 @@ function mount(root) {
     seek.max = Math.max(0, length - .001);
     saved.replaceChildren(new Option('+ New cue', -1));
     episode.cues?.forEach((cue, i) => saved.add(new Option(
-      `${i + 1} · ${cue.start}s · ${templates[cue.type][0]} · ${cue.title}`, i)));
+      `${i + 1} · ${cue.start}s · ${nameOf(cue.type)} · ${cue.title}`, i)));
     saved.value = String(selected ?? (episode.cues?.length ? 0 : -1));
     choose();
   }
@@ -241,6 +240,7 @@ function mount(root) {
   saved.onchange = () => { if (discard()) choose(); else saved.value = previousCue; };
   resetCue.onclick = () => { if (!discard()) return; saved.value = '-1'; choose(); kind.focus(); };
   kind.onchange = () => fill();
+  browse.onclick = async () => { const station = brand(), cue = await pickCue({ station, look: resolveArtDirection(episode.artDirection, station?.artDirection)?.id }); if (cue) { kind.value = cue.type; fill(); headline.focus(); } };
   for (const input of [start, duration, headline, detail, scoreA, scoreB, metric]) input.oninput = edit;
   station.onchange = () => { paint(); rzSet({stationId: station.value}); };
   seek.oninput = () => { pause(); paint(); };
