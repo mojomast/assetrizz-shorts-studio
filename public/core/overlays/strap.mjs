@@ -1,5 +1,6 @@
 // The strip above the captions (64-1216 x 438-540) and the score lane.
 import { TAU, clamp, mix, noise, ease, rgba, rect, disc, ring, line, poly, roundRect } from './draw.mjs';
+import { contrastRatio } from '../tv-art.mjs';
 import { weatherIcon } from './icons.mjs';
 import { setType } from './text.mjs';
 
@@ -332,7 +333,8 @@ const location = {
     g.panel(64, 452, w, 78, 'paper', {}, c => stack(g, c, title, sub, 170, 452, 76, 780, 40, 21, .24, { onDark: false }));
     const drop = g.lin(.12, .5), y = 478 - (1 - ease.cubic(drop)) * 60 - Math.abs(Math.sin(drop * Math.PI * 2)) * 8 * (1 - drop), r = (g.t * .7) % 1;
     if (drop > 0 && g.o < 1) { ctx.save(); ctx.globalAlpha *= clamp(drop * 3) * (1 - g.o); ctx.beginPath(); ctx.ellipse(118, 516, 12 + r * 22, 4 + r * 7, 0, 0, TAU); ctx.strokeStyle = rgba(g.P.paper.hi, 1 - r); ctx.lineWidth = 2.5; ctx.stroke();
-      const c = g.P.spot; ctx.beginPath(); ctx.moveTo(118, y + 38); ctx.bezierCurveTo(88, y + 6, 84, y - 34, 118, y - 34); ctx.bezierCurveTo(152, y - 34, 148, y + 6, 118, y + 38); ctx.closePath(); ctx.fillStyle = c.bg; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = g.P.paper.bg; ctx.stroke();
+      // A package whose highlight matches its paper needs a darker pin.
+      const c = contrastRatio(g.P.spot.bg, g.P.paper.bg) > 1.4 ? g.P.spot : { bg: g.P.paper.hi, ink: g.P.paper.bg }; ctx.beginPath(); ctx.moveTo(118, y + 38); ctx.bezierCurveTo(88, y + 6, 84, y - 34, 118, y - 34); ctx.bezierCurveTo(152, y - 34, 148, y + 6, 118, y + 38); ctx.closePath(); ctx.fillStyle = c.bg; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = g.P.paper.bg; ctx.stroke();
       if (icon && icon !== 'pin') g.icon(icon, 118, y - 9, 24, c.ink); else disc(ctx, c.ink, 118, y - 9, 9); ctx.restore(); }
   },
   map(g) {

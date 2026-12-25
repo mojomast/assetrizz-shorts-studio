@@ -18,6 +18,8 @@ const message = text => $('status').textContent = text;
 const selected = () => draft[track][index];
 // Graphics animate in, so inspect them once they have settled.
 const viewAt = (key,i) => key === 'cues' ? stillTime(draft.cues[i]) : at(key,i);
+// Selecting a graphic parks the playhead inside it; new graphics still start at its in point.
+const insertTime = () => track === 'cues' && draft.cues?.[index] && Math.abs(time - viewAt('cues',index)) < 1e-6 ? at('cues',index) : time;
 const at = (key,i) => key === 'lines' ? times[i] : key === 'markers' ? draft.markers[i].time : draft.cues[i].start;
 const keyFor = (key,i) => `${key}:${i}`;
 const snapshot = () => ({draft,track,index,time});
@@ -393,7 +395,7 @@ function addGraphicCues(cues, messageText) {
     reportTimeline(true);
   } catch (error) { message(error.message); }
 }
-$('addCue').onclick = () => addGraphicCues([defaultCue('lower-third', round(time))], 'Graphic added · edit title and detail in the inspector');
+$('addCue').onclick = () => addGraphicCues([defaultCue('lower-third', round(insertTime()))], 'Graphic added · edit title and detail in the inspector');
 // The preview station and the look this episode would air with.
 const cueLook = () => { const station = network.stations[$('station').selectedIndex]; return {station,look:resolveArtDirection(draft.artDirection,station?.artDirection)?.id}; };
 function replaceCue(cue, text) {
@@ -427,7 +429,7 @@ $('cueType').onclick = async () => {
   replaceCue({...sample,...keep},`Changed to ${cueCatalog[sample.type].label.toLowerCase()} · local draft`);
 };
 $('browseCues').onclick = async () => {
-  const cue = await pickCue({...cueLook(),start:round(Math.min(time,14999))});
+  const cue = await pickCue({...cueLook(),start:round(Math.min(insertTime(),14999))});
   if (cue) addGraphicCues([cue],`${cueCatalog[cue.type].label} added · edit it below the preview`);
 };
 $('opening').onclick = () => addGraphicCues(openingSequence(draft, 0), 'Opening sequence added · bumper, tonight card and title lower-third');
