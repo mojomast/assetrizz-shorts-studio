@@ -337,9 +337,9 @@ function goBrowse() {
 document.getElementById('backBtn').addEventListener('click', goBrowse);
 
 // ---------------- Netflix-style browse ----------------
-const FEATURED = ['die-hard', 'jingle-all-the-way', 'back-to-the-future', 'the-grinch', 'star-wars', 'bad-santa', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
+const FEATURED = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'back-to-the-future', 'the-grinch', 'star-wars', 'bad-santa', 'arrested-development-s1', 'talladega-nights', 'pulp-fiction'];
 const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
-const FILMS = ['die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
+const FILMS = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street'];
 const ORDER = [...FILMS, ...SERIES];
 const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

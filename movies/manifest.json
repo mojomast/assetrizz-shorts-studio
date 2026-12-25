@@ -1942,6 +1942,264 @@
    "maturity": "Mature",
    "cover": "movies/die-hard/cover.webp",
    "backdrop": "movies/die-hard/backdrop.webp"
+  },
+  {
+   "id": "willy-wonka-tarantino",
+   "title": "Willy Wonka & The Chocolate Factory (Written & Directed by Quentin Tarantino)",
+   "subtitle": "Live animated recreation",
+   "duration": 1955.452,
+   "chapterCount": 12,
+   "castSheet": "assets/willy-wonka-tarantino-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Willy Wonka & The Chocolate Factory — The Golden Ticket Diner",
+     "duration": 204.032,
+     "lines": 42,
+     "audio": "movies/willy-wonka-tarantino/audio/ch01.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Willy Wonka & The Chocolate Factory — Grandpa Joe's Twenty-Year Alibi",
+     "duration": 173.568,
+     "lines": 40,
+     "audio": "movies/willy-wonka-tarantino/audio/ch02.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Willy Wonka & The Chocolate Factory — The Candy Man's Territory",
+     "duration": 207.509,
+     "lines": 46,
+     "audio": "movies/willy-wonka-tarantino/audio/ch03.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Willy Wonka & The Chocolate Factory — Five Kids, One Syndicate",
+     "duration": 160.597,
+     "lines": 44,
+     "audio": "movies/willy-wonka-tarantino/audio/ch04.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Willy Wonka & The Chocolate Factory — Pure Imagination (Or Else)",
+     "duration": 188.501,
+     "lines": 45,
+     "audio": "movies/willy-wonka-tarantino/audio/ch05.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Willy Wonka & The Chocolate Factory — The Chocolate River Hit",
+     "duration": 145.322,
+     "lines": 41,
+     "audio": "movies/willy-wonka-tarantino/audio/ch06.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Willy Wonka & The Chocolate Factory — The Boat Tunnel Interrogation",
+     "duration": 141.098,
+     "lines": 42,
+     "audio": "movies/willy-wonka-tarantino/audio/ch07.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Willy Wonka & The Chocolate Factory — Three-Course Dinner Roulette",
+     "duration": 146.517,
+     "lines": 43,
+     "audio": "movies/willy-wonka-tarantino/audio/ch08.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Willy Wonka & The Chocolate Factory — Bad Egg at the Geese Vault",
+     "duration": 139.349,
+     "lines": 39,
+     "audio": "movies/willy-wonka-tarantino/audio/ch09.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Willy Wonka & The Chocolate Factory — The Fizzy Lifting Standoff",
+     "duration": 125.44,
+     "lines": 37,
+     "audio": "movies/willy-wonka-tarantino/audio/ch10.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Willy Wonka & The Chocolate Factory — Slugworth's Briefcase",
+     "duration": 164.01,
+     "lines": 48,
+     "audio": "movies/willy-wonka-tarantino/audio/ch11.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Willy Wonka & The Chocolate Factory — The Glass Elevator",
+     "duration": 159.509,
+     "lines": 42,
+     "audio": "movies/willy-wonka-tarantino/audio/ch12.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1971",
+   "genres": [
+    "Comedy",
+    "Fantasy",
+    "Crime"
+   ],
+   "synopsis": "Written and directed by Quentin Tarantino: five golden tickets open the gates of Willy Wonka’s mysterious chocolate factory, where greedy kids, a briefcase full of secrets, and Oompa-Loompa enforcers turn the tour into a very Tarantino affair.",
+   "maturity": "Teen",
+   "cover": "movies/willy-wonka-tarantino/cover.webp",
+   "backdrop": "movies/willy-wonka-tarantino/backdrop.webp"
+  },
+  {
+   "id": "the-room",
+   "title": "The Room",
+   "subtitle": "Live animated recreation",
+   "duration": 1923.027,
+   "chapterCount": 12,
+   "castSheet": "assets/the-room-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "The Room — I Love You So Much",
+     "duration": 183.936,
+     "lines": 43,
+     "audio": "movies/the-room/audio/ch01.m4a",
+     "data": "movies/the-room/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "The Room — Hi Doggy",
+     "duration": 187.584,
+     "lines": 43,
+     "audio": "movies/the-room/audio/ch02.m4a",
+     "data": "movies/the-room/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "The Room — How Is Your Sex Life?",
+     "duration": 164.693,
+     "lines": 42,
+     "audio": "movies/the-room/audio/ch03.m4a",
+     "data": "movies/the-room/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "The Room — I Definitely Have Breast Cancer",
+     "duration": 179.52,
+     "lines": 46,
+     "audio": "movies/the-room/audio/ch04.m4a",
+     "data": "movies/the-room/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "The Room — Oh Hi Mark",
+     "duration": 175.701,
+     "lines": 45,
+     "audio": "movies/the-room/audio/ch05.m4a",
+     "data": "movies/the-room/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "The Room — Where's My Money, Denny?",
+     "duration": 147.84,
+     "lines": 42,
+     "audio": "movies/the-room/audio/ch06.m4a",
+     "data": "movies/the-room/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "The Room — Cheep Cheep Cheep",
+     "duration": 142.848,
+     "lines": 40,
+     "audio": "movies/the-room/audio/ch07.m4a",
+     "data": "movies/the-room/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "The Room — The Psychologist on the Roof",
+     "duration": 172.096,
+     "lines": 44,
+     "audio": "movies/the-room/audio/ch08.m4a",
+     "data": "movies/the-room/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "The Room — The Secret Tape Recorder",
+     "duration": 155.669,
+     "lines": 45,
+     "audio": "movies/the-room/audio/ch09.m4a",
+     "data": "movies/the-room/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "The Room — The Surprise Birthday Party",
+     "duration": 138.837,
+     "lines": 40,
+     "audio": "movies/the-room/audio/ch10.m4a",
+     "data": "movies/the-room/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "The Room — You're Tearing Me Apart, Lisa!",
+     "duration": 126.677,
+     "lines": 42,
+     "audio": "movies/the-room/audio/ch11.m4a",
+     "data": "movies/the-room/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "The Room — It's All Over",
+     "duration": 147.626,
+     "lines": 41,
+     "audio": "movies/the-room/audio/ch12.m4a",
+     "data": "movies/the-room/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2003",
+   "genres": [
+    "Drama",
+    "Melodrama",
+    "Cult"
+   ],
+   "synopsis": "In San Francisco, kind-hearted banker Johnny plans a future with Lisa, until betrayal, scheming friends, and a rooftop showdown tear his world apart.",
+   "maturity": "Mature",
+   "cover": "movies/the-room/cover.webp",
+   "backdrop": "movies/the-room/backdrop.webp"
   }
  ]
 }
