@@ -1421,7 +1421,17 @@ const STAGE_START_MESSAGES = {
   'render.preview': 'Rendering a short preview…', present: 'Wrapping up…',
 };
 
-function guidanceForError(code, message, stageId) {
+// People read these messages, so internal task and stage ids become plain words.
+const TASK_WORDS = { 'scene.write': 'scene writing', 'scene.revise': 'the script rewrite', 'scene.direction': 'scene staging', 'scene.breakdown': 'the scene breakdown', 'assistant.reply': 'the reply', cast: 'casting', visual: 'the visual style', concept: 'the story idea', outline: 'the outline' };
+const wordsForId = id => TASK_WORDS[id] || (STAGE_TITLES[id] ? STAGE_TITLES[id].toLowerCase() : null);
+export function plainMessage(message) {
+  return String(message ?? '')
+    .replace(/["“]([a-z]+(?:\.[a-z]+)?)["”]/g, (all, id) => wordsForId(id) || all)
+    .replace(/\b[a-z]+\.[a-z]+\b(?!\.)/g, id => wordsForId(id) || id);
+}
+
+function guidanceForError(code, rawMessage, stageId) {
+  const message = plainMessage(rawMessage);
   switch (code) {
     case 'provider_not_configured':
       return `No AI model is configured yet. Open Settings to pick a model and add its key, or switch this project to the built-in demo writer (mock). ${message}`.trim();
@@ -1434,7 +1444,7 @@ function guidanceForError(code, message, stageId) {
     case 'script_review_failed':
       return `The script still needs work: ${message}`;
     default:
-      return `Production paused at ${stageId ? `${STAGE_TITLES[stageId] || stageId} (${stageId})` : 'the current step'}: ${message}. Completed work is kept — retry or resume when ready.`;
+      return `Production paused at ${stageId && STAGE_TITLES[stageId] ? `“${STAGE_TITLES[stageId]}”` : 'the current step'}: ${message.replace(/[.\s]+$/, '')}. Completed work is kept — retry or resume when ready.`;
   }
 }
 
@@ -1853,7 +1863,7 @@ export function createCreativeDirector(deps = {}) {
     } catch { /* best effort */ }
     job.status = 'failed'; job.error = message; job.updatedAt = now();
     project.status = 'failed';
-    project.lastError = { stage: stageId || job.stage || null, message, code, at: now(), retryable: error?.retryable !== false };
+    project.lastError = { stage: stageId || job.stage || null, message: plainMessage(message), code, at: now(), retryable: error?.retryable !== false };
     const guidance = guidanceForError(code, message, stageId);
     appendActivity(project, { type: 'error', ...(stageId ? { stage: stageId } : {}), status: 'failed', message: guidance.slice(0, 900) });
     addMessage(project, { role: 'assistant', text: guidance, meta: { kind: 'error', error: code, stage: stageId || job.stage || null } });
@@ -2850,7 +2860,7 @@ export function createCreativeDirector(deps = {}) {
       project.creative.qa = { ...(project.creative.qa || {}), script: project.creative.review };
       const blockers = review.issues.filter(i => i.severity !== 'warning');
       if (review.verdict === 'revise' && blockers.length) {
-        throw errorWith(422, 'script_review_failed', `Script review still found: ${blockers.slice(0, 3).map(i => i.code || i.message).join(', ')}.`, { retryable: false });
+        throw errorWith(422, 'script_review_failed', `Script review still found: ${[...new Set(blockers.map(i => i.message || i.code))].slice(0, 3).join('; ').replace(/\.$/, '')}.`, { retryable: false });
       }
       const stats = project.creative.review.stats || {};
       appendActivity(project, { type: 'artifact', stage: 'script.review', status: 'done', message: `Script review passed — ${formatDuration(stats.durationSeconds || 0)}, ${stats.lines || 0} lines${repairs ? `, ${repairs} repair pass${repairs === 1 ? '' : 'es'}` : ''}` });
@@ -3083,7 +3093,7 @@ export function createCreativeDirector(deps = {}) {
         }
         qaResult = { ...qa, ...(qaResult.visual ? { visual: qaResult.visual, visionModelUsed: qaResult.visionModelUsed, reviewKind: qaResult.reviewKind } : {}) };
         project.creative.qa = { ...(project.creative.qa || {}), review: qaResult, repairs: cycles };
-        if (!qa.ok) throw errorWith(422, 'qa_failed', `Quality checks still failing: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.id || i.code).slice(0, 5).join(', ') || 'unknown issue'}.`, { retryable: false });
+        if (!qa.ok) throw errorWith(422, 'qa_failed', `Quality checks still failing: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.message || i.id || i.code).slice(0, 5).join('; ') || 'unknown issue'}.`, { retryable: false });
         appendActivity(project, { type: 'artifact', stage: 'qa.repair', status: 'done', message: `QA repairs complete (${cycles} cycle${cycles === 1 ? '' : 's'})` });
         // The sheet was drawn before these repairs.
         try { await generateStoryboard(project, { force: true }); } catch (error) { if (isAbortError(error)) throw error; }
@@ -3874,7 +3884,7 @@ export function createCreativeDirector(deps = {}) {
       }
     }
     if (!qa.ok) {
-      throw errorWith(422, 'qa_failed', `The revised episode did not pass quality checks: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.id || i.code).slice(0, 4).join(', ') || 'issues'}. The previous version is unchanged.`);
+      throw errorWith(422, 'qa_failed', `The revised episode did not pass quality checks: ${arr(qa.issues).filter(i => i.severity !== 'warning').map(i => i.message || i.id || i.code).slice(0, 4).join('; ') || 'issues'}. The previous version is unchanged.`);
     }
     working.creative.qa = { ...(working.creative.qa || {}), review: qa, revision: true };
     working.creative.revisionPlan = { raw: plan, summary, changed, preserved, requestedAt: now() };
@@ -3912,9 +3922,12 @@ export function createCreativeDirector(deps = {}) {
     project.status = 'completed';
     project.conversationSummary = `${project.creative.concept?.title || savedEpisode.title}: ${project.creative.concept?.logline || ''} Latest revision: ${summary}.`;
     const changedList = (changed.length ? changed.map(describeRevisionItem) : []).filter(Boolean);
-    const preservedList = preserved.map(describeRevisionItem).filter(Boolean);
+    // The planner listed what it would not touch before any scene was rewritten.
+    const kept = preserved.filter(item => !isObject(item) || (!rewriteIds.has(String(item.sceneId || '')) && !(rewriteIds.size && item.what === 'dialogue')));
+    const sceneNumber = new Map(arr(working.creative.screenplay?.scenes).map((sc, i) => [sc.id, i + 1]));
+    const preservedList = kept.map(item => (isObject(item) && /^scene:/.test(item.what || '') && sceneNumber.has(item.sceneId) ? `scene ${sceneNumber.get(item.sceneId)}` : describeRevisionItem(item))).filter(Boolean);
     const shownChanges = changedList.length ? changedList : [summary];
-    appendActivity(project, { type: 'artifact', stage: 'revision.apply', status: 'done', message: `Updated episode: ${summary}`, data: { changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, affectedScenes: [...affectedScenes], warnings, protected: saveResult.skippedTracks } });
+    appendActivity(project, { type: 'artifact', stage: 'revision.apply', status: 'done', message: `Updated episode: ${summary}`, data: { changed: shownChanges, preserved: preservedList, preservedEvidence: kept, affectedScenes: [...affectedScenes], warnings, protected: saveResult.skippedTracks } });
     const verification = verifyRevisionTookEffect({ request: text, planOps, before: { characters: beforeCharacters, episode: latestEpisode }, after: { characters: arr(working.creative.characters), episode: savedEpisode } });
     if (verification.misses.length) warnings.push(...verification.misses);
     const replyText = `Revision applied${saveResult.saved ? '' : ' locally'}: ${summary}.\nWhat changed: ${shownChanges.slice(0, 6).join('; ')}.` +
@@ -3923,7 +3936,7 @@ export function createCreativeDirector(deps = {}) {
       (verification.misses.length ? `\nRequested changes that did not take effect: ${verification.misses.join(' ')}` : '\nVerified: the requested changes are present in the saved episode.') +
       (warnings.length ? `\nNotes: ${warnings.slice(0, 3).join(' ')}` : '') +
       `\nA new version was saved (${project.versions.length} total); Undo restores “${project.versions[project.versionIndex - 1]?.label || 'the previous version'}”.`;
-    addMessage(project, { role: 'assistant', text: replyText, meta: { kind: 'revision', changed: shownChanges, preserved: preservedList, preservedEvidence: preserved, skippedTracks: saveResult.skippedTracks } });
+    addMessage(project, { role: 'assistant', text: replyText, meta: { kind: 'revision', changed: shownChanges, preserved: preservedList, preservedEvidence: kept, skippedTracks: saveResult.skippedTracks } });
     appendActivity(project, { type: 'project', status: 'completed', message: `Revision complete: ${summary}` });
     persist(project);
     await queuePreviewAfterChange(project);

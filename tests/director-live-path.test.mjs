@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createCreativeDirector, builtinMockTask } from '../server/conversation-engine.mjs';
+import { createCreativeDirector, builtinMockTask, plainMessage } from '../server/conversation-engine.mjs';
 import { mockCreativeTask } from '../lib/conv-writing.mjs';
 import { blockingForScene } from '../lib/conv-scene.mjs';
 import { inspectionTimes, sceneWriteContext, sceneWriteInput } from '../lib/creative-runtime.mjs';
@@ -242,4 +242,21 @@ test('a chat request for a banner edits only the graphics and says what it did',
   assert.ok(after.episode.cues.some(c => /BREAKING/i.test(`${c.title} ${c.kicker} ${c.type}`) && c.start >= from));
   assert.match(after.messages.at(-1).text, /Added a breaking news banner/);
   assert.equal(after.creative.graphics.edits.length, 1);
+});
+
+test('a rewritten scene is never also reported as preserved', { timeout: 60000 }, async t => {
+  const { dir, done } = await produce(t, SANDWICH);
+  await dir.handleMessage(dir.getProject(done.id), { text: 'rewrite scene 2 so they whisper' });
+  const after = await dir.whenIdle(done.id, 30000);
+  assert.equal(after.status, 'completed', JSON.stringify(after.lastError));
+  const meta = after.messages.at(-1).meta, second = done.creative.screenplay.scenes[1].id;
+  assert.ok(!meta.preservedEvidence.some(p => p.sceneId === second), JSON.stringify(meta.preserved));
+  assert.ok(!meta.preserved.includes('scene 2') && meta.preserved.includes('scene 1'));
+});
+
+test('messages about failures use plain words, not internal ids', () => {
+  const text = plainMessage('The model did not return valid output for "brief.interpret" after 2 attempt(s): $.lines must be an array');
+  assert.doesNotMatch(text, /brief\.interpret/);
+  assert.match(text, /valid output for .+ after 2/);
+  assert.equal(plainMessage('Could not reach api.example.com'), 'Could not reach api.example.com');
 });
