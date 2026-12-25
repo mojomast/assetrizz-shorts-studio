@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { createCreativeDirector, builtinMockTask } from '../server/conversation-engine.mjs';
 import { mockCreativeTask } from '../lib/conv-writing.mjs';
 import { blockingForScene } from '../lib/conv-scene.mjs';
-import { inspectionTimes } from '../lib/creative-runtime.mjs';
+import { inspectionTimes, sceneWriteContext, sceneWriteInput } from '../lib/creative-runtime.mjs';
 
 const base = 'http://fake.local/v1';
 const model = { id: 'fakecc:fake', modelId: 'fake', name: 'Fake', provider: 'fakecc', providerName: 'Fake', api: 'cc', base, price: '$0.15 in / $0.60 out per 1M', temp: true, configured: true };
@@ -21,7 +21,7 @@ const catalog = {
 const REVISED = 'The geyser owes me rent and it knows it.';
 const picture = ep => JSON.stringify([ep.stage.scenes, ep.lines.map(l => [l.zoom, l.focus, l.shot])]);
 
-async function produce(t, brief, { headWriter, shot = 'close' } = {}) {
+async function produce(t, brief, { headWriter, shot = 'close', review, budgets, graphics } = {}) {
   const dataDir = await mkdtemp(join(tmpdir(), 'live-path-'));
   t.after(() => rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const calls = [], inspections = [];
@@ -43,13 +43,13 @@ async function produce(t, brief, { headWriter, shot = 'close' } = {}) {
     } else if (/reviewFindings/.test(system)) {
       kind = 'reviewer'; input = JSON.parse(user);
       const scene = input.screenplay.scenes[0], line = scene.lines.find(l => !l.silent && l.text);
-      value = { reviewFindings: [{ findingId: `f${calls.length}`, artifactRef: { sceneId: scene.id, turnId: line.turnId }, problem: 'The opening line explains the premise instead of playing it.', audienceImpact: 'The viewer hears the joke before it happens.', proposedCorrection: 'Open on the character already mid-problem.', severity: 'major', confidence: 0.9 }] };
+      value = review ? { reviewFindings: review(input, calls.filter(c => c.kind === 'head_writer').length, scene, line) } : { reviewFindings: [{ findingId: `f${calls.length}`, artifactRef: { sceneId: scene.id, turnId: line.turnId }, problem: 'The opening line explains the premise instead of playing it.', audienceImpact: 'The viewer hears the joke before it happens.', proposedCorrection: 'Open on the character already mid-problem.', severity: 'major', confidence: 0.9 }] };
     } else {
       kind = task; input = JSON.parse(user.slice(user.indexOf('INPUT (JSON):\n') + 14).split('\n\n---\n')[0]);
       value = ['concept', 'visual', 'brief.interpret'].includes(task) ? builtinMockTask(task, input, project)
         : await mockCreativeTask(task, input, { project, mock: true, deterministic: true });
       if (task === 'scene.write') (value.scene || value).lines.find(l => !l.silent && l.text).prop = 'cup';
-      if (task === 'scene.direction') value = { ...value, camera: { shots: [{ line: 1, shot }] } };
+      if (task === 'scene.direction') value = { ...value, camera: { shots: [{ line: 1, shot }] }, ...(graphics ? { graphics: graphics(input) } : {}) };
     }
     calls.push({ kind, input, user, body });
     const tool = body.tools?.[0]?.function?.name, text = JSON.stringify(value);
@@ -70,17 +70,19 @@ async function produce(t, brief, { headWriter, shot = 'close' } = {}) {
       })) };
     },
   });
-  project = await dir.createProject({ mode: 'quick', provider: { kind: 'model', model: model.id }, brief });
+  project = await dir.createProject({ mode: 'quick', provider: { kind: 'model', model: model.id, ...(budgets ? { budgets } : {}) }, brief });
   const done = await dir.whenIdle(project.id, 60000);
   assert.equal(done.status, 'completed', JSON.stringify(done.lastError));
-  return { done, calls, inspections, of: kind => calls.filter(c => c.kind === kind) };
+  return { dir, done, calls, inspections, of: kind => calls.filter(c => c.kind === kind) };
 }
 
 const SANDWICH = 'Create a 60-second comedy about a lighthouse keeper and a plumber who argue about a missing sandwich.';
 
 test('live writers room findings survive the adapter and reach the finished episode', { timeout: 60000 }, async t => {
   const { done, calls, of } = await produce(t, SANDWICH);
-  assert.equal(of('reviewer').length, 7);
+  // Seven reviews, then a second look by the seven whose notes were acted on.
+  assert.equal(of('reviewer').length, 14);
+  assert.equal(done.creative.writersRoom.reReview.kept, 'revision');
   assert.equal(done.creative.writersRoom.findings.length, 7);
   assert.equal(of('head_writer').length, 1);
   const line = done.episode.lines.find(l => l.text === REVISED);
@@ -135,4 +137,109 @@ test('a prop named on a line refers to the staged one instead of adding a copy',
   const line = { actorId: 'a', text: 'Mind the cake.', duration: 3, prop: 'cake' };
   assert.equal(stage([line]).length, 1);
   assert.equal(stage([line], [{ kind: 'cake', x: 400, y: 560 }]).length, 1);
+});
+
+const note = (id, scene, line, severity = 'major') => ({ findingId: id, artifactRef: { sceneId: scene.id, turnId: line.turnId }, problem: 'The opening line explains the premise instead of playing it.', audienceImpact: 'The viewer hears the joke before it happens.', proposedCorrection: 'Open on the character already mid-problem.', severity, confidence: 0.9 });
+const reviseCited = text => input => {
+  const scenes = input.screenplay.scenes.map(s => ({ id: s.id, lines: s.lines.map(({ turnId, speaker, text: t, silent, action }) => ({ turnId, speaker, text: t, silent, action })) }));
+  const cited = input.acceptedFindings.at(-1).artifactRef.turnId;
+  for (const s of scenes) for (const l of s.lines) if (l.turnId === cited) { l.text = text; l.silent = false; l.speaker ??= s.lines.find(x => x.speaker).speaker; }
+  return { screenplay: { scenes } };
+};
+
+test('only the reviewers whose notes were acted on look again, and a worse rewrite is dropped', { timeout: 60000 }, async t => {
+  const review = worse => (input, revised, scene, line) => (input.role === 'dialogue_editor' ? [note('d1', scene, line, revised && worse ? 'critical' : 'major')] : input.role === 'pacing_editor' ? [note('p1', scene, line, 'minor')] : []);
+  const kept = await produce(t, SANDWICH, { review: review(false) });
+  assert.equal(kept.of('reviewer').length, 8);
+  assert.equal(kept.of('reviewer').at(-1).input.role, 'dialogue_editor');
+  assert.match(kept.of('reviewer').at(-1).user, new RegExp(REVISED), 'the second look must read the rewrite');
+  assert.ok(kept.done.episode.lines.some(l => l.text === REVISED));
+  const dropped = await produce(t, SANDWICH, { review: review(true) });
+  assert.equal(dropped.of('head_writer').length, 1);
+  assert.equal(dropped.done.creative.writersRoom.reReview.kept, 'original');
+  assert.ok(!dropped.done.episode.lines.some(l => l.text === REVISED));
+});
+
+test('the second look is skipped when it would leave too few calls to finish', { timeout: 60000 }, async t => {
+  const tight = await produce(t, SANDWICH, { budgets: { maxProviderCalls: 25 } });
+  assert.equal(tight.of('reviewer').length, 7);
+  assert.ok(tight.calls.length <= 25);
+  assert.ok(tight.done.episode.lines.some(l => l.text === REVISED));
+});
+
+test('what the brief asked for joins the writers room notes in one head writer call', { timeout: 60000 }, async t => {
+  const brief = `${SANDWICH} The keeper says "The gull was framed."`;
+  const fixed = await produce(t, brief, { headWriter: reviseCited('The gull was framed.') });
+  assert.equal(fixed.of('head_writer').length, 1);
+  const sent = fixed.of('head_writer')[0].input.acceptedFindings.map(f => f.reviewerRole);
+  assert.ok(sent.includes('brief_check') && sent.includes('story_editor'));
+  assert.ok(fixed.done.episode.lines.some(l => l.text === 'The gull was framed.'));
+  assert.equal(fixed.done.creative.requirementReport.ok, true);
+  assert.deepEqual(fixed.done.creative.requirementReport.askedHeadWriter, ['line-1']);
+  assert.ok(!('screenplay' in fixed.done.creative.requirementReport));
+  const ignored = await produce(t, brief);
+  assert.equal(ignored.of('head_writer').length, 1);
+  assert.deepEqual(ignored.done.creative.requirementReport.lost, ['line-1']);
+  assert.match(ignored.done.messages.at(-1).text, /Not in the episode yet.*The gull was framed/s);
+  // A brief that was met costs nothing extra.
+  assert.ok(!(await produce(t, SANDWICH, { review: () => [] })).calls.some(c => c.kind === 'head_writer'));
+});
+
+test('a scene writer reads each piece of context once and in under 14,000 characters', { timeout: 60000 }, async t => {
+  const { done, of } = await produce(t, SANDWICH);
+  const writes = of('scene.write'), last = writes.at(-1);
+  assert.ok(writes.length >= 3);
+  for (const w of writes) assert.ok(w.user.length < 14000, `${w.user.length} characters`);
+  const once = (text, label) => assert.equal(last.user.split(JSON.stringify(text).slice(1, -1)).length - 1, 1, `${label}: ${text}`);
+  // Other fields may mention the question; the field itself is given once.
+  assert.equal(last.user.split(JSON.stringify(done.creative.storyBible.centralQuestion)).length - 1, 1);
+  assert.equal(last.user.split('"centralQuestion"').length - 1, 1);
+  once(done.creative.concept.premise, 'premise');
+  for (const c of done.creative.characters) { once(c.personality, 'voice'); once(c.description, 'background'); }
+  const earlier = writes.slice(0, -1).length;
+  assert.ok(new Set(last.input.precedingDialogueTurns.map(turn => turn.sceneId)).size === earlier);
+  for (const turn of last.input.precedingDialogueTurns) once(turn.text || turn.action, 'preceding turn');
+  assert.equal(last.user.split('Motivated dialogue guidance').length - 1, 1);
+  assert.doesNotMatch(last.user, /rigchar_|wardrobe|sequenceHandoff/);
+  assert.doesNotMatch(of('scene.direction')[0].user, /Motivated dialogue guidance/);
+});
+
+test('protected dialogue reaches the scene writer once', () => {
+  const line = 'The lamp stays lit, whatever happens to me.';
+  const project = { title: 'Lamp', brief: { raw: 'A lamp story', structured: { genre: 'drama', durationSeconds: 60 } }, creative: { concept: { title: 'Lamp', premise: 'A lamp burns.' }, characters: [{ id: 'a', name: 'Ada', personality: 'dry' }], protected: { dialogue: [line] } } };
+  const outline = [{ id: 's1', title: 'One', summary: 'Ada waits.' }, { id: 's2', title: 'Two', summary: 'Ada leaves.' }];
+  project.creative.outline = { scenes: outline };
+  const context = sceneWriteContext(project, { sceneIndex: 1, outline, writtenScenes: [{ id: 's1', lines: [{ speaker: 'a', text: 'I can wait.', duration: 2 }] }] });
+  const input = sceneWriteInput(project, context, { sceneIndex: 1, outline, targetSeconds: 10 });
+  assert.equal(JSON.stringify(input).split(line).length - 1, 1);
+  assert.equal(JSON.stringify(input).split('I can wait.').length - 1, 1);
+  assert.equal(input.outline.scenes[1].current, true);
+});
+
+test('suggested graphics are checked against the script before they are drawn', { timeout: 60000 }, async t => {
+  const { done, of, calls } = await produce(t, SANDWICH, { graphics: input => [
+    { type: 'explainer', line: 0, title: input.scene.lines.find(l => !l.silent).text.split(' ').slice(0, 4).join(' ') },
+    { type: 'explainer', line: 0, title: 'Volcanoes of Portugal' }, { type: 'nonsense' },
+  ] });
+  assert.match(of('scene.direction')[0].user, /Use graphics like a broadcast producer/);
+  assert.ok(of('scene.direction')[0].body.tools?.[0].function.parameters.properties.graphics || /graphics/.test(of('scene.direction')[0].body.messages[0].content));
+  assert.doesNotMatch(JSON.stringify(done.episode.cues), /Volcanoes/);
+  assert.equal(done.usage.calls, calls.length);
+  assert.equal(of('scene.direction').length, done.creative.outline.scenes.length, 'a bad graphic must not cost a repair call');
+  assert.ok(done.activity.some(a => /left out 2 suggested graphics/.test(a.message)));
+  assert.ok(Object.values(done.creative.sceneDirections).every(d => d.graphics.length === 1));
+  assert.ok(!done.creative.qa.review.issues.some(i => /^graphics/.test(i.id)));
+});
+
+test('a chat request for a banner edits only the graphics and says what it did', { timeout: 60000 }, async t => {
+  const { dir, done } = await produce(t, SANDWICH);
+  const before = structuredClone(done.episode);
+  await dir.handleMessage(dir.getProject(done.id), { text: 'add a breaking news banner in scene 2' });
+  const after = await dir.whenIdle(done.id, 30000);
+  assert.equal(after.status, 'completed', JSON.stringify(after.lastError));
+  assert.deepEqual(after.episode.lines, before.lines);
+  const from = before.lines.filter(l => l.sceneId === before.stage.scenes[0].id).reduce((n, l) => n + l.duration, 0);
+  assert.ok(after.episode.cues.some(c => /BREAKING/i.test(`${c.title} ${c.kicker} ${c.type}`) && c.start >= from));
+  assert.match(after.messages.at(-1).text, /Added a breaking news banner/);
+  assert.equal(after.creative.graphics.edits.length, 1);
 });
