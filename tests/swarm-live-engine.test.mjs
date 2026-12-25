@@ -92,9 +92,9 @@ test('a layer the renderer cannot use never breaks the cut', async () => {
 test('ready work is ranked by the longest path left, with a boost for a chosen scene', () => {
   const plan = buildEpisodePlan(BRIEF, { name: 'fast' });
   const by = id => plan.tasks.find(t => t.taskId === id);
-  const production = { tasks: plan.tasks, metrics: { firstPreviewAt: 1 }, priorityScenes: [] };
+  const production = { tasks: plan.tasks, metrics: { firstSceneAt: 1 }, priorityScenes: [] };
   for (const id of ['brief-lock', 'showrunner-plan', 'write-screenplay', 'cast-approved']) by(id).status = 'completed';
-  const ready = ['asset-director', 'scene-04-script', 'scene-02-script', 'sets-plan'].map(by);
+  const ready = ['sound-palette', 'scene-04-script', 'scene-02-script', 'sets-plan'].map(by);
   const order = () => rankReady(ready, production).map(t => t.taskId);
   assert.deepEqual(order().slice(0, 2), ['scene-02-script', 'scene-04-script']);
   production.priorityScenes = ['scene-04'];
@@ -130,8 +130,16 @@ test('the limiter halves on a rate limit, waits, and climbs back after success',
   limiter.throttled({ retryAfterMs: 700, baseMs: 100 });
   assert.equal(limiter.cooldownMs, 700);
   clock += 1000;
-  for (let i = 0; i < 40; i++) limiter.success();
-  assert.equal(limiter.limit, 8);
+  limiter.throttled({ baseMs: 1 });
+  assert.equal(limiter.limit, 2);
+  clock += 1000;
+  for (let i = 0; i < 12; i++) limiter.success();
+  assert.equal(limiter.limit, 3, 'past the level that worked it probes slowly');
+  limiter.throttled({ baseMs: 1 });
+  assert.equal(limiter.limit, 2, 'a failed probe costs one step');
+  clock += 1000;
+  for (let i = 0; i < 400; i++) limiter.success();
+  assert.equal(limiter.limit, 8, 'and it still gets back to the ceiling');
   limiter.set(3);
   assert.deepEqual([limiter.limit, limiter.max], [3, 3]);
 });
