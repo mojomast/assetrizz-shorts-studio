@@ -1015,6 +1015,7 @@ viewerFiles.set('/lib/branching.mjs',path.join(LIB,'branching.mjs'));
 for(const module of ['motions','visemes','stage','scenery-vocabulary','performance','vector-art'])viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['rig','assets','rig-animation','tv-rigs','tv-stage','scenery','assetrizz-renderer','assetrizz-images'])viewerFiles.set(`/core/${module}.mjs`,path.join(PUBLIC,'core',module+'.mjs'));
 for(const module of ['backgrounds','parallax','props'])viewerFiles.set(`/lib/assetrizz/${module}.mjs`,path.join(LIB,'assetrizz',module+'.mjs'));
+for(const f of fs.readdirSync(path.join(PUBLIC,'core/overlays')).filter(f=>f.endsWith('.mjs')))viewerFiles.set('/core/overlays/'+f,path.join(PUBLIC,'core/overlays',f));
 viewerFiles.set('/core/tv-sets.mjs',path.join(PUBLIC,'core/tv-sets.mjs'));
 for(const module of ['editorial','graphics','camera','acting']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
 for(const module of ['sound-library','sound-cues','sound-episode']) viewerFiles.set(`/lib/${module}.mjs`,path.join(LIB,module+'.mjs'));
