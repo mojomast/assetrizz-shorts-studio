@@ -1,0 +1,41 @@
+{
+  "schema": "assetrizz-short/1",
+  "id": "proj_replace_me",
+  "title": "Replace with short title",
+  "stage": {
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "background": "#0b0b12",
+    "letterbox": false
+  },
+  "cast": {
+    "lead": {
+      "kind": "rig",
+      "source": "assetrizz-rigs",
+      "base": "rigchar_001_average_workwear",
+      "label": "Lead"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s_open",
+      "name": "Opening",
+      "background": { "layers": [] },
+      "actors": [
+        { "id": "a_lead", "cast": "lead", "x": 960, "y": 1000, "scale": 0.42, "z": 10 }
+      ],
+      "props": [],
+      "beats": [
+        {
+          "id": "b_open",
+          "duration": 3,
+          "actions": []
+        }
+      ]
+    }
+  ],
+  "audio": [],
+  "meta": { "revision": 1, "pluginsRequired": [] }
+}

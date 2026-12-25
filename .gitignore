@@ -6,3 +6,7 @@ cache/
 node_modules/
 *.log
 .DS_Store
+*.mp4
+*.wav
+*.mkv
+*.webm

@@ -21,6 +21,12 @@ npm start
 
 Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an episode by chatting, **[Live](http://127.0.0.1:8795/observatory.html)** to watch a crew build one in front of you, **[TV Producer](http://127.0.0.1:8795/produce.html)** to edit a show visually, or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed for the built-in demo writer or the existing network.
 
+## Contribute a show, short, or commercial
+
+New programmes ship as source in this repository so anyone can review and re-render them. Follow the content skill at [`skills/create-rizztv-content/SKILL.md`](skills/create-rizztv-content/SKILL.md) (also discovered from `.cursor/skills/`, `.claude/skills/`, and `.agents/skills/`). It covers format choice, story and captions, casting, graphics, sound, preview, git hygiene, `npm test`, and the pull request checklist. Human-oriented steps are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Commit scripts, manifests, tests, and lightweight assets. Leave rendered `.mp4` / `.wav` / `.mkv` files and secrets out of git.
+
 ## One studio, one shell
 
 Open **[Home](http://127.0.0.1:8795/home.html)** to start in the unified RizzTV Studio. Every authoring page now shares one operator bar: **Home · Create · Library · Universe · Network · Settings · Live · Graphics**, plus a project/episode switcher, save status, background-job indicator, a persistent **Director** drawer and a **Watch** action.
