@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | A-01 | No structured production brief beyond heuristic genre/duration | `extractCreativeIntent` records genre, duration, cast, setting, event, humor, props, ending and camera |
 | A-02 | Success inferred from accepted operations | `verifyRequirements` classifies each requirement with evidence |
-| A-03 | Lost ending zoom or cast could go unnoticed | Bounded `correctLostRequirements` restores zoom keyframes, cast, props or timing without rewriting dialogue |
+| A-03 | Lost ending zoom or cast could go unnoticed | `preflightRequirements` checks the script before construction; clearly missing items join the writers' room notes in one rewrite, and what remains is reported. `correctLostRequirements` is used by the classic Director helpers only |
 | A-04 | Flat 32k budget for tiny classification | `maxTokensForTask` in `lib/providers.mjs` |
 | A-05 | Incomplete per-attempt telemetry in the provider library | `normalizeProviderAttempt` |
 | A-06 | Screenplay review missed originality defects | Writing-quality detectors as warnings |
