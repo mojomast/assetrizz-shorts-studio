@@ -2,7 +2,7 @@
 
 **Describe an episode, direct the cast, and run a local television station.** AssetRizz Studio is a collaborative 2D animation editor. Its conversational **Create with Director** workspace turns an ordinary-language brief into an original, editable, playable animated episode — cast, sets, screenplay, blocking, camera, graphics, sound, previews and MP4 export. RizzTV adds repeatable show formats, scheduled channels and a separate viewer with audience voting. You can make and play an entire show without an AI account, a voice model or a streaming service.
 
-[Quick start](#quick-start) · [First broadcast](#your-first-broadcast) · [Studio tour](#studio-tour) · [Casting and animation](#cast-and-animate-an-assetrizz-character) · [Automation](#automation-and-agents) · [Export](#export-and-playout) · [Operator guide](docs/network.md)
+[Quick start](#quick-start) · [Live control room](#watch-the-crew-build-it-live) · [Graphics](#broadcast-graphics) · [First broadcast](#your-first-broadcast) · [Studio tour](#studio-tour) · [Casting and animation](#cast-and-animate-an-assetrizz-character) · [Automation](#automation-and-agents) · [Export](#export-and-playout) · [Operator guide](docs/network.md)
 
 ![RizzTV playing a fictional Lantern Bay bulletin alongside the channel guide](docs/viewer.jpg)
 
@@ -19,7 +19,7 @@ npm ci
 npm start
 ```
 
-Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an episode by chatting, **[TV Producer](http://127.0.0.1:8795/produce.html)** to edit a show visually, or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed for the built-in demo writer or the existing network.
+Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an episode by chatting, **[Live](http://127.0.0.1:8795/observatory.html)** to watch a crew build one in front of you, **[TV Producer](http://127.0.0.1:8795/produce.html)** to edit a show visually, or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed for the built-in demo writer or the existing network.
 
 ## One studio, one shell
 
@@ -29,7 +29,8 @@ Open **[Home](http://127.0.0.1:8795/home.html)** to start in the unified RizzTV 
 - **Publish** (`/publish.html` or the `Publish to RizzTV` link in Create) checks readiness and version facts, then adds an episode to a station playlist/rotation, plays it next, or schedules a timed one-time override or recurring weekly slot using the real network APIs and authoritative readback.
 - **Network** (`/network.html`) groups stations, programming, production jobs, live control, audience summaries and operations into one workspace while preserving every advanced tool in the Control room and Ops console.
 - **Universe** (`/universe.html`) exposes world-scoped characters, relationships, proposals, canon, knowledge and continuity; **Settings** (`/settings.html`) covers model/provider setup, model selection, Director preferences, audio/storage status, shortcuts and advanced links. Voice synthesis stays disabled.
-- **Live** (`/observatory.html`) is the production swarm control room; Create links to it from the progress panel.
+- **Live** (`/observatory.html`) is the control room where a crew of specialists builds an episode while you watch and edit. Create links to it from the progress panel. [More below](#watch-the-crew-build-it-live)
+- **Graphics** (`/graphics.html`) is a gallery of every on-screen graphic, playing over a real scene. [More below](#broadcast-graphics)
 - **Library** keeps its full published/draft collection, capture, harvest, apply and Asset Forge requests under the shared shell and preserves the return path to the production you came from.
 - **Watch** remains the separate audience experience and never loads the operator shell; the optional viewer-only listener still exposes only viewer files and audience APIs.
 
@@ -45,11 +46,63 @@ The primary product path is one screen: a conversation, a live production previe
    - click **Try with built-in demo writer (no AI model)** to explore offline with the deterministic mock writer. It is labelled **mock** or **Demo writer** in Create, Home and Publish and is not a language model.
 3. Type an original brief, for example *"Make a five-minute animated comedy about two incompetent astronauts who accidentally sell Earth's moon to an intergalactic real estate agent. Give it a retro science-fiction aesthetic and dry humor."* Choose **Quick Create**, **Collaborative** (optional checkpoints) or **Full Control**, then send it. The Director asks no questionnaire by default; say "surprise me" or "you decide" for low-friction autonomy.
 4. Watch meaningful progress — cast cards, scenes, storyboard thumbnails, assets and stage statuses appear as they are created. The episode preview plays in the browser as soon as the first scenes are built. Use **Stop** to cancel and **Resume/Retry** to continue from the last successful stage.
-5. Keep talking: revise the episode ("make it funnier", "replace the second scene with a press conference", "make the villain more intimidating", "remove the background music", "preserve the original ending"), ask questions, say "undo that", or use **Undo/Redo**, named versions, **Duplicate**, and **Variation** (same cast/universe) or ask for a sequel.
+5. Keep talking: revise the episode ("make it funnier", "replace the second scene with a press conference", "make the villain more intimidating", "remove the background music", "preserve the original ending"), add or remove on-screen graphics ("add a breaking news banner in scene 2", "remove the ticker"), ask questions, say "undo that", or use **Undo/Redo**, named versions, **Duplicate**, and **Variation** (same cast/universe) or ask for a sequel.
 6. Click a character or scene card to attach it as context for the next message. To edit manually, choose **Open in advanced editor** (Producer) or Stage/Timeline; edits are saved to the network and the next conversational revision preserves unaffected work and locked/protected tracks. Return to **Create with Director** to continue chatting.
 7. Use **Preview clip** for a short MP4, **Render MP4** / Export for the full episode (720p default, 12 fps default), and download **Captions (SRT)** or the **Project package**. Scheduling to a station is optional. Close and reopen the browser or restart the server; the conversation, project, versions and renders are stored under `DATA_DIR/creative/projects`.
 
+**What the Director checks.** Before it builds, it compares the script with your brief and sends anything missing to the head writer along with the writers' room notes. If something still could not be met, the final message says so. It also chooses on-screen graphics from what is in the script, such as a name strap when a character first appears.
+
 **Optional better-looking cast:** Chat episodes work without the upstream artwork snapshot (built-in stage presenters and original procedural vector backdrops/props render). For AssetRizz rigs/wardrobe, run `node scripts/snapshot-rigs.mjs` (or point `ASSETRIZZ_ROOT` at a local snapshot) and restart with `ASSETRIZZ_ROOT=data/real-rigs`. Backdrops, sets, props and sound cues are generated automatically; voice synthesis stays disabled and sound is non-speech only.
+
+## Watch the crew build it live
+
+Open **[Live](http://127.0.0.1:8795/observatory.html)**, describe an episode and choose **Start the build**. Writers, animators, camera, sound and graphics work in parallel, and the unfinished episode plays while they do.
+
+![The live control room partway through a build: the episode playing, five scenes at different stages, and six specialists at work](docs/screenshots/live-control-room.jpg)
+
+*A demo build at 36 seconds. Scenes go from pencil to grey to color as their layers land.*
+
+**Who does the work**
+
+- **Demo crew** is the default. It uses scripted specialists at a pace you can watch, calls no model and costs nothing. A five-scene build takes about a minute. Its stories are templates, so similar briefs share jokes.
+- **Your model** uses the model chosen in Settings and may cost money. If it is not available, the build falls back to the demo crew, and the page says so and why.
+
+**Change anything while it runs.** Click a scene, then:
+
+- edit, add, delete, reorder or retime its lines, or ask for one to be rewritten
+- redo or lock one layer: script, blocking, animation, camera, sound or graphics
+- add or change an on-screen graphic
+- lock the scene, move it up the queue, or undo your last change
+
+Only the work that depends on your change runs again. Your own wording is kept unless you ask for a rewrite. Use the note bar for broader direction ("make the ending warmer"), and keep editing after the build finishes.
+
+When it is done, play it from the top, replay the build, or choose **Save to the episode library** to open it in the other editors. Replay uses the real timing but shows the finished pictures, because drafts are not stored.
+
+| Key | Action | Key | Action |
+| --- | --- | --- | --- |
+| `Space` | Play or pause | `L` | Lock or unlock the scene |
+| `←` `→` | Previous or next scene | `U` | Undo the last change |
+| `↑` `↓` | Previous or next line | `F` | Follow the crew |
+| `E` | Edit the selected line | `/` | Write a note |
+
+The swarm has been tested with the demo crew and simulated model calls, not yet with a real model, so start with one short build. Live builds currently report a cost of $0; check your provider for actual charges.
+
+[Control room guide](docs/production-swarm/observatory.md) · [HTTP contract for reads, events and edits](docs/production-swarm/live-contract.md) · [Simulated speed benchmark](docs/production-swarm/benchmark.md) · [How the swarm works](docs/production-swarm/README.md)
+
+## Broadcast graphics
+
+There are 29 graphics, each with two to four styles, and every one is redrawn to suit the episode's look: 12 art directions plus a house style.
+
+![Nine graphics in nine looks, including a name strap, noir title card, poll, breaking news banner, chat message and versus card](docs/screenshots/overlays.jpg)
+
+| Place on screen | Graphics |
+| --- | --- |
+| Strip above the captions | Lower third, bumper, explainer, ticker, credits, standby, clock, chart, coming up, location, weather, countdown, breaking, alert |
+| Side panel | Quote, fact, stat, list, poll, leaderboard, message |
+| Corner | Call-in, now playing, rating, scoreboard |
+| Full screen | Title card, chapter, versus, stinger |
+
+Preview them all in the **[Graphics gallery](http://127.0.0.1:8795/graphics.html)**. Add them from the Timeline, the Control room or the Live scene editor, or ask the Director in chat. Graphics never cover the captions, but side panels and corner cards can cover an actor, so check the shot. [Fields, limits and JSON examples](docs/graphics.md)
 
 ## AssetRizz Audio (SFX & Music)
 
@@ -83,6 +136,8 @@ If the skills, FluidSynth or the SoundFont are missing, renders fall back to the
 | I want to… | Open locally | What happens there |
 | --- | --- | --- |
 | Create an episode by chatting | [Create with Director](http://127.0.0.1:8795/create.html) | Conversation + live preview + progress + revisions + export, with optional checkpoints and manual hand-off. |
+| Watch an episode being built | [Live](http://127.0.0.1:8795/observatory.html) | Follow the crew, play the unfinished episode and edit any line or layer while they work. |
+| Browse on-screen graphics | [Graphics](http://127.0.0.1:8795/graphics.html) | Play every graphic and style over a real scene in any look. |
 | Build a short from scratch | [Shorts Studio](http://127.0.0.1:8795/) | Stage actors and props, edit beats, collaborate in a room, optionally ask the Director. |
 | Make an episode | [TV Producer](http://127.0.0.1:8795/produce.html) | Start from a recipe, edit dialogue, preview shots and manage playlists. |
 | Block an ensemble | [Stage](http://127.0.0.1:8795/stage.html) | Drag performers and props, set entrances, keyframe movement and change locations. |
@@ -175,7 +230,7 @@ The robot in the two screenshots below is an original offline test rig.
 | --- | --- | --- |
 | Screenplay | Set speaker actions, listener reactions and intensity. Change the backdrop without rewriting a line. | [Acting](docs/art.md) · [Sets](docs/sets.md) |
 | Camera | Choose speaker, listener or two-shot framing. Add a push, pull or pan, or aim individual keyframes. | [Camera editor](docs/camera.md) |
-| Graphics | Preview and time a scoreboard, lower third, ticker, explainer, station bumper, credits or standby slate. | [Cues](docs/cues.md) · [Branding](docs/graphics.md) |
+| Graphics | Choose from 29 animated graphics, pick a style and icon, and time them against the line. | [Cues](docs/cues.md) · [Branding](docs/graphics.md) |
 | Sound | Leave speech off, import a WAV, or test the timing with a mock tone. Imported clips can follow the line clock into MP4. | [Audio and optional speech](docs/audio.md) |
 | Versions | Name a snapshot, compare it with the current object, restore it or fork a branch. Lock dialogue while editing camera work. | [Versions and permissions](docs/network.md) |
 | Presets | Capture a line range, acting choice, camera setup, graphic or station identity. Save variants and exchange JSON. | [Preset library](docs/presets.md) |
@@ -186,9 +241,9 @@ The robot in the two screenshots below is an original offline test rig.
 | --- | --- |
 | ![Timeline with a dialogue edit, a graphic track and a production marker](docs/screenshots/timeline.jpg) | ![Camera editor with a two-shot stage on the left and a framed close-up on the right](docs/screenshots/camera.jpg) |
 | Line up dialogue, graphics and markers against the same playhead. | Aim a keyframe on the stage and inspect the shot before saving. |
-| **[Graphics cues](docs/screenshots/graphics.jpg)** | **[Program guide](docs/screenshots/guide.jpg)** |
-| ![A timed Lantern Bay lower third in the graphics editor](docs/screenshots/graphics.jpg) | ![The ten-channel schedule with time blocks and a current-time indicator](docs/screenshots/guide.jpg) |
-| Preview the lower third, then take it on air for a chosen interval. | See where shows overlap and select a program for details. |
+| **[Graphics gallery](docs/screenshots/graphics.jpg)** | **[Program guide](docs/screenshots/guide.jpg)** |
+| ![The graphics gallery playing a title card, with style buttons and a look switcher](docs/screenshots/graphics.jpg) | ![The ten-channel schedule with time blocks and a current-time indicator](docs/screenshots/guide.jpg) |
+| Try a graphic in any look, then copy it into an episode. | See where shows overlap and select a program for details. |
 
 ### Build a recurring world
 
@@ -248,6 +303,7 @@ Use [127.0.0.1:8796](http://127.0.0.1:8796/) for viewing and voting. The separat
 | Watch shows an old version | Save in Producer, confirm the station is enabled and the episode is in its playlist, then use **Take now**. |
 | A save conflicts or a track is locked | Keep a copy of your edit. Refresh inventory, inspect **Versions**, and reconcile the newer changes. |
 | A built-in presenter appears instead of a rig | Open **AssetRizz cast** and check the preview diagnostics. Verify the character ID and library path. A missing head, body or selected wardrobe image blocks export. |
+| Live says the live model was not used | Choose a model and save its key in **Settings**, then start a new build with **Your model** selected. The notice gives the exact reason. |
 | Browser playback works but MP4 fails | Check `ffmpeg -version`, `ffprobe -version`, and `npm ls @napi-rs/canvas`. Install optional dependencies with `npm ci --include=optional`. |
 | HLS shows a station break | Render the current episode for that station again after changing the script or branding. Check the [HLS inventory rules](docs/hls.md). |
 | No voices are audible | Silent playback is the default. Save a WAV to a line and enable sound in Watch to check playback without a speech provider. |
@@ -260,6 +316,8 @@ TV_VERIFY_EXPORT=1 node --test tests/rig-media.test.mjs
 # Against a running server: every page at 1440px and 390px, with screenshots.
 # Needs Playwright (PLAYWRIGHT_MODULE, CHROME_PATH override the defaults).
 BASE=http://127.0.0.1:8795 node scripts/sweep-ui.mjs /tmp/rizz-sweep
+# The live control room, start to finish, in a browser (CHROMIUM_PATH overrides the default):
+OBSERVATORY_URL=http://127.0.0.1:8795 node scripts/accept-observatory.mjs
 ```
 
 The test suite covers Studio editing, network transactions, scheduling, audio fixtures, rendering, automation and audience decisions. The review command generates contact sheets and a JSON report for the show pack. See [visual QA](docs/qa.md), [browser acceptance and screenshots](docs/visual-review.md) and the [engineering ledger](docs/program.md).
