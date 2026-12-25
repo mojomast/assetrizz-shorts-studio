@@ -1,15 +1,18 @@
-// Build the SUB-STANDARD pilot: node scripts/produce-substandard.mjs [--render] [--install http://127.0.0.1:PORT]
+// Build the SUB-STANDARD pilot: node scripts/produce-substandard.mjs [--episode 2] [--render] [--install http://127.0.0.1:PORT]
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {substandard} from '../lib/substandard.mjs';
+import {substandard102} from '../lib/substandard-102.mjs';
 import {episode} from '../lib/network.mjs';
 import {storyboard,renderMp4,subtitles} from '../server/render.mjs';
 
-const {values}=parseArgs({options:{render:{type:'boolean'},install:{type:'string'},out:{type:'string',default:'data/substandard'},preset:{type:'string',default:'720p'}}});
+const {values}=parseArgs({options:{episode:{type:'string',default:'1'},render:{type:'boolean'},install:{type:'string'},out:{type:'string',default:'data/substandard'},preset:{type:'string',default:'720p'}}});
 const dir=resolve(values.out);
 mkdirSync(dir,{recursive:true});
-const show=episode(substandard());
+const make={1:substandard,2:substandard102}[values.episode];
+if(!make)throw Error('Episodes available: 1, 2');
+const show=episode(make());
 const station={id:'substandard-tv',number:'20',name:'Below Deck Television',logo:'BDT',accent:'#f3d27a',enabled:true,start:Date.now(),playlist:[show.id]};
 const operations=[{type:'episode.save',episode:show},{type:'station.save',station}];
 const path=join(dir,show.id);
