@@ -40,6 +40,7 @@ import {
 import { discoverOllamaModels, streamModel } from "./server/llm.mjs";
 import { createSwarmRuntime } from "./server/swarm-runtime.mjs";
 import { detectAudioCapabilities } from "./lib/assetrizz-audio.mjs";
+import { buildTheaterManifest, loadAdsManifest, resolveTheaterFile, theaterFileCandidates } from "./lib/rizztv-catalog.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -449,7 +450,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",
   ".webp": "image/webp", ".json": "application/json; charset=utf-8", ".jsonl": "application/x-ndjson; charset=utf-8",
-  ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".woff": "font/woff", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".wav": "audio/wav", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
   ".map": "application/json", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8",
 };
 
@@ -470,6 +471,38 @@ function serveFile(res, file, cache = "no-cache") {
 }
 const handleAssetRizz = createAssetRizzApi({ send, readBody, serveFile });
 
+function serveRizztv(req, res, p) {
+  if (p === "/movies/manifest.json") {
+    const body = JSON.stringify(buildTheaterManifest());
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" });
+    res.end(req.method === "HEAD" ? undefined : body);
+    return true;
+  }
+  if (p === "/ads/manifest.json") {
+    const manifest = buildTheaterManifest().ads || loadAdsManifest();
+    const body = JSON.stringify(manifest);
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" });
+    res.end(req.method === "HEAD" ? undefined : body);
+    return true;
+  }
+  if (p === "/api/rizztv/catalog") {
+    const body = JSON.stringify(buildTheaterManifest());
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" });
+    res.end(req.method === "HEAD" ? undefined : body);
+    return true;
+  }
+  const rels = theaterFileCandidates(p);
+  if (!rels.length) return false;
+  const file = resolveTheaterFile(rels[0]);
+  if (!file) {
+    // Published artwork is optional. Let the studio AssetRizz routes try next.
+    if (p.startsWith("/assets/")) return false;
+    send(res, 404, { error: "RizzTV media is not installed", path: p, hint: "Run npm run fetch:rizztv-media or set RIZZTV_MEDIA_DIR" });
+    return true;
+  }
+  return serveFile(res, file, "public, max-age=60");
+}
+
 function sameOrigin(req) {
   if (!req.headers.origin) return true;
   try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; }
@@ -481,12 +514,23 @@ async function handle(req, res, viewer = false) {
   if (!sameOrigin(req)) return send(res,403,{error:'Cross-origin access denied'});
   if (/^\/api\/(tv|recipes|voice|universe|audience|factory|autopilot|hls|ops|showrunner|director|sound|creative)(\/|$)/.test(p)) return tv(req,res,u,viewer);
   if (viewer) {
+    if ((method === 'GET' || method === 'HEAD') && p.startsWith('/assets/') && serveRizztv(req, res, p)) return;
     if(method==='GET' && p.startsWith('/assets/rizz/'))return tv(req,res,u,true);
     if (method === 'GET' && p.startsWith('/api/assetrizz/file')) {
       const handled = await handleAssetRizz(req, res, u);
       if (handled) return;
     }
+    if ((method === 'GET' || method === 'HEAD') && serveRizztv(req, res, p)) return;
+    if (method === 'GET' && (p === '/rizztv.html' || p === '/rizztv') && serveFile(res, path.join(PUBLIC, 'rizztv.html'))) return;
     if (method === 'GET' && viewerFiles.has(p) && serveFile(res,viewerFiles.get(p))) return;
+    if (method === 'GET' && (p.startsWith('/rizztv/') || p.startsWith('/core/') || p.startsWith('/lib/') || p.startsWith('/public/core/'))) {
+      const file = p.startsWith('/lib/')
+        ? path.join(ROOT, p.slice(1))
+        : p.startsWith('/public/')
+          ? path.join(PUBLIC, p.slice('/public/'.length))
+          : path.join(PUBLIC, p.slice(1));
+      if (file.startsWith(p.startsWith('/lib/') ? LIB : PUBLIC) && serveFile(res, file)) return;
+    }
     if (method === 'GET' && (p.startsWith('/lib/assetrizz/') || p.startsWith('/core/assetrizz-'))) {
       const file = p.startsWith('/lib/') ? path.join(ROOT, p.slice(1)) : path.join(PUBLIC, p.slice(1));
       if (serveFile(res, file)) return;
@@ -717,6 +761,7 @@ async function handle(req, res, viewer = false) {
     const filters = Object.fromEntries(u.searchParams.entries());
     return send(res, 200, { results: await assets.searchAssets(filters.q || "", filters) });
   }
+  if ((method === "GET" || method === "HEAD") && p.startsWith("/assets/") && serveRizztv(req, res, p)) return;
   if (p.startsWith("/assets/rizz/") && method === "GET") {
     const rel = assets.safeRel(decodeURIComponent(p.slice("/assets/rizz/".length)));
     if (!rel) return send(res, 400, { error: "bad path" });
@@ -948,6 +993,9 @@ async function handle(req, res, viewer = false) {
     }
     return res.end();
   }
+
+  // Netflix-style RizzTV theater catalog, chapters, ads and optional media.
+  if ((method === "GET" || method === "HEAD") && serveRizztv(req, res, p)) return;
 
   // static: lib, plugins, public
   if ((method === "GET" || method === "HEAD") && (p === "/favicon.ico" || p === "/favicon.svg")) {

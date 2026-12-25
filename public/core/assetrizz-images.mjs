@@ -82,11 +82,20 @@ export function ensureEpisodeAssetImages(episode, redraw) {
         pending.delete(path);
         resolve(image);
       };
+      const encoded = path.split('/').map(encodeURIComponent).join('/');
+      const studioSrc = `/api/assetrizz/file/${encoded}`;
+      const publishedSrc = typeof document !== 'undefined' && document.baseURI
+        ? new URL(`assets/assetrizz/${encoded}`, document.baseURI).href
+        : studioSrc;
       image.onerror = () => {
+        if (image.src !== publishedSrc && publishedSrc !== studioSrc) {
+          image.src = publishedSrc;
+          return;
+        }
         pending.delete(path);
         resolve(null);
       };
-      image.src = `/api/assetrizz/file/${path.split('/').map(encodeURIComponent).join('/')}`;
+      image.src = studioSrc;
     });
     pending.set(path, job);
     return job;

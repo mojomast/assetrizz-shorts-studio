@@ -45,7 +45,9 @@ export function stageAt(episode,line,t) {
   const seats=new Map(actors.map((actor,i)=>[actor.id,i]));
   const speaker=line.actorId===undefined?actors[line.speaker]:actors[seats.get(line.actorId)];
   const visible=new Map();
+  const sceneCastSet=Array.isArray(scene.cast)?new Set(scene.cast):null;
   for(const placement of scene.placements){
+    if(sceneCastSet&&!sceneCastSet.has(placement.actorId))continue;
     const seat=seats.get(placement.actorId),actor=actors[seat];
     if(!actor||actor.hidden)continue;
     const p=position(placement,t);
@@ -60,6 +62,19 @@ export function stageAt(episode,line,t) {
     });
   }
   const actorItems=[...visible.values()];
+  const speakerItem=speaker?visible.get(speaker.id):null;
+  if(episode.studio?.autoFlip && actorItems.length>=2){
+    for(const it of actorItems){
+      if(it.moving||it.place?.flip!==undefined)continue;
+      let target=null;
+      if(speakerItem&&speakerItem.id!==it.id)target=speakerItem;
+      else{
+        const others=actorItems.filter(o=>o.id!==it.id).sort((a,b)=>Math.abs(a.x-it.x)-Math.abs(b.x-it.x));
+        target=others[0]??null;
+      }
+      if(target&&Math.abs(target.x-it.x)>35)it.flip=target.x<it.x;
+    }
+  }
   const items=[...actorItems];
   const propItems=[];
   for(const prop of scene.props??[]){
@@ -177,7 +192,8 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
     if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;
     ctx.save();
     ctx.translate(item.x,item.y);
-    if(item.actor){
+    const grounded=episode.studio?.groundShadows!==false;
+    if(item.actor&&grounded){
       ctx.fillStyle='#15132d40';
       ctx.beginPath();
       ctx.ellipse(0,0,101*item.scale,14*item.scale,0,0,2*Math.PI);
@@ -187,7 +203,7 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
     ctx.scale(item.flip?-item.scale:item.scale,item.scale);
     if(item.prop){
       if(!drawAssetRizzBoundProp(ctx,item.prop,episode,scene,t)){
-        drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false},t);
+        drawProp(ctx,{...item.prop,x:0,y:0,scale:1,rotation:0,flip:false,...(grounded&&!item.prop.ownerId?{}:{shadow:false})},t);
       }
     }else if(!drawRigSeat(ctx,episode,item.seat,line,progress,t,item,world)){
       const motion=episode.motions?.find(m=>m.id===item.selected);

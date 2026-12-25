@@ -4,7 +4,11 @@ const jsonCache = new Map();
 export function rizzUrl(rel) {
   if (!rel) return "";
   if (/^(https?:|data:|blob:|\/)/.test(rel)) return rel;
-  return "/assets/rizz/" + rel.replace(/^\/+/, "");
+  const clean = rel.replace(/^\/+/, "");
+  if (typeof document !== "undefined" && document.baseURI) {
+    return new URL("assets/rizz/" + clean, document.baseURI).href;
+  }
+  return "/assets/rizz/" + clean;
 }
 
 export function loadImage(url) {
