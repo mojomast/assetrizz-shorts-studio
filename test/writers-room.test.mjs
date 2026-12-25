@@ -384,10 +384,15 @@ test('runner executes review, verified head-writer revision, and downstream task
   assert.ok(production.writersRoom?.revisions?.length >= 1);
   assert.equal(production.writersRoom.revisions[0].verification.ok, true);
   const revisionTask = production.tasks.find(task => task.taskId.startsWith('screenplay-revision-'));
-  const blocking = production.tasks.find(task => task.taskId === 'scene-01-blocking');
   assert.ok(revisionTask?.endedAt);
-  assert.ok(blocking?.startedAt);
-  assert.ok(blocking.startedAt >= revisionTask.endedAt, 'downstream blocking started before the verified revision finished');
+  // Scene work runs beside the review. The scene a finding changed is checked
+  // and approved again after the revision, other scenes keep their first pass,
+  // and the episode is only assembled once the review is closed.
+  const task = id => production.tasks.find(item => item.taskId === id);
+  assert.ok(task('scene-02-approved').startedAt >= revisionTask.endedAt, 'the revised scene was approved before its revision');
+  assert.equal(task('scene-01-blocking').attempts, 1);
+  assert.ok(task('assemble-episode').startedAt >= task('script-review').endedAt, 'the episode was released before the review closed');
+  assert.ok(production.episode.lines.some(line => revisedLine.includes(line.text) && line.sceneId === 'scene-02'));
   const events = runner.journal.all().filter(event => event.productionId === 'prod-writers-room-loop');
   assert.ok(events.some(event => event.type === 'review.started'));
   assert.ok(events.some(event => event.type === 'repair.completed'));

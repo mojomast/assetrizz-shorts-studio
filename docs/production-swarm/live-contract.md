@@ -85,3 +85,20 @@ New optional fields on every cue: `variant` (string from the type's variants),
 exports `cueTypes`, `cueCatalog` (type to `{ label, lane, purpose, variants,
 fields, minDuration, sample }`), `cueIcons` and `normalizeCues`.
 Lanes: `strap`, `scoreboard`, `corner`, `side`, `full`. One cue per lane at once.
+
+## Engine notes
+
+Extensions and readings; nothing above changes.
+
+- `episodeReady` is true as soon as `/episode` answers 200, not when the show is finished. Use `status` for that.
+- Timestamps in `/live` are ISO strings. `POST /productions` also returns `live`.
+- Episode lines carry the `lineId` they came from. A long line can span several caption lines with one `lineId`.
+- Lines a person wrote have `human: true`. Silent beats may have `action`.
+- `edit` is null for actions that are not edits (pause, resume, cancel, and a note that changed the whole plan). `set_concurrency`, locks and `prioritize_scene` are edits with no affected tasks, or only the tasks they stopped or restarted.
+- `edit.applied` is sent when the change is in the script or the new layer has landed. An edit is `done` when the layers it reruns are done; checks and assembly may still follow. A failed edit has `error` in `/live` and in the event's `metrics`.
+- `add_line` needs `text`. `move_line` takes `to` (index) or `afterLineId`; `afterLineId: null` means the top.
+- `edit_line` with new text and no `duration` retimes the line unless its duration was set by hand.
+- `lock_layer` needs a layer that exists, and `lock_scene` a scene that has lines. A locked layer refuses edits with 409.
+- Model work never replaces a human line. Only `rewrite_line` on that line does, and a newer human edit still wins.
+- `usage` is zero for the demo provider: no model was called.
+- `production.failed` is a new event. `resume` tries failed tasks again.

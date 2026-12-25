@@ -1002,6 +1002,10 @@ const swarmRuntime = createSwarmRuntime({
   getCatalog: currentCatalog,
   env: process.env,
 });
+// Swarm saves are batched, so write the last batch before the process goes.
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.once(signal, () => { try { swarmRuntime.close(); } finally { process.kill(process.pid, signal); } });
+}
 const tv=createNetwork(DATA,{send,readBody,assets,serveFile,settings:{getSettings,getCatalog:currentCatalog,swarmRuntime}});
 const series=createSeries(DATA,{send,readBody,writeJson});
 const viewerFiles=new Map(['watch.html','watch.css','watch.mjs','audience.mjs','core/tv-frame.mjs','core/tv-art.mjs'].map(f=>['/'+f,path.join(PUBLIC,f)]));
