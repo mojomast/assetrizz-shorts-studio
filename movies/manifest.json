@@ -8978,6 +8978,105 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/lesser-prophecy/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 88
+    },
+    {
+      "id": "partial-powers",
+      "title": "PARTIAL POWERS",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "PARTIAL POWERS — Episode 1",
+          "duration": 300,
+          "lines": 109,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/partial-powers/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/partial-powers/ep01.json",
+          "voicedLines": 87
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Sitcom",
+        "Superhero"
+      ],
+      "synopsis": "A city office for people with very small superpowers has until five o'clock to perform one documented act of heroism.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/partial-powers/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/partial-powers/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 89
+    },
+    {
+      "id": "low-tide",
+      "title": "LOW TIDE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "LOW TIDE — Episode 1",
+          "duration": 300,
+          "lines": 105,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/low-tide/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/low-tide/ep01.json",
+          "voicedLines": 79
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Adventure",
+        "Comedy Drama",
+        "Survival"
+      ],
+      "synopsis": "Shipwrecked with one cask of water and a crate of other people's mail, four strangers find the island shrinks twice a day, and the only person who knows how to live there does not want company.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/low-tide/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/low-tide/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 90
+    },
+    {
+      "id": "lamp-light",
+      "title": "LAMP LIGHT",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "LAMP LIGHT — Episode 1",
+          "duration": 300,
+          "lines": 114,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/lamp-light/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/lamp-light/ep01.json",
+          "voicedLines": 93
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Talk Show",
+        "Fantasy"
+      ],
+      "synopsis": "A lighthouse keeper hosts a late-night talk show for the lost ships of the night. One of them has been circling for three years, and she has until sunrise to bring it in.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/lamp-light/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/lamp-light/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 91
     }
   ]
 }
