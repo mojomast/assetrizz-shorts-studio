@@ -55,6 +55,34 @@ test('the 10,000-foot contest, frozen handoff and finale paint out of order with
   assert.deepEqual(frame(80.8), frozen);
 });
 
+test('the airborne ramekin keeps its screen-space pose across both freeze cuts', () => {
+  const ctx = createCanvas(1280, 720).getContext('2d');
+  const k = makeCine(ctx, film, castEpisode(film));
+  const poly = k.poly;
+  let ramekin;
+  k.poly = (points, fill, opts) => {
+    if (fill === '#c5e5df') {
+      const {a, b, c, d, e, f} = k.ctx.getTransform();
+      ramekin = [a, b, c, d, e, f];
+    }
+    poly(points, fill, opts);
+  };
+  const pose = t => {
+    ramekin = undefined;
+    k.at(t);
+    film.draw(k);
+    assert.ok(ramekin, `no airborne ramekin at ${t}s`);
+    return ramekin;
+  };
+
+  for (const cut of [79, 85]) {
+    const before = pose(cut - .00001);
+    const after = pose(cut);
+    assert.ok(before.every((v, i) => Math.abs(v - after[i]) < .05),
+      `ramekin jumps at ${cut}s: ${before} → ${after}`);
+  }
+});
+
 test('the score and underwater bed cover the full runtime without silence', () => {
   const {levels} = mixAd(film);
   assert.equal(levels.length, film.seconds);
