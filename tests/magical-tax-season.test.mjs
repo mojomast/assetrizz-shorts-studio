@@ -4,6 +4,7 @@ import {createCanvas,Path2D} from '@napi-rs/canvas';
 import film from '../lib/originals/films/magical-tax-season.mjs';
 import {castEpisode,mixAd} from '../lib/commercials/kit.mjs';
 import {makeCine} from '../lib/originals/cine.mjs';
+import {renderRecipe,SOUND_SAMPLE_RATE} from '../lib/sound-library.mjs';
 import {prepareRenderCast} from '../server/rig-assets.mjs';
 
 globalThis.Path2D??=Path2D;
@@ -46,4 +47,18 @@ test('Magical Tax Season is scored throughout and ends with a fade',()=>{
   assert.equal(levels.length,180);
   assert.ok(levels.filter(d=>d>-40).length>=film.seconds-2,'score is mostly audible');
   assert.ok(levels[179]<levels[178],'theme fades on the teaser');
+});
+
+test('the eyecatch and beam effects have enough source audio to reach their cuts',()=>{
+  const cues=new Map();
+  film.sound({bed(){},music(){},q(id,start,options){cues.set(id,{start,...options})}});
+  for(const [id,expectedEnd] of [['riser_short',84],['reverse_swell',138],['whoosh_slow',141.9]]){
+    const cue=cues.get(id);
+    assert.ok(cue,`missing ${id}`);
+    const {start,rate=1,to=Infinity}=cue;
+    const sourceSeconds=renderRecipe(id).left.length/SOUND_SAMPLE_RATE;
+    const end=Math.min(start+sourceSeconds/rate,to);
+    assert.ok(Math.abs(end-expectedEnd)<1/24,`${id} ends at ${end}s, expected ${expectedEnd}s`);
+  }
+  assert.equal(cues.get('whoosh_slow').start,138+3/24,'whoosh starts on the first frame after the impact');
 });
