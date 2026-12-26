@@ -3142,6 +3142,601 @@
    "backdrop": "movies/seed-ship/backdrop.webp"
   },
   {
+   "id": "lifeboat-nine",
+   "title": "LIFEBOAT NINE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000001,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "LIFEBOAT NINE — Episode 1",
+     "duration": 300.0000000000001,
+     "lines": 96,
+     "audio": "movies/lifeboat-nine/audio/ep01.m4a",
+     "data": "movies/lifeboat-nine/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Drama",
+    "Action",
+    "Adventure"
+   ],
+   "synopsis": "On a trainee's first night, a volunteer lifeboat goes out for an old man who will not leave his dead wife's boat.",
+   "maturity": "TV-PG",
+   "cover": "movies/lifeboat-nine/cover.webp",
+   "backdrop": "movies/lifeboat-nine/backdrop.webp"
+  },
+  {
+   "id": "pit-stop-bloom",
+   "title": "PIT STOP BLOOM",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999999,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "PIT STOP BLOOM — Episode 1",
+     "duration": 299.9999999999999,
+     "lines": 118,
+     "audio": "movies/pit-stop-bloom/audio/ep01.m4a",
+     "data": "movies/pit-stop-bloom/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Drama",
+    "Feel-good"
+   ],
+   "synopsis": "A retired librarian needs her old bookmobile to start just once. The garage electrician, who refuses nothing, refuses to touch it.",
+   "maturity": "TV-PG",
+   "cover": "movies/pit-stop-bloom/cover.webp",
+   "backdrop": "movies/pit-stop-bloom/backdrop.webp"
+  },
+  {
+   "id": "ring-of-pluto",
+   "title": "RING OF PLUTO",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "RING OF PLUTO — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 102,
+     "audio": "movies/ring-of-pluto/audio/ep01.m4a",
+     "data": "movies/ring-of-pluto/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Animation",
+    "Adventure",
+    "Science Fiction"
+   ],
+   "synopsis": "On the unfinished ring around Pluto, a trainee wakes a sixty-year-old ice hauler hours before it is scrapped, just as a mountain of ice comes loose.",
+   "maturity": "TV-PG",
+   "cover": "movies/ring-of-pluto/cover.webp",
+   "backdrop": "movies/ring-of-pluto/backdrop.webp"
+  },
+  {
+   "id": "fog-harbor-blues",
+   "title": "FOG HARBOR BLUES",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999997,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "FOG HARBOR BLUES — Episode 1",
+     "duration": 299.9999999999997,
+     "lines": 91,
+     "audio": "movies/fog-harbor-blues/audio/ep01.m4a",
+     "data": "movies/fog-harbor-blues/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Mystery",
+    "Crime",
+    "Drama"
+   ],
+   "synopsis": "A private investigator is hired to find out who has been sounding a dead man's foghorn, and why, last night, they stopped one blast short.",
+   "maturity": "TV-PG",
+   "cover": "movies/fog-harbor-blues/cover.webp",
+   "backdrop": "movies/fog-harbor-blues/backdrop.webp"
+  },
+  {
+   "id": "supper-rush",
+   "title": "SUPPER RUSH",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "SUPPER RUSH — Episode 1",
+     "duration": 300,
+     "lines": 117,
+     "audio": "movies/supper-rush/audio/ep01.m4a",
+     "data": "movies/supper-rush/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Reality",
+    "Competition",
+    "Comedy"
+   ],
+   "synopsis": "Three home cooks have one hour to make the dish they owe somebody. The pantry held twelve sticks of butter this morning. Now it holds one.",
+   "maturity": "TV-PG",
+   "cover": "movies/supper-rush/cover.webp",
+   "backdrop": "movies/supper-rush/backdrop.webp"
+  },
+  {
+   "id": "curtain-up",
+   "title": "PLACES, PLEASE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "PLACES, PLEASE — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 115,
+     "audio": "movies/curtain-up/audio/ep01.m4a",
+     "data": "movies/curtain-up/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Farce"
+   ],
+   "synopsis": "Opening night at a thirty-one seat theatre. The leading man learned the wrong play, the corpse has written himself a speech, and the only ticket holder has a notepad.",
+   "maturity": "TV-PG",
+   "cover": "movies/curtain-up/cover.webp",
+   "backdrop": "movies/curtain-up/backdrop.webp"
+  },
+  {
+   "id": "gate-fourteen",
+   "title": "GATE FOURTEEN",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000001,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "GATE FOURTEEN — Episode 1",
+     "duration": 300.0000000000001,
+     "lines": 94,
+     "audio": "movies/gate-fourteen/audio/ep01.m4a",
+     "data": "movies/gate-fourteen/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Dramedy",
+    "Ensemble"
+   ],
+   "synopsis": "Fog traps five strangers at an airport gate overnight: a groom with no vows, a woman who keeps not boarding, and a gate agent out of vouchers.",
+   "maturity": "TV-PG",
+   "cover": "movies/gate-fourteen/cover.webp",
+   "backdrop": "movies/gate-fourteen/backdrop.webp"
+  },
+  {
+   "id": "night-museum",
+   "title": "THE NIGHT MUSEUM",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "THE NIGHT MUSEUM — Episode 1",
+     "duration": 300,
+     "lines": 81,
+     "audio": "movies/night-museum/audio/ep01.m4a",
+     "data": "movies/night-museum/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Family",
+    "Adventure",
+    "History"
+   ],
+   "synopsis": "A boy and his grandfather follow Grandma's clues through a museum after closing, where the exhibits explain their own times and remember her.",
+   "maturity": "TV-PG",
+   "cover": "movies/night-museum/cover.webp",
+   "backdrop": "movies/night-museum/backdrop.webp"
+  },
+  {
+   "id": "sunset-court",
+   "title": "SUNSET COURT",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.00000000000006,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "SUNSET COURT — Episode 1",
+     "duration": 300.00000000000006,
+     "lines": 97,
+     "audio": "movies/sunset-court/audio/ep01.m4a",
+     "data": "movies/sunset-court/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom"
+   ],
+   "synopsis": "The new director quietly switches the residents to decaf. The residents, who have been up since three-forty, would like to see that in writing.",
+   "maturity": "TV-PG",
+   "cover": "movies/sunset-court/cover.webp",
+   "backdrop": "movies/sunset-court/backdrop.webp"
+  },
+  {
+   "id": "hex-and-homework",
+   "title": "HEX AND HOMEWORK",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999983,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "HEX AND HOMEWORK — Episode 1",
+     "duration": 299.99999999999983,
+     "lines": 95,
+     "audio": "movies/hex-and-homework/audio/ep01.m4a",
+     "data": "movies/hex-and-homework/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Fantasy",
+    "Sitcom"
+   ],
+   "synopsis": "Three grown-up beginners join a night class in witchcraft, where spells run only on the truth and every fib becomes a frog.",
+   "maturity": "TV-PG",
+   "cover": "movies/hex-and-homework/cover.webp",
+   "backdrop": "movies/hex-and-homework/backdrop.webp"
+  },
+  {
+   "id": "iron-sprout",
+   "title": "IRON SPROUT",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "IRON SPROUT — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 96,
+     "audio": "movies/iron-sprout/audio/ep01.m4a",
+     "data": "movies/iron-sprout/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Kids",
+    "Family"
+   ],
+   "synopsis": "Nell wants a sunflower by Saturday. Sprout, a small iron garden robot, knows that seeds do not do Saturdays.",
+   "maturity": "TV-PG",
+   "cover": "movies/iron-sprout/cover.webp",
+   "backdrop": "movies/iron-sprout/backdrop.webp"
+  },
+  {
+   "id": "black-flag-bakery",
+   "title": "BLACK FLAG BAKERY",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "BLACK FLAG BAKERY — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 101,
+     "audio": "movies/black-flag-bakery/audio/ep01.m4a",
+     "data": "movies/black-flag-bakery/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Adventure"
+   ],
+   "synopsis": "A pirate crew takes a pardon and opens a bakery. All they need is one hundred honest coins by sundown, and nobody to notice the harbormaster’s strongbox in the back.",
+   "maturity": "TV-PG",
+   "cover": "movies/black-flag-bakery/cover.webp",
+   "backdrop": "movies/black-flag-bakery/backdrop.webp"
+  },
+  {
+   "id": "second-fiddle",
+   "title": "SECOND FIDDLE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.00000000000006,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "SECOND FIDDLE — Episode 1",
+     "duration": 300.00000000000006,
+     "lines": 104,
+     "audio": "movies/second-fiddle/audio/ep01.m4a",
+     "data": "movies/second-fiddle/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Drama",
+    "Music"
+   ],
+   "synopsis": "A young violinist joins an orchestra in a drained swimming pool and sets out to take first chair from a man who plays it terribly. The man has his reasons.",
+   "maturity": "TV-PG",
+   "cover": "movies/second-fiddle/cover.webp",
+   "backdrop": "movies/second-fiddle/backdrop.webp"
+  },
+  {
+   "id": "storm-desk",
+   "title": "THE STORM DESK",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000002,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "THE STORM DESK — Episode 1",
+     "duration": 300.0000000000002,
+     "lines": 111,
+     "audio": "movies/storm-desk/audio/ep01.m4a",
+     "data": "movies/storm-desk/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Drama",
+    "Disaster",
+    "Workplace"
+   ],
+   "synopsis": "The forecast feed is dead, the official model says sunshine, and a young forecaster has until high tide to decide whether to wake a whole town.",
+   "maturity": "TV-PG",
+   "cover": "movies/storm-desk/cover.webp",
+   "backdrop": "movies/storm-desk/backdrop.webp"
+  },
+  {
+   "id": "paper-crown-wrestling",
+   "title": "PAPER CROWN",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999983,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "PAPER CROWN — Episode 1",
+     "duration": 299.99999999999983,
+     "lines": 106,
+     "audio": "movies/paper-crown-wrestling/audio/ep01.m4a",
+     "data": "movies/paper-crown-wrestling/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Drama",
+    "Sports"
+   ],
+   "synopsis": "A wrestling villain too nice to boo gets a blank ending card on the night a nervous newcomer comes for her newspaper crown.",
+   "maturity": "TV-PG",
+   "cover": "movies/paper-crown-wrestling/cover.webp",
+   "backdrop": "movies/paper-crown-wrestling/backdrop.webp"
+  },
+  {
+   "id": "last-lot",
+   "title": "THE LAST LOT",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "THE LAST LOT — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 102,
+     "audio": "movies/last-lot/audio/ep01.m4a",
+     "data": "movies/last-lot/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Mystery",
+    "Drama",
+    "Comedy"
+   ],
+   "synopsis": "The night before the sale, a family treasure sprouts a clock tower its painter never saw. A porter nine days into the job has until the hammer falls to prove who did it.",
+   "maturity": "TV-PG",
+   "cover": "movies/last-lot/cover.webp",
+   "backdrop": "movies/last-lot/backdrop.webp"
+  },
+  {
+   "id": "tide-station",
+   "title": "LANTERN DEEP",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999998,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "LANTERN DEEP — Episode 1",
+     "duration": 299.9999999999998,
+     "lines": 93,
+     "audio": "movies/tide-station/audio/ep01.m4a",
+     "data": "movies/tide-station/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Mystery",
+    "Science Fiction",
+    "Comedy"
+   ],
+   "synopsis": "At 3:12 every night, something three thousand metres down knocks on the window and hands back what the station has lost. This week it is handing back everything.",
+   "maturity": "TV-PG",
+   "cover": "movies/tide-station/cover.webp",
+   "backdrop": "movies/tide-station/backdrop.webp"
+  },
+  {
+   "id": "knights-move",
+   "title": "KNIGHT'S MOVE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000003,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "KNIGHT'S MOVE — Episode 1",
+     "duration": 300.0000000000003,
+     "lines": 106,
+     "audio": "movies/knights-move/audio/ep01.m4a",
+     "data": "movies/knights-move/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Drama",
+    "Comedy",
+    "Family"
+   ],
+   "synopsis": "A teenage skater makes the winning move in a chess game two old friends have refused to finish for eleven years.",
+   "maturity": "TV-PG",
+   "cover": "movies/knights-move/cover.webp",
+   "backdrop": "movies/knights-move/backdrop.webp"
+  },
+  {
+   "id": "vow-and-disorder",
+   "title": "VOW AND DISORDER",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000003,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "VOW AND DISORDER — Episode 1",
+     "duration": 300.0000000000003,
+     "lines": 107,
+     "audio": "movies/vow-and-disorder/audio/ep01.m4a",
+     "data": "movies/vow-and-disorder/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Romance",
+    "Sitcom"
+   ],
+   "synopsis": "A bride and a groom each hire a wedding planner and forget to mention it. Two rivals, one marquee, and one line on a schedule hidden under tape.",
+   "maturity": "TV-PG",
+   "cover": "movies/vow-and-disorder/cover.webp",
+   "backdrop": "movies/vow-and-disorder/backdrop.webp"
+  },
+  {
+   "id": "mountain-rescue",
+   "title": "COLD NOSE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000003,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "COLD NOSE — Episode 1",
+     "duration": 300.0000000000003,
+     "lines": 101,
+     "audio": "movies/mountain-rescue/audio/ep01.m4a",
+     "data": "movies/mountain-rescue/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Adventure",
+    "Family",
+    "Comedy"
+   ],
+   "synopsis": "A surveyor goes looking for a hut that is only on a 1911 map. A rookie handler has to find him in a whiteout, with a search dog who has not read the manual.",
+   "maturity": "TV-PG",
+   "cover": "movies/mountain-rescue/cover.webp",
+   "backdrop": "movies/mountain-rescue/backdrop.webp"
+  },
+  {
    "id": "rizztv-commercials",
    "title": "RizzTV Commercials: All 26 Back-to-Back",
    "subtitle": "26 ads · back-to-back",

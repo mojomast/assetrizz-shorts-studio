@@ -5,7 +5,8 @@ import {episode} from '../lib/network.mjs';
 import {ORIGINALS} from '../public/rizztv/catalog.mjs';
 
 const PILOTS=['night-rate','good-bones','hench','maple-court','high-water',
-  'dry-gulch','waiting-room','puddle-post','under-the-hedge','casa-marigold','teapot-alibi','after-the-bell','hard-sweep','teasel-hall','lesser-prophecy','partial-powers','low-tide','lamp-light','one-bag','detention-fm','seed-ship'];
+  'dry-gulch','waiting-room','puddle-post','under-the-hedge','casa-marigold','teapot-alibi','after-the-bell','hard-sweep','teasel-hall','lesser-prophecy','partial-powers','low-tide','lamp-light','one-bag','detention-fm','seed-ship',
+  'lifeboat-nine','pit-stop-bloom','ring-of-pluto','fog-harbor-blues','supper-rush','curtain-up','gate-fourteen','night-museum','sunset-court','hex-and-homework','iron-sprout','black-flag-bakery','second-fiddle','storm-desk','paper-crown-wrestling','last-lot','tide-station','knights-move','vow-and-disorder','mountain-rescue'];
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const manifest=JSON.parse(read('content/rizztv/movies/manifest.json'));
 
