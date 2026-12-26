@@ -9077,6 +9077,103 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/89ab77a3c268b565794628c43c4803070beb4ec4/lamp-light/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 91
+    },
+    {
+      "id": "one-bag",
+      "title": "ONE BAG",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "ONE BAG — Episode 1",
+          "duration": 300,
+          "lines": 101,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/one-bag/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/one-bag/ep01.json",
+          "voicedLines": 81
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Travel"
+      ],
+      "synopsis": "A travel presenter brings one bag to a mountain town, and everything in it except a coat.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/one-bag/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/one-bag/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 92
+    },
+    {
+      "id": "detention-fm",
+      "title": "DETENTION FM",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "DETENTION FM — Episode 1",
+          "duration": 300,
+          "lines": 106,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/detention-fm/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/detention-fm/ep01.json",
+          "voicedLines": 79
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Drama",
+        "Teen",
+        "Coming of age"
+      ],
+      "synopsis": "Detention moves into the old radio booth. The rule is no talking. Nothing says anything about broadcasting.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/detention-fm/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/detention-fm/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 93
+    },
+    {
+      "id": "seed-ship",
+      "title": "THE LONG FURROW",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "THE LONG FURROW — Episode 1",
+          "duration": 300,
+          "lines": 95,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/seed-ship/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/seed-ship/ep01.json",
+          "voicedLines": 76
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Science Fiction",
+        "Drama"
+      ],
+      "synopsis": "Forty days from landfall, part of the seed vault starts to wake. It cannot be refrozen, and nothing is allowed to grow yet.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/seed-ship/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/seed-ship/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 94
     }
   ]
 }
