@@ -50,6 +50,16 @@ test('Kaiju HOA draws reproducibly across cuts, with and without captions', asyn
   assert.ok(visible.includes('The lawn is eating the pull cord.'));
   paint(46.5);
   assert.ok(!visible.includes('The lawn is eating the pull cord.'));
+
+  const flooded = paint(126.95);
+  const pixel = (frame,x,y) => frame.subarray((y*canvas.width+x)*4,(y*canvas.width+x+1)*4);
+  const water = pixel(flooded,100,134);
+  assert.deepEqual(pixel(paint(127),100,134),water,'The iris starts on the flooded shot');
+  const closing = paint(127.77);
+  assert.deepEqual(pixel(closing,100,134),water,'Water stays visible inside the iris');
+  assert.notDeepEqual(pixel(closing,250,134),pixel(flooded,250,134),'The iris covers the rest of the frame');
+  paint(129.4);
+  assert.ok(visible.includes('Next meeting: at low tide.'));
 });
 
 test('Kaiju HOA has an audible score and effects through the end card', () => {
