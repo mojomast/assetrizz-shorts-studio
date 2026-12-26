@@ -4880,6 +4880,100 @@
       "maturity": "TV-PG",
       "cover": "movies/csi-food-court/cover.webp",
       "backdrop": "movies/csi-food-court/backdrop.webp"
+    },
+    {
+      "id": "hive-minded",
+      "title": "Hive Minded with Augie Penrose",
+      "subtitle": "RizzTV Original \u00b7 10-Minute Special \u00b7 Look closely. Count honestly. Leave them enough.",
+      "duration": 600,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "hive-minded",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "HIVE MINDED WITH AUGIE PENROSE",
+          "tagline": "Look closely. Count honestly. Leave them enough.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "hive-minded",
+          "audio": "movies/hive-minded/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Special",
+        "Educational",
+        "Beekeeping"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "special",
+        "hive minded",
+        "augie penrose",
+        "beekeeping",
+        "bees",
+        "varroa",
+        "honey"
+      ],
+      "synopsis": "A 10-minute illustrated beekeeping field school. Augie Penrose walks the bee yard through ten lessons: colony biology, inspections, varroa sampling, thresholds, integrated mite control, swarm prevention, forage and feeding, ripe honey, extraction, and moving and wintering. General beekeeping education, not a diagnosis or treatment prescription.",
+      "maturity": "TV-G",
+      "cover": "movies/hive-minded/cover.webp",
+      "backdrop": "movies/hive-minded/backdrop.webp"
+    },
+    {
+      "id": "still-waters",
+      "title": "Still Waters with Owen Halvorsen",
+      "subtitle": "RizzTV Original \u00b7 10-Minute Special \u00b7 What you can\u2019t see from shore.",
+      "duration": 600,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "still-waters",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "STILL WATERS WITH OWEN HALVORSEN",
+          "tagline": "What you can\u2019t see from shore.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "still-waters",
+          "audio": "movies/still-waters/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Special",
+        "Educational",
+        "Pond Chemistry"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "special",
+        "still waters",
+        "owen halvorsen",
+        "pond",
+        "pond chemistry",
+        "dissolved oxygen",
+        "water quality"
+      ],
+      "synopsis": "A 10-minute illustrated special about the chemistry of farm and backyard ponds. Owen Halvorsen follows the water from a timber dock to an aerator, boathouse, paddle boat berth and test bench through ten lessons: dissolved oxygen, aeration, temperature layers and turnover, the nitrogen cycle, pH and buffering, runoff and blooms, fish load, sampling, and seasonal checks.",
+      "maturity": "TV-G",
+      "cover": "movies/still-waters/cover.webp",
+      "backdrop": "movies/still-waters/backdrop.webp"
     }
   ]
 }
