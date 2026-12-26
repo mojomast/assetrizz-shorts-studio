@@ -32,6 +32,7 @@ import f_the_left_sock from './lib/originals/films/the-left-sock.mjs';
 import f_the_red_stapler_of_destiny from './lib/originals/films/the-red-stapler-of-destiny.mjs';
 import f_welcome_back from './lib/originals/films/welcome-back.mjs';
 import f_wild_baggage from './lib/originals/films/wild-baggage.mjs';
+import f_guess_the_wet from './lib/originals/films/guess-the-wet.mjs';
 export const FILMS = {
   'big-honk': f_big_honk,
   'captain-lint': f_captain_lint,
@@ -63,6 +64,7 @@ export const FILMS = {
   'the-red-stapler-of-destiny': f_the_red_stapler_of_destiny,
   'welcome-back': f_welcome_back,
   'wild-baggage': f_wild_baggage,
+  'guess-the-wet': f_guess_the_wet,
 };
 const prepared = new Map();
 export async function loadFilm(id) {

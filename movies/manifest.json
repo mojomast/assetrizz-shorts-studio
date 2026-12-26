@@ -3333,6 +3333,52 @@
       "source": "PR #42 rizztv-originals"
     },
     {
+      "id": "guess-the-wet",
+      "title": "Guess the Wet",
+      "subtitle": "RizzTV Original · One bare foot. One mystery puddle. One brand-new Hyundai.",
+      "duration": 260.2,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "guess-the-wet",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "GUESS THE WET",
+          "tagline": "One bare foot. One mystery puddle. One brand-new Hyundai.",
+          "seconds": 260.2,
+          "duration": 260.2,
+          "lines": 57,
+          "voicedLines": 57,
+          "filmId": "guess-the-wet",
+          "audio": "movies/guess-the-wet/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy",
+        "Game Show"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "short",
+        "game show",
+        "guess the wet",
+        "hyundai",
+        "clam juice",
+        "lance glitter"
+      ],
+      "synopsis": "A high-budget, overly dramatic network game show. Blindfolded contestants are lowered on a steel wire until a bare foot touches a mystery puddle, then get thirty seconds to guess the wet. Get it right and win a brand-new Hyundai Elantra. Get it wrong, and the crowd goes silent while Dr. Brine whispers, \"I'm so sorry... that was warm clam juice.\"",
+      "maturity": "TV-PG",
+      "cover": "movies/guess-the-wet/cover.webp",
+      "backdrop": "movies/guess-the-wet/backdrop.webp"
+    },
+    {
       "id": "captain-lint",
       "title": "Captain Lint",
       "subtitle": "RizzTV Short · Two captains. One basket. Nine inches of open sea.",
