@@ -5282,6 +5282,47 @@
       "backdrop": "movies/rise-and-grind/backdrop.webp",
       "releaseOrder": 4,
       "row": "rizztv-originals"
+    },
+    {
+      "id": "grafted",
+      "title": "Grafted with Silas Vance",
+      "subtitle": "RizzTV Original · Line up the green ring, keep the knife sharp, and let the tree heal.",
+      "duration": 600,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "grafted",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Grafted with Silas Vance",
+          "tagline": "Line up the green ring, keep the knife sharp, and let the tree heal.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "grafted",
+          "audio": "movies/grafted/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "grafted with silas vance"
+      ],
+      "synopsis": "Line up the green ring, keep the knife sharp, and let the tree heal.",
+      "maturity": "TV-PG",
+      "cover": "movies/grafted/cover.webp",
+      "backdrop": "movies/grafted/backdrop.webp",
+      "releaseOrder": 5,
+      "row": "rizztv-originals"
     }
   ]
 }
