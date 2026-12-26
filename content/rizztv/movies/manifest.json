@@ -2667,6 +2667,481 @@
    "backdrop": "movies/high-water/backdrop.webp"
   },
   {
+   "id": "dry-gulch",
+   "title": "DRY GULCH",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999999,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "DRY GULCH — Episode 1",
+     "duration": 299.9999999999999,
+     "lines": 93,
+     "audio": "movies/dry-gulch/audio/ep01.m4a",
+     "data": "movies/dry-gulch/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Western"
+   ],
+   "synopsis": "A new marshal rides in looking for trouble and finds it: somebody has been breaking in at night and fixing things.",
+   "maturity": "TV-PG",
+   "cover": "movies/dry-gulch/cover.webp",
+   "backdrop": "movies/dry-gulch/backdrop.webp"
+  },
+  {
+   "id": "waiting-room",
+   "title": "WAITING ROOM",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999999,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "WAITING ROOM — Episode 1",
+     "duration": 299.9999999999999,
+     "lines": 114,
+     "audio": "movies/waiting-room/audio/ep01.m4a",
+     "data": "movies/waiting-room/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Drama",
+    "Medical"
+   ],
+   "synopsis": "A cheerful new night tech learns that at an all-night vet clinic the animals are mostly all right, and it is the people in the chairs who need seeing to.",
+   "maturity": "TV-PG",
+   "cover": "movies/waiting-room/cover.webp",
+   "backdrop": "movies/waiting-room/backdrop.webp"
+  },
+  {
+   "id": "puddle-post",
+   "title": "PUDDLE POST",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "PUDDLE POST — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 94,
+     "audio": "movies/puddle-post/audio/ep01.m4a",
+     "data": "movies/puddle-post/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Preschool",
+    "Family"
+   ],
+   "synopsis": "It is Pip's first day as a letter carrier, and the wind has other plans. Find the shapes and help deliver the post.",
+   "maturity": "TV-PG",
+   "cover": "movies/puddle-post/cover.webp",
+   "backdrop": "movies/puddle-post/backdrop.webp"
+  },
+  {
+   "id": "under-the-hedge",
+   "title": "UNDER THE HEDGE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "UNDER THE HEDGE — Episode 1",
+     "duration": 300,
+     "lines": 103,
+     "audio": "movies/under-the-hedge/audio/ep01.m4a",
+     "data": "movies/under-the-hedge/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Documentary",
+    "Comedy",
+    "Nature"
+   ],
+   "synopsis": "A wildlife presenter and a two-person crew wait in Mrs. Quill’s back garden for a hedgehog who is never late. Tonight he is late.",
+   "maturity": "TV-PG",
+   "cover": "movies/under-the-hedge/cover.webp",
+   "backdrop": "movies/under-the-hedge/backdrop.webp"
+  },
+  {
+   "id": "casa-marigold",
+   "title": "CASA MARIGOLD",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999999,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "CASA MARIGOLD — Episode 1",
+     "duration": 299.9999999999999,
+     "lines": 94,
+     "audio": "movies/casa-marigold/audio/ep01.m4a",
+     "data": "movies/casa-marigold/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Drama",
+    "Telenovela",
+    "Family"
+   ],
+   "synopsis": "A flower grower leaves his marigold farm in three shares. His widow can only account for two children.",
+   "maturity": "TV-PG",
+   "cover": "movies/casa-marigold/cover.webp",
+   "backdrop": "movies/casa-marigold/backdrop.webp"
+  },
+  {
+   "id": "teapot-alibi",
+   "title": "THE TEAPOT ALIBI",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "THE TEAPOT ALIBI — Episode 1",
+     "duration": 300,
+     "lines": 97,
+     "audio": "movies/teapot-alibi/audio/ep01.m4a",
+     "data": "movies/teapot-alibi/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Mystery",
+    "Cozy",
+    "Comedy"
+   ],
+   "synopsis": "The show cake vanishes during a half-hour power cut, and a warm teapot gives one suspect a perfect alibi. Or does it? Solve it before the postmistress does.",
+   "maturity": "TV-PG",
+   "cover": "movies/teapot-alibi/cover.webp",
+   "backdrop": "movies/teapot-alibi/backdrop.webp"
+  },
+  {
+   "id": "after-the-bell",
+   "title": "AFTER THE BELL",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999999,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "AFTER THE BELL — Episode 1",
+     "duration": 299.9999999999999,
+     "lines": 92,
+     "audio": "movies/after-the-bell/audio/ep01.m4a",
+     "data": "movies/after-the-bell/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Anthology",
+    "Supernatural",
+    "Mystery"
+   ],
+   "synopsis": "A library that closed in March is still taking returns. The woman sent to certify it empty finds that one book is still out.",
+   "maturity": "TV-PG",
+   "cover": "movies/after-the-bell/cover.webp",
+   "backdrop": "movies/after-the-bell/backdrop.webp"
+  },
+  {
+   "id": "hard-sweep",
+   "title": "HARD SWEEP",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.00000000000017,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "HARD SWEEP — Episode 1",
+     "duration": 300.00000000000017,
+     "lines": 112,
+     "audio": "movies/hard-sweep/audio/ep01.m4a",
+     "data": "movies/hard-sweep/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Drama",
+    "Sports",
+    "Comedy"
+   ],
+   "synopsis": "A school bus driver who has not thrown a last stone in nine winters has to win one curling match, or the town sells the ice.",
+   "maturity": "TV-PG",
+   "cover": "movies/hard-sweep/cover.webp",
+   "backdrop": "movies/hard-sweep/backdrop.webp"
+  },
+  {
+   "id": "teasel-hall",
+   "title": "TEASEL HALL",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "TEASEL HALL — Episode 1",
+     "duration": 300,
+     "lines": 98,
+     "audio": "movies/teasel-hall/audio/ep01.m4a",
+     "data": "movies/teasel-hall/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Period Drama"
+   ],
+   "synopsis": "A rich guest expects dinner off the family silver. There is one spoon left, and upstairs and downstairs are each hiding that from the other.",
+   "maturity": "TV-PG",
+   "cover": "movies/teasel-hall/cover.webp",
+   "backdrop": "movies/teasel-hall/backdrop.webp"
+  },
+  {
+   "id": "lesser-prophecy",
+   "title": "THE LESSER PROPHECY",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999983,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "THE LESSER PROPHECY — Episode 1",
+     "duration": 299.99999999999983,
+     "lines": 110,
+     "audio": "movies/lesser-prophecy/audio/ep01.m4a",
+     "data": "movies/lesser-prophecy/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Fantasy",
+    "Adventure"
+   ],
+   "synopsis": "A halfling pot-washer learns he is foretold: at sundown he will hold a door. Briefly.",
+   "maturity": "TV-PG",
+   "cover": "movies/lesser-prophecy/cover.webp",
+   "backdrop": "movies/lesser-prophecy/backdrop.webp"
+  },
+  {
+   "id": "partial-powers",
+   "title": "PARTIAL POWERS",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "PARTIAL POWERS — Episode 1",
+     "duration": 300,
+     "lines": 109,
+     "audio": "movies/partial-powers/audio/ep01.m4a",
+     "data": "movies/partial-powers/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Superhero"
+   ],
+   "synopsis": "A city office for people with very small superpowers has until five o'clock to perform one documented act of heroism.",
+   "maturity": "TV-PG",
+   "cover": "movies/partial-powers/cover.webp",
+   "backdrop": "movies/partial-powers/backdrop.webp"
+  },
+  {
+   "id": "low-tide",
+   "title": "LOW TIDE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000001,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "LOW TIDE — Episode 1",
+     "duration": 300.0000000000001,
+     "lines": 105,
+     "audio": "movies/low-tide/audio/ep01.m4a",
+     "data": "movies/low-tide/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Adventure",
+    "Comedy Drama",
+    "Survival"
+   ],
+   "synopsis": "Shipwrecked with one cask of water and a crate of other people's mail, four strangers find the island shrinks twice a day, and the only person who knows how to live there does not want company.",
+   "maturity": "TV-PG",
+   "cover": "movies/low-tide/cover.webp",
+   "backdrop": "movies/low-tide/backdrop.webp"
+  },
+  {
+   "id": "lamp-light",
+   "title": "LAMP LIGHT",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.00000000000006,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "LAMP LIGHT — Episode 1",
+     "duration": 300.00000000000006,
+     "lines": 114,
+     "audio": "movies/lamp-light/audio/ep01.m4a",
+     "data": "movies/lamp-light/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Talk Show",
+    "Fantasy"
+   ],
+   "synopsis": "A lighthouse keeper hosts a late-night talk show for the lost ships of the night. One of them has been circling for three years, and she has until sunrise to bring it in.",
+   "maturity": "TV-PG",
+   "cover": "movies/lamp-light/cover.webp",
+   "backdrop": "movies/lamp-light/backdrop.webp"
+  },
+  {
+   "id": "one-bag",
+   "title": "ONE BAG",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "ONE BAG — Episode 1",
+     "duration": 300,
+     "lines": 101,
+     "audio": "movies/one-bag/audio/ep01.m4a",
+     "data": "movies/one-bag/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Travel"
+   ],
+   "synopsis": "A travel presenter brings one bag to a mountain town, and everything in it except a coat.",
+   "maturity": "TV-PG",
+   "cover": "movies/one-bag/cover.webp",
+   "backdrop": "movies/one-bag/backdrop.webp"
+  },
+  {
+   "id": "detention-fm",
+   "title": "DETENTION FM",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "DETENTION FM — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 106,
+     "audio": "movies/detention-fm/audio/ep01.m4a",
+     "data": "movies/detention-fm/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Drama",
+    "Teen",
+    "Coming of age"
+   ],
+   "synopsis": "Detention moves into the old radio booth. The rule is no talking. Nothing says anything about broadcasting.",
+   "maturity": "TV-PG",
+   "cover": "movies/detention-fm/cover.webp",
+   "backdrop": "movies/detention-fm/backdrop.webp"
+  },
+  {
+   "id": "seed-ship",
+   "title": "THE LONG FURROW",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999999,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "THE LONG FURROW — Episode 1",
+     "duration": 299.9999999999999,
+     "lines": 95,
+     "audio": "movies/seed-ship/audio/ep01.m4a",
+     "data": "movies/seed-ship/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Science Fiction",
+    "Drama"
+   ],
+   "synopsis": "Forty days from landfall, part of the seed vault starts to wake. It cannot be refrozen, and nothing is allowed to grow yet.",
+   "maturity": "TV-PG",
+   "cover": "movies/seed-ship/cover.webp",
+   "backdrop": "movies/seed-ship/backdrop.webp"
+  },
+  {
    "id": "rizztv-commercials",
    "title": "RizzTV Commercials: All 26 Back-to-Back",
    "subtitle": "26 ads · back-to-back",

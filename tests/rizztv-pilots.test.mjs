@@ -4,7 +4,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {episode} from '../lib/network.mjs';
 import {ORIGINALS} from '../public/rizztv/catalog.mjs';
 
-const PILOTS=['night-rate','good-bones','hench','maple-court','high-water'];
+const PILOTS=['night-rate','good-bones','hench','maple-court','high-water',
+  'dry-gulch','waiting-room','puddle-post','under-the-hedge','casa-marigold','teapot-alibi','after-the-bell','hard-sweep','teasel-hall','lesser-prophecy','partial-powers','low-tide','lamp-light','one-bag','detention-fm','seed-ship'];
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const manifest=JSON.parse(read('content/rizztv/movies/manifest.json'));
 
