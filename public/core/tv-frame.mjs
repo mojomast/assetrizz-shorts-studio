@@ -134,6 +134,8 @@ function label(ctx, text, x, y, width, color = white) {
   ctx.fillText(text, x, y, width);
 }
 
+// Opt-in for cinematic episodes (studio.masthead: "compact"): the picture stays
+// clear, but the synthetic-media disclosure always remains on screen.
 function compactMasthead(ctx, episode) {
   const text = disclosure(episode);
   ctx.save();

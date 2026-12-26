@@ -192,6 +192,8 @@ export function drawStage(ctx,episode,{line={duration:1,silent:true},progress=0,
     if(Math.abs(item.x-x)>640/zoom+radius||Math.abs(item.y-y)>360/zoom+radius)continue;
     ctx.save();
     ctx.translate(item.x,item.y);
+    // Weightless or underwater episodes can switch floor shadows off, and things
+    // that are worn or carried never cast one on their owner.
     const grounded=episode.studio?.groundShadows!==false;
     if(item.actor&&grounded){
       ctx.fillStyle='#15132d40';

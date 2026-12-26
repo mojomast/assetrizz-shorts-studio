@@ -394,6 +394,7 @@ function evaluateSeatRaw(episode,seat,line,progress,t,stage,world){
   const layers=perf.layers.slice();
   if(gaze.targetId) layers.push({name:'gaze',mask:['head_angle','head','torso'],offsets:{
     head_angle:gaze.angle*1.35,head:[gaze.angle*0.28,gaze.down*8*sk.unit],torso:[gaze.angle*0.08,0]}});
+  // Optional episode-wide restraint for how far heads lean into a look.
   const turn=episode.studio?.headTurn;
   if(Number.isFinite(turn)&&layers.at(-1)?.name==='gaze'){
     const k=pclamp(turn,0,1),o=layers.at(-1).offsets;

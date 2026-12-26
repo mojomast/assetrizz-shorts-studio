@@ -1,0 +1,16 @@
+{
+  "id": "replace-with-kebab-id",
+  "title": "Replace with episode title",
+  "kind": "comedy",
+  "guidance": "PURPOSE: One or two sentences. STRUCTURE: Ordered movements. DIALOGUE: How each speaker talks. Keep lines within 90 characters. CONTINUITY: Fiction only. QUALITY BAR: Captions readable at the allotted duration.",
+  "beats": [
+    "Cold open or lead",
+    "Turn",
+    "Payoff and button"
+  ],
+  "cast": ["Performer A", "Performer B"],
+  "lines": [
+    {"speaker": 0, "text": "Replace with a spoken caption under ninety characters.", "duration": 5, "shot": "auto"},
+    {"speaker": 1, "text": "Answer in character, still one line, still readable.", "duration": 5, "shot": "auto"}
+  ]
+}

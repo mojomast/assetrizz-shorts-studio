@@ -23,6 +23,12 @@ Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an ep
 
 The Netflix-style theater lives in this repository. Browse titles at `/rizztv.html`. Voiced playback needs the optional media bundle (`npm run fetch:rizztv-media`). Build a GitHub Pages site from `main` with `npm run build:rizztv-pages`. Details: [RizzTV theater](docs/rizztv-theater.md).
 
+## Contribute a show, short, or commercial
+
+New programmes ship as source in this repository so anyone can review and re-render them. Follow the content skill at [`skills/create-rizztv-content/SKILL.md`](skills/create-rizztv-content/SKILL.md) (also discovered from `.cursor/skills/`, `.claude/skills/`, and `.agents/skills/`). It covers format choice, story and captions, casting, graphics, sound, preview, git hygiene, `npm test`, and the pull request checklist. Human-oriented steps are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Commit scripts, manifests, tests, and lightweight assets. Leave rendered `.mp4` / `.wav` / `.mkv` files and secrets out of git.
+
 ## One studio, one shell
 
 Open **[Home](http://127.0.0.1:8795/home.html)** to start in the unified RizzTV Studio. Every authoring page now shares one operator bar: **Home · Create · Library · Universe · Network · Settings · Live · Graphics**, plus a project/episode switcher, save status, background-job indicator, a persistent **Director** drawer and a **Watch** action.
@@ -330,3 +336,7 @@ The test suite covers Studio editing, network transactions, scheduling, audio fi
 ## License
 
 Studio code is distributed under the [MIT License](LICENSE). Check the applicable terms for external artwork, fonts, recordings, model providers and other media you bring into a production.
+
+## RizzTV asset library
+
+Reusable sets, props, characters, creatures, camera shots, themes and sounds from the RizzTV productions: [how to use them](lib/assets/README.md), [full index](docs/ASSETS.md). `node scripts/publish-assets.mjs` lists them in a studio's creative Library.
