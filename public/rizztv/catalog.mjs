@@ -4,7 +4,7 @@ export const FEATURED = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingl
 export const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
 export const FILMS = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 export const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street', 'rizztv-commercials'];
-export const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop', 'night-rate', 'good-bones', 'hench', 'maple-court', 'high-water', 'rizztv-commercials'];
+export const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop', 'night-rate', 'good-bones', 'hench', 'maple-court', 'high-water', 'dry-gulch', 'waiting-room', 'puddle-post', 'under-the-hedge', 'casa-marigold', 'teapot-alibi', 'after-the-bell', 'hard-sweep', 'teasel-hall', 'lesser-prophecy', 'partial-powers', 'low-tide', 'lamp-light', 'one-bag', 'detention-fm', 'seed-ship', 'lifeboat-nine', 'pit-stop-bloom', 'ring-of-pluto', 'fog-harbor-blues', 'supper-rush', 'curtain-up', 'gate-fourteen', 'night-museum', 'sunset-court', 'hex-and-homework', 'iron-sprout', 'black-flag-bakery', 'second-fiddle', 'storm-desk', 'paper-crown-wrestling', 'last-lot', 'tide-station', 'knights-move', 'vow-and-disorder', 'mountain-rescue', 'rizztv-commercials'];
 export const ORDER = [...FILMS, ...SERIES, ...ORIGINALS];
 
 export const isReel = (movie) => !!(movie && (movie.type === 'commercials' || movie.noMidrollAds));
