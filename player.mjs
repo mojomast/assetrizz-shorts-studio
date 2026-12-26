@@ -145,7 +145,9 @@ function applyMovieChrome() {
   ui.listBtn.setAttribute('aria-label', unitLabel);
   ui.chapters.setAttribute('aria-label', pl.active ? 'Playlist queue' : UnitOf(m));
   ui.castTitle.textContent = 'Cast & Assets — ' + m.title;
-  ui.castImg.src = m.castSheet;
+  ui.castBtn.hidden = !m.castSheet;
+  if (m.castSheet) ui.castImg.src = m.castSheet;
+  else ui.castImg.removeAttribute('src');
   ui.castImg.alt = m.title + ' chosen AssetRizz cast and props sheet';
   ui.totalLen.textContent = m.title + ' total runtime ' + fmt(m.duration) + '.';
   markTabs();
@@ -463,7 +465,8 @@ const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.i
 const bb = { ids: [], idx: 0, timer: null, built: false };
 const browseState = { filter: 'home', query: '' };
 const byId = (id) => state.movies.find(m => m.id === id);
-const mins = (s) => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? h + 'h ' + m + 'm' : m + 'm'; };
+const mins = (s) => { s = Math.round(s || 0); if (s < 600) return fmt(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? h + 'h ' + m + 'm' : m + 'm'; };
+const newReleases = () => state.movies.filter(m => m.releaseOrder).sort((a,b) => b.releaseOrder - a.releaseOrder);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function openTitle(m, opts = {}) {
@@ -547,6 +550,13 @@ function renderRows() {
   const prog = readProgress();
   const cont = Object.entries(prog).filter(([id, p]) => byId(id) && p && !p.finished && (p.watched || 0) > 2).sort((a, b) => b[1].updated - a[1].updated).map(([id]) => byId(id));
   if (cont.length) rows.appendChild(makeRow('Continue Watching', cont, { progressMap: prog }));
+  const fresh = newReleases();
+  if (fresh.length) {
+    const recent = [...fresh, ...state.movies.filter(m => !m.releaseOrder && m.type === 'film').reverse()];
+    rows.appendChild(makeRow('New on RizzTV', recent.slice(0, 16)));
+  }
+  const series = fresh.filter(m => m.kind === 'series');
+  if (series.length) rows.appendChild(makeRow('RizzTV Original Series', series));
   rows.appendChild(makeRow('🎄 Holiday Specials', HOLIDAY.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
@@ -563,7 +573,7 @@ function showBillboard(i) {
   if (!m) return;
   const media = document.getElementById('bbMedia');
   [...media.querySelectorAll('img')].forEach(im => im.classList.toggle('on', im.dataset.movie === m.id));
-  document.getElementById('bbKind').textContent = m.kind === 'series' ? 'SERIES' : 'FILM';
+  document.getElementById('bbKind').textContent = m.releaseOrder ? 'NEW ORIGINAL' : m.kind === 'series' ? 'SERIES' : 'FILM';
   document.getElementById('bbTitle').textContent = m.title;
   const prog = readProgress()[m.id];
   document.getElementById('bbMeta').innerHTML = '<span class="live">Live Canvas2D • Voiced</span><span class="dot">•</span><span>' + esc(m.year || '') + '</span><span class="dot">•</span><span>' + mins(m.duration) + '</span><span class="dot">•</span><span>' + m.chapterCount + ' ' + unitOf(m) + '</span>'
@@ -584,7 +594,7 @@ function startBillboardTimer() {
 function buildBillboard() {
   if (bb.built) return;
   bb.built = true;
-  bb.ids = FEATURED.filter(byId);
+  bb.ids = [...newReleases().filter(m=>m.chapters.some(c=>c.voicedLines)).slice(0,3).map(m=>m.id), ...FEATURED.filter(byId)].slice(0,11);
   const media = document.getElementById('bbMedia');
   bb.ids.forEach((id, k) => {
     const m = byId(id);

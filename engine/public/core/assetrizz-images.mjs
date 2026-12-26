@@ -86,7 +86,7 @@ export function ensureEpisodeAssetImages(episode, redraw) {
         pending.delete(path);
         resolve(null);
       };
-      image.src = new URL(`assets/assetrizz/${path.split('/').map(encodeURIComponent).join('/')}`, document.baseURI).href;
+      image.src = new URL(`assets/assetrizz/${path.replace(/\.png$/, '.webp').split('/').map(encodeURIComponent).join('/')}`, document.baseURI).href;
     });
     pending.set(path, job);
     return job;
