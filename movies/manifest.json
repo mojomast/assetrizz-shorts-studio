@@ -4513,6 +4513,54 @@
       "maturity": "TV-PG",
       "cover": "movies/worlds-worst-translator/cover.webp",
       "backdrop": "movies/worlds-worst-translator/backdrop.webp"
+    },
+    {
+      "id": "the-quiet-hour-with-greg",
+      "title": "The Quiet Hour with Greg",
+      "subtitle": "RizzTV Original \u00b7 Gentle cedar. Loud onion volcano.",
+      "duration": 374.6,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "the-quiet-hour-with-greg",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE QUIET HOUR WITH GREG",
+          "tagline": "Gentle cedar. Loud onion volcano.",
+          "seconds": 374.6,
+          "duration": 374.6,
+          "lines": 59,
+          "voicedLines": 59,
+          "filmId": "the-quiet-hour-with-greg",
+          "audio": "movies/the-quiet-hour-with-greg/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy",
+        "ASMR"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "short",
+        "asmr",
+        "woodworking",
+        "greg",
+        "birdhouse",
+        "cedar",
+        "hibachi",
+        "teppanyaki"
+      ],
+      "synopsis": "A soft-spoken nighttime ASMR woodworking show, filmed, inexplicably, in the middle of a roaring teppanyaki restaurant. By candlelight, Greg calmly sands, oils, and pins together a tiny cedar birdhouse, whispering about grain, patience, and sleepy cats, while hibachi chefs shout for flying shrimp, set off onion volcanoes, and lead the diners in a birthday song. He never once acknowledges them.",
+      "maturity": "TV-PG",
+      "cover": "movies/the-quiet-hour-with-greg/cover.webp",
+      "backdrop": "movies/the-quiet-hour-with-greg/backdrop.webp"
     }
   ]
 }

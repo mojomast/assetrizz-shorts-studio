@@ -39,6 +39,7 @@ import f_good_dirt_ep3 from '../movies/good-dirt-with-dale/stage/good-dirt-ep3.m
 import f_good_dirt_ep4 from '../movies/good-dirt-with-dale/stage/good-dirt-ep4.mjs';
 import f_pawn_of_the_dead from './lib/originals/films/pawn-of-the-dead.mjs';
 import f_worlds_worst_translator from './lib/originals/films/worlds-worst-translator.mjs';
+import f_the_quiet_hour_with_greg from './lib/originals/films/the-quiet-hour-with-greg.mjs';
 export const FILMS = {
   'good-dirt-with-dale-ep1': f_good_dirt_ep1,
   'good-dirt-with-dale-ep2': f_good_dirt_ep2,
@@ -76,7 +77,8 @@ export const FILMS = {
   'wild-baggage': f_wild_baggage,
   'guess-the-wet': f_guess_the_wet,
   'pawn-of-the-dead': f_pawn_of_the_dead,
-  'worlds-worst-translator': f_worlds_worst_translator
+  'worlds-worst-translator': f_worlds_worst_translator,
+  'the-quiet-hour-with-greg': f_the_quiet_hour_with_greg
 };
 const prepared = new Map();
 export async function loadFilm(id) {
