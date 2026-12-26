@@ -445,7 +445,7 @@ const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
 const FILMS = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street', 'rizztv-commercials'];
 const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop', 'rizztv-commercials'];
-const RIZZTV_ORIGINALS = ["big-honk", "goose-noir", "high-noon-rinse", "i-agree", "one-take", "tape-four", "the-ham-job", "the-left-sock", "welcome-back", "wild-baggage", "guess-the-wet"];
+const RIZZTV_ORIGINALS = ["big-honk", "goose-noir", "high-noon-rinse", "i-agree", "one-take", "tape-four", "the-ham-job", "the-left-sock", "welcome-back", "wild-baggage", "guess-the-wet", "worlds-worst-translator"];
 const RIZZTV_SHORTS = ["captain-lint", "dust-to-dust", "elevator-pitch", "gnome-island", "honk-court", "is-it-ham", "last-muffin", "local-weather", "mandatory-fun", "moon-landlord", "one-crisp", "power-nap", "queue-finals", "return-policy", "silent-running-sandwich", "sock-neighbourhood", "sofa-so-good", "soup-knows", "the-chair-waits", "the-red-stapler-of-destiny"];
 const ORDER = [...RIZZTV_ORIGINALS, ...RIZZTV_SHORTS, ...FILMS, ...SERIES, ...ORIGINALS];
 const isReel = (m) => !!(m && m.type === 'commercials');

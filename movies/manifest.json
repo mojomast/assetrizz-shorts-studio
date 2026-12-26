@@ -4467,6 +4467,52 @@
       "maturity": "TV-PG",
       "cover": "movies/pawn-of-the-dead/cover.webp",
       "backdrop": "movies/pawn-of-the-dead/backdrop.webp"
+    },
+    {
+      "id": "worlds-worst-translator",
+      "title": "The World's Worst Translator",
+      "subtitle": "RizzTV Original \u00b7 Two leaders offer peace. Their translator offers insults about their mothers.",
+      "duration": 308.5,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "worlds-worst-translator",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE WORLD'S WORST TRANSLATOR",
+          "tagline": "Two leaders offer peace. Their translator offers insults about their mothers.",
+          "seconds": 308.5,
+          "duration": 308.5,
+          "lines": 62,
+          "voicedLines": 62,
+          "filmId": "worlds-worst-translator",
+          "audio": "movies/worlds-worst-translator/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy",
+        "Political Thriller"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "short",
+        "translator",
+        "peace summit",
+        "geneva",
+        "dennis",
+        "diplomacy"
+      ],
+      "synopsis": "A serious, high-stakes international diplomatic summit where two perfectly calm, polite world leaders negotiate a historic peace treaty. The live translator sitting between them, Dennis, is bitter and sleep-deprived, and he makes up horrific insults about their mothers and accuses them of stealing his lunch from the breakroom fridge. The show ends only when a war almost starts, and the translator casually asks if he can take an early lunch.",
+      "maturity": "TV-PG",
+      "cover": "movies/worlds-worst-translator/cover.webp",
+      "backdrop": "movies/worlds-worst-translator/backdrop.webp"
     }
   ]
 }
