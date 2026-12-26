@@ -42,3 +42,21 @@ test('Ghost Inspector General has a mostly audible music and effects track',()=>
   assert.equal(levels.length,film.seconds);
   assert.ok(levels.filter(d=>d>-40).length>=film.seconds-2,'mostly audible');
 });
+
+test('Matthew flinches only once the chandelier hits',()=>{
+  const ctx=createCanvas(320,180).getContext('2d');
+  ctx.scale(.25,.25);
+  const k=makeCine(ctx,film,castEpisode(film));
+  let matthew;
+  k.actor=(id,x,y,scale,{motion,from})=>{if(id==='m')matthew={motion,from}};
+  const gestureAt=time=>{
+    matthew=undefined;
+    k.at(time);
+    film.draw(k);
+    return matthew;
+  };
+  assert.equal(gestureAt(92.34).motion,'hold-low');
+  assert.deepEqual(gestureAt(92.35),{motion:'surprised',from:92.35});
+  assert.deepEqual(gestureAt(92.85),{motion:'surprised',from:92.35});
+  assert.equal(gestureAt(96).motion,'hold-low');
+});
