@@ -8005,6 +8005,102 @@
       ],
       "duration": 141.1,
       "releaseOrder": 68
+    },
+    {
+      "id": "flagships-dishwasher-incident",
+      "title": "The Dishwasher Incident",
+      "subtitle": "Lantern Bay · Sitcom",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "2026",
+      "genres": [
+        "Lantern Bay",
+        "Sitcom"
+      ],
+      "synopsis": "Milo promises a four-minute rinse at Lantern Bay’s fanciest wedding. Then Nana opens a carton of milk.",
+      "maturity": "TV-PG",
+      "cover": "movies/flagships-dishwasher-incident/cover.webp",
+      "backdrop": "movies/flagships-dishwasher-incident/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "The Dishwasher Incident",
+          "duration": 386,
+          "audio": "movies/flagships-dishwasher-incident/audio/flagships-dishwasher-incident.m4a",
+          "data": "movies/flagships-dishwasher-incident/chapters/flagships-dishwasher-incident.json",
+          "lines": 108,
+          "voicedLines": 87,
+          "number": 1
+        }
+      ],
+      "duration": 386,
+      "releaseOrder": 69
+    },
+    {
+      "id": "flagships-behind-kitchen-door",
+      "title": "Behind the Kitchen Door",
+      "subtitle": "Lantern Bay · Documentary",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "2026",
+      "genres": [
+        "Lantern Bay",
+        "Documentary"
+      ],
+      "synopsis": "Field Notes reconstructs the quiet minutes before a kitchen disaster at the Gilded Spoon.",
+      "maturity": "TV-PG",
+      "cover": "movies/flagships-behind-kitchen-door/cover.webp",
+      "backdrop": "movies/flagships-behind-kitchen-door/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "Behind the Kitchen Door",
+          "duration": 187,
+          "audio": "movies/flagships-behind-kitchen-door/audio/flagships-behind-kitchen-door.m4a",
+          "data": "movies/flagships-behind-kitchen-door/chapters/flagships-behind-kitchen-door.json",
+          "lines": 46,
+          "voicedLines": 32,
+          "number": 1
+        }
+      ],
+      "duration": 187,
+      "releaseOrder": 70
+    },
+    {
+      "id": "flagships-after-hours",
+      "title": "After Hours at the Gilded Spoon",
+      "subtitle": "Lantern Bay · Talk show",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "2026",
+      "genres": [
+        "Lantern Bay",
+        "Talk show"
+      ],
+      "synopsis": "A wedding party reunites on the late show to tell their side of the dishwasher incident.",
+      "maturity": "TV-PG",
+      "cover": "movies/flagships-after-hours/cover.webp",
+      "backdrop": "movies/flagships-after-hours/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "After Hours at the Gilded Spoon",
+          "duration": 183.9,
+          "audio": "movies/flagships-after-hours/audio/flagships-after-hours.m4a",
+          "data": "movies/flagships-after-hours/chapters/flagships-after-hours.json",
+          "lines": 47,
+          "voicedLines": 38,
+          "number": 1
+        }
+      ],
+      "duration": 183.9,
+      "releaseOrder": 71
     }
   ]
 }
