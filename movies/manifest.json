@@ -7973,6 +7973,38 @@
       "backdrop": "movies/good-bones/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 67
+    },
+    {
+      "id": "flagships-signal-news",
+      "title": "Signal News at Seven",
+      "subtitle": "Lantern Bay · News",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "2026",
+      "genres": [
+        "Lantern Bay",
+        "News"
+      ],
+      "synopsis": "Verity Vane traces a wedding reception’s move to the pavement back to one dishwasher and a carton of milk.",
+      "maturity": "TV-PG",
+      "cover": "movies/flagships-signal-news/cover.webp",
+      "backdrop": "movies/flagships-signal-news/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "Signal News at Seven",
+          "duration": 141.1,
+          "audio": "movies/flagships-signal-news/audio/flagships-signal-news.m4a",
+          "data": "movies/flagships-signal-news/chapters/flagships-signal-news.json",
+          "lines": 32,
+          "voicedLines": 28,
+          "number": 1
+        }
+      ],
+      "duration": 141.1,
+      "releaseOrder": 68
     }
   ]
 }
