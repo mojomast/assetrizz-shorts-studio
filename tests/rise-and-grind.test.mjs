@@ -54,7 +54,7 @@ function framePainter(){
 
 test('notebook highlights the current row and clears between captions or when no row applies',()=>{
   const {ctx,paint}=framePainter();
-  for(const [time,row] of [[15,0],[21.8,null],[31,2],[39,1],[167,null],[175,1]]){
+  for(const [time,row] of [[15,0],[21.8,null],[31,2],[39,1],[143,1],[167,null],[175,null]]){
     paint(time);
     for(let i=0;i<3;i++){
       const {data}=ctx.getImageData(190,Math.floor((82+66+15+i*37)/4),1,1);
