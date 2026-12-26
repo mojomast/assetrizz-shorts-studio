@@ -51,3 +51,17 @@ test('unknown names are rejected',()=>{
   assert.throws(()=>paint(k=>A.kid(k,'Pip',0,0,{pose:'fly'})),/Unknown pose/);
   assert.throws(()=>paint(k=>A.animal(k,'bears',0,0)),/Unknown pack/);
 });
+
+for(const pack of ['wolves','lions','crocs','hyenas']){
+  const id=`outrun-the-pack-${pack}`;
+  test(`episode ${id} is a complete, browser-safe 150 second film`,async()=>{
+    const url=new URL(`../lib/originals/films/${id}.mjs`,import.meta.url),film=(await import(url)).default;
+    assert.equal(film.id,id);
+    assert.ok(film.title&&film.tagline);
+    assert.equal(film.seconds,150);
+    assert.ok(film.lines.length>0);
+    assert.equal(typeof film.draw,'function');
+    assert.equal(typeof film.sound,'function');
+    assert.doesNotMatch(readFileSync(url,'utf8'),/(from\s*|import\s*\(?\s*)['"](node:|@napi-rs\/canvas)/);
+  });
+}
