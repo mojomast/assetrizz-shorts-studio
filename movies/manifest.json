@@ -9796,6 +9796,39 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/vow-and-disorder/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 113
+    },
+    {
+      "id": "mountain-rescue",
+      "title": "COLD NOSE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "COLD NOSE — Episode 1",
+          "duration": 300,
+          "lines": 101,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/be6f044693112a0c1ac38935ec07c0378bbbf89b/mountain-rescue/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/be6f044693112a0c1ac38935ec07c0378bbbf89b/mountain-rescue/ep01.json",
+          "voicedLines": 69
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Adventure",
+        "Family",
+        "Comedy"
+      ],
+      "synopsis": "A surveyor goes looking for a hut that is only on a 1911 map. A rookie handler has to find him in a whiteout, with a search dog who has not read the manual.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/be6f044693112a0c1ac38935ec07c0378bbbf89b/mountain-rescue/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/be6f044693112a0c1ac38935ec07c0378bbbf89b/mountain-rescue/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 114
     }
   ]
 }
