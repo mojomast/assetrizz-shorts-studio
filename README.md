@@ -325,3 +325,7 @@ The test suite covers Studio editing, network transactions, scheduling, audio fi
 ## License
 
 Studio code is distributed under the [MIT License](LICENSE). Check the applicable terms for external artwork, fonts, recordings, model providers and other media you bring into a production.
+
+## RizzTV asset library
+
+Reusable sets, props, characters, creatures, camera shots, themes and sounds from the RizzTV productions: [how to use them](lib/assets/README.md), [full index](docs/ASSETS.md). `node scripts/publish-assets.mjs` lists them in a studio's creative Library.
