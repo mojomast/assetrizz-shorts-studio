@@ -165,9 +165,11 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   markActive();
   ui.loading.hidden = false;
   const reel = isReel(movie);
-  const label = (reel ? 'Commercial ' : movie.unit === 'episodes' ? 'Ep ' : 'Ch ') + ch.number + ': ' + shortTitle2(ch.title);
+  const filmCh = !!ch.filmId;
+  const short = isShort(movie);
+  const label = short ? shortTitle2(ch.title) : (reel ? 'Commercial ' : movie.unit === 'episodes' ? 'Ep ' : 'Ch ') + ch.number + ': ' + shortTitle2(ch.title);
   ui.nowTitle.textContent = movie.title + ' · ' + label;
-  ui.topEpisode.textContent = (reel ? 'Commercial ' + ch.number + ' of ' + state.chapters.length + ': ' : movie.unit === 'episodes' ? 'E' + ch.number + ' ' : 'Ch ' + ch.number + ': ') + cleanEpLabel(movie, ch);
+  ui.topEpisode.textContent = short ? 'Short · ' + cleanEpLabel(movie, ch) : (reel ? 'Commercial ' + ch.number + ' of ' + state.chapters.length + ': ' : movie.unit === 'episodes' ? 'E' + ch.number + ' ' : 'Ch ' + ch.number + ': ') + cleanEpLabel(movie, ch);
   ui.nextBtn.disabled = false;
   ui.nextBtn.title = i < state.chapters.length - 1 ? 'Next ' + (reel ? 'commercial' : movie.unit === 'episodes' ? 'episode' : 'chapter') + ' (N)' : 'Next';
   renderMarks();
@@ -175,7 +177,15 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' ' + unitOf(movie) + ' · rendered live in your browser';
   history.replaceState(null, '', '#' + movie.id + '/' + ch.id);
   let ep;
-  if (reel) {
+  if (filmCh) {
+    const mod = await filmModule();
+    await ensureAdFonts();
+    const entry = await mod.loadFilm(ch.filmId);
+    if (token !== state.loadToken) return;
+    state.filmEntry = entry; state.filmMod = mod;
+    state.reelEntry = null; state.reelMeta = null;
+    ep = { film: true, lines: [] };
+  } else if (reel) {
     await loadAdManifest();
     const mod = await adModule();
     await ensureAdFonts();
@@ -186,13 +196,14 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
     ep = { reel: true, lines: [] };
   } else {
     state.reelEntry = null; state.reelMeta = null;
+    state.filmEntry = null;
     ep = await fetchChapter(movie, i);
   }
   if (token !== state.loadToken) return;
   state.episode = ep;
   if (i + 1 < state.chapters.length) {
     if (reel) adModule().then(mod => mod.loadAd(state.chapters[i + 1].adId)).catch(() => {});
-    else fetchChapter(movie, i + 1).catch(() => {});
+    else if (!state.chapters[i + 1].filmId) fetchChapter(movie, i + 1).catch(() => {});
   }
   audio.pause();
   audio.src = ch.audio;
@@ -232,6 +243,7 @@ function draw() {
   const ep = state.episode;
   if (!ep) return;
   if (ep.reel) { drawReelFrame(); return; }
+  if (ep.film) { drawFilmFrame(); return; }
   const len = episodeLength(ep);
   let t = audio.currentTime || 0;
   if (len > 0) t = Math.min(t, Math.max(0, len - 1 / 120));
@@ -411,11 +423,15 @@ const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
 const FILMS = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street', 'rizztv-commercials'];
 const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop', 'rizztv-commercials'];
-const ORDER = [...FILMS, ...SERIES, ...ORIGINALS];
-const isReel = (m) => !!(m && (m.type === 'commercials' || m.noMidrollAds));
-const unitOf = (m) => (m && m.unit === 'commercials') ? 'commercials' : (m && m.unit === 'episodes') ? 'episodes' : 'chapters';
-const UnitOf = (m) => (m && m.unit === 'commercials') ? 'Commercials' : (m && m.unit === 'episodes') ? 'Episodes' : 'Chapters';
-const unitShort = (m) => (m && m.unit === 'commercials') ? 'ads' : (m && m.unit === 'episodes') ? 'ep' : 'ch';
+const RIZZTV_ORIGINALS = ["big-honk", "goose-noir", "high-noon-rinse", "i-agree", "one-take", "tape-four", "the-ham-job", "the-left-sock", "welcome-back", "wild-baggage"];
+const RIZZTV_SHORTS = ["captain-lint", "dust-to-dust", "elevator-pitch", "gnome-island", "honk-court", "is-it-ham", "last-muffin", "local-weather", "mandatory-fun", "moon-landlord", "one-crisp", "power-nap", "queue-finals", "return-policy", "silent-running-sandwich", "sock-neighbourhood", "sofa-so-good", "soup-knows", "the-chair-waits", "the-red-stapler-of-destiny"];
+const ORDER = [...RIZZTV_ORIGINALS, ...RIZZTV_SHORTS, ...FILMS, ...SERIES, ...ORIGINALS];
+const isReel = (m) => !!(m && m.type === 'commercials');
+const noMidroll = (m) => isReel(m) || !!(m && m.noMidrollAds);
+const isShort = (m) => !!(m && m.type === 'film');
+const unitOf = (m) => (m && m.unit === 'shorts') ? 'short' : (m && m.unit === 'commercials') ? 'commercials' : (m && m.unit === 'episodes') ? 'episodes' : 'chapters';
+const UnitOf = (m) => (m && m.unit === 'shorts') ? 'Short' : (m && m.unit === 'commercials') ? 'Commercials' : (m && m.unit === 'episodes') ? 'Episodes' : 'Chapters';
+const unitShort = (m) => (m && m.unit === 'shorts') ? 'short' : (m && m.unit === 'commercials') ? 'ads' : (m && m.unit === 'episodes') ? 'ep' : 'ch';
 const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 const bb = { ids: [], idx: 0, timer: null, built: false };
 const browseState = { filter: 'home', query: '' };
@@ -498,6 +514,8 @@ function renderRows() {
   rows.appendChild(makeRow('🎄 Holiday Specials', HOLIDAY.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
+  rows.appendChild(makeRow('RizzTV Originals', RIZZTV_ORIGINALS.map(byId).filter(Boolean)));
+  rows.appendChild(makeRow('RizzTV Shorts', RIZZTV_SHORTS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Matthew & Kyle Originals', ORIGINALS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('All ' + state.movies.length + ' Titles', ordered(state.movies), { grid: true }));
 }
@@ -633,7 +651,7 @@ async function fade(on) { ui.adFade.classList.toggle('on', on); await sleep(280)
 async function advanceTo(target, { auto = false } = {}) {
   if (ads.active) return;
   await loadAdManifest();
-  const canAd = ads.enabled && !isReel(state.movie) && (ads.manifest.ads || []).length && target >= 0 && target < state.chapters.length;
+  const canAd = ads.enabled && !noMidroll(state.movie) && (ads.manifest.ads || []).length && target >= 0 && target < state.chapters.length;
   if (!canAd) { await loadChapter(target, { play: true }); return; }
   await startAdBreak({ target, standalone: false });
 }
@@ -773,7 +791,7 @@ function renderMarks() {
   ui.marks.innerHTML = '';
   const m = state.movie;
   if (!m || state.index < 0) return;
-  if (ads.enabled && !isReel(m) && state.index < state.chapters.length - 1 && (ads.manifest?.ads || []).length) {
+  if (ads.enabled && !noMidroll(m) && state.index < state.chapters.length - 1 && (ads.manifest?.ads || []).length) {
     const i = document.createElement('i'); i.className = 'ad'; i.style.left = '100%'; i.title = 'Ad break';
     ui.marks.appendChild(i);
   }
@@ -890,4 +908,13 @@ function drawReelFrame() {
     ctx.fillText(ln.text, W / 2, y);
     ctx.restore();
   }
+}
+
+// ======================= RizzTV Originals & shorts (PR #42 film kit, PR #43 asset library) =======================
+const films = { module: null };
+async function filmModule() { if (!films.module) films.module = await import('./engine/films-entry.mjs'); return films.module; }
+function drawFilmFrame() {
+  if (!state.filmEntry || !state.filmMod) return;
+  try { state.filmMod.drawFilm(ctx, state.filmEntry, audio.currentTime || 0, { captions: state.cc !== false }); }
+  catch (e) { console.error('drawFilm failed', e); state.drawError = String(e); }
 }
