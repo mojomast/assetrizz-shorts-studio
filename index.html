@@ -24,6 +24,8 @@
       <button type="button" class="nf-pill" data-filter="series">Series</button>
       <button type="button" class="nf-pill" data-filter="holiday">Holiday</button>
       <button type="button" class="nf-pill surprise" data-action="surprise">Surprise Me</button>
+      <button type="button" class="nf-pill pl-nav play" data-playlist="play" title="Play every RizzTV Original and Short back to back, with ad breaks"><span aria-hidden="true">▶</span> Play All Shorts &amp; Originals</button>
+      <button type="button" class="nf-pill pl-nav shuffle" data-playlist="shuffle" title="Shuffle every RizzTV Original and Short, with ad breaks"><span aria-hidden="true">🔀</span> Shuffle All</button>
     </nav>
     <div class="nf-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -42,6 +44,10 @@
       <div class="bb-actions">
         <button type="button" class="bb-btn play" id="bbPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Play</span></button>
         <button type="button" class="bb-btn info" id="bbChapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg><span>Chapters</span></button>
+      </div>
+      <div class="bb-actions bb-playlist" id="bbPlaylist">
+        <button type="button" class="bb-btn playlist" data-playlist="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Play All Shorts &amp; Originals</span></button>
+        <button type="button" class="bb-btn info shuffle" data-playlist="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle All</span></button>
       </div>
     </div>
     <div class="bb-dots" id="bbDots" role="tablist" aria-label="Featured titles"></div>
@@ -93,6 +99,7 @@
         <span class="nf-ep" id="topEpisode"></span>
       </div>
       <div class="top-actions">
+        <button type="button" class="pl-pill" id="playlistPill" hidden title="Open the playlist queue"></button>
         <span class="badge" id="brandSub" title="Rendered live in your browser by the RizzTV Canvas2D stage engine — not a video file">● LIVE CANVAS</span>
         <button id="castBtn" class="nf-textbtn">Cast &amp; Assets</button>
       </div>
@@ -143,6 +150,13 @@
     <!-- Episodes / Chapters slide-over drawer -->
     <aside class="chapters nf-drawer" id="chapters" aria-label="Chapters">
       <div class="drawer-head"><h2 id="chaptersHead">Chapters</h2><button type="button" class="nf-ctl" id="drawerClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z"/></svg></button></div>
+      <div class="pl-tools" id="playlistTools" hidden>
+        <div class="pl-tools-row">
+          <button type="button" class="pl-tool" id="plShuffleBtn" aria-pressed="false">🔀 Shuffle: Off</button>
+          <button type="button" class="pl-tool exit" id="plExitBtn">✕ Exit playlist</button>
+        </div>
+        <div class="pl-tools-sub" id="plToolsSub"></div>
+      </div>
       <ol id="chapterList"></ol>
     </aside>
     <button id="prevBtn" hidden aria-hidden="true" tabindex="-1"></button>

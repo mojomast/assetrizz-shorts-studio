@@ -109,6 +109,8 @@ function markTabs() {
 }
 
 function renderList() {
+  if (pl.active) { renderPlaylistQueue(); return; }
+  if (ui.playlistTools) ui.playlistTools.hidden = true;
   ui.list.innerHTML = '';
   state.chapters.forEach((ch, i) => {
     const li = document.createElement('li');
@@ -136,10 +138,11 @@ function applyMovieChrome() {
   ui.brandLogo.textContent = logo; ui.brandSub.textContent = sub;
   document.title = m.title + ' — RizzTV Live Theater';
   canvas.setAttribute('aria-label', m.title + ' animation stage');
-  ui.chaptersHead.textContent = UnitOf(m);
-  ui.listBtnLabel.textContent = UnitOf(m);
-  ui.listBtn.setAttribute('aria-label', UnitOf(m));
-  ui.chapters.setAttribute('aria-label', UnitOf(m));
+  const unitLabel = pl.active ? 'Playlist' : UnitOf(m);
+  ui.chaptersHead.textContent = unitLabel;
+  ui.listBtnLabel.textContent = unitLabel;
+  ui.listBtn.setAttribute('aria-label', unitLabel);
+  ui.chapters.setAttribute('aria-label', pl.active ? 'Playlist queue' : UnitOf(m));
   ui.castTitle.textContent = 'Cast & Assets — ' + m.title;
   ui.castImg.src = m.castSheet;
   ui.castImg.alt = m.title + ' chosen AssetRizz cast and props sheet';
@@ -175,7 +178,7 @@ async function loadChapter(i, { play = false, time = 0 } = {}) {
   renderMarks();
   ui.overlayTitle.textContent = state.started ? label : movie.title;
   if (!state.started) ui.overlaySub.textContent = label + ' · ' + movie.chapterCount + ' ' + unitOf(movie) + ' · rendered live in your browser';
-  history.replaceState(null, '', '#' + movie.id + '/' + ch.id);
+  history.replaceState(null, '', pl.active ? playlistHash() : '#' + movie.id + '/' + ch.id);
   let ep;
   if (filmCh) {
     const mod = await filmModule();
@@ -269,7 +272,8 @@ audio.addEventListener('ended', () => {
   updateButtons();
   if (ads.active) return;
   if (ui.autoNext.checked && state.index < state.chapters.length - 1) advanceTo(state.index + 1, { auto: true });
-  else if (state.index === state.chapters.length - 1) { ui.overlay.classList.remove('hidden'); ui.overlayTitle.textContent = state.movie.title; ui.overlaySub.textContent = 'The End · press play to watch again'; state.started = false; }
+  else if (ui.autoNext.checked && pl.active && state.index === state.chapters.length - 1 && pl.pos < pl.order.length - 1) advancePlaylist();
+  else if (state.index === state.chapters.length - 1) { ui.overlay.classList.remove('hidden'); ui.overlayTitle.textContent = state.movie.title; ui.overlaySub.textContent = pl.active && pl.pos >= pl.order.length - 1 ? 'Playlist complete · press play to watch again' : 'The End · press play to watch again'; state.started = false; }
 });
 audio.addEventListener('seeked', () => { draw(); updateTime(); saveProgress(); });
 
@@ -280,6 +284,7 @@ ui.prevBtn.addEventListener('click', () => { if (!ads.active && state.index > 0)
 ui.nextBtn.addEventListener('click', () => {
   if (ads.active) { endAdBreak({ skipped: true }); return; }
   if (state.index < state.chapters.length - 1) advanceTo(state.index + 1, { auto: false });
+  else if (pl.active && pl.pos < pl.order.length - 1) advancePlaylist();
   else showUpNext();
 });
 ui.list.addEventListener('click', () => { if (ads.active) endAdBreak({ skipped: true, resume: false }); }, true);
@@ -372,7 +377,23 @@ window.addEventListener('pagehide', () => saveProgress(true));
 // ---------------- Routing: browse home vs theater ----------------
 const browseEl = document.getElementById('browse');
 let routeToken = 0;
+function parsePlaylistHash(hash) {
+  const h = decodeURIComponent(String(hash || '').replace(/^#/, '')).trim().toLowerCase();
+  if (h === 'playlist' || h === 'playlist=all' || h === 'playlist=play') return { shuffle: false };
+  if (h === 'playlist=shuffle' || h === 'playlist=random') return { shuffle: true };
+  return null;
+}
 async function onRoute() {
+  const ph = parsePlaylistHash(location.hash);
+  if (ph) {
+    if (pl.active && document.body.dataset.view === 'theater') {
+      if (pl.shuffle !== ph.shuffle) setPlaylistShuffle(ph.shuffle);
+      return;
+    }
+    await startPlaylist({ shuffle: ph.shuffle, play: false });
+    return;
+  }
+  if (pl.active) exitPlaylist({ silent: true });
   const r = parseHash(location.hash);
   if (!r) { showBrowse(); return; }
   await openTheater(r.movie, r.index >= 0 ? r.index : 0, {});
@@ -381,6 +402,7 @@ function showBrowse() {
   routeToken++;
   saveProgress(true);
   if (ads.active) endAdBreak({ skipped: true, resume: false });
+  if (pl.active) exitPlaylist({ silent: true });
   audio.pause();
   closeDrawer();
   ui.settingsMenu.hidden = true;
@@ -464,11 +486,20 @@ function cardFor(m, { progress = null } = {}) {
   return b;
 }
 
-function makeRow(title, items, { grid = false, progressMap = null } = {}) {
+function makeRow(title, items, { grid = false, progressMap = null, playlistActions = false } = {}) {
   const sec = document.createElement('section');
   sec.className = 'row' + (grid ? ' grid-row' : '');
   sec.innerHTML = '<h2></h2><div class="row-track"></div>';
-  sec.querySelector('h2').textContent = title;
+  const h2 = sec.querySelector('h2');
+  h2.textContent = title;
+  if (playlistActions) {
+    h2.classList.add('row-head-actions');
+    const acts = document.createElement('span');
+    acts.className = 'row-pl-actions';
+    acts.innerHTML = '<button type="button" class="row-pl-btn play" data-playlist="play" title="Play all Shorts &amp; Originals back to back, with ad breaks"><span aria-hidden="true">▶</span> Play All Shorts &amp; Originals</button>'
+      + '<button type="button" class="row-pl-btn shuffle" data-playlist="shuffle" title="Shuffle all Shorts &amp; Originals"><span aria-hidden="true">🔀</span> Shuffle All</button>';
+    h2.appendChild(acts);
+  }
   const track = sec.querySelector('.row-track');
   items.forEach(m => track.appendChild(cardFor(m, { progress: progressMap ? progressMap[m.id] : null })));
   if (!grid) {
@@ -514,8 +545,8 @@ function renderRows() {
   rows.appendChild(makeRow('🎄 Holiday Specials', HOLIDAY.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
-  rows.appendChild(makeRow('RizzTV Originals', RIZZTV_ORIGINALS.map(byId).filter(Boolean)));
-  rows.appendChild(makeRow('RizzTV Shorts', RIZZTV_SHORTS.map(byId).filter(Boolean)));
+  rows.appendChild(makeRow('RizzTV Originals', rizztvOriginalsRow(), { playlistActions: true }));
+  rows.appendChild(makeRow('RizzTV Shorts', rizztvShortsRow(), { playlistActions: true }));
   rows.appendChild(makeRow('Matthew & Kyle Originals', ORIGINALS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('All ' + state.movies.length + ' Titles', ordered(state.movies), { grid: true }));
 }
@@ -589,8 +620,13 @@ async function main() {
   const manifest = await fetch('movies/manifest.json').then(r => r.json());
   state.manifest = manifest; state.movies = manifest.movies;
   renderTabs();
-  const r = parseHash(location.hash);
-  if (r) {
+  const ph = parsePlaylistHash(location.hash);
+  const r = ph ? null : parseHash(location.hash);
+  if (ph) {
+    document.body.dataset.view = 'browse';
+    renderBrowse();
+    await startPlaylist({ shuffle: ph.shuffle, play: false });
+  } else if (r) {
     await openTheater(r.movie, r.index >= 0 ? r.index : 0, {});
   } else {
     document.body.dataset.view = 'browse';
@@ -600,7 +636,7 @@ async function main() {
   requestAnimationFrame(loop);
   syncAdsBtn(); syncCcBtn(); showChrome();
   loadAdManifest().then(() => { renderMarks(); maybeDirectAd(); });
-  window.__swPlayer = { state, audio, canvas, loadChapter, selectMovie, parseHash, openTheater, showBrowse };
+  window.__swPlayer = { state, audio, canvas, loadChapter, selectMovie, parseHash, openTheater, showBrowse, playlist: pl, playlistPool, ads, adAudio };
   document.documentElement.dataset.ready = '1';
 }
 main().catch(e => { console.error(e); ui.loading.hidden = false; ui.loading.textContent = 'Failed to load: ' + e.message; });
@@ -656,14 +692,14 @@ async function advanceTo(target, { auto = false } = {}) {
   await startAdBreak({ target, standalone: false });
 }
 
-async function startAdBreak({ target = null, standalone = false, adId = null } = {}) {
+async function startAdBreak({ target = null, standalone = false, adId = null, playlistTarget = null } = {}) {
   await loadAdManifest();
   const id = adId || nextAdId();
   const meta = (ads.manifest.ads || []).find(a => a.id === id);
-  if (!meta) { if (!standalone && target != null) await loadChapter(target, { play: true }); return; }
+  if (!meta) { if (playlistTarget != null) await switchPlaylistTitle(playlistTarget, { play: true }); else if (!standalone && target != null) await loadChapter(target, { play: true }); return; }
   const token = ++ads.token;
   const wasPlaying = state.started && !audio.paused;
-  ads.resume = { target: standalone ? null : target, wasPlaying, standalone, index: state.index, time: audio.currentTime };
+  ads.resume = { target: standalone ? null : target, playlistTarget, wasPlaying, standalone, index: state.index, time: audio.currentTime };
   audio.pause();
   await fade(true);
   if (token !== ads.token) return;
@@ -676,7 +712,8 @@ async function startAdBreak({ target = null, standalone = false, adId = null } =
     console.error('ad load failed', e);
     ui.loading.hidden = true;
     await fade(false);
-    if (!standalone && target != null) await loadChapter(target, { play: true });
+    if (playlistTarget != null) await switchPlaylistTitle(playlistTarget, { play: true });
+    else if (!standalone && target != null) await loadChapter(target, { play: true });
     return;
   }
   if (token !== ads.token) return;
@@ -686,7 +723,11 @@ async function startAdBreak({ target = null, standalone = false, adId = null } =
   ui.overlay.classList.add('hidden');
   ui.adName.textContent = meta.title;
   ui.adPill.hidden = false; ui.adActions.hidden = false;
-  if (!standalone && target != null) {
+  if (playlistTarget != null) {
+    const nm = byId(pl.order[playlistTarget]);
+    ui.adNext.hidden = false;
+    ui.adNext.textContent = 'Up next: ' + (nm ? nm.title : '');
+  } else if (!standalone && target != null) {
     const ch = state.chapters[target];
     ui.adNext.hidden = false;
     ui.adNext.textContent = 'Up next: ' + (state.movie.unit === 'episodes' ? 'E' + ch.number + ' ' : 'Ch ' + ch.number + ' ') + cleanEpLabel(state.movie, ch);
@@ -724,6 +765,9 @@ async function endAdBreak({ skipped = false, resume = true } = {}) {
     if (r.standalone) {
       draw();
       if (r.wasPlaying) await playAudio(); else updateButtons();
+    } else if (r.playlistTarget != null) {
+      if (pl.active) await switchPlaylistTitle(r.playlistTarget, { play: true });
+      else draw();
     } else if (r.target != null) {
       await loadChapter(r.target, { play: true, time: 0 });
     }
@@ -791,7 +835,8 @@ function renderMarks() {
   ui.marks.innerHTML = '';
   const m = state.movie;
   if (!m || state.index < 0) return;
-  if (ads.enabled && !noMidroll(m) && state.index < state.chapters.length - 1 && (ads.manifest?.ads || []).length) {
+  const playlistBreak = pl.active && state.index === state.chapters.length - 1 && pl.pos < pl.order.length - 1;
+  if (ads.enabled && ((!noMidroll(m) && state.index < state.chapters.length - 1) || playlistBreak) && (ads.manifest?.ads || []).length) {
     const i = document.createElement('i'); i.className = 'ad'; i.style.left = '100%'; i.title = 'Ad break';
     ui.marks.appendChild(i);
   }
@@ -918,3 +963,169 @@ function drawFilmFrame() {
   try { state.filmMod.drawFilm(ctx, state.filmEntry, audio.currentTime || 0, { captions: state.cc !== false }); }
   catch (e) { console.error('drawFilm failed', e); state.drawError = String(e); }
 }
+
+// ======================= Continuous Shorts & Originals playlist (with ad breaks between titles) =======================
+const pl = { active: false, shuffle: false, order: [], pos: 0 };
+ui.playlistPill = $('playlistPill');
+ui.playlistTools = $('playlistTools');
+ui.plShuffleBtn = $('plShuffleBtn');
+ui.plExitBtn = $('plExitBtn');
+ui.plToolsSub = $('plToolsSub');
+
+const playlistHash = () => '#' + (pl.shuffle ? 'playlist=shuffle' : 'playlist');
+const rowTags = (m) => [m.row, m.category, m.collection, ...(Array.isArray(m.rows) ? m.rows : []), ...(Array.isArray(m.categories) ? m.categories : [])].filter(Boolean).map(x => String(x).toLowerCase());
+const isPlaylistExcluded = (m) => !m || m.id === 'rizztv-commercials' || isReel(m);
+// Originals row: the known PR #42 originals, plus any later title tagged for that row.
+function rizztvOriginalsRow() {
+  const known = RIZZTV_ORIGINALS.map(byId).filter(Boolean);
+  const extra = state.movies.filter(m => !RIZZTV_ORIGINALS.includes(m.id) && !RIZZTV_SHORTS.includes(m.id) && !isPlaylistExcluded(m) && rowTags(m).some(t => t.includes('rizztv-originals') || t === 'originals'));
+  return [...known, ...extra];
+}
+function rizztvShortsRow() {
+  const known = RIZZTV_SHORTS.map(byId).filter(Boolean);
+  const extra = state.movies.filter(m => !RIZZTV_SHORTS.includes(m.id) && !RIZZTV_ORIGINALS.includes(m.id) && !isPlaylistExcluded(m) && rowTags(m).some(t => t.includes('rizztv-shorts')));
+  return [...known, ...extra];
+}
+// Everything in the RizzTV Originals and RizzTV Shorts rows, plus any future short (type "film" / kind "short"), never the commercials reel.
+function playlistPool() {
+  const out = [], seen = new Set();
+  const add = (m) => { if (isPlaylistExcluded(m) || seen.has(m.id)) return; seen.add(m.id); out.push(m); };
+  rizztvOriginalsRow().forEach(add);
+  rizztvShortsRow().forEach(add);
+  state.movies.forEach(m => { if (m.type === 'film' || m.kind === 'short' || m.unit === 'shorts') add(m); });
+  return out;
+}
+function playlistNextTitle() { return pl.active && pl.pos < pl.order.length - 1 ? byId(pl.order[pl.pos + 1]) : null; }
+
+function syncPlaylistUi() {
+  const pill = ui.playlistPill;
+  if (!pill) return;
+  document.body.dataset.playlistMode = pl.active ? (pl.shuffle ? 'shuffle' : 'on') : '';
+  if (!pl.active) { pill.hidden = true; if (ui.playlistTools) ui.playlistTools.hidden = true; return; }
+  const next = playlistNextTitle();
+  const mode = pl.shuffle ? 'SHUFFLE' : 'PLAYLIST';
+  pill.hidden = false;
+  pill.innerHTML = '<span class="pl-pill-mode">' + mode + '</span><span class="pl-pill-pos">' + (pl.pos + 1) + ' / ' + pl.order.length + '</span>'
+    + (next ? '<span class="pl-pill-next">Up next: ' + esc(next.title) + '</span>' : '<span class="pl-pill-next">Last in playlist</span>');
+  pill.setAttribute('aria-label', mode + ' ' + (pl.pos + 1) + ' of ' + pl.order.length + (next ? ', up next ' + next.title : '') + '. Open playlist queue');
+  if (state.movie) {
+    ui.chaptersHead.textContent = 'Playlist';
+    ui.listBtnLabel.textContent = 'Playlist';
+    ui.listBtn.setAttribute('aria-label', 'Playlist');
+    ui.chapters.setAttribute('aria-label', 'Playlist queue');
+  }
+  if (ui.playlistTools) {
+    ui.playlistTools.hidden = false;
+    ui.plShuffleBtn.textContent = pl.shuffle ? '🔀 Shuffle: On' : '🔀 Shuffle: Off';
+    ui.plShuffleBtn.setAttribute('aria-pressed', String(pl.shuffle));
+    ui.plToolsSub.textContent = 'Shorts & Originals · ' + pl.order.length + ' titles · ' + (ads.enabled ? 'ad breaks between titles' : 'ads off');
+  }
+}
+
+function renderPlaylistQueue() {
+  ui.list.innerHTML = '';
+  pl.order.forEach((id, k) => {
+    const m = byId(id);
+    if (!m) return;
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.pos = k; b.dataset.movie = id;
+    b.className = 'pl-item' + (k === pl.pos ? ' active' : '') + (k < pl.pos ? ' played' : '');
+    const tag = k === pl.pos ? 'Now playing' : (k === pl.pos + 1 ? 'Up next' : (RIZZTV_ORIGINALS.includes(id) || rowTags(m).some(t => t.includes('originals')) ? 'RizzTV Original' : 'RizzTV Short'));
+    b.innerHTML = '<span class="n">' + (k + 1) + '</span><span class="t"><span class="pl-name"></span><span class="pl-tag">' + esc(tag) + '</span></span><span class="d">' + fmt(m.duration) + '</span>';
+    b.querySelector('.pl-name').textContent = m.title;
+    b.addEventListener('click', () => { jumpPlaylist(k); closeDrawer(); });
+    li.appendChild(b); ui.list.appendChild(li);
+  });
+  syncPlaylistUi();
+  const active = ui.list.querySelector('button.active');
+  if (active && ui.chapters.classList.contains('open')) active.scrollIntoView({ block: 'nearest' });
+}
+
+async function switchPlaylistTitle(pos, { play = true } = {}) {
+  pos = Math.max(0, Math.min(pl.order.length - 1, pos));
+  const m = byId(pl.order[pos]);
+  if (!m) return;
+  pl.pos = pos;
+  await openTheater(m, 0, { play });
+  renderList();
+  syncPlaylistUi();
+  history.replaceState(null, '', playlistHash());
+}
+
+async function startPlaylist({ shuffle: sh = false, play = true } = {}) {
+  const pool = playlistPool();
+  if (!pool.length) return;
+  if (ads.active) endAdBreak({ skipped: true, resume: false });
+  pl.active = true;
+  pl.shuffle = !!sh;
+  const ids = pool.map(m => m.id);
+  pl.order = sh ? shuffle(ids) : ids;
+  pl.pos = 0;
+  if (location.hash !== playlistHash()) history.pushState(null, '', playlistHash());
+  await switchPlaylistTitle(0, { play });
+}
+
+// Between two playlist titles: a random voiced commercial if ads are on, otherwise straight to the next title.
+async function advancePlaylist() {
+  if (!pl.active || ads.active) return;
+  const next = pl.pos + 1;
+  if (next >= pl.order.length) { showUpNext(); return; }
+  await loadAdManifest();
+  if (ads.enabled && (ads.manifest.ads || []).length) await startAdBreak({ playlistTarget: next });
+  else await switchPlaylistTitle(next, { play: true });
+}
+
+async function jumpPlaylist(pos) {
+  if (!pl.active) return;
+  if (ads.active) await endAdBreak({ skipped: true, resume: false });
+  await switchPlaylistTitle(pos, { play: true });
+}
+
+function setPlaylistShuffle(on) {
+  if (!pl.active || pl.shuffle === !!on) return;
+  const current = pl.order[pl.pos];
+  pl.shuffle = !!on;
+  if (pl.shuffle) {
+    pl.order = [current, ...shuffle(pl.order.filter(id => id !== current))];
+    pl.pos = 0;
+  } else {
+    const base = playlistPool().map(m => m.id);
+    if (!base.includes(current)) base.unshift(current);
+    pl.order = base;
+    pl.pos = base.indexOf(current);
+  }
+  history.replaceState(null, '', playlistHash());
+  renderList();
+  syncPlaylistUi();
+  renderMarks();
+}
+
+function exitPlaylist({ silent = false } = {}) {
+  if (!pl.active) return;
+  pl.active = false;
+  syncPlaylistUi();
+  if (state.movie) {
+    applyMovieChrome();
+    renderList();
+    renderMarks();
+    if (!silent && document.body.dataset.view === 'theater') {
+      const ch = state.chapters[state.index];
+      history.replaceState(null, '', '#' + state.movie.id + (ch ? '/' + ch.id : ''));
+    }
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('button[data-playlist]');
+  if (!b) return;
+  e.preventDefault();
+  startPlaylist({ shuffle: b.dataset.playlist === 'shuffle', play: true });
+});
+if (ui.playlistPill) ui.playlistPill.addEventListener('click', () => {
+  ui.chapters.classList.add('open'); ui.listBtn.setAttribute('aria-expanded', 'true');
+  renderList(); showChrome();
+});
+if (ui.plShuffleBtn) ui.plShuffleBtn.addEventListener('click', () => setPlaylistShuffle(!pl.shuffle));
+if (ui.plExitBtn) ui.plExitBtn.addEventListener('click', () => { exitPlaylist(); closeDrawer(); });
+
