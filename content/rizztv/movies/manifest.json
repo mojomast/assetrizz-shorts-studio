@@ -1,3016 +1,3016 @@
 {
-  "title": "RizzTV",
-  "engine": "RizzTV tv-stage Canvas2D (live)",
-  "movies": [
+ "title": "RizzTV",
+ "engine": "RizzTV tv-stage Canvas2D (live)",
+ "movies": [
+  {
+   "id": "star-wars",
+   "title": "Star Wars: A New Hope",
+   "subtitle": "Live animated recreation",
+   "duration": 2579.6,
+   "chapterCount": 16,
+   "castSheet": "assets/star-wars-cast-sheet.png",
+   "chapters": [
     {
-      "id": "star-wars",
-      "title": "Star Wars: A New Hope",
-      "subtitle": "Live animated recreation",
-      "duration": 2579.6,
-      "chapterCount": 16,
-      "castSheet": "assets/star-wars-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Ch 1: Blockade Runner Over Tatooine",
-          "duration": 162.752,
-          "lines": 40,
-          "audio": "movies/star-wars/audio/ch01.m4a",
-          "data": "movies/star-wars/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Ch 2: Lost in the Dune Sea",
-          "duration": 143.68,
-          "lines": 40,
-          "audio": "movies/star-wars/audio/ch02.m4a",
-          "data": "movies/star-wars/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Ch 3: The Lars Homestead",
-          "duration": 204.672,
-          "lines": 51,
-          "audio": "movies/star-wars/audio/ch03.m4a",
-          "data": "movies/star-wars/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Ch 4: Old Ben Kenobi",
-          "duration": 304.853,
-          "lines": 65,
-          "audio": "movies/star-wars/audio/ch04.m4a",
-          "data": "movies/star-wars/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Ch 5: Death Star Conference Room",
-          "duration": 166.933,
-          "lines": 34,
-          "audio": "movies/star-wars/audio/ch05.m4a",
-          "data": "movies/star-wars/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Ch 6: Homestead Tragedy & Mos Eisley Checkpoint",
-          "duration": 146.346,
-          "lines": 38,
-          "audio": "movies/star-wars/audio/ch06.m4a",
-          "data": "movies/star-wars/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Ch 7: Mos Eisley Cantina",
-          "duration": 207.424,
-          "lines": 53,
-          "audio": "movies/star-wars/audio/ch07.m4a",
-          "data": "movies/star-wars/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Ch 8: Docking Bay 94 & Blast Off",
-          "duration": 116.266,
-          "lines": 38,
-          "audio": "movies/star-wars/audio/ch08.m4a",
-          "data": "movies/star-wars/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Ch 9: Hyperspace Training & Alderaan",
-          "duration": 206.848,
-          "lines": 44,
-          "audio": "movies/star-wars/audio/ch09.m4a",
-          "data": "movies/star-wars/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Ch 10: That's No Moon",
-          "duration": 158.25,
-          "lines": 45,
-          "audio": "movies/star-wars/audio/ch10.m4a",
-          "data": "movies/star-wars/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Ch 11: Hangar Control Room & Discovering Leia",
-          "duration": 131.434,
-          "lines": 43,
-          "audio": "movies/star-wars/audio/ch11.m4a",
-          "data": "movies/star-wars/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Ch 12: Detention Block AA-23",
-          "duration": 107.093,
-          "lines": 37,
-          "audio": "movies/star-wars/audio/ch12.m4a",
-          "data": "movies/star-wars/chapters/ch12.json"
-        },
-        {
-          "id": "ch13",
-          "number": 13,
-          "title": "Ch 13: The Trash Compactor",
-          "duration": 111.104,
-          "lines": 38,
-          "audio": "movies/star-wars/audio/ch13.m4a",
-          "data": "movies/star-wars/chapters/ch13.json"
-        },
-        {
-          "id": "ch14",
-          "number": 14,
-          "title": "Ch 14: Obi-Wan vs. Darth Vader & Escape",
-          "duration": 126.506,
-          "lines": 43,
-          "audio": "movies/star-wars/audio/ch14.m4a",
-          "data": "movies/star-wars/chapters/ch14.json"
-        },
-        {
-          "id": "ch15",
-          "number": 15,
-          "title": "Ch 15: Yavin 4 Rebel Briefing",
-          "duration": 162.005,
-          "lines": 42,
-          "audio": "movies/star-wars/audio/ch15.m4a",
-          "data": "movies/star-wars/chapters/ch15.json"
-        },
-        {
-          "id": "ch16",
-          "number": 16,
-          "title": "Ch 16: The Trench Run & Medal Ceremony",
-          "duration": 123.434,
-          "lines": 47,
-          "audio": "movies/star-wars/audio/ch16.m4a",
-          "data": "movies/star-wars/chapters/ch16.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1977",
-      "genres": [
-        "Sci-Fi",
-        "Adventure",
-        "Space Opera"
-      ],
-      "synopsis": "A farm boy on a desert planet finds a hidden message, joins a wise old knight and a pair of smugglers, and helps the Rebel Alliance strike back at the Empire.",
-      "maturity": "All ages",
-      "cover": "movies/star-wars/cover.webp",
-      "backdrop": "movies/star-wars/backdrop.webp"
+     "id": "ch01",
+     "number": 1,
+     "title": "Ch 1: Blockade Runner Over Tatooine",
+     "duration": 162.752,
+     "lines": 40,
+     "audio": "movies/star-wars/audio/ch01.m4a",
+     "data": "movies/star-wars/chapters/ch01.json"
     },
     {
-      "id": "harry-potter",
-      "title": "Harry Potter and the Sorcerer's Stone",
-      "subtitle": "Live animated recreation",
-      "duration": 1580.755,
-      "chapterCount": 12,
-      "castSheet": "assets/harry-potter-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Harry Potter — Chapter 1: The Boy Who Lived & The Hogwarts Letters",
-          "duration": 151.402,
-          "lines": 23,
-          "audio": "movies/harry-potter/audio/ch01.m4a",
-          "data": "movies/harry-potter/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Harry Potter — Chapter 2: Yer a Wizard, Harry & Diagon Alley",
-          "duration": 174.165,
-          "lines": 23,
-          "audio": "movies/harry-potter/audio/ch02.m4a",
-          "data": "movies/harry-potter/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Harry Potter — Chapter 3: Platform 9¾ & The Hogwarts Express",
-          "duration": 168.32,
-          "lines": 23,
-          "audio": "movies/harry-potter/audio/ch03.m4a",
-          "data": "movies/harry-potter/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Harry Potter — Chapter 4: The Great Hall & The Sorting Hat",
-          "duration": 127.232,
-          "lines": 21,
-          "audio": "movies/harry-potter/audio/ch04.m4a",
-          "data": "movies/harry-potter/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Harry Potter — Chapter 5: Potions with Snape & First Flying Lesson",
-          "duration": 150.229,
-          "lines": 22,
-          "audio": "movies/harry-potter/audio/ch05.m4a",
-          "data": "movies/harry-potter/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Harry Potter — Chapter 6: Halloween Troll in the Dungeon",
-          "duration": 125.568,
-          "lines": 19,
-          "audio": "movies/harry-potter/audio/ch06.m4a",
-          "data": "movies/harry-potter/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Harry Potter — Chapter 7: The Quidditch Match & Nicolas Flamel",
-          "duration": 102.165,
-          "lines": 14,
-          "audio": "movies/harry-potter/audio/ch07.m4a",
-          "data": "movies/harry-potter/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Harry Potter — Chapter 8: The Invisibility Cloak & Mirror of Erised",
-          "duration": 101.568,
-          "lines": 12,
-          "audio": "movies/harry-potter/audio/ch08.m4a",
-          "data": "movies/harry-potter/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Harry Potter — Chapter 9: Detention in the Forbidden Forest",
-          "duration": 120.32,
-          "lines": 15,
-          "audio": "movies/harry-potter/audio/ch09.m4a",
-          "data": "movies/harry-potter/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Harry Potter — Chapter 10: Through the Trapdoor & Wizard's Chess",
-          "duration": 123.157,
-          "lines": 15,
-          "audio": "movies/harry-potter/audio/ch10.m4a",
-          "data": "movies/harry-potter/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Harry Potter — Chapter 11: Professor Quirrell & The Face of Voldemort",
-          "duration": 102.4,
-          "lines": 15,
-          "audio": "movies/harry-potter/audio/ch11.m4a",
-          "data": "movies/harry-potter/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Harry Potter — Chapter 12: Hospital Wing & The House Cup Victory",
-          "duration": 134.229,
-          "lines": 16,
-          "audio": "movies/harry-potter/audio/ch12.m4a",
-          "data": "movies/harry-potter/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "2001",
-      "genres": [
-        "Fantasy",
-        "Adventure",
-        "Family"
-      ],
-      "synopsis": "An orphan discovers on his eleventh birthday that he is a wizard, and heads to Hogwarts to find friends, magic, and a mystery hidden beneath the school.",
-      "maturity": "All ages",
-      "cover": "movies/harry-potter/cover.webp",
-      "backdrop": "movies/harry-potter/backdrop.webp"
+     "id": "ch02",
+     "number": 2,
+     "title": "Ch 2: Lost in the Dune Sea",
+     "duration": 143.68,
+     "lines": 40,
+     "audio": "movies/star-wars/audio/ch02.m4a",
+     "data": "movies/star-wars/chapters/ch02.json"
     },
     {
-      "id": "ghostbusters",
-      "title": "Ghostbusters (1984)",
-      "subtitle": "Live animated recreation",
-      "duration": 1931.214,
-      "chapterCount": 12,
-      "castSheet": "assets/ghostbusters-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Ghostbusters — The Library Ghost & The ESP Test",
-          "duration": 186.176,
-          "lines": 44,
-          "audio": "movies/ghostbusters/audio/ch01.m4a",
-          "data": "movies/ghostbusters/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Ghostbusters — Fired from Columbia & the Firehouse",
-          "duration": 187.178,
-          "lines": 40,
-          "audio": "movies/ghostbusters/audio/ch02.m4a",
-          "data": "movies/ghostbusters/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Ghostbusters — Dana's Haunted Fridge & The First Commercial",
-          "duration": 207.765,
-          "lines": 50,
-          "audio": "movies/ghostbusters/audio/ch03.m4a",
-          "data": "movies/ghostbusters/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Ghostbusters — The Sedgewick Hotel — Hunting Slimer",
-          "duration": 168.019,
-          "lines": 46,
-          "audio": "movies/ghostbusters/audio/ch04.m4a",
-          "data": "movies/ghostbusters/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Ghostbusters — Ghostbusters Go Viral & Hiring Winston",
-          "duration": 172.672,
-          "lines": 45,
-          "audio": "movies/ghostbusters/audio/ch05.m4a",
-          "data": "movies/ghostbusters/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Ghostbusters — Walter Peck & the Containment Grid Warning",
-          "duration": 183.338,
-          "lines": 48,
-          "audio": "movies/ghostbusters/audio/ch06.m4a",
-          "data": "movies/ghostbusters/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Ghostbusters — Louis Tully's Party & the Terror Dog Chase",
-          "duration": 146.922,
-          "lines": 41,
-          "audio": "movies/ghostbusters/audio/ch07.m4a",
-          "data": "movies/ghostbusters/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Ghostbusters — Gatekeeper and Keymaster",
-          "duration": 138.666,
-          "lines": 43,
-          "audio": "movies/ghostbusters/audio/ch08.m4a",
-          "data": "movies/ghostbusters/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Ghostbusters — Peck Shuts Down the Grid & the Ghost Outbreak",
-          "duration": 129.77,
-          "lines": 41,
-          "audio": "movies/ghostbusters/audio/ch09.m4a",
-          "data": "movies/ghostbusters/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Ghostbusters — The Jail Cell & Meeting the Mayor",
-          "duration": 154.005,
-          "lines": 46,
-          "audio": "movies/ghostbusters/audio/ch10.m4a",
-          "data": "movies/ghostbusters/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Ghostbusters — Rooftop of 550 Central Park West — Gozer",
-          "duration": 122.517,
-          "lines": 46,
-          "audio": "movies/ghostbusters/audio/ch11.m4a",
-          "data": "movies/ghostbusters/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Ghostbusters — Stay Puft, Crossing the Streams & Victory",
-          "duration": 134.186,
-          "lines": 48,
-          "audio": "movies/ghostbusters/audio/ch12.m4a",
-          "data": "movies/ghostbusters/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1984",
-      "genres": [
-        "Comedy",
-        "Supernatural"
-      ],
-      "synopsis": "Three out-of-work parapsychologists start a ghost-catching business in New York City just as the city fills up with supernatural pests.",
-      "maturity": "PG",
-      "cover": "movies/ghostbusters/cover.webp",
-      "backdrop": "movies/ghostbusters/backdrop.webp"
+     "id": "ch03",
+     "number": 3,
+     "title": "Ch 3: The Lars Homestead",
+     "duration": 204.672,
+     "lines": 51,
+     "audio": "movies/star-wars/audio/ch03.m4a",
+     "data": "movies/star-wars/chapters/ch03.json"
     },
     {
-      "id": "beavis-and-butthead",
-      "title": "Beavis and Butt-Head Do America",
-      "subtitle": "Live animated recreation",
-      "duration": 2036.583,
-      "chapterCount": 11,
-      "castSheet": "assets/beavis-and-butthead-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Beavis and Butt-Head Do America — The Stolen TV & The Highland Meltdown",
-          "duration": 267.349,
-          "lines": 60,
-          "audio": "movies/beavis-and-butthead/audio/ch01.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Beavis and Butt-Head Do America — The Sleazy Motel & Muddy Grimes",
-          "duration": 258.005,
-          "lines": 59,
-          "audio": "movies/beavis-and-butthead/audio/ch02.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Beavis and Butt-Head Do America — First Class to Las Vegas",
-          "duration": 202.261,
-          "lines": 53,
-          "audio": "movies/beavis-and-butthead/audio/ch03.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Beavis and Butt-Head Do America — Las Vegas Casino Chaos & Dallas Grimes",
-          "duration": 204.096,
-          "lines": 51,
-          "audio": "movies/beavis-and-butthead/audio/ch04.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Beavis and Butt-Head Do America — The Hoover Dam Tour",
-          "duration": 164.416,
-          "lines": 55,
-          "audio": "movies/beavis-and-butthead/audio/ch05.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Beavis and Butt-Head Do America — Desert Abandonment & The Great Cornholio",
-          "duration": 158.25,
-          "lines": 43,
-          "audio": "movies/beavis-and-butthead/audio/ch06.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Beavis and Butt-Head Do America — Tom Anderson's Camper & Hitchhiking Across the Southwest",
-          "duration": 171.178,
-          "lines": 50,
-          "audio": "movies/beavis-and-butthead/audio/ch07.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Beavis and Butt-Head Do America — ATF Headquarters & Agent Bork",
-          "duration": 140.672,
-          "lines": 39,
-          "audio": "movies/beavis-and-butthead/audio/ch08.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Beavis and Butt-Head Do America — Washington D.C. Monuments & The Capitol Tour",
-          "duration": 147.178,
-          "lines": 46,
-          "audio": "movies/beavis-and-butthead/audio/ch09.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Beavis and Butt-Head Do America — The White House Standoff",
-          "duration": 176.917,
-          "lines": 54,
-          "audio": "movies/beavis-and-butthead/audio/ch10.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Beavis and Butt-Head Do America — Home Again & Back on the Couch",
-          "duration": 146.261,
-          "lines": 49,
-          "audio": "movies/beavis-and-butthead/audio/ch11.m4a",
-          "data": "movies/beavis-and-butthead/chapters/ch11.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1996",
-      "genres": [
-        "Comedy",
-        "Animation",
-        "Road Trip"
-      ],
-      "synopsis": "Two couch-bound slackers lose their TV, wander across America, and stumble into spies, a desert cult, and a whole lot of trouble.",
-      "maturity": "Teen",
-      "cover": "movies/beavis-and-butthead/cover.webp",
-      "backdrop": "movies/beavis-and-butthead/backdrop.webp"
+     "id": "ch04",
+     "number": 4,
+     "title": "Ch 4: Old Ben Kenobi",
+     "duration": 304.853,
+     "lines": 65,
+     "audio": "movies/star-wars/audio/ch04.m4a",
+     "data": "movies/star-wars/chapters/ch04.json"
     },
     {
-      "id": "pulp-fiction",
-      "title": "Pulp Fiction",
-      "subtitle": "Live animated recreation",
-      "duration": 1767.227,
-      "chapterCount": 12,
-      "castSheet": "assets/pulp-fiction-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Pulp Fiction — Prologue — The Hawthorne Grill",
-          "duration": 173.333,
-          "lines": 36,
-          "audio": "movies/pulp-fiction/audio/ch01.m4a",
-          "data": "movies/pulp-fiction/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Pulp Fiction — Royale with Cheese",
-          "duration": 179.434,
-          "lines": 49,
-          "audio": "movies/pulp-fiction/audio/ch02.m4a",
-          "data": "movies/pulp-fiction/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Pulp Fiction — Big Kahuna Burger",
-          "duration": 142.186,
-          "lines": 56,
-          "audio": "movies/pulp-fiction/audio/ch03.m4a",
-          "data": "movies/pulp-fiction/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Pulp Fiction — Marsellus Wallace's Bar",
-          "duration": 106.517,
-          "lines": 36,
-          "audio": "movies/pulp-fiction/audio/ch04.m4a",
-          "data": "movies/pulp-fiction/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Pulp Fiction — Jack Rabbit Slim's",
-          "duration": 163.925,
-          "lines": 57,
-          "audio": "movies/pulp-fiction/audio/ch05.m4a",
-          "data": "movies/pulp-fiction/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Pulp Fiction — Mia's Overdose & Lance's Place",
-          "duration": 185.258,
-          "lines": 65,
-          "audio": "movies/pulp-fiction/audio/ch06.m4a",
-          "data": "movies/pulp-fiction/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Pulp Fiction — The Gold Watch",
-          "duration": 98.517,
-          "lines": 32,
-          "audio": "movies/pulp-fiction/audio/ch07.m4a",
-          "data": "movies/pulp-fiction/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Pulp Fiction — The Motel & The Gold Watch",
-          "duration": 104.256,
-          "lines": 41,
-          "audio": "movies/pulp-fiction/audio/ch08.m4a",
-          "data": "movies/pulp-fiction/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Pulp Fiction — The Pawnshop & Making Peace",
-          "duration": 134.677,
-          "lines": 57,
-          "audio": "movies/pulp-fiction/audio/ch09.m4a",
-          "data": "movies/pulp-fiction/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Pulp Fiction — The Bonnie Situation",
-          "duration": 115.008,
-          "lines": 45,
-          "audio": "movies/pulp-fiction/audio/ch10.m4a",
-          "data": "movies/pulp-fiction/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Pulp Fiction — Winston Wolf Takes Charge",
-          "duration": 154.346,
-          "lines": 57,
-          "audio": "movies/pulp-fiction/audio/ch11.m4a",
-          "data": "movies/pulp-fiction/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Pulp Fiction — The Diner Standoff Finale",
-          "duration": 209.77,
-          "lines": 73,
-          "audio": "movies/pulp-fiction/audio/ch12.m4a",
-          "data": "movies/pulp-fiction/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1994",
-      "genres": [
-        "Crime",
-        "Drama"
-      ],
-      "synopsis": "Hit men, a boxer, a gangster and his wife, and a pair of diner robbers weave through interlocking stories of crime in Los Angeles.",
-      "maturity": "Mature",
-      "cover": "movies/pulp-fiction/cover.webp",
-      "backdrop": "movies/pulp-fiction/backdrop.webp"
+     "id": "ch05",
+     "number": 5,
+     "title": "Ch 5: Death Star Conference Room",
+     "duration": 166.933,
+     "lines": 34,
+     "audio": "movies/star-wars/audio/ch05.m4a",
+     "data": "movies/star-wars/chapters/ch05.json"
     },
     {
-      "id": "sesame-street",
-      "title": "Sesame Street",
-      "subtitle": "Live animated recreation",
-      "duration": 2447.633,
-      "chapterCount": 11,
-      "castSheet": "assets/sesame-street-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Sesame Street — Sunny Days on Sesame Street",
-          "duration": 264.426,
-          "lines": 49,
-          "audio": "movies/sesame-street/audio/ch01.m4a",
-          "data": "movies/sesame-street/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Sesame Street — The Mystery of the Missing Chocolate Chip Cookies",
-          "duration": 248.597,
-          "lines": 51,
-          "audio": "movies/sesame-street/audio/ch02.m4a",
-          "data": "movies/sesame-street/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Sesame Street — Rubber Duckie and the Great Paperclip Count",
-          "duration": 286.677,
-          "lines": 65,
-          "audio": "movies/sesame-street/audio/ch03.m4a",
-          "data": "movies/sesame-street/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Sesame Street — Counting Thunderbolts at the Count's Castle",
-          "duration": 230.336,
-          "lines": 47,
-          "audio": "movies/sesame-street/audio/ch04.m4a",
-          "data": "movies/sesame-street/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Sesame Street — Oscar's Trash Can — Why Being Grouchy Is Great",
-          "duration": 210.517,
-          "lines": 48,
-          "audio": "movies/sesame-street/audio/ch05.m4a",
-          "data": "movies/sesame-street/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Sesame Street — Grover the Waiter at Charlie's Restaurant",
-          "duration": 236.352,
-          "lines": 54,
-          "audio": "movies/sesame-street/audio/ch06.m4a",
-          "data": "movies/sesame-street/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Sesame Street — Elmo's World — Music, Instruments and Dancing",
-          "duration": 226.09,
-          "lines": 46,
-          "audio": "movies/sesame-street/audio/ch07.m4a",
-          "data": "movies/sesame-street/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Sesame Street — News Flash with Kermit — Humpty Dumpty's Big Wall Problem",
-          "duration": 159.765,
-          "lines": 34,
-          "audio": "movies/sesame-street/audio/ch08.m4a",
-          "data": "movies/sesame-street/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Sesame Street — Cookie Monster and the Count Share Eight Cookies",
-          "duration": 217.514,
-          "lines": 46,
-          "audio": "movies/sesame-street/audio/ch09.m4a",
-          "data": "movies/sesame-street/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Sesame Street — Big Bird's Nest — A Visit from Snuffy",
-          "duration": 165.098,
-          "lines": 39,
-          "audio": "movies/sesame-street/audio/ch10.m4a",
-          "data": "movies/sesame-street/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Sesame Street — Big Bird's Neighborhood Picnic and the Sunny Days Sing-Along",
-          "duration": 202.261,
-          "lines": 51,
-          "audio": "movies/sesame-street/audio/ch11.m4a",
-          "data": "movies/sesame-street/chapters/ch11.json"
-        }
-      ],
-      "kind": "series",
-      "year": "1969",
-      "genres": [
-        "Kids",
-        "Family",
-        "Musical"
-      ],
-      "synopsis": "Big Bird, Elmo, Cookie Monster, Bert and Ernie share sunny-day songs, counting, and friendly adventures on the neighborhood stoop.",
-      "maturity": "All ages",
-      "cover": "movies/sesame-street/cover.webp",
-      "backdrop": "movies/sesame-street/backdrop.webp"
+     "id": "ch06",
+     "number": 6,
+     "title": "Ch 6: Homestead Tragedy & Mos Eisley Checkpoint",
+     "duration": 146.346,
+     "lines": 38,
+     "audio": "movies/star-wars/audio/ch06.m4a",
+     "data": "movies/star-wars/chapters/ch06.json"
     },
     {
-      "id": "back-to-the-future",
-      "title": "Back to the Future",
-      "subtitle": "Live animated recreation",
-      "duration": 1766.695,
-      "chapterCount": 12,
-      "castSheet": "assets/back-to-the-future-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Back to the Future — A Hill Valley Morning",
-          "duration": 181.098,
-          "lines": 67,
-          "audio": "movies/back-to-the-future/audio/ch01.m4a",
-          "data": "movies/back-to-the-future/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Back to the Future — Twin Pines Mall, 1:15 A.M.",
-          "duration": 167.509,
-          "lines": 56,
-          "audio": "movies/back-to-the-future/audio/ch02.m4a",
-          "data": "movies/back-to-the-future/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Back to the Future — Welcome to 1955",
-          "duration": 148.352,
-          "lines": 50,
-          "audio": "movies/back-to-the-future/audio/ch03.m4a",
-          "data": "movies/back-to-the-future/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Back to the Future — Lou's Cafe and Biff's Gang",
-          "duration": 156.416,
-          "lines": 59,
-          "audio": "movies/back-to-the-future/audio/ch04.m4a",
-          "data": "movies/back-to-the-future/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Back to the Future — Finding Doc Brown in 1955",
-          "duration": 156.501,
-          "lines": 52,
-          "audio": "movies/back-to-the-future/audio/ch05.m4a",
-          "data": "movies/back-to-the-future/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Back to the Future — The Photograph Is Fading",
-          "duration": 168.106,
-          "lines": 61,
-          "audio": "movies/back-to-the-future/audio/ch06.m4a",
-          "data": "movies/back-to-the-future/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Back to the Future — Teaching George to Stand Tall",
-          "duration": 152.853,
-          "lines": 57,
-          "audio": "movies/back-to-the-future/audio/ch07.m4a",
-          "data": "movies/back-to-the-future/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Back to the Future — The Night of the Dance",
-          "duration": 123.733,
-          "lines": 52,
-          "audio": "movies/back-to-the-future/audio/ch08.m4a",
-          "data": "movies/back-to-the-future/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Back to the Future — George the Hero and Johnny B. Goode",
-          "duration": 136.853,
-          "lines": 54,
-          "audio": "movies/back-to-the-future/audio/ch09.m4a",
-          "data": "movies/back-to-the-future/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Back to the Future — The Clock Tower Storm",
-          "duration": 118.016,
-          "lines": 44,
-          "audio": "movies/back-to-the-future/audio/ch10.m4a",
-          "data": "movies/back-to-the-future/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Back to the Future — Back to 1985",
-          "duration": 132.672,
-          "lines": 52,
-          "audio": "movies/back-to-the-future/audio/ch11.m4a",
-          "data": "movies/back-to-the-future/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Back to the Future — Roads? Where We're Going, We Don't Need Roads",
-          "duration": 124.586,
-          "lines": 44,
-          "audio": "movies/back-to-the-future/audio/ch12.m4a",
-          "data": "movies/back-to-the-future/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1985",
-      "genres": [
-        "Sci-Fi",
-        "Adventure",
-        "Comedy"
-      ],
-      "synopsis": "A teenager is sent thirty years into the past in a time-traveling sports car and must make sure his parents fall in love, or he will never exist.",
-      "maturity": "PG",
-      "cover": "movies/back-to-the-future/cover.webp",
-      "backdrop": "movies/back-to-the-future/backdrop.webp"
+     "id": "ch07",
+     "number": 7,
+     "title": "Ch 7: Mos Eisley Cantina",
+     "duration": 207.424,
+     "lines": 53,
+     "audio": "movies/star-wars/audio/ch07.m4a",
+     "data": "movies/star-wars/chapters/ch07.json"
     },
     {
-      "id": "talladega-nights",
-      "title": "Talladega Nights: The Ballad of Ricky Bobby",
-      "subtitle": "Live animated recreation",
-      "duration": 1979.794,
-      "chapterCount": 11,
-      "castSheet": "assets/talladega-nights-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Talladega Nights — Born to Go Fast",
-          "duration": 219.093,
-          "lines": 41,
-          "audio": "movies/talladega-nights/audio/ch01.m4a",
-          "data": "movies/talladega-nights/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Talladega Nights — Shake and Bake",
-          "duration": 176.469,
-          "lines": 39,
-          "audio": "movies/talladega-nights/audio/ch02.m4a",
-          "data": "movies/talladega-nights/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Talladega Nights — Grace at the Mansion",
-          "duration": 213.098,
-          "lines": 44,
-          "audio": "movies/talladega-nights/audio/ch03.m4a",
-          "data": "movies/talladega-nights/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Talladega Nights — The Frenchman",
-          "duration": 186.837,
-          "lines": 36,
-          "audio": "movies/talladega-nights/audio/ch04.m4a",
-          "data": "movies/talladega-nights/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Talladega Nights — Outfoxed",
-          "duration": 167.765,
-          "lines": 41,
-          "audio": "movies/talladega-nights/audio/ch05.m4a",
-          "data": "movies/talladega-nights/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Talladega Nights — Losing It",
-          "duration": 172.501,
-          "lines": 45,
-          "audio": "movies/talladega-nights/audio/ch06.m4a",
-          "data": "movies/talladega-nights/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Talladega Nights — The Big One",
-          "duration": 119.509,
-          "lines": 32,
-          "audio": "movies/talladega-nights/audio/ch07.m4a",
-          "data": "movies/talladega-nights/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Talladega Nights — Afraid",
-          "duration": 150.848,
-          "lines": 40,
-          "audio": "movies/talladega-nights/audio/ch08.m4a",
-          "data": "movies/talladega-nights/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Talladega Nights — Rock Bottom",
-          "duration": 152,
-          "lines": 39,
-          "audio": "movies/talladega-nights/audio/ch09.m4a",
-          "data": "movies/talladega-nights/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Talladega Nights — The Cougar in the Car",
-          "duration": 195.498,
-          "lines": 49,
-          "audio": "movies/talladega-nights/audio/ch10.m4a",
-          "data": "movies/talladega-nights/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Talladega Nights — Back to Talladega",
-          "duration": 226.176,
-          "lines": 56,
-          "audio": "movies/talladega-nights/audio/ch11.m4a",
-          "data": "movies/talladega-nights/chapters/ch11.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "2006",
-      "genres": [
-        "Comedy",
-        "Sports"
-      ],
-      "synopsis": "A champion stock-car driver loses his throne to a flamboyant French rival, loses his nerve, and has to find his way back to the track.",
-      "maturity": "Teen",
-      "cover": "movies/talladega-nights/cover.webp",
-      "backdrop": "movies/talladega-nights/backdrop.webp"
+     "id": "ch08",
+     "number": 8,
+     "title": "Ch 8: Docking Bay 94 & Blast Off",
+     "duration": 116.266,
+     "lines": 38,
+     "audio": "movies/star-wars/audio/ch08.m4a",
+     "data": "movies/star-wars/chapters/ch08.json"
     },
     {
-      "id": "arrested-development-s1",
-      "title": "Arrested Development: Season 1",
-      "subtitle": "Live animated recreation",
-      "duration": 1911.357,
-      "chapterCount": 12,
-      "castSheet": "assets/arrested-development-s1-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Arrested Development S1 — Pilot — The Yacht Party",
-          "duration": 182.933,
-          "lines": 50,
-          "audio": "movies/arrested-development-s1/audio/ch01.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Arrested Development S1 — Top Banana — The Model Home and the Stair Car",
-          "duration": 174.677,
-          "lines": 49,
-          "audio": "movies/arrested-development-s1/audio/ch02.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Arrested Development S1 — Top Banana — The Frozen Banana Stand",
-          "duration": 167.68,
-          "lines": 45,
-          "audio": "movies/arrested-development-s1/audio/ch03.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Arrested Development S1 — Key Decisions — Gob and the Alliance of Magicians",
-          "duration": 156.928,
-          "lines": 49,
-          "audio": "movies/arrested-development-s1/audio/ch04.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Arrested Development S1 — Visiting Ours — Tobias and Carl Weathers",
-          "duration": 164.416,
-          "lines": 45,
-          "audio": "movies/arrested-development-s1/audio/ch05.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Arrested Development S1 — Charity Drive — The Marta Love Triangle",
-          "duration": 150.762,
-          "lines": 45,
-          "audio": "movies/arrested-development-s1/audio/ch06.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Arrested Development S1 — Pier Pressure — Buster and Lucille Two",
-          "duration": 160.256,
-          "lines": 44,
-          "audio": "movies/arrested-development-s1/audio/ch07.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Arrested Development S1 — In God We Trust — Barry Zuckerkorn, Attorney",
-          "duration": 169.728,
-          "lines": 48,
-          "audio": "movies/arrested-development-s1/audio/ch08.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Arrested Development S1 — Public Relations — Kitty's Blackmail",
-          "duration": 133.546,
-          "lines": 38,
-          "audio": "movies/arrested-development-s1/audio/ch09.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Arrested Development S1 — Missing Kitty — George Senior's Escape",
-          "duration": 151.168,
-          "lines": 47,
-          "audio": "movies/arrested-development-s1/audio/ch10.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Arrested Development S1 — Beef Consomme — Family Fallout",
-          "duration": 148.01,
-          "lines": 45,
-          "audio": "movies/arrested-development-s1/audio/ch11.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Arrested Development S1 — Best Man for the Gob — Season Finale",
-          "duration": 151.253,
-          "lines": 48,
-          "audio": "movies/arrested-development-s1/audio/ch12.m4a",
-          "data": "movies/arrested-development-s1/chapters/ch12.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2003",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Family"
-      ],
-      "synopsis": "When his wealthy family is suddenly ruined, level-headed Michael Bluth tries to keep the Bluths together, with mixed results.",
-      "maturity": "Teen",
-      "cover": "movies/arrested-development-s1/cover.webp",
-      "backdrop": "movies/arrested-development-s1/backdrop.webp"
+     "id": "ch09",
+     "number": 9,
+     "title": "Ch 9: Hyperspace Training & Alderaan",
+     "duration": 206.848,
+     "lines": 44,
+     "audio": "movies/star-wars/audio/ch09.m4a",
+     "data": "movies/star-wars/chapters/ch09.json"
     },
     {
-      "id": "arrested-development-s2",
-      "title": "Arrested Development: Season 2",
-      "subtitle": "Live animated recreation",
-      "duration": 1736.486,
-      "chapterCount": 12,
-      "castSheet": "assets/arrested-development-s2-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Arrested Development Season 2 — I'm Going to Phoenix!",
-          "duration": 179.434,
-          "lines": 54,
-          "audio": "movies/arrested-development-s2/audio/ch01.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Arrested Development Season 2 — Pop-Pop in the Attic",
-          "duration": 152.256,
-          "lines": 43,
-          "audio": "movies/arrested-development-s2/audio/ch02.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Arrested Development Season 2 — Oscar and Lucille",
-          "duration": 131.434,
-          "lines": 42,
-          "audio": "movies/arrested-development-s2/audio/ch03.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Arrested Development Season 2 — I Just Blue Myself",
-          "duration": 161.834,
-          "lines": 45,
-          "audio": "movies/arrested-development-s2/audio/ch04.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Arrested Development Season 2 — Buster Joins the Army",
-          "duration": 129.365,
-          "lines": 40,
-          "audio": "movies/arrested-development-s2/audio/ch05.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Arrested Development Season 2 — George Michael and Ann — Her?",
-          "duration": 124.245,
-          "lines": 44,
-          "audio": "movies/arrested-development-s2/audio/ch06.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Arrested Development Season 2 — Maeby Runs Tantamount Studios",
-          "duration": 136.917,
-          "lines": 45,
-          "audio": "movies/arrested-development-s2/audio/ch07.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Arrested Development Season 2 — Gene Parmesan, Private Eye",
-          "duration": 144.896,
-          "lines": 43,
-          "audio": "movies/arrested-development-s2/audio/ch08.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Arrested Development Season 2 — The Loose Seal",
-          "duration": 129.514,
-          "lines": 37,
-          "audio": "movies/arrested-development-s2/audio/ch09.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Arrested Development Season 2 — Motherboy XXX",
-          "duration": 122.346,
-          "lines": 41,
-          "audio": "movies/arrested-development-s2/audio/ch10.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Arrested Development Season 2 — Uncle Jack and the Sitwells",
-          "duration": 148.309,
-          "lines": 42,
-          "audio": "movies/arrested-development-s2/audio/ch11.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Arrested Development Season 2 — The Season Two Finale",
-          "duration": 175.936,
-          "lines": 52,
-          "audio": "movies/arrested-development-s2/audio/ch12.m4a",
-          "data": "movies/arrested-development-s2/chapters/ch12.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2004",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Family"
-      ],
-      "synopsis": "The Bluths scheme through new disasters, secret identities, and family feuds while Michael keeps trying to hold everything together.",
-      "maturity": "Teen",
-      "cover": "movies/arrested-development-s2/cover.webp",
-      "backdrop": "movies/arrested-development-s2/backdrop.webp"
+     "id": "ch10",
+     "number": 10,
+     "title": "Ch 10: That's No Moon",
+     "duration": 158.25,
+     "lines": 45,
+     "audio": "movies/star-wars/audio/ch10.m4a",
+     "data": "movies/star-wars/chapters/ch10.json"
     },
     {
-      "id": "arrested-development-s3",
-      "title": "Arrested Development: Season 3",
-      "subtitle": "Live animated recreation",
-      "duration": 2163.966,
-      "chapterCount": 12,
-      "castSheet": "assets/arrested-development-s3-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Arrested Development Season 3 — The Cabin",
-          "duration": 199.104,
-          "lines": 50,
-          "audio": "movies/arrested-development-s3/audio/ch01.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Arrested Development Season 3 — Prison Break-In",
-          "duration": 178.176,
-          "lines": 43,
-          "audio": "movies/arrested-development-s3/audio/ch02.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Arrested Development Season 3 — Bob Loblaw's Law Blog",
-          "duration": 181.504,
-          "lines": 44,
-          "audio": "movies/arrested-development-s3/audio/ch03.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Arrested Development Season 3 — Forget-Me-Now",
-          "duration": 216.768,
-          "lines": 54,
-          "audio": "movies/arrested-development-s3/audio/ch04.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Arrested Development Season 3 — Mr. F",
-          "duration": 206.848,
-          "lines": 51,
-          "audio": "movies/arrested-development-s3/audio/ch05.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Arrested Development Season 3 — The Ocean Walker",
-          "duration": 184.853,
-          "lines": 52,
-          "audio": "movies/arrested-development-s3/audio/ch06.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Arrested Development Season 3 — Fakin' It",
-          "duration": 146.837,
-          "lines": 40,
-          "audio": "movies/arrested-development-s3/audio/ch07.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Arrested Development Season 3 — Save Our Bluths",
-          "duration": 176.768,
-          "lines": 46,
-          "audio": "movies/arrested-development-s3/audio/ch08.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Arrested Development Season 3 — S.O.B.s",
-          "duration": 170.176,
-          "lines": 48,
-          "audio": "movies/arrested-development-s3/audio/ch09.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Arrested Development Season 3 — The Cabin Show",
-          "duration": 166.677,
-          "lines": 45,
-          "audio": "movies/arrested-development-s3/audio/ch10.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Arrested Development Season 3 — Development Arrested",
-          "duration": 161.834,
-          "lines": 41,
-          "audio": "movies/arrested-development-s3/audio/ch11.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Arrested Development Season 3 — Exit Strategy",
-          "duration": 174.421,
-          "lines": 48,
-          "audio": "movies/arrested-development-s3/audio/ch12.m4a",
-          "data": "movies/arrested-development-s3/chapters/ch12.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2005",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Family"
-      ],
-      "synopsis": "Prison breaks, British disguises, desert adventures and a cruise ship finale push the Bluth family further into chaos.",
-      "maturity": "Teen",
-      "cover": "movies/arrested-development-s3/cover.webp",
-      "backdrop": "movies/arrested-development-s3/backdrop.webp"
+     "id": "ch11",
+     "number": 11,
+     "title": "Ch 11: Hangar Control Room & Discovering Leia",
+     "duration": 131.434,
+     "lines": 43,
+     "audio": "movies/star-wars/audio/ch11.m4a",
+     "data": "movies/star-wars/chapters/ch11.json"
     },
     {
-      "id": "jingle-all-the-way",
-      "title": "Jingle All the Way",
-      "subtitle": "Live animated recreation",
-      "duration": 1783.378,
-      "chapterCount": 12,
-      "castSheet": "assets/jingle-all-the-way-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Jingle All the Way — The Promise",
-          "duration": 177.77,
-          "lines": 53,
-          "audio": "movies/jingle-all-the-way/audio/ch01.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Jingle All the Way — Christmas Eve",
-          "duration": 184.853,
-          "lines": 53,
-          "audio": "movies/jingle-all-the-way/audio/ch02.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Jingle All the Way — Sold Out",
-          "duration": 157.674,
-          "lines": 42,
-          "audio": "movies/jingle-all-the-way/audio/ch03.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Jingle All the Way — Mall Madness",
-          "duration": 148.352,
-          "lines": 43,
-          "audio": "movies/jingle-all-the-way/audio/ch04.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Jingle All the Way — The Neighbor Next Door",
-          "duration": 133.376,
-          "lines": 40,
-          "audio": "movies/jingle-all-the-way/audio/ch05.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Jingle All the Way — The Alley Deal",
-          "duration": 131.925,
-          "lines": 39,
-          "audio": "movies/jingle-all-the-way/audio/ch06.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Jingle All the Way — The Crooked Santas",
-          "duration": 127.253,
-          "lines": 40,
-          "audio": "movies/jingle-all-the-way/audio/ch07.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Jingle All the Way — The Radio Contest",
-          "duration": 179.541,
-          "lines": 54,
-          "audio": "movies/jingle-all-the-way/audio/ch08.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Jingle All the Way — Downtown Dash",
-          "duration": 172.181,
-          "lines": 50,
-          "audio": "movies/jingle-all-the-way/audio/ch09.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Jingle All the Way — The Turbo Man Suit",
-          "duration": 123.008,
-          "lines": 36,
-          "audio": "movies/jingle-all-the-way/audio/ch10.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Jingle All the Way — The Wintertainment Parade",
-          "duration": 107.925,
-          "lines": 31,
-          "audio": "movies/jingle-all-the-way/audio/ch11.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Jingle All the Way — The Real Gift",
-          "duration": 139.52,
-          "lines": 42,
-          "audio": "movies/jingle-all-the-way/audio/ch12.m4a",
-          "data": "movies/jingle-all-the-way/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1996",
-      "genres": [
-        "Comedy",
-        "Holiday",
-        "Family"
-      ],
-      "synopsis": "On Christmas Eve, a busy dad races across the city to find the sold-out Turbo-Man action figure for his son, battling a rival dad and a crew of crooked Santas.",
-      "maturity": "PG",
-      "cover": "movies/jingle-all-the-way/cover.webp",
-      "backdrop": "movies/jingle-all-the-way/backdrop.webp"
+     "id": "ch12",
+     "number": 12,
+     "title": "Ch 12: Detention Block AA-23",
+     "duration": 107.093,
+     "lines": 37,
+     "audio": "movies/star-wars/audio/ch12.m4a",
+     "data": "movies/star-wars/chapters/ch12.json"
     },
     {
-      "id": "bad-santa",
-      "title": "Bad Santa",
-      "subtitle": "Live animated recreation",
-      "duration": 1678.802,
-      "chapterCount": 12,
-      "castSheet": "assets/bad-santa-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Bad Santa — The Night Before the Job",
-          "duration": 161.109,
-          "lines": 41,
-          "audio": "movies/bad-santa/audio/ch01.m4a",
-          "data": "movies/bad-santa/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Bad Santa — Welcome to Phoenix",
-          "duration": 190.101,
-          "lines": 53,
-          "audio": "movies/bad-santa/audio/ch02.m4a",
-          "data": "movies/bad-santa/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Bad Santa — Santa's Worst Day on the Job",
-          "duration": 151.168,
-          "lines": 43,
-          "audio": "movies/bad-santa/audio/ch03.m4a",
-          "data": "movies/bad-santa/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Bad Santa — The Bartender and the Security Chief",
-          "duration": 150.677,
-          "lines": 40,
-          "audio": "movies/bad-santa/audio/ch04.m4a",
-          "data": "movies/bad-santa/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Bad Santa — The Kid Follows Santa Home",
-          "duration": 140.181,
-          "lines": 48,
-          "audio": "movies/bad-santa/audio/ch05.m4a",
-          "data": "movies/bad-santa/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Bad Santa — Santa Moves In",
-          "duration": 147.349,
-          "lines": 47,
-          "audio": "movies/bad-santa/audio/ch06.m4a",
-          "data": "movies/bad-santa/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Bad Santa — Bullies, Bars, and Bad Ideas",
-          "duration": 147.008,
-          "lines": 52,
-          "audio": "movies/bad-santa/audio/ch07.m4a",
-          "data": "movies/bad-santa/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Bad Santa — Gin Closes In",
-          "duration": 119.168,
-          "lines": 37,
-          "audio": "movies/bad-santa/audio/ch08.m4a",
-          "data": "movies/bad-santa/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Bad Santa — Christmas Eve Approaches",
-          "duration": 127.509,
-          "lines": 43,
-          "audio": "movies/bad-santa/audio/ch09.m4a",
-          "data": "movies/bad-santa/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Bad Santa — The Night of the Vault",
-          "duration": 116.096,
-          "lines": 44,
-          "audio": "movies/bad-santa/audio/ch10.m4a",
-          "data": "movies/bad-santa/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Bad Santa — The Chase Through the Mall",
-          "duration": 111.018,
-          "lines": 45,
-          "audio": "movies/bad-santa/audio/ch11.m4a",
-          "data": "movies/bad-santa/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Bad Santa — A Different Kind of Christmas",
-          "duration": 117.418,
-          "lines": 42,
-          "audio": "movies/bad-santa/audio/ch12.m4a",
-          "data": "movies/bad-santa/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "2003",
-      "genres": [
-        "Comedy",
-        "Holiday",
-        "Crime"
-      ],
-      "synopsis": "A foul-mouthed mall Santa and his partner use the holiday job to case department stores, until a lonely kid and a suspicious security chief complicate the heist.",
-      "maturity": "Mature",
-      "cover": "movies/bad-santa/cover.webp",
-      "backdrop": "movies/bad-santa/backdrop.webp"
+     "id": "ch13",
+     "number": 13,
+     "title": "Ch 13: The Trash Compactor",
+     "duration": 111.104,
+     "lines": 38,
+     "audio": "movies/star-wars/audio/ch13.m4a",
+     "data": "movies/star-wars/chapters/ch13.json"
     },
     {
-      "id": "the-grinch",
-      "title": "How the Grinch Stole Christmas",
-      "subtitle": "Live animated recreation",
-      "duration": 1716.006,
-      "chapterCount": 12,
-      "castSheet": "assets/the-grinch-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "How the Grinch Stole Christmas — Every Who Down in Whoville",
-          "duration": 129.173,
-          "lines": 31,
-          "audio": "movies/the-grinch/audio/ch01.m4a",
-          "data": "movies/the-grinch/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "How the Grinch Stole Christmas — The Post Office Mystery",
-          "duration": 123.562,
-          "lines": 33,
-          "audio": "movies/the-grinch/audio/ch02.m4a",
-          "data": "movies/the-grinch/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "How the Grinch Stole Christmas — The Whobilation Announcement",
-          "duration": 140.096,
-          "lines": 36,
-          "audio": "movies/the-grinch/audio/ch03.m4a",
-          "data": "movies/the-grinch/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "How the Grinch Stole Christmas — An Invitation to the Cave",
-          "duration": 144.042,
-          "lines": 41,
-          "audio": "movies/the-grinch/audio/ch04.m4a",
-          "data": "movies/the-grinch/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "How the Grinch Stole Christmas — The Whobilation",
-          "duration": 202.922,
-          "lines": 58,
-          "audio": "movies/the-grinch/audio/ch05.m4a",
-          "data": "movies/the-grinch/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "How the Grinch Stole Christmas — A Terrible, Wonderful Idea",
-          "duration": 124.266,
-          "lines": 39,
-          "audio": "movies/the-grinch/audio/ch06.m4a",
-          "data": "movies/the-grinch/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "How the Grinch Stole Christmas — Christmas Eve in Whoville",
-          "duration": 126.634,
-          "lines": 34,
-          "audio": "movies/the-grinch/audio/ch07.m4a",
-          "data": "movies/the-grinch/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "How the Grinch Stole Christmas — Cindy Lou Catches Santa",
-          "duration": 142.25,
-          "lines": 37,
-          "audio": "movies/the-grinch/audio/ch08.m4a",
-          "data": "movies/the-grinch/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "How the Grinch Stole Christmas — Christmas Morning in Whoville",
-          "duration": 140.352,
-          "lines": 43,
-          "audio": "movies/the-grinch/audio/ch09.m4a",
-          "data": "movies/the-grinch/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "How the Grinch Stole Christmas — The Sleigh on the Ridge",
-          "duration": 126.848,
-          "lines": 42,
-          "audio": "movies/the-grinch/audio/ch10.m4a",
-          "data": "movies/the-grinch/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "How the Grinch Stole Christmas — A Heart Grows Three Sizes",
-          "duration": 165.269,
-          "lines": 51,
-          "audio": "movies/the-grinch/audio/ch11.m4a",
-          "data": "movies/the-grinch/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "How the Grinch Stole Christmas — The Feast of the Roast Beast",
-          "duration": 150.592,
-          "lines": 45,
-          "audio": "movies/the-grinch/audio/ch12.m4a",
-          "data": "movies/the-grinch/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "2000",
-      "genres": [
-        "Holiday",
-        "Family",
-        "Fantasy"
-      ],
-      "synopsis": "A bitter green hermit who hates Christmas plots to steal every present in Whoville, until a small girl named Cindy Lou Who shows him what the holiday really means.",
-      "maturity": "PG",
-      "cover": "movies/the-grinch/cover.webp",
-      "backdrop": "movies/the-grinch/backdrop.webp"
+     "id": "ch14",
+     "number": 14,
+     "title": "Ch 14: Obi-Wan vs. Darth Vader & Escape",
+     "duration": 126.506,
+     "lines": 43,
+     "audio": "movies/star-wars/audio/ch14.m4a",
+     "data": "movies/star-wars/chapters/ch14.json"
     },
     {
-      "id": "die-hard",
-      "title": "Die Hard",
-      "subtitle": "Live animated recreation",
-      "duration": 1979.624,
-      "chapterCount": 12,
-      "castSheet": "assets/die-hard-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Die Hard — Welcome to Los Angeles",
-          "duration": 213.845,
-          "lines": 46,
-          "audio": "movies/die-hard/audio/ch01.m4a",
-          "data": "movies/die-hard/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Die Hard — The Nakatomi Christmas Party",
-          "duration": 174.421,
-          "lines": 42,
-          "audio": "movies/die-hard/audio/ch02.m4a",
-          "data": "movies/die-hard/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Die Hard — Uninvited Guests",
-          "duration": 214.933,
-          "lines": 47,
-          "audio": "movies/die-hard/audio/ch03.m4a",
-          "data": "movies/die-hard/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Die Hard — The Man in the Vents",
-          "duration": 163.584,
-          "lines": 37,
-          "audio": "movies/die-hard/audio/ch04.m4a",
-          "data": "movies/die-hard/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Die Hard — Now I Have a Machine Gun",
-          "duration": 220.416,
-          "lines": 49,
-          "audio": "movies/die-hard/audio/ch05.m4a",
-          "data": "movies/die-hard/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Die Hard — The Roof and the Radio",
-          "duration": 161.45,
-          "lines": 41,
-          "audio": "movies/die-hard/audio/ch06.m4a",
-          "data": "movies/die-hard/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Die Hard — Glass and Gunfire",
-          "duration": 171.84,
-          "lines": 44,
-          "audio": "movies/die-hard/audio/ch07.m4a",
-          "data": "movies/die-hard/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Die Hard — Harry's Big Mistake",
-          "duration": 151.765,
-          "lines": 42,
-          "audio": "movies/die-hard/audio/ch08.m4a",
-          "data": "movies/die-hard/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Die Hard — The Vault Opens",
-          "duration": 153.834,
-          "lines": 42,
-          "audio": "movies/die-hard/audio/ch09.m4a",
-          "data": "movies/die-hard/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Die Hard — Fire on the Roof",
-          "duration": 120.512,
-          "lines": 40,
-          "audio": "movies/die-hard/audio/ch10.m4a",
-          "data": "movies/die-hard/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Die Hard — Holly's Watch",
-          "duration": 102.848,
-          "lines": 38,
-          "audio": "movies/die-hard/audio/ch11.m4a",
-          "data": "movies/die-hard/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Die Hard — Let It Snow",
-          "duration": 130.176,
-          "lines": 46,
-          "audio": "movies/die-hard/audio/ch12.m4a",
-          "data": "movies/die-hard/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1988",
-      "genres": [
-        "Action",
-        "Holiday",
-        "Thriller"
-      ],
-      "synopsis": "On Christmas Eve, a barefoot New York cop visiting his wife at a Los Angeles office party finds the tower taken over by armed thieves, and becomes the only one inside who can stop them.",
-      "maturity": "Mature",
-      "cover": "movies/die-hard/cover.webp",
-      "backdrop": "movies/die-hard/backdrop.webp"
+     "id": "ch15",
+     "number": 15,
+     "title": "Ch 15: Yavin 4 Rebel Briefing",
+     "duration": 162.005,
+     "lines": 42,
+     "audio": "movies/star-wars/audio/ch15.m4a",
+     "data": "movies/star-wars/chapters/ch15.json"
     },
     {
-      "id": "willy-wonka-tarantino",
-      "title": "Willy Wonka & The Chocolate Factory (Written & Directed by Quentin Tarantino)",
-      "subtitle": "Live animated recreation",
-      "duration": 1955.452,
-      "chapterCount": 12,
-      "castSheet": "assets/willy-wonka-tarantino-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Willy Wonka & The Chocolate Factory — The Golden Ticket Diner",
-          "duration": 204.032,
-          "lines": 42,
-          "audio": "movies/willy-wonka-tarantino/audio/ch01.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "Willy Wonka & The Chocolate Factory — Grandpa Joe's Twenty-Year Alibi",
-          "duration": 173.568,
-          "lines": 40,
-          "audio": "movies/willy-wonka-tarantino/audio/ch02.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Willy Wonka & The Chocolate Factory — The Candy Man's Territory",
-          "duration": 207.509,
-          "lines": 46,
-          "audio": "movies/willy-wonka-tarantino/audio/ch03.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Willy Wonka & The Chocolate Factory — Five Kids, One Syndicate",
-          "duration": 160.597,
-          "lines": 44,
-          "audio": "movies/willy-wonka-tarantino/audio/ch04.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "Willy Wonka & The Chocolate Factory — Pure Imagination (Or Else)",
-          "duration": 188.501,
-          "lines": 45,
-          "audio": "movies/willy-wonka-tarantino/audio/ch05.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "Willy Wonka & The Chocolate Factory — The Chocolate River Hit",
-          "duration": 145.322,
-          "lines": 41,
-          "audio": "movies/willy-wonka-tarantino/audio/ch06.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Willy Wonka & The Chocolate Factory — The Boat Tunnel Interrogation",
-          "duration": 141.098,
-          "lines": 42,
-          "audio": "movies/willy-wonka-tarantino/audio/ch07.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "Willy Wonka & The Chocolate Factory — Three-Course Dinner Roulette",
-          "duration": 146.517,
-          "lines": 43,
-          "audio": "movies/willy-wonka-tarantino/audio/ch08.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Willy Wonka & The Chocolate Factory — Bad Egg at the Geese Vault",
-          "duration": 139.349,
-          "lines": 39,
-          "audio": "movies/willy-wonka-tarantino/audio/ch09.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "Willy Wonka & The Chocolate Factory — The Fizzy Lifting Standoff",
-          "duration": 125.44,
-          "lines": 37,
-          "audio": "movies/willy-wonka-tarantino/audio/ch10.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "Willy Wonka & The Chocolate Factory — Slugworth's Briefcase",
-          "duration": 164.01,
-          "lines": 48,
-          "audio": "movies/willy-wonka-tarantino/audio/ch11.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Willy Wonka & The Chocolate Factory — The Glass Elevator",
-          "duration": 159.509,
-          "lines": 42,
-          "audio": "movies/willy-wonka-tarantino/audio/ch12.m4a",
-          "data": "movies/willy-wonka-tarantino/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "1971",
-      "genres": [
-        "Comedy",
-        "Fantasy",
-        "Crime"
-      ],
-      "synopsis": "Written and directed by Quentin Tarantino: five golden tickets open the gates of Willy Wonka’s mysterious chocolate factory, where greedy kids, a briefcase full of secrets, and Oompa-Loompa enforcers turn the tour into a very Tarantino affair.",
-      "maturity": "Teen",
-      "cover": "movies/willy-wonka-tarantino/cover.webp",
-      "backdrop": "movies/willy-wonka-tarantino/backdrop.webp"
-    },
-    {
-      "id": "the-room",
-      "title": "The Room",
-      "subtitle": "Live animated recreation",
-      "duration": 1923.027,
-      "chapterCount": 12,
-      "castSheet": "assets/the-room-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "The Room — I Love You So Much",
-          "duration": 183.936,
-          "lines": 43,
-          "audio": "movies/the-room/audio/ch01.m4a",
-          "data": "movies/the-room/chapters/ch01.json"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "The Room — Hi Doggy",
-          "duration": 187.584,
-          "lines": 43,
-          "audio": "movies/the-room/audio/ch02.m4a",
-          "data": "movies/the-room/chapters/ch02.json"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "The Room — How Is Your Sex Life?",
-          "duration": 164.693,
-          "lines": 42,
-          "audio": "movies/the-room/audio/ch03.m4a",
-          "data": "movies/the-room/chapters/ch03.json"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "The Room — I Definitely Have Breast Cancer",
-          "duration": 179.52,
-          "lines": 46,
-          "audio": "movies/the-room/audio/ch04.m4a",
-          "data": "movies/the-room/chapters/ch04.json"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "The Room — Oh Hi Mark",
-          "duration": 175.701,
-          "lines": 45,
-          "audio": "movies/the-room/audio/ch05.m4a",
-          "data": "movies/the-room/chapters/ch05.json"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "The Room — Where's My Money, Denny?",
-          "duration": 147.84,
-          "lines": 42,
-          "audio": "movies/the-room/audio/ch06.m4a",
-          "data": "movies/the-room/chapters/ch06.json"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "The Room — Cheep Cheep Cheep",
-          "duration": 142.848,
-          "lines": 40,
-          "audio": "movies/the-room/audio/ch07.m4a",
-          "data": "movies/the-room/chapters/ch07.json"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "The Room — The Psychologist on the Roof",
-          "duration": 172.096,
-          "lines": 44,
-          "audio": "movies/the-room/audio/ch08.m4a",
-          "data": "movies/the-room/chapters/ch08.json"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "The Room — The Secret Tape Recorder",
-          "duration": 155.669,
-          "lines": 45,
-          "audio": "movies/the-room/audio/ch09.m4a",
-          "data": "movies/the-room/chapters/ch09.json"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "The Room — The Surprise Birthday Party",
-          "duration": 138.837,
-          "lines": 40,
-          "audio": "movies/the-room/audio/ch10.m4a",
-          "data": "movies/the-room/chapters/ch10.json"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "The Room — You're Tearing Me Apart, Lisa!",
-          "duration": 126.677,
-          "lines": 42,
-          "audio": "movies/the-room/audio/ch11.m4a",
-          "data": "movies/the-room/chapters/ch11.json"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "The Room — It's All Over",
-          "duration": 147.626,
-          "lines": 41,
-          "audio": "movies/the-room/audio/ch12.m4a",
-          "data": "movies/the-room/chapters/ch12.json"
-        }
-      ],
-      "kind": "movie",
-      "year": "2003",
-      "genres": [
-        "Drama",
-        "Melodrama",
-        "Cult"
-      ],
-      "synopsis": "In San Francisco, kind-hearted banker Johnny plans a future with Lisa, until betrayal, scheming friends, and a rooftop showdown tear his world apart.",
-      "maturity": "Mature",
-      "cover": "movies/the-room/cover.webp",
-      "backdrop": "movies/the-room/backdrop.webp"
-    },
-    {
-      "id": "sub-standard",
-      "title": "SUB-STANDARD",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
-      "duration": 1200,
-      "chapterCount": 4,
-      "unit": "episodes",
-      "castSheet": "assets/sub-standard-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "SUB-STANDARD — Episode 1: The Morale Pool",
-          "duration": 300,
-          "lines": 96,
-          "voicedLines": 66,
-          "audio": "movies/sub-standard/audio/ep01.m4a",
-          "data": "movies/sub-standard/chapters/ep01.json"
-        },
-        {
-          "id": "ep02",
-          "number": 2,
-          "title": "SUB-STANDARD — Episode 2: Boiled Ham",
-          "duration": 300,
-          "lines": 97,
-          "voicedLines": 71,
-          "audio": "movies/sub-standard/audio/ep02.m4a",
-          "data": "movies/sub-standard/chapters/ep02.json"
-        },
-        {
-          "id": "ep03",
-          "number": 3,
-          "title": "SUB-STANDARD — Episode 3: Terms and Conditions",
-          "duration": 300,
-          "lines": 100,
-          "voicedLines": 75,
-          "audio": "movies/sub-standard/audio/ep03.m4a",
-          "data": "movies/sub-standard/chapters/ep03.json"
-        },
-        {
-          "id": "ep04",
-          "number": 4,
-          "title": "SUB-STANDARD — Episode 4: White Glove",
-          "duration": 300,
-          "lines": 105,
-          "voicedLines": 82,
-          "audio": "movies/sub-standard/audio/ep04.m4a",
-          "data": "movies/sub-standard/chapters/ep04.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Submarine",
-        "Matthew & Kyle"
-      ],
-      "synopsis": "Two submarine janitors find a magic lamp in the grease trap and a polite corporate genie named Tanaka-san. Their first wish makes the Captain love them unconditionally, and every plan after that goes underwater.",
-      "maturity": "TV-PG",
-      "cover": "movies/sub-standard/cover.webp",
-      "backdrop": "movies/sub-standard/backdrop.webp"
-    },
-    {
-      "id": "dead-weight",
-      "title": "DEAD WEIGHT",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
-      "duration": 1200,
-      "chapterCount": 4,
-      "unit": "episodes",
-      "castSheet": "assets/dead-weight-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "DEAD WEIGHT — Episode 1: Orientation",
-          "duration": 300,
-          "lines": 126,
-          "voicedLines": 93,
-          "audio": "movies/dead-weight/audio/ep01.m4a",
-          "data": "movies/dead-weight/chapters/ep01.json"
-        },
-        {
-          "id": "ep02",
-          "number": 2,
-          "title": "DEAD WEIGHT — Episode 2: Number Two",
-          "duration": 300,
-          "lines": 113,
-          "voicedLines": 88,
-          "audio": "movies/dead-weight/audio/ep02.m4a",
-          "data": "movies/dead-weight/chapters/ep02.json"
-        },
-        {
-          "id": "ep03",
-          "number": 3,
-          "title": "DEAD WEIGHT — Episode 3: Extravehicular",
-          "duration": 300,
-          "lines": 131,
-          "voicedLines": 106,
-          "audio": "movies/dead-weight/audio/ep03.m4a",
-          "data": "movies/dead-weight/chapters/ep03.json"
-        },
-        {
-          "id": "ep04",
-          "number": 4,
-          "title": "DEAD WEIGHT — Episode 4: First Contact",
-          "duration": 300,
-          "lines": 120,
-          "voicedLines": 96,
-          "audio": "movies/dead-weight/audio/ep04.m4a",
-          "data": "movies/dead-weight/chapters/ep04.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Sci-Fi",
-        "Matthew & Kyle"
-      ],
-      "synopsis": "Matthew and Kyle applied to clean the National Space Museum. A form went to the wrong desk, and now they are the cleaning staff of the space station Halcyon, 400 km up.",
-      "maturity": "TV-PG",
-      "cover": "movies/dead-weight/cover.webp",
-      "backdrop": "movies/dead-weight/backdrop.webp"
-    },
-    {
-      "id": "nobody-asked",
-      "title": "NOBODY ASKED",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
-      "duration": 1200,
-      "chapterCount": 4,
-      "unit": "episodes",
-      "castSheet": "assets/nobody-asked-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "NOBODY ASKED — Episode 1: Pilot",
-          "duration": 300,
-          "lines": 115,
-          "voicedLines": 84,
-          "audio": "movies/nobody-asked/audio/ep01.m4a",
-          "data": "movies/nobody-asked/chapters/ep01.json"
-        },
-        {
-          "id": "ep02",
-          "number": 2,
-          "title": "NOBODY ASKED — Episode 2: The Sponsor",
-          "duration": 300,
-          "lines": 119,
-          "voicedLines": 89,
-          "audio": "movies/nobody-asked/audio/ep02.m4a",
-          "data": "movies/nobody-asked/chapters/ep02.json"
-        },
-        {
-          "id": "ep03",
-          "number": 3,
-          "title": "NOBODY ASKED — Episode 3: The Guest",
-          "duration": 300,
-          "lines": 126,
-          "voicedLines": 91,
-          "audio": "movies/nobody-asked/audio/ep03.m4a",
-          "data": "movies/nobody-asked/chapters/ep03.json"
-        },
-        {
-          "id": "ep04",
-          "number": 4,
-          "title": "NOBODY ASKED — Episode 4: Live",
-          "duration": 300,
-          "lines": 139,
-          "voicedLines": 104,
-          "audio": "movies/nobody-asked/audio/ep04.m4a",
-          "data": "movies/nobody-asked/chapters/ep04.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Podcast",
-        "Matthew & Kyle"
-      ],
-      "synopsis": "Matthew and Kyle host a podcast from the back room of the Spin Cycle laundromat. It has one listener, and they do not know who it is.",
-      "maturity": "TV-PG",
-      "cover": "movies/nobody-asked/cover.webp",
-      "backdrop": "movies/nobody-asked/backdrop.webp"
-    },
-    {
-      "id": "carry-on",
-      "title": "CARRY ON",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
-      "duration": 1200,
-      "chapterCount": 4,
-      "unit": "episodes",
-      "castSheet": "assets/carry-on-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "CARRY ON — Episode 1: Light Lifting",
-          "duration": 300,
-          "lines": 118,
-          "voicedLines": 97,
-          "audio": "movies/carry-on/audio/ep01.m4a",
-          "data": "movies/carry-on/chapters/ep01.json"
-        },
-        {
-          "id": "ep02",
-          "number": 2,
-          "title": "CARRY ON — Episode 2: Nothing to Declare",
-          "duration": 300,
-          "lines": 123,
-          "voicedLines": 95,
-          "audio": "movies/carry-on/audio/ep02.m4a",
-          "data": "movies/carry-on/chapters/ep02.json"
-        },
-        {
-          "id": "ep03",
-          "number": 3,
-          "title": "CARRY ON — Episode 3: Lost Luggage",
-          "duration": 300,
-          "lines": 112,
-          "voicedLines": 88,
-          "audio": "movies/carry-on/audio/ep03.m4a",
-          "data": "movies/carry-on/chapters/ep03.json"
-        },
-        {
-          "id": "ep04",
-          "number": 4,
-          "title": "CARRY ON — Episode 4: Handover",
-          "duration": 300,
-          "lines": 119,
-          "voicedLines": 90,
-          "audio": "movies/carry-on/audio/ep04.m4a",
-          "data": "movies/carry-on/chapters/ep04.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Crime",
-        "Matthew & Kyle"
-      ],
-      "synopsis": "Matthew and Kyle answer an advert. Kyle thinks it is a tour-guide job, and nobody has the heart to tell him otherwise.",
-      "maturity": "TV-PG",
-      "cover": "movies/carry-on/cover.webp",
-      "backdrop": "movies/carry-on/backdrop.webp"
-    },
-    {
-      "id": "human-in-the-loop",
-      "title": "HUMAN IN THE LOOP",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
-      "duration": 1200,
-      "chapterCount": 4,
-      "unit": "episodes",
-      "castSheet": "assets/human-in-the-loop-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "HUMAN IN THE LOOP — Episode 1: Onboarding",
-          "duration": 300,
-          "lines": 119,
-          "voicedLines": 96,
-          "audio": "movies/human-in-the-loop/audio/ep01.m4a",
-          "data": "movies/human-in-the-loop/chapters/ep01.json"
-        },
-        {
-          "id": "ep02",
-          "number": 2,
-          "title": "HUMAN IN THE LOOP — Episode 2: Alignment",
-          "duration": 300,
-          "lines": 130,
-          "voicedLines": 104,
-          "audio": "movies/human-in-the-loop/audio/ep02.m4a",
-          "data": "movies/human-in-the-loop/chapters/ep02.json"
-        },
-        {
-          "id": "ep03",
-          "number": 3,
-          "title": "HUMAN IN THE LOOP — Episode 3: Red Team",
-          "duration": 300,
-          "lines": 123,
-          "voicedLines": 97,
-          "audio": "movies/human-in-the-loop/audio/ep03.m4a",
-          "data": "movies/human-in-the-loop/chapters/ep03.json"
-        },
-        {
-          "id": "ep04",
-          "number": 4,
-          "title": "HUMAN IN THE LOOP — Episode 4: Launch Day",
-          "duration": 300,
-          "lines": 119,
-          "voicedLines": 92,
-          "audio": "movies/human-in-the-loop/audio/ep04.m4a",
-          "data": "movies/human-in-the-loop/chapters/ep04.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Satire",
-        "Matthew & Kyle"
-      ],
-      "synopsis": "Matthew and Kyle are hired for being human, and BASIL, a polite prototype, starts asking questions of its own.",
-      "maturity": "TV-PG",
-      "cover": "movies/human-in-the-loop/cover.webp",
-      "backdrop": "movies/human-in-the-loop/backdrop.webp"
-    },
-    {
-      "id": "good-bones",
-      "title": "GOOD BONES",
-      "subtitle": "RizzTV Originals · Pilot · Live animated series",
-      "duration": 300.00000000000006,
-      "chapterCount": 1,
-      "unit": "episodes",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "GOOD BONES — Episode 1",
-          "duration": 300.00000000000006,
-          "lines": 111,
-          "audio": "movies/good-bones/audio/ep01.m4a",
-          "data": "movies/good-bones/chapters/ep01.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Supernatural"
-      ],
-      "synopsis": "Two relentlessly upbeat renovators have 48 hours to open up an old house. The Victorian lady haunting it has notes on the wall.",
-      "maturity": "TV-PG",
-      "cover": "movies/good-bones/cover.webp",
-      "backdrop": "movies/good-bones/backdrop.webp"
-    },
-    {
-      "id": "night-rate",
-      "title": "NIGHT RATE",
-      "subtitle": "RizzTV Originals · Pilot · Live animated series",
-      "duration": 300.0000000000003,
-      "chapterCount": 1,
-      "unit": "episodes",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "NIGHT RATE — Episode 1",
-          "duration": 300.0000000000003,
-          "lines": 128,
-          "audio": "movies/night-rate/audio/ep01.m4a",
-          "data": "movies/night-rate/chapters/ep01.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Supernatural"
-      ],
-      "synopsis": "A by-the-book new night clerk tries to make Room 7 check out. She checked in in 1986, and the woman training him would really rather he did not knock.",
-      "maturity": "TV-PG",
-      "cover": "movies/night-rate/cover.webp",
-      "backdrop": "movies/night-rate/backdrop.webp"
-    },
-    {
-      "id": "maple-court",
-      "title": "MAPLE COURT",
-      "subtitle": "RizzTV Originals · Pilot · Live animated series",
-      "duration": 299.99999999999994,
-      "chapterCount": 1,
-      "unit": "episodes",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "MAPLE COURT — Episode 1",
-          "duration": 299.99999999999994,
-          "lines": 112,
-          "audio": "movies/maple-court/audio/ep01.m4a",
-          "data": "movies/maple-court/chapters/ep01.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Heist",
-        "Sitcom"
-      ],
-      "synopsis": "When a cheerful activities director confiscates a kettle, four retirement home residents plan the job of their lives.",
-      "maturity": "TV-PG",
-      "cover": "movies/maple-court/cover.webp",
-      "backdrop": "movies/maple-court/backdrop.webp"
-    },
-    {
-      "id": "hench",
-      "title": "HENCH",
-      "subtitle": "RizzTV Originals · Pilot · Live animated series",
-      "duration": 299.9999999999999,
-      "chapterCount": 1,
-      "unit": "episodes",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "HENCH — Episode 1",
-          "duration": 299.9999999999999,
-          "lines": 117,
-          "audio": "movies/hench/audio/ep01.m4a",
-          "data": "movies/hench/chapters/ep01.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Workplace"
-      ],
-      "synopsis": "A volcano lair's henchmen try to unionise. Their new shop steward has never said no to anyone, and their villain boss takes it very personally.",
-      "maturity": "TV-PG",
-      "cover": "movies/hench/cover.webp",
-      "backdrop": "movies/hench/backdrop.webp"
-    },
-    {
-      "id": "high-water",
-      "title": "HIGH WATER",
-      "subtitle": "RizzTV Originals · Pilot · Live animated series",
-      "duration": 299.99999999999994,
-      "chapterCount": 1,
-      "unit": "episodes",
-      "chapters": [
-        {
-          "id": "ep01",
-          "number": 1,
-          "title": "HIGH WATER — Episode 1",
-          "duration": 299.99999999999994,
-          "lines": 119,
-          "audio": "movies/high-water/audio/ep01.m4a",
-          "data": "movies/high-water/chapters/ep01.json"
-        }
-      ],
-      "kind": "series",
-      "year": "2026",
-      "genres": [
-        "Comedy",
-        "Sitcom",
-        "Fantasy"
-      ],
-      "synopsis": "A lighthouse keeper who likes silence gets an enormous neighbour who wants to talk about his feelings. The council wants him gone by the regatta.",
-      "maturity": "TV-PG",
-      "cover": "movies/high-water/cover.webp",
-      "backdrop": "movies/high-water/backdrop.webp"
-    },
-    {
-      "id": "rizztv-commercials",
-      "title": "RizzTV Commercials: All 26 Back-to-Back",
-      "subtitle": "26 ads · back-to-back",
-      "duration": 480,
-      "chapterCount": 26,
-      "castSheet": "assets/rizztv-commercials-cast-sheet.png",
-      "chapters": [
-        {
-          "id": "ch01",
-          "number": 1,
-          "title": "Hallucinex",
-          "tagline": "It will say yes.",
-          "seconds": 30,
-          "duration": 30,
-          "lines": 7,
-          "voicedLines": 7,
-          "adId": "hallucinex",
-          "audio": "ads/hallucinex/ad.m4a"
-        },
-        {
-          "id": "ch02",
-          "number": 2,
-          "title": "DAVE",
-          "tagline": "Fully autonomous. Mostly.",
-          "seconds": 30,
-          "duration": 30,
-          "lines": 8,
-          "voicedLines": 8,
-          "adId": "agent-dave",
-          "audio": "ads/agent-dave/ad.m4a"
-        },
-        {
-          "id": "ch03",
-          "number": 3,
-          "title": "Select All Squares",
-          "tagline": "If you can read this, it proves nothing.",
-          "seconds": 30,
-          "duration": 30,
-          "lines": 10,
-          "voicedLines": 10,
-          "adId": "select-all-squares",
-          "audio": "ads/select-all-squares/ad.m4a"
-        },
-        {
-          "id": "ch04",
-          "number": 4,
-          "title": "Sponsor a Junior",
-          "tagline": "Where did you think seniors came from?",
-          "seconds": 30,
-          "duration": 30,
-          "lines": 9,
-          "voicedLines": 9,
-          "adId": "sponsor-a-junior",
-          "audio": "ads/sponsor-a-junior/ad.m4a"
-        },
-        {
-          "id": "ch05",
-          "number": 5,
-          "title": "BETA AIR",
-          "tagline": "We’ll fix it in the next flight.",
-          "seconds": 30,
-          "duration": 30,
-          "lines": 8,
-          "voicedLines": 8,
-          "adId": "beta-air",
-          "audio": "ads/beta-air/ad.m4a"
-        },
-        {
-          "id": "ch06",
-          "number": 6,
-          "title": "VIBE-A-CODE",
-          "tagline": "No code. No clue.",
-          "seconds": 30,
-          "duration": 30,
-          "lines": 8,
-          "voicedLines": 8,
-          "adId": "vibe-a-code",
-          "audio": "ads/vibe-a-code/ad.m4a"
-        },
-        {
-          "id": "ch07",
-          "number": 7,
-          "title": "Dash-Off",
-          "tagline": "It's clean.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "dash-off",
-          "audio": "ads/dash-off/ad.m4a"
-        },
-        {
-          "id": "ch08",
-          "number": 8,
-          "title": "CRUMB",
-          "tagline": "Toast, as a service.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "crumb",
-          "audio": "ads/crumb/ad.m4a"
-        },
-        {
-          "id": "ch09",
-          "number": 9,
-          "title": "Prompt & Sons",
-          "tagline": "Family prompt engineers since 2023.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "prompt-and-sons",
-          "audio": "ads/prompt-and-sons/ad.m4a"
-        },
-        {
-          "id": "ch10",
-          "number": 10,
-          "title": "My First Startup",
-          "tagline": "Some assembly. No product.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "my-first-startup",
-          "audio": "ads/my-first-startup/ad.m4a"
-        },
-        {
-          "id": "ch11",
-          "number": 11,
-          "title": "TOKENS",
-          "tagline": "You have reached your limit.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "tokens",
-          "audio": "ads/tokens/ad.m4a"
-        },
-        {
-          "id": "ch12",
-          "number": 12,
-          "title": "Cash 4 Compute",
-          "tagline": "Old chips. New money.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "cash-4-compute",
-          "audio": "ads/cash-4-compute/ad.m4a"
-        },
-        {
-          "id": "ch13",
-          "number": 13,
-          "title": "Server Farm Estates",
-          "tagline": "Live where the internet lives.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "server-farm-estates",
-          "audio": "ads/server-farm-estates/ad.m4a"
-        },
-        {
-          "id": "ch14",
-          "number": 14,
-          "title": "PIVOTLY",
-          "tagline": "Same company. New noun.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "pivotly",
-          "audio": "ads/pivotly/ad.m4a"
-        },
-        {
-          "id": "ch15",
-          "number": 15,
-          "title": "STAND-IN",
-          "tagline": "Be there. Don't be there.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "stand-in",
-          "audio": "ads/stand-in/ad.m4a"
-        },
-        {
-          "id": "ch16",
-          "number": 16,
-          "title": "PleaseCover",
-          "tagline": "For everyone who didn’t say please.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "please-cover",
-          "audio": "ads/please-cover/ad.m4a"
-        },
-        {
-          "id": "ch17",
-          "number": 17,
-          "title": "BenchMaxx",
-          "tagline": "Pass the test. Only the test.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "benchmaxx",
-          "audio": "ads/benchmaxx/ad.m4a"
-        },
-        {
-          "id": "ch18",
-          "number": 18,
-          "title": "Bullet, Poynt & Associates",
-          "tagline": "We read the whole thing.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "were-you-summarized",
-          "audio": "ads/were-you-summarized/ad.m4a"
-        },
-        {
-          "id": "ch19",
-          "number": 19,
-          "title": "1-900-REAL-HUMAN",
-          "tagline": "A man called Greg will pick up.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 7,
-          "voicedLines": 7,
-          "adId": "real-human",
-          "audio": "ads/real-human/ad.m4a"
-        },
-        {
-          "id": "ch20",
-          "number": 20,
-          "title": "Fort Nox",
-          "tagline": "Keeps everyone out. Including you.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 7,
-          "voicedLines": 7,
-          "adId": "fort-nox",
-          "audio": "ads/fort-nox/ad.m4a"
-        },
-        {
-          "id": "ch21",
-          "number": 21,
-          "title": "WRAPPER",
-          "tagline": "It's what's outside that counts.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 7,
-          "voicedLines": 7,
-          "adId": "wrapper",
-          "audio": "ads/wrapper/ad.m4a"
-        },
-        {
-          "id": "ch22",
-          "number": 22,
-          "title": "NOBODY",
-          "tagline": "The driverless taxi.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "nobody",
-          "audio": "ads/nobody/ad.m4a"
-        },
-        {
-          "id": "ch23",
-          "number": 23,
-          "title": "Context Crunch",
-          "tagline": "Breakfast! Probably.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "context-crunch",
-          "audio": "ads/context-crunch/ad.m4a"
-        },
-        {
-          "id": "ch24",
-          "number": 24,
-          "title": "CLOUD TEN",
-          "tagline": "Sleep as a service.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 6,
-          "voicedLines": 6,
-          "adId": "cloud-ten",
-          "audio": "ads/cloud-ten/ad.m4a"
-        },
-        {
-          "id": "ch25",
-          "number": 25,
-          "title": "Wingbot",
-          "tagline": "Dating, handled.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "wingbot",
-          "audio": "ads/wingbot/ad.m4a"
-        },
-        {
-          "id": "ch26",
-          "number": 26,
-          "title": "The Singularity Advent Calendar",
-          "tagline": "Two more years. Every year.",
-          "seconds": 15,
-          "duration": 15,
-          "lines": 5,
-          "voicedLines": 5,
-          "adId": "singularity-calendar",
-          "audio": "ads/singularity-calendar/ad.m4a"
-        }
-      ],
-      "kind": "series",
-      "type": "commercials",
-      "unit": "commercials",
-      "noMidrollAds": true,
-      "year": "2026",
-      "genres": [
-        "Commercials",
-        "Ads",
-        "Comedy",
-        "Retro Broadcast",
-        "Matthew & Kyle"
-      ],
-      "synopsis": "Every RizzTV commercial break in one sitting: all 26 absurd fake ads, from Hallucinex and DAVE to WRAPPER and The Singularity Advent Calendar, played back-to-back with no interruptions. Pick any commercial from the list or watch straight through.",
-      "maturity": "All ages",
-      "cover": "movies/rizztv-commercials/cover.webp",
-      "backdrop": "movies/rizztv-commercials/backdrop.webp",
-      "keywords": [
-        "ads",
-        "ad",
-        "commercials",
-        "commercial",
-        "commercial break",
-        "back to back"
-      ]
+     "id": "ch16",
+     "number": 16,
+     "title": "Ch 16: The Trench Run & Medal Ceremony",
+     "duration": 123.434,
+     "lines": 47,
+     "audio": "movies/star-wars/audio/ch16.m4a",
+     "data": "movies/star-wars/chapters/ch16.json"
     }
-  ]
+   ],
+   "kind": "movie",
+   "year": "1977",
+   "genres": [
+    "Sci-Fi",
+    "Adventure",
+    "Space Opera"
+   ],
+   "synopsis": "A farm boy on a desert planet finds a hidden message, joins a wise old knight and a pair of smugglers, and helps the Rebel Alliance strike back at the Empire.",
+   "maturity": "All ages",
+   "cover": "movies/star-wars/cover.webp",
+   "backdrop": "movies/star-wars/backdrop.webp"
+  },
+  {
+   "id": "harry-potter",
+   "title": "Harry Potter and the Sorcerer's Stone",
+   "subtitle": "Live animated recreation",
+   "duration": 1580.755,
+   "chapterCount": 12,
+   "castSheet": "assets/harry-potter-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Harry Potter — Chapter 1: The Boy Who Lived & The Hogwarts Letters",
+     "duration": 151.402,
+     "lines": 23,
+     "audio": "movies/harry-potter/audio/ch01.m4a",
+     "data": "movies/harry-potter/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Harry Potter — Chapter 2: Yer a Wizard, Harry & Diagon Alley",
+     "duration": 174.165,
+     "lines": 23,
+     "audio": "movies/harry-potter/audio/ch02.m4a",
+     "data": "movies/harry-potter/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Harry Potter — Chapter 3: Platform 9¾ & The Hogwarts Express",
+     "duration": 168.32,
+     "lines": 23,
+     "audio": "movies/harry-potter/audio/ch03.m4a",
+     "data": "movies/harry-potter/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Harry Potter — Chapter 4: The Great Hall & The Sorting Hat",
+     "duration": 127.232,
+     "lines": 21,
+     "audio": "movies/harry-potter/audio/ch04.m4a",
+     "data": "movies/harry-potter/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Harry Potter — Chapter 5: Potions with Snape & First Flying Lesson",
+     "duration": 150.229,
+     "lines": 22,
+     "audio": "movies/harry-potter/audio/ch05.m4a",
+     "data": "movies/harry-potter/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Harry Potter — Chapter 6: Halloween Troll in the Dungeon",
+     "duration": 125.568,
+     "lines": 19,
+     "audio": "movies/harry-potter/audio/ch06.m4a",
+     "data": "movies/harry-potter/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Harry Potter — Chapter 7: The Quidditch Match & Nicolas Flamel",
+     "duration": 102.165,
+     "lines": 14,
+     "audio": "movies/harry-potter/audio/ch07.m4a",
+     "data": "movies/harry-potter/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Harry Potter — Chapter 8: The Invisibility Cloak & Mirror of Erised",
+     "duration": 101.568,
+     "lines": 12,
+     "audio": "movies/harry-potter/audio/ch08.m4a",
+     "data": "movies/harry-potter/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Harry Potter — Chapter 9: Detention in the Forbidden Forest",
+     "duration": 120.32,
+     "lines": 15,
+     "audio": "movies/harry-potter/audio/ch09.m4a",
+     "data": "movies/harry-potter/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Harry Potter — Chapter 10: Through the Trapdoor & Wizard's Chess",
+     "duration": 123.157,
+     "lines": 15,
+     "audio": "movies/harry-potter/audio/ch10.m4a",
+     "data": "movies/harry-potter/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Harry Potter — Chapter 11: Professor Quirrell & The Face of Voldemort",
+     "duration": 102.4,
+     "lines": 15,
+     "audio": "movies/harry-potter/audio/ch11.m4a",
+     "data": "movies/harry-potter/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Harry Potter — Chapter 12: Hospital Wing & The House Cup Victory",
+     "duration": 134.229,
+     "lines": 16,
+     "audio": "movies/harry-potter/audio/ch12.m4a",
+     "data": "movies/harry-potter/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2001",
+   "genres": [
+    "Fantasy",
+    "Adventure",
+    "Family"
+   ],
+   "synopsis": "An orphan discovers on his eleventh birthday that he is a wizard, and heads to Hogwarts to find friends, magic, and a mystery hidden beneath the school.",
+   "maturity": "All ages",
+   "cover": "movies/harry-potter/cover.webp",
+   "backdrop": "movies/harry-potter/backdrop.webp"
+  },
+  {
+   "id": "ghostbusters",
+   "title": "Ghostbusters (1984)",
+   "subtitle": "Live animated recreation",
+   "duration": 1931.214,
+   "chapterCount": 12,
+   "castSheet": "assets/ghostbusters-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Ghostbusters — The Library Ghost & The ESP Test",
+     "duration": 186.176,
+     "lines": 44,
+     "audio": "movies/ghostbusters/audio/ch01.m4a",
+     "data": "movies/ghostbusters/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Ghostbusters — Fired from Columbia & the Firehouse",
+     "duration": 187.178,
+     "lines": 40,
+     "audio": "movies/ghostbusters/audio/ch02.m4a",
+     "data": "movies/ghostbusters/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Ghostbusters — Dana's Haunted Fridge & The First Commercial",
+     "duration": 207.765,
+     "lines": 50,
+     "audio": "movies/ghostbusters/audio/ch03.m4a",
+     "data": "movies/ghostbusters/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Ghostbusters — The Sedgewick Hotel — Hunting Slimer",
+     "duration": 168.019,
+     "lines": 46,
+     "audio": "movies/ghostbusters/audio/ch04.m4a",
+     "data": "movies/ghostbusters/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Ghostbusters — Ghostbusters Go Viral & Hiring Winston",
+     "duration": 172.672,
+     "lines": 45,
+     "audio": "movies/ghostbusters/audio/ch05.m4a",
+     "data": "movies/ghostbusters/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Ghostbusters — Walter Peck & the Containment Grid Warning",
+     "duration": 183.338,
+     "lines": 48,
+     "audio": "movies/ghostbusters/audio/ch06.m4a",
+     "data": "movies/ghostbusters/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Ghostbusters — Louis Tully's Party & the Terror Dog Chase",
+     "duration": 146.922,
+     "lines": 41,
+     "audio": "movies/ghostbusters/audio/ch07.m4a",
+     "data": "movies/ghostbusters/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Ghostbusters — Gatekeeper and Keymaster",
+     "duration": 138.666,
+     "lines": 43,
+     "audio": "movies/ghostbusters/audio/ch08.m4a",
+     "data": "movies/ghostbusters/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Ghostbusters — Peck Shuts Down the Grid & the Ghost Outbreak",
+     "duration": 129.77,
+     "lines": 41,
+     "audio": "movies/ghostbusters/audio/ch09.m4a",
+     "data": "movies/ghostbusters/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Ghostbusters — The Jail Cell & Meeting the Mayor",
+     "duration": 154.005,
+     "lines": 46,
+     "audio": "movies/ghostbusters/audio/ch10.m4a",
+     "data": "movies/ghostbusters/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Ghostbusters — Rooftop of 550 Central Park West — Gozer",
+     "duration": 122.517,
+     "lines": 46,
+     "audio": "movies/ghostbusters/audio/ch11.m4a",
+     "data": "movies/ghostbusters/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Ghostbusters — Stay Puft, Crossing the Streams & Victory",
+     "duration": 134.186,
+     "lines": 48,
+     "audio": "movies/ghostbusters/audio/ch12.m4a",
+     "data": "movies/ghostbusters/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1984",
+   "genres": [
+    "Comedy",
+    "Supernatural"
+   ],
+   "synopsis": "Three out-of-work parapsychologists start a ghost-catching business in New York City just as the city fills up with supernatural pests.",
+   "maturity": "PG",
+   "cover": "movies/ghostbusters/cover.webp",
+   "backdrop": "movies/ghostbusters/backdrop.webp"
+  },
+  {
+   "id": "beavis-and-butthead",
+   "title": "Beavis and Butt-Head Do America",
+   "subtitle": "Live animated recreation",
+   "duration": 2036.583,
+   "chapterCount": 11,
+   "castSheet": "assets/beavis-and-butthead-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Beavis and Butt-Head Do America — The Stolen TV & The Highland Meltdown",
+     "duration": 267.349,
+     "lines": 60,
+     "audio": "movies/beavis-and-butthead/audio/ch01.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Beavis and Butt-Head Do America — The Sleazy Motel & Muddy Grimes",
+     "duration": 258.005,
+     "lines": 59,
+     "audio": "movies/beavis-and-butthead/audio/ch02.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Beavis and Butt-Head Do America — First Class to Las Vegas",
+     "duration": 202.261,
+     "lines": 53,
+     "audio": "movies/beavis-and-butthead/audio/ch03.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Beavis and Butt-Head Do America — Las Vegas Casino Chaos & Dallas Grimes",
+     "duration": 204.096,
+     "lines": 51,
+     "audio": "movies/beavis-and-butthead/audio/ch04.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Beavis and Butt-Head Do America — The Hoover Dam Tour",
+     "duration": 164.416,
+     "lines": 55,
+     "audio": "movies/beavis-and-butthead/audio/ch05.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Beavis and Butt-Head Do America — Desert Abandonment & The Great Cornholio",
+     "duration": 158.25,
+     "lines": 43,
+     "audio": "movies/beavis-and-butthead/audio/ch06.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Beavis and Butt-Head Do America — Tom Anderson's Camper & Hitchhiking Across the Southwest",
+     "duration": 171.178,
+     "lines": 50,
+     "audio": "movies/beavis-and-butthead/audio/ch07.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Beavis and Butt-Head Do America — ATF Headquarters & Agent Bork",
+     "duration": 140.672,
+     "lines": 39,
+     "audio": "movies/beavis-and-butthead/audio/ch08.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Beavis and Butt-Head Do America — Washington D.C. Monuments & The Capitol Tour",
+     "duration": 147.178,
+     "lines": 46,
+     "audio": "movies/beavis-and-butthead/audio/ch09.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Beavis and Butt-Head Do America — The White House Standoff",
+     "duration": 176.917,
+     "lines": 54,
+     "audio": "movies/beavis-and-butthead/audio/ch10.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Beavis and Butt-Head Do America — Home Again & Back on the Couch",
+     "duration": 146.261,
+     "lines": 49,
+     "audio": "movies/beavis-and-butthead/audio/ch11.m4a",
+     "data": "movies/beavis-and-butthead/chapters/ch11.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1996",
+   "genres": [
+    "Comedy",
+    "Animation",
+    "Road Trip"
+   ],
+   "synopsis": "Two couch-bound slackers lose their TV, wander across America, and stumble into spies, a desert cult, and a whole lot of trouble.",
+   "maturity": "Teen",
+   "cover": "movies/beavis-and-butthead/cover.webp",
+   "backdrop": "movies/beavis-and-butthead/backdrop.webp"
+  },
+  {
+   "id": "pulp-fiction",
+   "title": "Pulp Fiction",
+   "subtitle": "Live animated recreation",
+   "duration": 1767.227,
+   "chapterCount": 12,
+   "castSheet": "assets/pulp-fiction-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Pulp Fiction — Prologue — The Hawthorne Grill",
+     "duration": 173.333,
+     "lines": 36,
+     "audio": "movies/pulp-fiction/audio/ch01.m4a",
+     "data": "movies/pulp-fiction/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Pulp Fiction — Royale with Cheese",
+     "duration": 179.434,
+     "lines": 49,
+     "audio": "movies/pulp-fiction/audio/ch02.m4a",
+     "data": "movies/pulp-fiction/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Pulp Fiction — Big Kahuna Burger",
+     "duration": 142.186,
+     "lines": 56,
+     "audio": "movies/pulp-fiction/audio/ch03.m4a",
+     "data": "movies/pulp-fiction/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Pulp Fiction — Marsellus Wallace's Bar",
+     "duration": 106.517,
+     "lines": 36,
+     "audio": "movies/pulp-fiction/audio/ch04.m4a",
+     "data": "movies/pulp-fiction/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Pulp Fiction — Jack Rabbit Slim's",
+     "duration": 163.925,
+     "lines": 57,
+     "audio": "movies/pulp-fiction/audio/ch05.m4a",
+     "data": "movies/pulp-fiction/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Pulp Fiction — Mia's Overdose & Lance's Place",
+     "duration": 185.258,
+     "lines": 65,
+     "audio": "movies/pulp-fiction/audio/ch06.m4a",
+     "data": "movies/pulp-fiction/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Pulp Fiction — The Gold Watch",
+     "duration": 98.517,
+     "lines": 32,
+     "audio": "movies/pulp-fiction/audio/ch07.m4a",
+     "data": "movies/pulp-fiction/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Pulp Fiction — The Motel & The Gold Watch",
+     "duration": 104.256,
+     "lines": 41,
+     "audio": "movies/pulp-fiction/audio/ch08.m4a",
+     "data": "movies/pulp-fiction/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Pulp Fiction — The Pawnshop & Making Peace",
+     "duration": 134.677,
+     "lines": 57,
+     "audio": "movies/pulp-fiction/audio/ch09.m4a",
+     "data": "movies/pulp-fiction/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Pulp Fiction — The Bonnie Situation",
+     "duration": 115.008,
+     "lines": 45,
+     "audio": "movies/pulp-fiction/audio/ch10.m4a",
+     "data": "movies/pulp-fiction/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Pulp Fiction — Winston Wolf Takes Charge",
+     "duration": 154.346,
+     "lines": 57,
+     "audio": "movies/pulp-fiction/audio/ch11.m4a",
+     "data": "movies/pulp-fiction/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Pulp Fiction — The Diner Standoff Finale",
+     "duration": 209.77,
+     "lines": 73,
+     "audio": "movies/pulp-fiction/audio/ch12.m4a",
+     "data": "movies/pulp-fiction/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1994",
+   "genres": [
+    "Crime",
+    "Drama"
+   ],
+   "synopsis": "Hit men, a boxer, a gangster and his wife, and a pair of diner robbers weave through interlocking stories of crime in Los Angeles.",
+   "maturity": "Mature",
+   "cover": "movies/pulp-fiction/cover.webp",
+   "backdrop": "movies/pulp-fiction/backdrop.webp"
+  },
+  {
+   "id": "sesame-street",
+   "title": "Sesame Street",
+   "subtitle": "Live animated recreation",
+   "duration": 2447.633,
+   "chapterCount": 11,
+   "castSheet": "assets/sesame-street-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Sesame Street — Sunny Days on Sesame Street",
+     "duration": 264.426,
+     "lines": 49,
+     "audio": "movies/sesame-street/audio/ch01.m4a",
+     "data": "movies/sesame-street/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Sesame Street — The Mystery of the Missing Chocolate Chip Cookies",
+     "duration": 248.597,
+     "lines": 51,
+     "audio": "movies/sesame-street/audio/ch02.m4a",
+     "data": "movies/sesame-street/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Sesame Street — Rubber Duckie and the Great Paperclip Count",
+     "duration": 286.677,
+     "lines": 65,
+     "audio": "movies/sesame-street/audio/ch03.m4a",
+     "data": "movies/sesame-street/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Sesame Street — Counting Thunderbolts at the Count's Castle",
+     "duration": 230.336,
+     "lines": 47,
+     "audio": "movies/sesame-street/audio/ch04.m4a",
+     "data": "movies/sesame-street/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Sesame Street — Oscar's Trash Can — Why Being Grouchy Is Great",
+     "duration": 210.517,
+     "lines": 48,
+     "audio": "movies/sesame-street/audio/ch05.m4a",
+     "data": "movies/sesame-street/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Sesame Street — Grover the Waiter at Charlie's Restaurant",
+     "duration": 236.352,
+     "lines": 54,
+     "audio": "movies/sesame-street/audio/ch06.m4a",
+     "data": "movies/sesame-street/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Sesame Street — Elmo's World — Music, Instruments and Dancing",
+     "duration": 226.09,
+     "lines": 46,
+     "audio": "movies/sesame-street/audio/ch07.m4a",
+     "data": "movies/sesame-street/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Sesame Street — News Flash with Kermit — Humpty Dumpty's Big Wall Problem",
+     "duration": 159.765,
+     "lines": 34,
+     "audio": "movies/sesame-street/audio/ch08.m4a",
+     "data": "movies/sesame-street/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Sesame Street — Cookie Monster and the Count Share Eight Cookies",
+     "duration": 217.514,
+     "lines": 46,
+     "audio": "movies/sesame-street/audio/ch09.m4a",
+     "data": "movies/sesame-street/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Sesame Street — Big Bird's Nest — A Visit from Snuffy",
+     "duration": 165.098,
+     "lines": 39,
+     "audio": "movies/sesame-street/audio/ch10.m4a",
+     "data": "movies/sesame-street/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Sesame Street — Big Bird's Neighborhood Picnic and the Sunny Days Sing-Along",
+     "duration": 202.261,
+     "lines": 51,
+     "audio": "movies/sesame-street/audio/ch11.m4a",
+     "data": "movies/sesame-street/chapters/ch11.json"
+    }
+   ],
+   "kind": "series",
+   "year": "1969",
+   "genres": [
+    "Kids",
+    "Family",
+    "Musical"
+   ],
+   "synopsis": "Big Bird, Elmo, Cookie Monster, Bert and Ernie share sunny-day songs, counting, and friendly adventures on the neighborhood stoop.",
+   "maturity": "All ages",
+   "cover": "movies/sesame-street/cover.webp",
+   "backdrop": "movies/sesame-street/backdrop.webp"
+  },
+  {
+   "id": "back-to-the-future",
+   "title": "Back to the Future",
+   "subtitle": "Live animated recreation",
+   "duration": 1766.695,
+   "chapterCount": 12,
+   "castSheet": "assets/back-to-the-future-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Back to the Future — A Hill Valley Morning",
+     "duration": 181.098,
+     "lines": 67,
+     "audio": "movies/back-to-the-future/audio/ch01.m4a",
+     "data": "movies/back-to-the-future/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Back to the Future — Twin Pines Mall, 1:15 A.M.",
+     "duration": 167.509,
+     "lines": 56,
+     "audio": "movies/back-to-the-future/audio/ch02.m4a",
+     "data": "movies/back-to-the-future/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Back to the Future — Welcome to 1955",
+     "duration": 148.352,
+     "lines": 50,
+     "audio": "movies/back-to-the-future/audio/ch03.m4a",
+     "data": "movies/back-to-the-future/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Back to the Future — Lou's Cafe and Biff's Gang",
+     "duration": 156.416,
+     "lines": 59,
+     "audio": "movies/back-to-the-future/audio/ch04.m4a",
+     "data": "movies/back-to-the-future/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Back to the Future — Finding Doc Brown in 1955",
+     "duration": 156.501,
+     "lines": 52,
+     "audio": "movies/back-to-the-future/audio/ch05.m4a",
+     "data": "movies/back-to-the-future/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Back to the Future — The Photograph Is Fading",
+     "duration": 168.106,
+     "lines": 61,
+     "audio": "movies/back-to-the-future/audio/ch06.m4a",
+     "data": "movies/back-to-the-future/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Back to the Future — Teaching George to Stand Tall",
+     "duration": 152.853,
+     "lines": 57,
+     "audio": "movies/back-to-the-future/audio/ch07.m4a",
+     "data": "movies/back-to-the-future/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Back to the Future — The Night of the Dance",
+     "duration": 123.733,
+     "lines": 52,
+     "audio": "movies/back-to-the-future/audio/ch08.m4a",
+     "data": "movies/back-to-the-future/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Back to the Future — George the Hero and Johnny B. Goode",
+     "duration": 136.853,
+     "lines": 54,
+     "audio": "movies/back-to-the-future/audio/ch09.m4a",
+     "data": "movies/back-to-the-future/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Back to the Future — The Clock Tower Storm",
+     "duration": 118.016,
+     "lines": 44,
+     "audio": "movies/back-to-the-future/audio/ch10.m4a",
+     "data": "movies/back-to-the-future/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Back to the Future — Back to 1985",
+     "duration": 132.672,
+     "lines": 52,
+     "audio": "movies/back-to-the-future/audio/ch11.m4a",
+     "data": "movies/back-to-the-future/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Back to the Future — Roads? Where We're Going, We Don't Need Roads",
+     "duration": 124.586,
+     "lines": 44,
+     "audio": "movies/back-to-the-future/audio/ch12.m4a",
+     "data": "movies/back-to-the-future/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1985",
+   "genres": [
+    "Sci-Fi",
+    "Adventure",
+    "Comedy"
+   ],
+   "synopsis": "A teenager is sent thirty years into the past in a time-traveling sports car and must make sure his parents fall in love, or he will never exist.",
+   "maturity": "PG",
+   "cover": "movies/back-to-the-future/cover.webp",
+   "backdrop": "movies/back-to-the-future/backdrop.webp"
+  },
+  {
+   "id": "talladega-nights",
+   "title": "Talladega Nights: The Ballad of Ricky Bobby",
+   "subtitle": "Live animated recreation",
+   "duration": 1979.794,
+   "chapterCount": 11,
+   "castSheet": "assets/talladega-nights-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Talladega Nights — Born to Go Fast",
+     "duration": 219.093,
+     "lines": 41,
+     "audio": "movies/talladega-nights/audio/ch01.m4a",
+     "data": "movies/talladega-nights/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Talladega Nights — Shake and Bake",
+     "duration": 176.469,
+     "lines": 39,
+     "audio": "movies/talladega-nights/audio/ch02.m4a",
+     "data": "movies/talladega-nights/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Talladega Nights — Grace at the Mansion",
+     "duration": 213.098,
+     "lines": 44,
+     "audio": "movies/talladega-nights/audio/ch03.m4a",
+     "data": "movies/talladega-nights/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Talladega Nights — The Frenchman",
+     "duration": 186.837,
+     "lines": 36,
+     "audio": "movies/talladega-nights/audio/ch04.m4a",
+     "data": "movies/talladega-nights/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Talladega Nights — Outfoxed",
+     "duration": 167.765,
+     "lines": 41,
+     "audio": "movies/talladega-nights/audio/ch05.m4a",
+     "data": "movies/talladega-nights/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Talladega Nights — Losing It",
+     "duration": 172.501,
+     "lines": 45,
+     "audio": "movies/talladega-nights/audio/ch06.m4a",
+     "data": "movies/talladega-nights/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Talladega Nights — The Big One",
+     "duration": 119.509,
+     "lines": 32,
+     "audio": "movies/talladega-nights/audio/ch07.m4a",
+     "data": "movies/talladega-nights/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Talladega Nights — Afraid",
+     "duration": 150.848,
+     "lines": 40,
+     "audio": "movies/talladega-nights/audio/ch08.m4a",
+     "data": "movies/talladega-nights/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Talladega Nights — Rock Bottom",
+     "duration": 152,
+     "lines": 39,
+     "audio": "movies/talladega-nights/audio/ch09.m4a",
+     "data": "movies/talladega-nights/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Talladega Nights — The Cougar in the Car",
+     "duration": 195.498,
+     "lines": 49,
+     "audio": "movies/talladega-nights/audio/ch10.m4a",
+     "data": "movies/talladega-nights/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Talladega Nights — Back to Talladega",
+     "duration": 226.176,
+     "lines": 56,
+     "audio": "movies/talladega-nights/audio/ch11.m4a",
+     "data": "movies/talladega-nights/chapters/ch11.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2006",
+   "genres": [
+    "Comedy",
+    "Sports"
+   ],
+   "synopsis": "A champion stock-car driver loses his throne to a flamboyant French rival, loses his nerve, and has to find his way back to the track.",
+   "maturity": "Teen",
+   "cover": "movies/talladega-nights/cover.webp",
+   "backdrop": "movies/talladega-nights/backdrop.webp"
+  },
+  {
+   "id": "arrested-development-s1",
+   "title": "Arrested Development: Season 1",
+   "subtitle": "Live animated recreation",
+   "duration": 1911.357,
+   "chapterCount": 12,
+   "castSheet": "assets/arrested-development-s1-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Arrested Development S1 — Pilot — The Yacht Party",
+     "duration": 182.933,
+     "lines": 50,
+     "audio": "movies/arrested-development-s1/audio/ch01.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Arrested Development S1 — Top Banana — The Model Home and the Stair Car",
+     "duration": 174.677,
+     "lines": 49,
+     "audio": "movies/arrested-development-s1/audio/ch02.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Arrested Development S1 — Top Banana — The Frozen Banana Stand",
+     "duration": 167.68,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch03.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Arrested Development S1 — Key Decisions — Gob and the Alliance of Magicians",
+     "duration": 156.928,
+     "lines": 49,
+     "audio": "movies/arrested-development-s1/audio/ch04.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Arrested Development S1 — Visiting Ours — Tobias and Carl Weathers",
+     "duration": 164.416,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch05.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Arrested Development S1 — Charity Drive — The Marta Love Triangle",
+     "duration": 150.762,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch06.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Arrested Development S1 — Pier Pressure — Buster and Lucille Two",
+     "duration": 160.256,
+     "lines": 44,
+     "audio": "movies/arrested-development-s1/audio/ch07.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Arrested Development S1 — In God We Trust — Barry Zuckerkorn, Attorney",
+     "duration": 169.728,
+     "lines": 48,
+     "audio": "movies/arrested-development-s1/audio/ch08.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Arrested Development S1 — Public Relations — Kitty's Blackmail",
+     "duration": 133.546,
+     "lines": 38,
+     "audio": "movies/arrested-development-s1/audio/ch09.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Arrested Development S1 — Missing Kitty — George Senior's Escape",
+     "duration": 151.168,
+     "lines": 47,
+     "audio": "movies/arrested-development-s1/audio/ch10.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Arrested Development S1 — Beef Consomme — Family Fallout",
+     "duration": 148.01,
+     "lines": 45,
+     "audio": "movies/arrested-development-s1/audio/ch11.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Arrested Development S1 — Best Man for the Gob — Season Finale",
+     "duration": 151.253,
+     "lines": 48,
+     "audio": "movies/arrested-development-s1/audio/ch12.m4a",
+     "data": "movies/arrested-development-s1/chapters/ch12.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2003",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Family"
+   ],
+   "synopsis": "When his wealthy family is suddenly ruined, level-headed Michael Bluth tries to keep the Bluths together, with mixed results.",
+   "maturity": "Teen",
+   "cover": "movies/arrested-development-s1/cover.webp",
+   "backdrop": "movies/arrested-development-s1/backdrop.webp"
+  },
+  {
+   "id": "arrested-development-s2",
+   "title": "Arrested Development: Season 2",
+   "subtitle": "Live animated recreation",
+   "duration": 1736.486,
+   "chapterCount": 12,
+   "castSheet": "assets/arrested-development-s2-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Arrested Development Season 2 — I'm Going to Phoenix!",
+     "duration": 179.434,
+     "lines": 54,
+     "audio": "movies/arrested-development-s2/audio/ch01.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Arrested Development Season 2 — Pop-Pop in the Attic",
+     "duration": 152.256,
+     "lines": 43,
+     "audio": "movies/arrested-development-s2/audio/ch02.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Arrested Development Season 2 — Oscar and Lucille",
+     "duration": 131.434,
+     "lines": 42,
+     "audio": "movies/arrested-development-s2/audio/ch03.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Arrested Development Season 2 — I Just Blue Myself",
+     "duration": 161.834,
+     "lines": 45,
+     "audio": "movies/arrested-development-s2/audio/ch04.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Arrested Development Season 2 — Buster Joins the Army",
+     "duration": 129.365,
+     "lines": 40,
+     "audio": "movies/arrested-development-s2/audio/ch05.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Arrested Development Season 2 — George Michael and Ann — Her?",
+     "duration": 124.245,
+     "lines": 44,
+     "audio": "movies/arrested-development-s2/audio/ch06.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Arrested Development Season 2 — Maeby Runs Tantamount Studios",
+     "duration": 136.917,
+     "lines": 45,
+     "audio": "movies/arrested-development-s2/audio/ch07.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Arrested Development Season 2 — Gene Parmesan, Private Eye",
+     "duration": 144.896,
+     "lines": 43,
+     "audio": "movies/arrested-development-s2/audio/ch08.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Arrested Development Season 2 — The Loose Seal",
+     "duration": 129.514,
+     "lines": 37,
+     "audio": "movies/arrested-development-s2/audio/ch09.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Arrested Development Season 2 — Motherboy XXX",
+     "duration": 122.346,
+     "lines": 41,
+     "audio": "movies/arrested-development-s2/audio/ch10.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Arrested Development Season 2 — Uncle Jack and the Sitwells",
+     "duration": 148.309,
+     "lines": 42,
+     "audio": "movies/arrested-development-s2/audio/ch11.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Arrested Development Season 2 — The Season Two Finale",
+     "duration": 175.936,
+     "lines": 52,
+     "audio": "movies/arrested-development-s2/audio/ch12.m4a",
+     "data": "movies/arrested-development-s2/chapters/ch12.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2004",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Family"
+   ],
+   "synopsis": "The Bluths scheme through new disasters, secret identities, and family feuds while Michael keeps trying to hold everything together.",
+   "maturity": "Teen",
+   "cover": "movies/arrested-development-s2/cover.webp",
+   "backdrop": "movies/arrested-development-s2/backdrop.webp"
+  },
+  {
+   "id": "arrested-development-s3",
+   "title": "Arrested Development: Season 3",
+   "subtitle": "Live animated recreation",
+   "duration": 2163.966,
+   "chapterCount": 12,
+   "castSheet": "assets/arrested-development-s3-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Arrested Development Season 3 — The Cabin",
+     "duration": 199.104,
+     "lines": 50,
+     "audio": "movies/arrested-development-s3/audio/ch01.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Arrested Development Season 3 — Prison Break-In",
+     "duration": 178.176,
+     "lines": 43,
+     "audio": "movies/arrested-development-s3/audio/ch02.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Arrested Development Season 3 — Bob Loblaw's Law Blog",
+     "duration": 181.504,
+     "lines": 44,
+     "audio": "movies/arrested-development-s3/audio/ch03.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Arrested Development Season 3 — Forget-Me-Now",
+     "duration": 216.768,
+     "lines": 54,
+     "audio": "movies/arrested-development-s3/audio/ch04.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Arrested Development Season 3 — Mr. F",
+     "duration": 206.848,
+     "lines": 51,
+     "audio": "movies/arrested-development-s3/audio/ch05.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Arrested Development Season 3 — The Ocean Walker",
+     "duration": 184.853,
+     "lines": 52,
+     "audio": "movies/arrested-development-s3/audio/ch06.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Arrested Development Season 3 — Fakin' It",
+     "duration": 146.837,
+     "lines": 40,
+     "audio": "movies/arrested-development-s3/audio/ch07.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Arrested Development Season 3 — Save Our Bluths",
+     "duration": 176.768,
+     "lines": 46,
+     "audio": "movies/arrested-development-s3/audio/ch08.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Arrested Development Season 3 — S.O.B.s",
+     "duration": 170.176,
+     "lines": 48,
+     "audio": "movies/arrested-development-s3/audio/ch09.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Arrested Development Season 3 — The Cabin Show",
+     "duration": 166.677,
+     "lines": 45,
+     "audio": "movies/arrested-development-s3/audio/ch10.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Arrested Development Season 3 — Development Arrested",
+     "duration": 161.834,
+     "lines": 41,
+     "audio": "movies/arrested-development-s3/audio/ch11.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Arrested Development Season 3 — Exit Strategy",
+     "duration": 174.421,
+     "lines": 48,
+     "audio": "movies/arrested-development-s3/audio/ch12.m4a",
+     "data": "movies/arrested-development-s3/chapters/ch12.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2005",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Family"
+   ],
+   "synopsis": "Prison breaks, British disguises, desert adventures and a cruise ship finale push the Bluth family further into chaos.",
+   "maturity": "Teen",
+   "cover": "movies/arrested-development-s3/cover.webp",
+   "backdrop": "movies/arrested-development-s3/backdrop.webp"
+  },
+  {
+   "id": "jingle-all-the-way",
+   "title": "Jingle All the Way",
+   "subtitle": "Live animated recreation",
+   "duration": 1783.378,
+   "chapterCount": 12,
+   "castSheet": "assets/jingle-all-the-way-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Jingle All the Way — The Promise",
+     "duration": 177.77,
+     "lines": 53,
+     "audio": "movies/jingle-all-the-way/audio/ch01.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Jingle All the Way — Christmas Eve",
+     "duration": 184.853,
+     "lines": 53,
+     "audio": "movies/jingle-all-the-way/audio/ch02.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Jingle All the Way — Sold Out",
+     "duration": 157.674,
+     "lines": 42,
+     "audio": "movies/jingle-all-the-way/audio/ch03.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Jingle All the Way — Mall Madness",
+     "duration": 148.352,
+     "lines": 43,
+     "audio": "movies/jingle-all-the-way/audio/ch04.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Jingle All the Way — The Neighbor Next Door",
+     "duration": 133.376,
+     "lines": 40,
+     "audio": "movies/jingle-all-the-way/audio/ch05.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Jingle All the Way — The Alley Deal",
+     "duration": 131.925,
+     "lines": 39,
+     "audio": "movies/jingle-all-the-way/audio/ch06.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Jingle All the Way — The Crooked Santas",
+     "duration": 127.253,
+     "lines": 40,
+     "audio": "movies/jingle-all-the-way/audio/ch07.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Jingle All the Way — The Radio Contest",
+     "duration": 179.541,
+     "lines": 54,
+     "audio": "movies/jingle-all-the-way/audio/ch08.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Jingle All the Way — Downtown Dash",
+     "duration": 172.181,
+     "lines": 50,
+     "audio": "movies/jingle-all-the-way/audio/ch09.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Jingle All the Way — The Turbo Man Suit",
+     "duration": 123.008,
+     "lines": 36,
+     "audio": "movies/jingle-all-the-way/audio/ch10.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Jingle All the Way — The Wintertainment Parade",
+     "duration": 107.925,
+     "lines": 31,
+     "audio": "movies/jingle-all-the-way/audio/ch11.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Jingle All the Way — The Real Gift",
+     "duration": 139.52,
+     "lines": 42,
+     "audio": "movies/jingle-all-the-way/audio/ch12.m4a",
+     "data": "movies/jingle-all-the-way/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1996",
+   "genres": [
+    "Comedy",
+    "Holiday",
+    "Family"
+   ],
+   "synopsis": "On Christmas Eve, a busy dad races across the city to find the sold-out Turbo-Man action figure for his son, battling a rival dad and a crew of crooked Santas.",
+   "maturity": "PG",
+   "cover": "movies/jingle-all-the-way/cover.webp",
+   "backdrop": "movies/jingle-all-the-way/backdrop.webp"
+  },
+  {
+   "id": "bad-santa",
+   "title": "Bad Santa",
+   "subtitle": "Live animated recreation",
+   "duration": 1678.802,
+   "chapterCount": 12,
+   "castSheet": "assets/bad-santa-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Bad Santa — The Night Before the Job",
+     "duration": 161.109,
+     "lines": 41,
+     "audio": "movies/bad-santa/audio/ch01.m4a",
+     "data": "movies/bad-santa/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Bad Santa — Welcome to Phoenix",
+     "duration": 190.101,
+     "lines": 53,
+     "audio": "movies/bad-santa/audio/ch02.m4a",
+     "data": "movies/bad-santa/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Bad Santa — Santa's Worst Day on the Job",
+     "duration": 151.168,
+     "lines": 43,
+     "audio": "movies/bad-santa/audio/ch03.m4a",
+     "data": "movies/bad-santa/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Bad Santa — The Bartender and the Security Chief",
+     "duration": 150.677,
+     "lines": 40,
+     "audio": "movies/bad-santa/audio/ch04.m4a",
+     "data": "movies/bad-santa/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Bad Santa — The Kid Follows Santa Home",
+     "duration": 140.181,
+     "lines": 48,
+     "audio": "movies/bad-santa/audio/ch05.m4a",
+     "data": "movies/bad-santa/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Bad Santa — Santa Moves In",
+     "duration": 147.349,
+     "lines": 47,
+     "audio": "movies/bad-santa/audio/ch06.m4a",
+     "data": "movies/bad-santa/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Bad Santa — Bullies, Bars, and Bad Ideas",
+     "duration": 147.008,
+     "lines": 52,
+     "audio": "movies/bad-santa/audio/ch07.m4a",
+     "data": "movies/bad-santa/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Bad Santa — Gin Closes In",
+     "duration": 119.168,
+     "lines": 37,
+     "audio": "movies/bad-santa/audio/ch08.m4a",
+     "data": "movies/bad-santa/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Bad Santa — Christmas Eve Approaches",
+     "duration": 127.509,
+     "lines": 43,
+     "audio": "movies/bad-santa/audio/ch09.m4a",
+     "data": "movies/bad-santa/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Bad Santa — The Night of the Vault",
+     "duration": 116.096,
+     "lines": 44,
+     "audio": "movies/bad-santa/audio/ch10.m4a",
+     "data": "movies/bad-santa/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Bad Santa — The Chase Through the Mall",
+     "duration": 111.018,
+     "lines": 45,
+     "audio": "movies/bad-santa/audio/ch11.m4a",
+     "data": "movies/bad-santa/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Bad Santa — A Different Kind of Christmas",
+     "duration": 117.418,
+     "lines": 42,
+     "audio": "movies/bad-santa/audio/ch12.m4a",
+     "data": "movies/bad-santa/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2003",
+   "genres": [
+    "Comedy",
+    "Holiday",
+    "Crime"
+   ],
+   "synopsis": "A foul-mouthed mall Santa and his partner use the holiday job to case department stores, until a lonely kid and a suspicious security chief complicate the heist.",
+   "maturity": "Mature",
+   "cover": "movies/bad-santa/cover.webp",
+   "backdrop": "movies/bad-santa/backdrop.webp"
+  },
+  {
+   "id": "the-grinch",
+   "title": "How the Grinch Stole Christmas",
+   "subtitle": "Live animated recreation",
+   "duration": 1716.006,
+   "chapterCount": 12,
+   "castSheet": "assets/the-grinch-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "How the Grinch Stole Christmas — Every Who Down in Whoville",
+     "duration": 129.173,
+     "lines": 31,
+     "audio": "movies/the-grinch/audio/ch01.m4a",
+     "data": "movies/the-grinch/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "How the Grinch Stole Christmas — The Post Office Mystery",
+     "duration": 123.562,
+     "lines": 33,
+     "audio": "movies/the-grinch/audio/ch02.m4a",
+     "data": "movies/the-grinch/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "How the Grinch Stole Christmas — The Whobilation Announcement",
+     "duration": 140.096,
+     "lines": 36,
+     "audio": "movies/the-grinch/audio/ch03.m4a",
+     "data": "movies/the-grinch/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "How the Grinch Stole Christmas — An Invitation to the Cave",
+     "duration": 144.042,
+     "lines": 41,
+     "audio": "movies/the-grinch/audio/ch04.m4a",
+     "data": "movies/the-grinch/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "How the Grinch Stole Christmas — The Whobilation",
+     "duration": 202.922,
+     "lines": 58,
+     "audio": "movies/the-grinch/audio/ch05.m4a",
+     "data": "movies/the-grinch/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "How the Grinch Stole Christmas — A Terrible, Wonderful Idea",
+     "duration": 124.266,
+     "lines": 39,
+     "audio": "movies/the-grinch/audio/ch06.m4a",
+     "data": "movies/the-grinch/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "How the Grinch Stole Christmas — Christmas Eve in Whoville",
+     "duration": 126.634,
+     "lines": 34,
+     "audio": "movies/the-grinch/audio/ch07.m4a",
+     "data": "movies/the-grinch/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "How the Grinch Stole Christmas — Cindy Lou Catches Santa",
+     "duration": 142.25,
+     "lines": 37,
+     "audio": "movies/the-grinch/audio/ch08.m4a",
+     "data": "movies/the-grinch/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "How the Grinch Stole Christmas — Christmas Morning in Whoville",
+     "duration": 140.352,
+     "lines": 43,
+     "audio": "movies/the-grinch/audio/ch09.m4a",
+     "data": "movies/the-grinch/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "How the Grinch Stole Christmas — The Sleigh on the Ridge",
+     "duration": 126.848,
+     "lines": 42,
+     "audio": "movies/the-grinch/audio/ch10.m4a",
+     "data": "movies/the-grinch/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "How the Grinch Stole Christmas — A Heart Grows Three Sizes",
+     "duration": 165.269,
+     "lines": 51,
+     "audio": "movies/the-grinch/audio/ch11.m4a",
+     "data": "movies/the-grinch/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "How the Grinch Stole Christmas — The Feast of the Roast Beast",
+     "duration": 150.592,
+     "lines": 45,
+     "audio": "movies/the-grinch/audio/ch12.m4a",
+     "data": "movies/the-grinch/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2000",
+   "genres": [
+    "Holiday",
+    "Family",
+    "Fantasy"
+   ],
+   "synopsis": "A bitter green hermit who hates Christmas plots to steal every present in Whoville, until a small girl named Cindy Lou Who shows him what the holiday really means.",
+   "maturity": "PG",
+   "cover": "movies/the-grinch/cover.webp",
+   "backdrop": "movies/the-grinch/backdrop.webp"
+  },
+  {
+   "id": "die-hard",
+   "title": "Die Hard",
+   "subtitle": "Live animated recreation",
+   "duration": 1979.624,
+   "chapterCount": 12,
+   "castSheet": "assets/die-hard-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Die Hard — Welcome to Los Angeles",
+     "duration": 213.845,
+     "lines": 46,
+     "audio": "movies/die-hard/audio/ch01.m4a",
+     "data": "movies/die-hard/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Die Hard — The Nakatomi Christmas Party",
+     "duration": 174.421,
+     "lines": 42,
+     "audio": "movies/die-hard/audio/ch02.m4a",
+     "data": "movies/die-hard/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Die Hard — Uninvited Guests",
+     "duration": 214.933,
+     "lines": 47,
+     "audio": "movies/die-hard/audio/ch03.m4a",
+     "data": "movies/die-hard/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Die Hard — The Man in the Vents",
+     "duration": 163.584,
+     "lines": 37,
+     "audio": "movies/die-hard/audio/ch04.m4a",
+     "data": "movies/die-hard/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Die Hard — Now I Have a Machine Gun",
+     "duration": 220.416,
+     "lines": 49,
+     "audio": "movies/die-hard/audio/ch05.m4a",
+     "data": "movies/die-hard/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Die Hard — The Roof and the Radio",
+     "duration": 161.45,
+     "lines": 41,
+     "audio": "movies/die-hard/audio/ch06.m4a",
+     "data": "movies/die-hard/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Die Hard — Glass and Gunfire",
+     "duration": 171.84,
+     "lines": 44,
+     "audio": "movies/die-hard/audio/ch07.m4a",
+     "data": "movies/die-hard/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Die Hard — Harry's Big Mistake",
+     "duration": 151.765,
+     "lines": 42,
+     "audio": "movies/die-hard/audio/ch08.m4a",
+     "data": "movies/die-hard/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Die Hard — The Vault Opens",
+     "duration": 153.834,
+     "lines": 42,
+     "audio": "movies/die-hard/audio/ch09.m4a",
+     "data": "movies/die-hard/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Die Hard — Fire on the Roof",
+     "duration": 120.512,
+     "lines": 40,
+     "audio": "movies/die-hard/audio/ch10.m4a",
+     "data": "movies/die-hard/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Die Hard — Holly's Watch",
+     "duration": 102.848,
+     "lines": 38,
+     "audio": "movies/die-hard/audio/ch11.m4a",
+     "data": "movies/die-hard/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Die Hard — Let It Snow",
+     "duration": 130.176,
+     "lines": 46,
+     "audio": "movies/die-hard/audio/ch12.m4a",
+     "data": "movies/die-hard/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1988",
+   "genres": [
+    "Action",
+    "Holiday",
+    "Thriller"
+   ],
+   "synopsis": "On Christmas Eve, a barefoot New York cop visiting his wife at a Los Angeles office party finds the tower taken over by armed thieves, and becomes the only one inside who can stop them.",
+   "maturity": "Mature",
+   "cover": "movies/die-hard/cover.webp",
+   "backdrop": "movies/die-hard/backdrop.webp"
+  },
+  {
+   "id": "willy-wonka-tarantino",
+   "title": "Willy Wonka & The Chocolate Factory (Written & Directed by Quentin Tarantino)",
+   "subtitle": "Live animated recreation",
+   "duration": 1955.452,
+   "chapterCount": 12,
+   "castSheet": "assets/willy-wonka-tarantino-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Willy Wonka & The Chocolate Factory — The Golden Ticket Diner",
+     "duration": 204.032,
+     "lines": 42,
+     "audio": "movies/willy-wonka-tarantino/audio/ch01.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "Willy Wonka & The Chocolate Factory — Grandpa Joe's Twenty-Year Alibi",
+     "duration": 173.568,
+     "lines": 40,
+     "audio": "movies/willy-wonka-tarantino/audio/ch02.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Willy Wonka & The Chocolate Factory — The Candy Man's Territory",
+     "duration": 207.509,
+     "lines": 46,
+     "audio": "movies/willy-wonka-tarantino/audio/ch03.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Willy Wonka & The Chocolate Factory — Five Kids, One Syndicate",
+     "duration": 160.597,
+     "lines": 44,
+     "audio": "movies/willy-wonka-tarantino/audio/ch04.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "Willy Wonka & The Chocolate Factory — Pure Imagination (Or Else)",
+     "duration": 188.501,
+     "lines": 45,
+     "audio": "movies/willy-wonka-tarantino/audio/ch05.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "Willy Wonka & The Chocolate Factory — The Chocolate River Hit",
+     "duration": 145.322,
+     "lines": 41,
+     "audio": "movies/willy-wonka-tarantino/audio/ch06.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Willy Wonka & The Chocolate Factory — The Boat Tunnel Interrogation",
+     "duration": 141.098,
+     "lines": 42,
+     "audio": "movies/willy-wonka-tarantino/audio/ch07.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "Willy Wonka & The Chocolate Factory — Three-Course Dinner Roulette",
+     "duration": 146.517,
+     "lines": 43,
+     "audio": "movies/willy-wonka-tarantino/audio/ch08.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Willy Wonka & The Chocolate Factory — Bad Egg at the Geese Vault",
+     "duration": 139.349,
+     "lines": 39,
+     "audio": "movies/willy-wonka-tarantino/audio/ch09.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "Willy Wonka & The Chocolate Factory — The Fizzy Lifting Standoff",
+     "duration": 125.44,
+     "lines": 37,
+     "audio": "movies/willy-wonka-tarantino/audio/ch10.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "Willy Wonka & The Chocolate Factory — Slugworth's Briefcase",
+     "duration": 164.01,
+     "lines": 48,
+     "audio": "movies/willy-wonka-tarantino/audio/ch11.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Willy Wonka & The Chocolate Factory — The Glass Elevator",
+     "duration": 159.509,
+     "lines": 42,
+     "audio": "movies/willy-wonka-tarantino/audio/ch12.m4a",
+     "data": "movies/willy-wonka-tarantino/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "1971",
+   "genres": [
+    "Comedy",
+    "Fantasy",
+    "Crime"
+   ],
+   "synopsis": "Written and directed by Quentin Tarantino: five golden tickets open the gates of Willy Wonka’s mysterious chocolate factory, where greedy kids, a briefcase full of secrets, and Oompa-Loompa enforcers turn the tour into a very Tarantino affair.",
+   "maturity": "Teen",
+   "cover": "movies/willy-wonka-tarantino/cover.webp",
+   "backdrop": "movies/willy-wonka-tarantino/backdrop.webp"
+  },
+  {
+   "id": "the-room",
+   "title": "The Room",
+   "subtitle": "Live animated recreation",
+   "duration": 1923.027,
+   "chapterCount": 12,
+   "castSheet": "assets/the-room-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "The Room — I Love You So Much",
+     "duration": 183.936,
+     "lines": 43,
+     "audio": "movies/the-room/audio/ch01.m4a",
+     "data": "movies/the-room/chapters/ch01.json"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "The Room — Hi Doggy",
+     "duration": 187.584,
+     "lines": 43,
+     "audio": "movies/the-room/audio/ch02.m4a",
+     "data": "movies/the-room/chapters/ch02.json"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "The Room — How Is Your Sex Life?",
+     "duration": 164.693,
+     "lines": 42,
+     "audio": "movies/the-room/audio/ch03.m4a",
+     "data": "movies/the-room/chapters/ch03.json"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "The Room — I Definitely Have Breast Cancer",
+     "duration": 179.52,
+     "lines": 46,
+     "audio": "movies/the-room/audio/ch04.m4a",
+     "data": "movies/the-room/chapters/ch04.json"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "The Room — Oh Hi Mark",
+     "duration": 175.701,
+     "lines": 45,
+     "audio": "movies/the-room/audio/ch05.m4a",
+     "data": "movies/the-room/chapters/ch05.json"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "The Room — Where's My Money, Denny?",
+     "duration": 147.84,
+     "lines": 42,
+     "audio": "movies/the-room/audio/ch06.m4a",
+     "data": "movies/the-room/chapters/ch06.json"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "The Room — Cheep Cheep Cheep",
+     "duration": 142.848,
+     "lines": 40,
+     "audio": "movies/the-room/audio/ch07.m4a",
+     "data": "movies/the-room/chapters/ch07.json"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "The Room — The Psychologist on the Roof",
+     "duration": 172.096,
+     "lines": 44,
+     "audio": "movies/the-room/audio/ch08.m4a",
+     "data": "movies/the-room/chapters/ch08.json"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "The Room — The Secret Tape Recorder",
+     "duration": 155.669,
+     "lines": 45,
+     "audio": "movies/the-room/audio/ch09.m4a",
+     "data": "movies/the-room/chapters/ch09.json"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "The Room — The Surprise Birthday Party",
+     "duration": 138.837,
+     "lines": 40,
+     "audio": "movies/the-room/audio/ch10.m4a",
+     "data": "movies/the-room/chapters/ch10.json"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "The Room — You're Tearing Me Apart, Lisa!",
+     "duration": 126.677,
+     "lines": 42,
+     "audio": "movies/the-room/audio/ch11.m4a",
+     "data": "movies/the-room/chapters/ch11.json"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "The Room — It's All Over",
+     "duration": 147.626,
+     "lines": 41,
+     "audio": "movies/the-room/audio/ch12.m4a",
+     "data": "movies/the-room/chapters/ch12.json"
+    }
+   ],
+   "kind": "movie",
+   "year": "2003",
+   "genres": [
+    "Drama",
+    "Melodrama",
+    "Cult"
+   ],
+   "synopsis": "In San Francisco, kind-hearted banker Johnny plans a future with Lisa, until betrayal, scheming friends, and a rooftop showdown tear his world apart.",
+   "maturity": "Mature",
+   "cover": "movies/the-room/cover.webp",
+   "backdrop": "movies/the-room/backdrop.webp"
+  },
+  {
+   "id": "sub-standard",
+   "title": "SUB-STANDARD",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/sub-standard-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "SUB-STANDARD — Episode 1: The Morale Pool",
+     "duration": 300,
+     "lines": 96,
+     "voicedLines": 66,
+     "audio": "movies/sub-standard/audio/ep01.m4a",
+     "data": "movies/sub-standard/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "SUB-STANDARD — Episode 2: Boiled Ham",
+     "duration": 300,
+     "lines": 97,
+     "voicedLines": 71,
+     "audio": "movies/sub-standard/audio/ep02.m4a",
+     "data": "movies/sub-standard/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "SUB-STANDARD — Episode 3: Terms and Conditions",
+     "duration": 300,
+     "lines": 100,
+     "voicedLines": 75,
+     "audio": "movies/sub-standard/audio/ep03.m4a",
+     "data": "movies/sub-standard/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "SUB-STANDARD — Episode 4: White Glove",
+     "duration": 300,
+     "lines": 105,
+     "voicedLines": 82,
+     "audio": "movies/sub-standard/audio/ep04.m4a",
+     "data": "movies/sub-standard/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Submarine",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Two submarine janitors find a magic lamp in the grease trap and a polite corporate genie named Tanaka-san. Their first wish makes the Captain love them unconditionally, and every plan after that goes underwater.",
+   "maturity": "TV-PG",
+   "cover": "movies/sub-standard/cover.webp",
+   "backdrop": "movies/sub-standard/backdrop.webp"
+  },
+  {
+   "id": "dead-weight",
+   "title": "DEAD WEIGHT",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/dead-weight-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "DEAD WEIGHT — Episode 1: Orientation",
+     "duration": 300,
+     "lines": 126,
+     "voicedLines": 93,
+     "audio": "movies/dead-weight/audio/ep01.m4a",
+     "data": "movies/dead-weight/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "DEAD WEIGHT — Episode 2: Number Two",
+     "duration": 300,
+     "lines": 113,
+     "voicedLines": 88,
+     "audio": "movies/dead-weight/audio/ep02.m4a",
+     "data": "movies/dead-weight/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "DEAD WEIGHT — Episode 3: Extravehicular",
+     "duration": 300,
+     "lines": 131,
+     "voicedLines": 106,
+     "audio": "movies/dead-weight/audio/ep03.m4a",
+     "data": "movies/dead-weight/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "DEAD WEIGHT — Episode 4: First Contact",
+     "duration": 300,
+     "lines": 120,
+     "voicedLines": 96,
+     "audio": "movies/dead-weight/audio/ep04.m4a",
+     "data": "movies/dead-weight/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Sci-Fi",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle applied to clean the National Space Museum. A form went to the wrong desk, and now they are the cleaning staff of the space station Halcyon, 400 km up.",
+   "maturity": "TV-PG",
+   "cover": "movies/dead-weight/cover.webp",
+   "backdrop": "movies/dead-weight/backdrop.webp"
+  },
+  {
+   "id": "nobody-asked",
+   "title": "NOBODY ASKED",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/nobody-asked-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "NOBODY ASKED — Episode 1: Pilot",
+     "duration": 300,
+     "lines": 115,
+     "voicedLines": 84,
+     "audio": "movies/nobody-asked/audio/ep01.m4a",
+     "data": "movies/nobody-asked/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "NOBODY ASKED — Episode 2: The Sponsor",
+     "duration": 300,
+     "lines": 119,
+     "voicedLines": 89,
+     "audio": "movies/nobody-asked/audio/ep02.m4a",
+     "data": "movies/nobody-asked/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "NOBODY ASKED — Episode 3: The Guest",
+     "duration": 300,
+     "lines": 126,
+     "voicedLines": 91,
+     "audio": "movies/nobody-asked/audio/ep03.m4a",
+     "data": "movies/nobody-asked/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "NOBODY ASKED — Episode 4: Live",
+     "duration": 300,
+     "lines": 139,
+     "voicedLines": 104,
+     "audio": "movies/nobody-asked/audio/ep04.m4a",
+     "data": "movies/nobody-asked/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Podcast",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle host a podcast from the back room of the Spin Cycle laundromat. It has one listener, and they do not know who it is.",
+   "maturity": "TV-PG",
+   "cover": "movies/nobody-asked/cover.webp",
+   "backdrop": "movies/nobody-asked/backdrop.webp"
+  },
+  {
+   "id": "carry-on",
+   "title": "CARRY ON",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/carry-on-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "CARRY ON — Episode 1: Light Lifting",
+     "duration": 300,
+     "lines": 118,
+     "voicedLines": 97,
+     "audio": "movies/carry-on/audio/ep01.m4a",
+     "data": "movies/carry-on/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "CARRY ON — Episode 2: Nothing to Declare",
+     "duration": 300,
+     "lines": 123,
+     "voicedLines": 95,
+     "audio": "movies/carry-on/audio/ep02.m4a",
+     "data": "movies/carry-on/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "CARRY ON — Episode 3: Lost Luggage",
+     "duration": 300,
+     "lines": 112,
+     "voicedLines": 88,
+     "audio": "movies/carry-on/audio/ep03.m4a",
+     "data": "movies/carry-on/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "CARRY ON — Episode 4: Handover",
+     "duration": 300,
+     "lines": 119,
+     "voicedLines": 90,
+     "audio": "movies/carry-on/audio/ep04.m4a",
+     "data": "movies/carry-on/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Crime",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle answer an advert. Kyle thinks it is a tour-guide job, and nobody has the heart to tell him otherwise.",
+   "maturity": "TV-PG",
+   "cover": "movies/carry-on/cover.webp",
+   "backdrop": "movies/carry-on/backdrop.webp"
+  },
+  {
+   "id": "human-in-the-loop",
+   "title": "HUMAN IN THE LOOP",
+   "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+   "duration": 1200,
+   "chapterCount": 4,
+   "unit": "episodes",
+   "castSheet": "assets/human-in-the-loop-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "HUMAN IN THE LOOP — Episode 1: Onboarding",
+     "duration": 300,
+     "lines": 119,
+     "voicedLines": 96,
+     "audio": "movies/human-in-the-loop/audio/ep01.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep01.json"
+    },
+    {
+     "id": "ep02",
+     "number": 2,
+     "title": "HUMAN IN THE LOOP — Episode 2: Alignment",
+     "duration": 300,
+     "lines": 130,
+     "voicedLines": 104,
+     "audio": "movies/human-in-the-loop/audio/ep02.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep02.json"
+    },
+    {
+     "id": "ep03",
+     "number": 3,
+     "title": "HUMAN IN THE LOOP — Episode 3: Red Team",
+     "duration": 300,
+     "lines": 123,
+     "voicedLines": 97,
+     "audio": "movies/human-in-the-loop/audio/ep03.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep03.json"
+    },
+    {
+     "id": "ep04",
+     "number": 4,
+     "title": "HUMAN IN THE LOOP — Episode 4: Launch Day",
+     "duration": 300,
+     "lines": 119,
+     "voicedLines": 92,
+     "audio": "movies/human-in-the-loop/audio/ep04.m4a",
+     "data": "movies/human-in-the-loop/chapters/ep04.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Satire",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Matthew and Kyle are hired for being human, and BASIL, a polite prototype, starts asking questions of its own.",
+   "maturity": "TV-PG",
+   "cover": "movies/human-in-the-loop/cover.webp",
+   "backdrop": "movies/human-in-the-loop/backdrop.webp"
+  },
+  {
+   "id": "night-rate",
+   "title": "NIGHT RATE",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.0000000000003,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "NIGHT RATE — Episode 1",
+     "duration": 300.0000000000003,
+     "lines": 128,
+     "audio": "movies/night-rate/audio/ep01.m4a",
+     "data": "movies/night-rate/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Supernatural"
+   ],
+   "synopsis": "A by-the-book new night clerk tries to make Room 7 check out. She checked in in 1986, and the woman training him would really rather he did not knock.",
+   "maturity": "TV-PG",
+   "cover": "movies/night-rate/cover.webp",
+   "backdrop": "movies/night-rate/backdrop.webp"
+  },
+  {
+   "id": "good-bones",
+   "title": "GOOD BONES",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 300.00000000000006,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "GOOD BONES — Episode 1",
+     "duration": 300.00000000000006,
+     "lines": 111,
+     "audio": "movies/good-bones/audio/ep01.m4a",
+     "data": "movies/good-bones/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Supernatural"
+   ],
+   "synopsis": "Two relentlessly upbeat renovators have 48 hours to open up an old house. The Victorian lady haunting it has notes on the wall.",
+   "maturity": "TV-PG",
+   "cover": "movies/good-bones/cover.webp",
+   "backdrop": "movies/good-bones/backdrop.webp"
+  },
+  {
+   "id": "hench",
+   "title": "HENCH",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.9999999999999,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "HENCH — Episode 1",
+     "duration": 299.9999999999999,
+     "lines": 117,
+     "audio": "movies/hench/audio/ep01.m4a",
+     "data": "movies/hench/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Workplace"
+   ],
+   "synopsis": "A volcano lair's henchmen try to unionise. Their new shop steward has never said no to anyone, and their villain boss takes it very personally.",
+   "maturity": "TV-PG",
+   "cover": "movies/hench/cover.webp",
+   "backdrop": "movies/hench/backdrop.webp"
+  },
+  {
+   "id": "maple-court",
+   "title": "MAPLE COURT",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "MAPLE COURT — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 112,
+     "audio": "movies/maple-court/audio/ep01.m4a",
+     "data": "movies/maple-court/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Heist",
+    "Sitcom"
+   ],
+   "synopsis": "When a cheerful activities director confiscates a kettle, four retirement home residents plan the job of their lives.",
+   "maturity": "TV-PG",
+   "cover": "movies/maple-court/cover.webp",
+   "backdrop": "movies/maple-court/backdrop.webp"
+  },
+  {
+   "id": "high-water",
+   "title": "HIGH WATER",
+   "subtitle": "RizzTV Originals · Pilot · Live animated series",
+   "duration": 299.99999999999994,
+   "chapterCount": 1,
+   "unit": "episodes",
+   "chapters": [
+    {
+     "id": "ep01",
+     "number": 1,
+     "title": "HIGH WATER — Episode 1",
+     "duration": 299.99999999999994,
+     "lines": 119,
+     "audio": "movies/high-water/audio/ep01.m4a",
+     "data": "movies/high-water/chapters/ep01.json"
+    }
+   ],
+   "kind": "series",
+   "year": "2026",
+   "genres": [
+    "Comedy",
+    "Sitcom",
+    "Fantasy"
+   ],
+   "synopsis": "A lighthouse keeper who likes silence gets an enormous neighbour who wants to talk about his feelings. The council wants him gone by the regatta.",
+   "maturity": "TV-PG",
+   "cover": "movies/high-water/cover.webp",
+   "backdrop": "movies/high-water/backdrop.webp"
+  },
+  {
+   "id": "rizztv-commercials",
+   "title": "RizzTV Commercials: All 26 Back-to-Back",
+   "subtitle": "26 ads · back-to-back",
+   "duration": 480,
+   "chapterCount": 26,
+   "castSheet": "assets/rizztv-commercials-cast-sheet.png",
+   "chapters": [
+    {
+     "id": "ch01",
+     "number": 1,
+     "title": "Hallucinex",
+     "tagline": "It will say yes.",
+     "seconds": 30,
+     "duration": 30,
+     "lines": 7,
+     "voicedLines": 7,
+     "adId": "hallucinex",
+     "audio": "ads/hallucinex/ad.m4a"
+    },
+    {
+     "id": "ch02",
+     "number": 2,
+     "title": "DAVE",
+     "tagline": "Fully autonomous. Mostly.",
+     "seconds": 30,
+     "duration": 30,
+     "lines": 8,
+     "voicedLines": 8,
+     "adId": "agent-dave",
+     "audio": "ads/agent-dave/ad.m4a"
+    },
+    {
+     "id": "ch03",
+     "number": 3,
+     "title": "Select All Squares",
+     "tagline": "If you can read this, it proves nothing.",
+     "seconds": 30,
+     "duration": 30,
+     "lines": 10,
+     "voicedLines": 10,
+     "adId": "select-all-squares",
+     "audio": "ads/select-all-squares/ad.m4a"
+    },
+    {
+     "id": "ch04",
+     "number": 4,
+     "title": "Sponsor a Junior",
+     "tagline": "Where did you think seniors came from?",
+     "seconds": 30,
+     "duration": 30,
+     "lines": 9,
+     "voicedLines": 9,
+     "adId": "sponsor-a-junior",
+     "audio": "ads/sponsor-a-junior/ad.m4a"
+    },
+    {
+     "id": "ch05",
+     "number": 5,
+     "title": "BETA AIR",
+     "tagline": "We’ll fix it in the next flight.",
+     "seconds": 30,
+     "duration": 30,
+     "lines": 8,
+     "voicedLines": 8,
+     "adId": "beta-air",
+     "audio": "ads/beta-air/ad.m4a"
+    },
+    {
+     "id": "ch06",
+     "number": 6,
+     "title": "VIBE-A-CODE",
+     "tagline": "No code. No clue.",
+     "seconds": 30,
+     "duration": 30,
+     "lines": 8,
+     "voicedLines": 8,
+     "adId": "vibe-a-code",
+     "audio": "ads/vibe-a-code/ad.m4a"
+    },
+    {
+     "id": "ch07",
+     "number": 7,
+     "title": "Dash-Off",
+     "tagline": "It's clean.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "dash-off",
+     "audio": "ads/dash-off/ad.m4a"
+    },
+    {
+     "id": "ch08",
+     "number": 8,
+     "title": "CRUMB",
+     "tagline": "Toast, as a service.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "crumb",
+     "audio": "ads/crumb/ad.m4a"
+    },
+    {
+     "id": "ch09",
+     "number": 9,
+     "title": "Prompt & Sons",
+     "tagline": "Family prompt engineers since 2023.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "prompt-and-sons",
+     "audio": "ads/prompt-and-sons/ad.m4a"
+    },
+    {
+     "id": "ch10",
+     "number": 10,
+     "title": "My First Startup",
+     "tagline": "Some assembly. No product.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "my-first-startup",
+     "audio": "ads/my-first-startup/ad.m4a"
+    },
+    {
+     "id": "ch11",
+     "number": 11,
+     "title": "TOKENS",
+     "tagline": "You have reached your limit.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "tokens",
+     "audio": "ads/tokens/ad.m4a"
+    },
+    {
+     "id": "ch12",
+     "number": 12,
+     "title": "Cash 4 Compute",
+     "tagline": "Old chips. New money.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "cash-4-compute",
+     "audio": "ads/cash-4-compute/ad.m4a"
+    },
+    {
+     "id": "ch13",
+     "number": 13,
+     "title": "Server Farm Estates",
+     "tagline": "Live where the internet lives.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "server-farm-estates",
+     "audio": "ads/server-farm-estates/ad.m4a"
+    },
+    {
+     "id": "ch14",
+     "number": 14,
+     "title": "PIVOTLY",
+     "tagline": "Same company. New noun.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "pivotly",
+     "audio": "ads/pivotly/ad.m4a"
+    },
+    {
+     "id": "ch15",
+     "number": 15,
+     "title": "STAND-IN",
+     "tagline": "Be there. Don't be there.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "stand-in",
+     "audio": "ads/stand-in/ad.m4a"
+    },
+    {
+     "id": "ch16",
+     "number": 16,
+     "title": "PleaseCover",
+     "tagline": "For everyone who didn’t say please.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "please-cover",
+     "audio": "ads/please-cover/ad.m4a"
+    },
+    {
+     "id": "ch17",
+     "number": 17,
+     "title": "BenchMaxx",
+     "tagline": "Pass the test. Only the test.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "benchmaxx",
+     "audio": "ads/benchmaxx/ad.m4a"
+    },
+    {
+     "id": "ch18",
+     "number": 18,
+     "title": "Bullet, Poynt & Associates",
+     "tagline": "We read the whole thing.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "were-you-summarized",
+     "audio": "ads/were-you-summarized/ad.m4a"
+    },
+    {
+     "id": "ch19",
+     "number": 19,
+     "title": "1-900-REAL-HUMAN",
+     "tagline": "A man called Greg will pick up.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 7,
+     "voicedLines": 7,
+     "adId": "real-human",
+     "audio": "ads/real-human/ad.m4a"
+    },
+    {
+     "id": "ch20",
+     "number": 20,
+     "title": "Fort Nox",
+     "tagline": "Keeps everyone out. Including you.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 7,
+     "voicedLines": 7,
+     "adId": "fort-nox",
+     "audio": "ads/fort-nox/ad.m4a"
+    },
+    {
+     "id": "ch21",
+     "number": 21,
+     "title": "WRAPPER",
+     "tagline": "It's what's outside that counts.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 7,
+     "voicedLines": 7,
+     "adId": "wrapper",
+     "audio": "ads/wrapper/ad.m4a"
+    },
+    {
+     "id": "ch22",
+     "number": 22,
+     "title": "NOBODY",
+     "tagline": "The driverless taxi.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "nobody",
+     "audio": "ads/nobody/ad.m4a"
+    },
+    {
+     "id": "ch23",
+     "number": 23,
+     "title": "Context Crunch",
+     "tagline": "Breakfast! Probably.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "context-crunch",
+     "audio": "ads/context-crunch/ad.m4a"
+    },
+    {
+     "id": "ch24",
+     "number": 24,
+     "title": "CLOUD TEN",
+     "tagline": "Sleep as a service.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 6,
+     "voicedLines": 6,
+     "adId": "cloud-ten",
+     "audio": "ads/cloud-ten/ad.m4a"
+    },
+    {
+     "id": "ch25",
+     "number": 25,
+     "title": "Wingbot",
+     "tagline": "Dating, handled.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "wingbot",
+     "audio": "ads/wingbot/ad.m4a"
+    },
+    {
+     "id": "ch26",
+     "number": 26,
+     "title": "The Singularity Advent Calendar",
+     "tagline": "Two more years. Every year.",
+     "seconds": 15,
+     "duration": 15,
+     "lines": 5,
+     "voicedLines": 5,
+     "adId": "singularity-calendar",
+     "audio": "ads/singularity-calendar/ad.m4a"
+    }
+   ],
+   "kind": "series",
+   "type": "commercials",
+   "unit": "commercials",
+   "noMidrollAds": true,
+   "year": "2026",
+   "genres": [
+    "Commercials",
+    "Ads",
+    "Comedy",
+    "Retro Broadcast",
+    "Matthew & Kyle"
+   ],
+   "synopsis": "Every RizzTV commercial break in one sitting: all 26 absurd fake ads, from Hallucinex and DAVE to WRAPPER and The Singularity Advent Calendar, played back-to-back with no interruptions. Pick any commercial from the list or watch straight through.",
+   "maturity": "All ages",
+   "cover": "movies/rizztv-commercials/cover.webp",
+   "backdrop": "movies/rizztv-commercials/backdrop.webp",
+   "keywords": [
+    "ads",
+    "ad",
+    "commercials",
+    "commercial",
+    "commercial break",
+    "back to back"
+   ]
+  }
+ ]
 }

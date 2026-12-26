@@ -83,4 +83,4 @@ for(const slug of slugs){
   else manifest.movies.splice(manifest.movies.findIndex(m=>m.id==='rizztv-commercials'),0,entry);
   console.log('Built',slug,seconds.toFixed(1)+'s');
 }
-writeFileSync(manifestFile,JSON.stringify(manifest,null,2)+'\n');
+writeFileSync(manifestFile,JSON.stringify(manifest,null,1));
