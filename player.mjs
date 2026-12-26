@@ -343,7 +343,7 @@ function parseHash(hash) {
   const movie = state.movies.find(m => m.id === mid);
   if (!movie) return null;
   let index = 0;
-  if (cid) { const mm = cid.match(/^(?:ch|ep)(\d{1,2})$/); const i = mm ? movie.chapters.findIndex(c => c.number === Number(mm[1])) : -1; if (i >= 0) index = i; }
+  if (cid) { const mm = cid.match(/^(?:ch|ep|b)(\d{1,2})$/); const i = mm ? movie.chapters.findIndex(c => c.number === Number(mm[1])) : -1; if (i >= 0) index = i; }
   return { movie, index };
 }
 window.addEventListener('hashchange', onRoute);
