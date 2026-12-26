@@ -122,7 +122,51 @@ import f_set_dough_club from './lib/originals/films/set-dough-club.mjs';
 import f_set_ink_hours from './lib/originals/films/set-ink-hours.mjs';
 import f_tiny_mayor_big_pigeon from './lib/originals/films/tiny-mayor-big-pigeon.mjs';
 import f_underwater_cooking_show from './lib/originals/films/underwater-cooking-show.mjs';
+import f_bake_off_99 from './lib/originals/films/bake-off-99.mjs';
+import f_brick_and_shorty_crystal_detention from './lib/originals/films/brick-and-shorty-crystal-detention.mjs';
+import f_brick_and_shorty_goo_zoo from './lib/originals/films/brick-and-shorty-goo-zoo.mjs';
+import f_brick_and_shorty_mushroom_court from './lib/originals/films/brick-and-shorty-mushroom-court.mjs';
+import f_brick_and_shorty_sock_dimension from './lib/originals/films/brick-and-shorty-sock-dimension.mjs';
+import f_happy_anniversary_p1 from './lib/originals/films/happy-anniversary-p1.mjs';
+import f_happy_anniversary_p2 from './lib/originals/films/happy-anniversary-p2.mjs';
+import f_happy_anniversary_p3 from './lib/originals/films/happy-anniversary-p3.mjs';
+import f_happy_anniversary_p4 from './lib/originals/films/happy-anniversary-p4.mjs';
+import f_haunted_food_truck from './lib/originals/films/haunted-food-truck.mjs';
+import f_set_lantern_tales from './lib/originals/films/set-lantern-tales.mjs';
+import f_set_made_up_numbers from './lib/originals/films/set-made-up-numbers.mjs';
+import f_set_night_signal from './lib/originals/films/set-night-signal.mjs';
+import f_set_paper_wild from './lib/originals/films/set-paper-wild.mjs';
+import f_set_patent_pending from './lib/originals/films/set-patent-pending.mjs';
+import f_set_punctuation from './lib/originals/films/set-punctuation.mjs';
+import f_set_side_quests from './lib/originals/films/set-side-quests.mjs';
+import f_the_allen_key from './lib/originals/films/the-allen-key.mjs';
+import f_thermostat_wars from './lib/originals/films/thermostat-wars.mjs';
+import f_time_travel_barista from './lib/originals/films/time-travel-barista.mjs';
+import f_vampire_dmv from './lib/originals/films/vampire-dmv.mjs';
+import f_wave_of_laundry from './lib/originals/films/wave-of-laundry.mjs';
 export const FILMS = {
+  'bake-off-99': f_bake_off_99,
+  'brick-and-shorty-crystal-detention': f_brick_and_shorty_crystal_detention,
+  'brick-and-shorty-goo-zoo': f_brick_and_shorty_goo_zoo,
+  'brick-and-shorty-mushroom-court': f_brick_and_shorty_mushroom_court,
+  'brick-and-shorty-sock-dimension': f_brick_and_shorty_sock_dimension,
+  'happy-anniversary-p1': f_happy_anniversary_p1,
+  'happy-anniversary-p2': f_happy_anniversary_p2,
+  'happy-anniversary-p3': f_happy_anniversary_p3,
+  'happy-anniversary-p4': f_happy_anniversary_p4,
+  'haunted-food-truck': f_haunted_food_truck,
+  'set-lantern-tales': f_set_lantern_tales,
+  'set-made-up-numbers': f_set_made_up_numbers,
+  'set-night-signal': f_set_night_signal,
+  'set-paper-wild': f_set_paper_wild,
+  'set-patent-pending': f_set_patent_pending,
+  'set-punctuation': f_set_punctuation,
+  'set-side-quests': f_set_side_quests,
+  'the-allen-key': f_the_allen_key,
+  'thermostat-wars': f_thermostat_wars,
+  'time-travel-barista': f_time_travel_barista,
+  'vampire-dmv': f_vampire_dmv,
+  'wave-of-laundry': f_wave_of_laundry,
   'antique-road-rage': f_antique_road_rage,
   'antique-tupperware': f_antique_tupperware,
   'dentist-small-talk': f_dentist_small_talk,

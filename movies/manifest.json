@@ -7183,6 +7183,796 @@
       "backdrop": "movies/maple-court/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 49
+    },
+    {
+      "id": "bake-off-99",
+      "title": "EXTREME BAKE-OFF '99",
+      "subtitle": "RizzTV Original · Two bakers. Three tiers. One very decisive beep.",
+      "duration": 150,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "bake-off-99",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "EXTREME BAKE-OFF '99",
+          "tagline": "Two bakers. Three tiers. One very decisive beep.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 30,
+          "voicedLines": 30,
+          "filmId": "bake-off-99",
+          "audio": "movies/bake-off-99/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "extreme bake-off '99"
+      ],
+      "synopsis": "Two bakers. Three tiers. One very decisive beep.",
+      "maturity": "TV-PG",
+      "cover": "movies/bake-off-99/cover.webp",
+      "backdrop": "movies/bake-off-99/backdrop.webp",
+      "releaseOrder": 50,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "brick-and-shorty",
+      "title": "Brick & Shorty",
+      "subtitle": "RizzTV Original · They borrowed one rock. They owe two planets detention.",
+      "duration": 600,
+      "chapterCount": 4,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Brick and Shorty — Crystal Detention",
+          "tagline": "They borrowed one rock. They owe two planets detention.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 30,
+          "voicedLines": 30,
+          "filmId": "brick-and-shorty-crystal-detention",
+          "audio": "movies/brick-and-shorty/audio/brick-and-shorty-crystal-detention.m4a"
+        },
+        {
+          "id": "ch02",
+          "number": 2,
+          "title": "Episode 4 — The Goo Zoo",
+          "tagline": "Please don’t feed the grandson.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 32,
+          "voicedLines": 32,
+          "filmId": "brick-and-shorty-goo-zoo",
+          "audio": "movies/brick-and-shorty/audio/brick-and-shorty-goo-zoo.m4a"
+        },
+        {
+          "id": "ch03",
+          "number": 3,
+          "title": "Brick and Shorty: Spore Court",
+          "tagline": "Two defendants. Three dimensions. One missing corner piece.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 33,
+          "voicedLines": 33,
+          "filmId": "brick-and-shorty-mushroom-court",
+          "audio": "movies/brick-and-shorty/audio/brick-and-shorty-mushroom-court.m4a"
+        },
+        {
+          "id": "ch04",
+          "number": 4,
+          "title": "The Sock Singularity",
+          "tagline": "Two dress socks. Two worlds. One very unfortunate sniff test.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 27,
+          "voicedLines": 27,
+          "filmId": "brick-and-shorty-sock-dimension",
+          "audio": "movies/brick-and-shorty/audio/brick-and-shorty-sock-dimension.m4a"
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Series",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "brick & shorty"
+      ],
+      "synopsis": "They borrowed one rock. They owe two planets detention.",
+      "maturity": "TV-PG",
+      "cover": "movies/brick-and-shorty/cover.webp",
+      "backdrop": "movies/brick-and-shorty/backdrop.webp",
+      "releaseOrder": 51,
+      "row": "rizztv-series"
+    },
+    {
+      "id": "happy-anniversary",
+      "title": "Happy Anniversary",
+      "subtitle": "RizzTV Original · She took the house, the SUV, and the kids. Now please turn off Caps Lock.",
+      "duration": 600,
+      "chapterCount": 4,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE TECH GUY: HAPPY ANNIVERSARY — Part 1",
+          "tagline": "She took the house, the SUV, and the kids. Now please turn off Caps Lock.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 27,
+          "voicedLines": 27,
+          "filmId": "happy-anniversary-p1",
+          "audio": "movies/happy-anniversary/audio/happy-anniversary-p1.m4a"
+        },
+        {
+          "id": "ch02",
+          "number": 2,
+          "title": "THE TECH GUY: HAPPY ANNIVERSARY — Part 2",
+          "tagline": "Fifteen years of marriage, zero Any keys, and one upside-down mouse.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 35,
+          "voicedLines": 35,
+          "filmId": "happy-anniversary-p2",
+          "audio": "movies/happy-anniversary/audio/happy-anniversary-p2.m4a"
+        },
+        {
+          "id": "ch03",
+          "number": 3,
+          "title": "THE TECH GUY: HAPPY ANNIVERSARY — Part 3",
+          "tagline": "You cannot double-click a piece of paper. Please stop trying.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 31,
+          "voicedLines": 31,
+          "filmId": "happy-anniversary-p3",
+          "audio": "movies/happy-anniversary/audio/happy-anniversary-p3.m4a"
+        },
+        {
+          "id": "ch04",
+          "number": 4,
+          "title": "THE TECH GUY: HAPPY ANNIVERSARY — Part 4",
+          "tagline": "Click the paperclip icon, Counselor. Thank you for calling.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 27,
+          "voicedLines": 27,
+          "filmId": "happy-anniversary-p4",
+          "audio": "movies/happy-anniversary/audio/happy-anniversary-p4.m4a"
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Series",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "happy anniversary"
+      ],
+      "synopsis": "She took the house, the SUV, and the kids. Now please turn off Caps Lock.",
+      "maturity": "TV-PG",
+      "cover": "movies/happy-anniversary/cover.webp",
+      "backdrop": "movies/happy-anniversary/backdrop.webp",
+      "releaseOrder": 52,
+      "row": "rizztv-series"
+    },
+    {
+      "id": "haunted-food-truck",
+      "title": "GHOST TACOS",
+      "subtitle": "RizzTV Original · The dead have notes on your plating.",
+      "duration": 147,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "haunted-food-truck",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "GHOST TACOS",
+          "tagline": "The dead have notes on your plating.",
+          "seconds": 147,
+          "duration": 147,
+          "lines": 30,
+          "voicedLines": 30,
+          "filmId": "haunted-food-truck",
+          "audio": "movies/haunted-food-truck/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "ghost tacos"
+      ],
+      "synopsis": "The dead have notes on your plating.",
+      "maturity": "TV-PG",
+      "cover": "movies/haunted-food-truck/cover.webp",
+      "backdrop": "movies/haunted-food-truck/backdrop.webp",
+      "releaseOrder": 53,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-lantern-tales",
+      "title": "LANTERN TALES",
+      "subtitle": "RizzTV Original · How things got this way, according to shadows.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-lantern-tales",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "LANTERN TALES",
+          "tagline": "How things got this way, according to shadows.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 15,
+          "voicedLines": 15,
+          "filmId": "set-lantern-tales",
+          "audio": "movies/set-lantern-tales/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "lantern tales"
+      ],
+      "synopsis": "How things got this way, according to shadows.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-lantern-tales/cover.webp",
+      "backdrop": "movies/set-lantern-tales/backdrop.webp",
+      "releaseOrder": 54,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-made-up-numbers",
+      "title": "ENTIRELY MADE-UP NUMBERS",
+      "subtitle": "RizzTV Original · Rigorous charts. No research whatsoever.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-made-up-numbers",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "ENTIRELY MADE-UP NUMBERS",
+          "tagline": "Rigorous charts. No research whatsoever.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 15,
+          "voicedLines": 15,
+          "filmId": "set-made-up-numbers",
+          "audio": "movies/set-made-up-numbers/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "entirely made-up numbers"
+      ],
+      "synopsis": "Rigorous charts. No research whatsoever.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-made-up-numbers/cover.webp",
+      "backdrop": "movies/set-made-up-numbers/backdrop.webp",
+      "releaseOrder": 55,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-night-signal",
+      "title": "NIGHT SIGNAL",
+      "subtitle": "RizzTV Original · Transmissions received after closedown.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-night-signal",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "NIGHT SIGNAL",
+          "tagline": "Transmissions received after closedown.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 12,
+          "voicedLines": 12,
+          "filmId": "set-night-signal",
+          "audio": "movies/set-night-signal/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "night signal"
+      ],
+      "synopsis": "Transmissions received after closedown.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-night-signal/cover.webp",
+      "backdrop": "movies/set-night-signal/backdrop.webp",
+      "releaseOrder": 56,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-paper-wild",
+      "title": "PAPER WILD",
+      "subtitle": "RizzTV Original · Nature, cut out of card.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-paper-wild",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "PAPER WILD",
+          "tagline": "Nature, cut out of card.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 15,
+          "voicedLines": 15,
+          "filmId": "set-paper-wild",
+          "audio": "movies/set-paper-wild/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "paper wild"
+      ],
+      "synopsis": "Nature, cut out of card.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-paper-wild/cover.webp",
+      "backdrop": "movies/set-paper-wild/backdrop.webp",
+      "releaseOrder": 57,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-patent-pending",
+      "title": "PATENT PENDING",
+      "subtitle": "RizzTV Original · Inventions, explained in blue.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-patent-pending",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "PATENT PENDING",
+          "tagline": "Inventions, explained in blue.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 15,
+          "voicedLines": 15,
+          "filmId": "set-patent-pending",
+          "audio": "movies/set-patent-pending/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "patent pending"
+      ],
+      "synopsis": "Inventions, explained in blue.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-patent-pending/cover.webp",
+      "backdrop": "movies/set-patent-pending/backdrop.webp",
+      "releaseOrder": 58,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-punctuation",
+      "title": "PUNCTUATION LIVES",
+      "subtitle": "RizzTV Original · The little marks have been through a lot.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-punctuation",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "PUNCTUATION LIVES",
+          "tagline": "The little marks have been through a lot.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 15,
+          "voicedLines": 15,
+          "filmId": "set-punctuation",
+          "audio": "movies/set-punctuation/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "punctuation lives"
+      ],
+      "synopsis": "The little marks have been through a lot.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-punctuation/cover.webp",
+      "backdrop": "movies/set-punctuation/backdrop.webp",
+      "releaseOrder": 59,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-side-quests",
+      "title": "SIDE QUESTS",
+      "subtitle": "RizzTV Original · Small chores. Enormous stakes.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-side-quests",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "SIDE QUESTS",
+          "tagline": "Small chores. Enormous stakes.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 12,
+          "voicedLines": 12,
+          "filmId": "set-side-quests",
+          "audio": "movies/set-side-quests/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "side quests"
+      ],
+      "synopsis": "Small chores. Enormous stakes.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-side-quests/cover.webp",
+      "backdrop": "movies/set-side-quests/backdrop.webp",
+      "releaseOrder": 60,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "the-allen-key",
+      "title": "THE ALLEN KEY",
+      "subtitle": "RizzTV Original · Forty-eight screws. One extra dowel.",
+      "duration": 98,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "the-allen-key",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE ALLEN KEY",
+          "tagline": "Forty-eight screws. One extra dowel.",
+          "seconds": 98,
+          "duration": 98,
+          "lines": 23,
+          "voicedLines": 23,
+          "filmId": "the-allen-key",
+          "audio": "movies/the-allen-key/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the allen key"
+      ],
+      "synopsis": "Forty-eight screws. One extra dowel.",
+      "maturity": "TV-PG",
+      "cover": "movies/the-allen-key/cover.webp",
+      "backdrop": "movies/the-allen-key/backdrop.webp",
+      "releaseOrder": 61,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "thermostat-wars",
+      "title": "THE THERMOSTAT WARS",
+      "subtitle": "RizzTV Original · Sixty-eight is winter. Seventy-two is treason.",
+      "duration": 98,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "thermostat-wars",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE THERMOSTAT WARS",
+          "tagline": "Sixty-eight is winter. Seventy-two is treason.",
+          "seconds": 98,
+          "duration": 98,
+          "lines": 19,
+          "voicedLines": 19,
+          "filmId": "thermostat-wars",
+          "audio": "movies/thermostat-wars/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the thermostat wars"
+      ],
+      "synopsis": "Sixty-eight is winter. Seventy-two is treason.",
+      "maturity": "TV-PG",
+      "cover": "movies/thermostat-wars/cover.webp",
+      "backdrop": "movies/thermostat-wars/backdrop.webp",
+      "releaseOrder": 62,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "time-travel-barista",
+      "title": "Decaf Paradox",
+      "subtitle": "RizzTV Original · Three centuries. One splash of oat milk.",
+      "duration": 120,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "time-travel-barista",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Decaf Paradox",
+          "tagline": "Three centuries. One splash of oat milk.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 18,
+          "voicedLines": 18,
+          "filmId": "time-travel-barista",
+          "audio": "movies/time-travel-barista/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "decaf paradox"
+      ],
+      "synopsis": "Three centuries. One splash of oat milk.",
+      "maturity": "TV-PG",
+      "cover": "movies/time-travel-barista/cover.webp",
+      "backdrop": "movies/time-travel-barista/backdrop.webp",
+      "releaseOrder": 63,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "vampire-dmv",
+      "title": "NIGHT SHIFT AT THE DMV",
+      "subtitle": "RizzTV Original · Expired Since 1792. Please Take a Number.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "vampire-dmv",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "NIGHT SHIFT AT THE DMV",
+          "tagline": "Expired Since 1792. Please Take a Number.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 24,
+          "voicedLines": 24,
+          "filmId": "vampire-dmv",
+          "audio": "movies/vampire-dmv/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "night shift at the dmv"
+      ],
+      "synopsis": "Expired Since 1792. Please Take a Number.",
+      "maturity": "TV-PG",
+      "cover": "movies/vampire-dmv/cover.webp",
+      "backdrop": "movies/vampire-dmv/backdrop.webp",
+      "releaseOrder": 64,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "wave-of-laundry",
+      "title": "THE GREAT WAVE OF LAUNDRY",
+      "subtitle": "RizzTV Original · One sock went in. One sock came out. One sock is missing.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "wave-of-laundry",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE GREAT WAVE OF LAUNDRY",
+          "tagline": "One sock went in. One sock came out. One sock is missing.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 21,
+          "voicedLines": 21,
+          "filmId": "wave-of-laundry",
+          "audio": "movies/wave-of-laundry/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the great wave of laundry"
+      ],
+      "synopsis": "One sock went in. One sock came out. One sock is missing.",
+      "maturity": "TV-PG",
+      "cover": "movies/wave-of-laundry/cover.webp",
+      "backdrop": "movies/wave-of-laundry/backdrop.webp",
+      "releaseOrder": 65,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "night-rate",
+      "title": "NIGHT RATE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300.0000000000003,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "NIGHT RATE — Episode 1",
+          "duration": 300.0000000000003,
+          "lines": 128,
+          "audio": "movies/night-rate/audio/ep01.m4a",
+          "data": "movies/night-rate/chapters/ep01.json",
+          "voicedLines": 104
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Sitcom",
+        "Supernatural"
+      ],
+      "synopsis": "A by-the-book new night clerk tries to make Room 7 check out. She checked in in 1986, and the woman training him would really rather he did not knock.",
+      "maturity": "TV-PG",
+      "cover": "movies/night-rate/cover.webp",
+      "backdrop": "movies/night-rate/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 66
+    },
+    {
+      "id": "good-bones",
+      "title": "GOOD BONES",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300.00000000000006,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "GOOD BONES — Episode 1",
+          "duration": 300.00000000000006,
+          "lines": 111,
+          "audio": "movies/good-bones/audio/ep01.m4a",
+          "data": "movies/good-bones/chapters/ep01.json",
+          "voicedLines": 85
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Sitcom",
+        "Supernatural"
+      ],
+      "synopsis": "Two relentlessly upbeat renovators have 48 hours to open up an old house. The Victorian lady haunting it has notes on the wall.",
+      "maturity": "TV-PG",
+      "cover": "movies/good-bones/cover.webp",
+      "backdrop": "movies/good-bones/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 67
     }
   ]
 }
