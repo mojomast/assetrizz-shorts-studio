@@ -35,8 +35,8 @@ for(const [film,id] of [[popcorn,'bumper-popcorn-pop'],[afterDark,'bumper-after-
 
   test(`${id} draws changed and deterministic full frames, with a readable end card`,()=>{
     const paint=painter(film),start=paint(0),mid=paint(2.4),end=paint(film.seconds-.05);
-    assert.deepEqual(start.labels,[]);
-    assert.deepEqual(end.labels,film===popcorn?['POPPED TO ORDER']:['RizzTV','AFTER DARK']);
+    assert.deepEqual(start.labels,['FICTION · SYNTHETIC']);
+    assert.deepEqual(end.labels,film===popcorn?['FICTION · SYNTHETIC','POPPED TO ORDER']:['FICTION · SYNTHETIC','RizzTV','AFTER DARK']);
     assert.notDeepEqual(start.pixels,mid.pixels);
     assert.notDeepEqual(mid.pixels,end.pixels);
     assert.deepEqual(paint(2.4),mid);
