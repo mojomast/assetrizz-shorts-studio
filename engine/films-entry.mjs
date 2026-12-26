@@ -85,7 +85,15 @@ import f_speed_of_soup from './lib/originals/films/speed-of-soup.mjs';
 import f_suburban_kaiju_hoa from './lib/originals/films/suburban-kaiju-hoa.mjs';
 import f_pipe_dreams from './lib/originals/films/pipe-dreams.mjs';
 import f_space_hoa from './lib/originals/films/space-hoa.mjs';
+import f_antique_roadshow_scam from './lib/originals/films/antique-roadshow-scam.mjs';
+import f_cart_giga_drive from './lib/originals/films/cart-giga-drive.mjs';
+import f_midnight_drive_thru from './lib/originals/films/midnight-drive-thru.mjs';
+import f_unexpected_item from './lib/originals/films/unexpected-item.mjs';
 export const FILMS = {
+  'antique-roadshow-scam': f_antique_roadshow_scam,
+  'cart-giga-drive': f_cart_giga_drive,
+  'midnight-drive-thru': f_midnight_drive_thru,
+  'unexpected-item': f_unexpected_item,
   'pipe-dreams': f_pipe_dreams,
   'space-hoa': f_space_hoa,
   'elevator-pitch-heist': f_elevator_pitch_heist,

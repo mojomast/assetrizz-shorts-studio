@@ -5774,6 +5774,203 @@
       "backdrop": "movies/space-hoa/backdrop.webp",
       "releaseOrder": 16,
       "row": "rizztv-originals"
+    },
+    {
+      "id": "antique-roadshow-scam",
+      "title": "APPRAISAL NIGHTMARE",
+      "subtitle": "RizzTV Original · Treasures in Your Attic. Live. Regrettably.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "antique-roadshow-scam",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "APPRAISAL NIGHTMARE",
+          "tagline": "Treasures in Your Attic. Live. Regrettably.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 39,
+          "voicedLines": 39,
+          "filmId": "antique-roadshow-scam",
+          "audio": "movies/antique-roadshow-scam/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "appraisal nightmare"
+      ],
+      "synopsis": "Treasures in Your Attic. Live. Regrettably.",
+      "maturity": "TV-PG",
+      "cover": "movies/antique-roadshow-scam/cover.webp",
+      "backdrop": "movies/antique-roadshow-scam/backdrop.webp",
+      "releaseOrder": 17,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "cart-giga-drive",
+      "title": "CART GIGA-DRIVE",
+      "subtitle": "RizzTV Original · Two broken carts. One night shift. No refunds.",
+      "duration": 180,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "cart-giga-drive",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "CART GIGA-DRIVE",
+          "tagline": "Two broken carts. One night shift. No refunds.",
+          "seconds": 180,
+          "duration": 180,
+          "lines": 21,
+          "voicedLines": 21,
+          "filmId": "cart-giga-drive",
+          "audio": "movies/cart-giga-drive/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "cart giga-drive"
+      ],
+      "synopsis": "Two broken carts. One night shift. No refunds.",
+      "maturity": "TV-PG",
+      "cover": "movies/cart-giga-drive/cover.webp",
+      "backdrop": "movies/cart-giga-drive/backdrop.webp",
+      "releaseOrder": 18,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "midnight-drive-thru",
+      "title": "THE 2 A.M. DRIVE-THRU OF DOOM",
+      "subtitle": "RizzTV Original · Burger Barn #419: open way too late for this.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "midnight-drive-thru",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE 2 A.M. DRIVE-THRU OF DOOM",
+          "tagline": "Burger Barn #419: open way too late for this.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 37,
+          "voicedLines": 37,
+          "filmId": "midnight-drive-thru",
+          "audio": "movies/midnight-drive-thru/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the 2 a.m. drive-thru of doom"
+      ],
+      "synopsis": "Burger Barn #419: open way too late for this.",
+      "maturity": "TV-PG",
+      "cover": "movies/midnight-drive-thru/cover.webp",
+      "backdrop": "movies/midnight-drive-thru/backdrop.webp",
+      "releaseOrder": 19,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "unexpected-item",
+      "title": "SELF-CHECKOUT: UNEXPECTED ITEM",
+      "subtitle": "RizzTV Original · Please remove the item. There is no item.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "unexpected-item",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "SELF-CHECKOUT: UNEXPECTED ITEM",
+          "tagline": "Please remove the item. There is no item.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 21,
+          "voicedLines": 21,
+          "filmId": "unexpected-item",
+          "audio": "movies/unexpected-item/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "self-checkout: unexpected item"
+      ],
+      "synopsis": "Please remove the item. There is no item.",
+      "maturity": "TV-PG",
+      "cover": "movies/unexpected-item/cover.webp",
+      "backdrop": "movies/unexpected-item/backdrop.webp",
+      "releaseOrder": 20,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "high-water",
+      "title": "HIGH WATER",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 299.99999999999994,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "HIGH WATER — Episode 1",
+          "duration": 299.99999999999994,
+          "lines": 119,
+          "audio": "movies/high-water/audio/ep01.m4a",
+          "data": "movies/high-water/chapters/ep01.json",
+          "voicedLines": 89
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Sitcom",
+        "Fantasy"
+      ],
+      "synopsis": "A lighthouse keeper who likes silence gets an enormous neighbour who wants to talk about his feelings. The council wants him gone by the regatta.",
+      "maturity": "TV-PG",
+      "cover": "movies/high-water/cover.webp",
+      "backdrop": "movies/high-water/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 21
     }
   ]
 }
