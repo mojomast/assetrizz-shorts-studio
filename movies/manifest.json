@@ -8651,6 +8651,71 @@
       ],
       "duration": 300,
       "releaseOrder": 78
+    },
+    {
+      "id": "dry-gulch",
+      "title": "DRY GULCH",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "DRY GULCH — Episode 1",
+          "duration": 300,
+          "lines": 93,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/dry-gulch/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/dry-gulch/ep01.json",
+          "voicedLines": 71
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Western"
+      ],
+      "synopsis": "A new marshal rides in looking for trouble and finds it: somebody has been breaking in at night and fixing things.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/dry-gulch/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/dry-gulch/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 79
+    },
+    {
+      "id": "waiting-room",
+      "title": "WAITING ROOM",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "WAITING ROOM — Episode 1",
+          "duration": 300,
+          "lines": 114,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/waiting-room/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/waiting-room/ep01.json",
+          "voicedLines": 89
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Drama",
+        "Medical"
+      ],
+      "synopsis": "A cheerful new night tech learns that at an all-night vet clinic the animals are mostly all right, and it is the people in the chairs who need seeing to.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/waiting-room/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/waiting-room/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 80
     }
   ]
 }

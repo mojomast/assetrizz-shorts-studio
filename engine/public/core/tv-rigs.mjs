@@ -19,7 +19,7 @@ let quality=true;
 // (legacy pose + RigInstance.draw) so before/after frames use the same data.
 export function setAnimationQuality(enabled){quality=!!enabled;}
 export function animationQuality(){return quality;}
-function loadBrowserRig(spec){
+function loadBrowserRig(spec, textures){
   const key=JSON.stringify(spec);
   const previous=browserRigs.get(key);
   if(previous) return previous;
@@ -28,9 +28,14 @@ function loadBrowserRig(spec){
     const url=rel=>new URL('assets/rizz/'+rel,document.baseURI).href;
     const io={
       createCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;},
-      async loadJson(rel){const res=await fetch(url(rel),{signal:AbortSignal.timeout(15000)});return res.ok?res.json():null;},
+      async loadJson(rel){
+        if(textures && Object.hasOwn(textures,rel))return textures[rel];
+        const res=await fetch(url(rel),{signal:AbortSignal.timeout(15000)});return res.ok?res.json():null;
+      },
       async loadImage(rel){
-        const img=new Image();img.src=url(rel);
+        const img=new Image();
+        const packed=textures?.[rel];
+        img.src=typeof packed==='string' && packed.startsWith('data:image/webp;base64,') ? packed : url(rel);
         try{await img.decode();return img;}catch{return null;}
       }
     };
@@ -69,7 +74,7 @@ export function prepareCast(episode,io){
       // Placement transforms do not affect the decoded textures or skeleton.
       const {scale,flip,fullBody,...assets}=clean;
       const id=JSON.stringify(assets);
-      if(!loads.has(id))loads.set(id,io?load(assets,io,io.catalog):loadBrowserRig(assets));
+      if(!loads.has(id))loads.set(id,io?load(assets,io,io.catalog):loadBrowserRig(assets,episode.pilotTextures));
       record.seats[i]=await loads.get(id);
     }catch(error){record.errors.push(`${spec.base}: ${error.message}`);record.retry=Date.now()+30000;}
   })).then(()=>{record.done=true;return {errors:record.errors};});
