@@ -33,7 +33,15 @@ import f_the_red_stapler_of_destiny from './lib/originals/films/the-red-stapler-
 import f_welcome_back from './lib/originals/films/welcome-back.mjs';
 import f_wild_baggage from './lib/originals/films/wild-baggage.mjs';
 import f_guess_the_wet from './lib/originals/films/guess-the-wet.mjs';
+import f_good_dirt_ep1 from '../../movies/good-dirt-with-dale/stage/good-dirt-ep1.mjs';
+import f_good_dirt_ep2 from '../../movies/good-dirt-with-dale/stage/good-dirt-ep2.mjs';
+import f_good_dirt_ep3 from '../../movies/good-dirt-with-dale/stage/good-dirt-ep3.mjs';
+import f_good_dirt_ep4 from '../../movies/good-dirt-with-dale/stage/good-dirt-ep4.mjs';
 export const FILMS = {
+  'good-dirt-with-dale-ep1': f_good_dirt_ep1,
+  'good-dirt-with-dale-ep2': f_good_dirt_ep2,
+  'good-dirt-with-dale-ep3': f_good_dirt_ep3,
+  'good-dirt-with-dale-ep4': f_good_dirt_ep4,
   'big-honk': f_big_honk,
   'captain-lint': f_captain_lint,
   'dust-to-dust': f_dust_to_dust,

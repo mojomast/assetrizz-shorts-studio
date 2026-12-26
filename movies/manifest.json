@@ -178,7 +178,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Harry Potter — Chapter 1: The Boy Who Lived & The Hogwarts Letters",
+          "title": "Harry Potter \u2014 Chapter 1: The Boy Who Lived & The Hogwarts Letters",
           "duration": 151.402,
           "lines": 23,
           "audio": "movies/harry-potter/audio/ch01.m4a",
@@ -187,7 +187,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Harry Potter — Chapter 2: Yer a Wizard, Harry & Diagon Alley",
+          "title": "Harry Potter \u2014 Chapter 2: Yer a Wizard, Harry & Diagon Alley",
           "duration": 174.165,
           "lines": 23,
           "audio": "movies/harry-potter/audio/ch02.m4a",
@@ -196,7 +196,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Harry Potter — Chapter 3: Platform 9¾ & The Hogwarts Express",
+          "title": "Harry Potter \u2014 Chapter 3: Platform 9\u00be & The Hogwarts Express",
           "duration": 168.32,
           "lines": 23,
           "audio": "movies/harry-potter/audio/ch03.m4a",
@@ -205,7 +205,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Harry Potter — Chapter 4: The Great Hall & The Sorting Hat",
+          "title": "Harry Potter \u2014 Chapter 4: The Great Hall & The Sorting Hat",
           "duration": 127.232,
           "lines": 21,
           "audio": "movies/harry-potter/audio/ch04.m4a",
@@ -214,7 +214,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Harry Potter — Chapter 5: Potions with Snape & First Flying Lesson",
+          "title": "Harry Potter \u2014 Chapter 5: Potions with Snape & First Flying Lesson",
           "duration": 150.229,
           "lines": 22,
           "audio": "movies/harry-potter/audio/ch05.m4a",
@@ -223,7 +223,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Harry Potter — Chapter 6: Halloween Troll in the Dungeon",
+          "title": "Harry Potter \u2014 Chapter 6: Halloween Troll in the Dungeon",
           "duration": 125.568,
           "lines": 19,
           "audio": "movies/harry-potter/audio/ch06.m4a",
@@ -232,7 +232,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Harry Potter — Chapter 7: The Quidditch Match & Nicolas Flamel",
+          "title": "Harry Potter \u2014 Chapter 7: The Quidditch Match & Nicolas Flamel",
           "duration": 102.165,
           "lines": 14,
           "audio": "movies/harry-potter/audio/ch07.m4a",
@@ -241,7 +241,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Harry Potter — Chapter 8: The Invisibility Cloak & Mirror of Erised",
+          "title": "Harry Potter \u2014 Chapter 8: The Invisibility Cloak & Mirror of Erised",
           "duration": 101.568,
           "lines": 12,
           "audio": "movies/harry-potter/audio/ch08.m4a",
@@ -250,7 +250,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Harry Potter — Chapter 9: Detention in the Forbidden Forest",
+          "title": "Harry Potter \u2014 Chapter 9: Detention in the Forbidden Forest",
           "duration": 120.32,
           "lines": 15,
           "audio": "movies/harry-potter/audio/ch09.m4a",
@@ -259,7 +259,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Harry Potter — Chapter 10: Through the Trapdoor & Wizard's Chess",
+          "title": "Harry Potter \u2014 Chapter 10: Through the Trapdoor & Wizard's Chess",
           "duration": 123.157,
           "lines": 15,
           "audio": "movies/harry-potter/audio/ch10.m4a",
@@ -268,7 +268,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Harry Potter — Chapter 11: Professor Quirrell & The Face of Voldemort",
+          "title": "Harry Potter \u2014 Chapter 11: Professor Quirrell & The Face of Voldemort",
           "duration": 102.4,
           "lines": 15,
           "audio": "movies/harry-potter/audio/ch11.m4a",
@@ -277,7 +277,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Harry Potter — Chapter 12: Hospital Wing & The House Cup Victory",
+          "title": "Harry Potter \u2014 Chapter 12: Hospital Wing & The House Cup Victory",
           "duration": 134.229,
           "lines": 16,
           "audio": "movies/harry-potter/audio/ch12.m4a",
@@ -307,7 +307,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Ghostbusters — The Library Ghost & The ESP Test",
+          "title": "Ghostbusters \u2014 The Library Ghost & The ESP Test",
           "duration": 186.176,
           "lines": 44,
           "audio": "movies/ghostbusters/audio/ch01.m4a",
@@ -316,7 +316,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Ghostbusters — Fired from Columbia & the Firehouse",
+          "title": "Ghostbusters \u2014 Fired from Columbia & the Firehouse",
           "duration": 187.178,
           "lines": 40,
           "audio": "movies/ghostbusters/audio/ch02.m4a",
@@ -325,7 +325,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Ghostbusters — Dana's Haunted Fridge & The First Commercial",
+          "title": "Ghostbusters \u2014 Dana's Haunted Fridge & The First Commercial",
           "duration": 207.765,
           "lines": 50,
           "audio": "movies/ghostbusters/audio/ch03.m4a",
@@ -334,7 +334,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Ghostbusters — The Sedgewick Hotel — Hunting Slimer",
+          "title": "Ghostbusters \u2014 The Sedgewick Hotel \u2014 Hunting Slimer",
           "duration": 168.019,
           "lines": 46,
           "audio": "movies/ghostbusters/audio/ch04.m4a",
@@ -343,7 +343,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Ghostbusters — Ghostbusters Go Viral & Hiring Winston",
+          "title": "Ghostbusters \u2014 Ghostbusters Go Viral & Hiring Winston",
           "duration": 172.672,
           "lines": 45,
           "audio": "movies/ghostbusters/audio/ch05.m4a",
@@ -352,7 +352,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Ghostbusters — Walter Peck & the Containment Grid Warning",
+          "title": "Ghostbusters \u2014 Walter Peck & the Containment Grid Warning",
           "duration": 183.338,
           "lines": 48,
           "audio": "movies/ghostbusters/audio/ch06.m4a",
@@ -361,7 +361,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Ghostbusters — Louis Tully's Party & the Terror Dog Chase",
+          "title": "Ghostbusters \u2014 Louis Tully's Party & the Terror Dog Chase",
           "duration": 146.922,
           "lines": 41,
           "audio": "movies/ghostbusters/audio/ch07.m4a",
@@ -370,7 +370,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Ghostbusters — Gatekeeper and Keymaster",
+          "title": "Ghostbusters \u2014 Gatekeeper and Keymaster",
           "duration": 138.666,
           "lines": 43,
           "audio": "movies/ghostbusters/audio/ch08.m4a",
@@ -379,7 +379,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Ghostbusters — Peck Shuts Down the Grid & the Ghost Outbreak",
+          "title": "Ghostbusters \u2014 Peck Shuts Down the Grid & the Ghost Outbreak",
           "duration": 129.77,
           "lines": 41,
           "audio": "movies/ghostbusters/audio/ch09.m4a",
@@ -388,7 +388,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Ghostbusters — The Jail Cell & Meeting the Mayor",
+          "title": "Ghostbusters \u2014 The Jail Cell & Meeting the Mayor",
           "duration": 154.005,
           "lines": 46,
           "audio": "movies/ghostbusters/audio/ch10.m4a",
@@ -397,7 +397,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Ghostbusters — Rooftop of 550 Central Park West — Gozer",
+          "title": "Ghostbusters \u2014 Rooftop of 550 Central Park West \u2014 Gozer",
           "duration": 122.517,
           "lines": 46,
           "audio": "movies/ghostbusters/audio/ch11.m4a",
@@ -406,7 +406,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Ghostbusters — Stay Puft, Crossing the Streams & Victory",
+          "title": "Ghostbusters \u2014 Stay Puft, Crossing the Streams & Victory",
           "duration": 134.186,
           "lines": 48,
           "audio": "movies/ghostbusters/audio/ch12.m4a",
@@ -435,7 +435,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Beavis and Butt-Head Do America — The Stolen TV & The Highland Meltdown",
+          "title": "Beavis and Butt-Head Do America \u2014 The Stolen TV & The Highland Meltdown",
           "duration": 267.349,
           "lines": 60,
           "audio": "movies/beavis-and-butthead/audio/ch01.m4a",
@@ -444,7 +444,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Beavis and Butt-Head Do America — The Sleazy Motel & Muddy Grimes",
+          "title": "Beavis and Butt-Head Do America \u2014 The Sleazy Motel & Muddy Grimes",
           "duration": 258.005,
           "lines": 59,
           "audio": "movies/beavis-and-butthead/audio/ch02.m4a",
@@ -453,7 +453,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Beavis and Butt-Head Do America — First Class to Las Vegas",
+          "title": "Beavis and Butt-Head Do America \u2014 First Class to Las Vegas",
           "duration": 202.261,
           "lines": 53,
           "audio": "movies/beavis-and-butthead/audio/ch03.m4a",
@@ -462,7 +462,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Beavis and Butt-Head Do America — Las Vegas Casino Chaos & Dallas Grimes",
+          "title": "Beavis and Butt-Head Do America \u2014 Las Vegas Casino Chaos & Dallas Grimes",
           "duration": 204.096,
           "lines": 51,
           "audio": "movies/beavis-and-butthead/audio/ch04.m4a",
@@ -471,7 +471,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Beavis and Butt-Head Do America — The Hoover Dam Tour",
+          "title": "Beavis and Butt-Head Do America \u2014 The Hoover Dam Tour",
           "duration": 164.416,
           "lines": 55,
           "audio": "movies/beavis-and-butthead/audio/ch05.m4a",
@@ -480,7 +480,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Beavis and Butt-Head Do America — Desert Abandonment & The Great Cornholio",
+          "title": "Beavis and Butt-Head Do America \u2014 Desert Abandonment & The Great Cornholio",
           "duration": 158.25,
           "lines": 43,
           "audio": "movies/beavis-and-butthead/audio/ch06.m4a",
@@ -489,7 +489,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Beavis and Butt-Head Do America — Tom Anderson's Camper & Hitchhiking Across the Southwest",
+          "title": "Beavis and Butt-Head Do America \u2014 Tom Anderson's Camper & Hitchhiking Across the Southwest",
           "duration": 171.178,
           "lines": 50,
           "audio": "movies/beavis-and-butthead/audio/ch07.m4a",
@@ -498,7 +498,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Beavis and Butt-Head Do America — ATF Headquarters & Agent Bork",
+          "title": "Beavis and Butt-Head Do America \u2014 ATF Headquarters & Agent Bork",
           "duration": 140.672,
           "lines": 39,
           "audio": "movies/beavis-and-butthead/audio/ch08.m4a",
@@ -507,7 +507,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Beavis and Butt-Head Do America — Washington D.C. Monuments & The Capitol Tour",
+          "title": "Beavis and Butt-Head Do America \u2014 Washington D.C. Monuments & The Capitol Tour",
           "duration": 147.178,
           "lines": 46,
           "audio": "movies/beavis-and-butthead/audio/ch09.m4a",
@@ -516,7 +516,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Beavis and Butt-Head Do America — The White House Standoff",
+          "title": "Beavis and Butt-Head Do America \u2014 The White House Standoff",
           "duration": 176.917,
           "lines": 54,
           "audio": "movies/beavis-and-butthead/audio/ch10.m4a",
@@ -525,7 +525,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Beavis and Butt-Head Do America — Home Again & Back on the Couch",
+          "title": "Beavis and Butt-Head Do America \u2014 Home Again & Back on the Couch",
           "duration": 146.261,
           "lines": 49,
           "audio": "movies/beavis-and-butthead/audio/ch11.m4a",
@@ -555,7 +555,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Pulp Fiction — Prologue — The Hawthorne Grill",
+          "title": "Pulp Fiction \u2014 Prologue \u2014 The Hawthorne Grill",
           "duration": 173.333,
           "lines": 36,
           "audio": "movies/pulp-fiction/audio/ch01.m4a",
@@ -564,7 +564,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Pulp Fiction — Royale with Cheese",
+          "title": "Pulp Fiction \u2014 Royale with Cheese",
           "duration": 179.434,
           "lines": 49,
           "audio": "movies/pulp-fiction/audio/ch02.m4a",
@@ -573,7 +573,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Pulp Fiction — Big Kahuna Burger",
+          "title": "Pulp Fiction \u2014 Big Kahuna Burger",
           "duration": 142.186,
           "lines": 56,
           "audio": "movies/pulp-fiction/audio/ch03.m4a",
@@ -582,7 +582,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Pulp Fiction — Marsellus Wallace's Bar",
+          "title": "Pulp Fiction \u2014 Marsellus Wallace's Bar",
           "duration": 106.517,
           "lines": 36,
           "audio": "movies/pulp-fiction/audio/ch04.m4a",
@@ -591,7 +591,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Pulp Fiction — Jack Rabbit Slim's",
+          "title": "Pulp Fiction \u2014 Jack Rabbit Slim's",
           "duration": 163.925,
           "lines": 57,
           "audio": "movies/pulp-fiction/audio/ch05.m4a",
@@ -600,7 +600,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Pulp Fiction — Mia's Overdose & Lance's Place",
+          "title": "Pulp Fiction \u2014 Mia's Overdose & Lance's Place",
           "duration": 185.258,
           "lines": 65,
           "audio": "movies/pulp-fiction/audio/ch06.m4a",
@@ -609,7 +609,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Pulp Fiction — The Gold Watch",
+          "title": "Pulp Fiction \u2014 The Gold Watch",
           "duration": 98.517,
           "lines": 32,
           "audio": "movies/pulp-fiction/audio/ch07.m4a",
@@ -618,7 +618,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Pulp Fiction — The Motel & The Gold Watch",
+          "title": "Pulp Fiction \u2014 The Motel & The Gold Watch",
           "duration": 104.256,
           "lines": 41,
           "audio": "movies/pulp-fiction/audio/ch08.m4a",
@@ -627,7 +627,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Pulp Fiction — The Pawnshop & Making Peace",
+          "title": "Pulp Fiction \u2014 The Pawnshop & Making Peace",
           "duration": 134.677,
           "lines": 57,
           "audio": "movies/pulp-fiction/audio/ch09.m4a",
@@ -636,7 +636,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Pulp Fiction — The Bonnie Situation",
+          "title": "Pulp Fiction \u2014 The Bonnie Situation",
           "duration": 115.008,
           "lines": 45,
           "audio": "movies/pulp-fiction/audio/ch10.m4a",
@@ -645,7 +645,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Pulp Fiction — Winston Wolf Takes Charge",
+          "title": "Pulp Fiction \u2014 Winston Wolf Takes Charge",
           "duration": 154.346,
           "lines": 57,
           "audio": "movies/pulp-fiction/audio/ch11.m4a",
@@ -654,7 +654,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Pulp Fiction — The Diner Standoff Finale",
+          "title": "Pulp Fiction \u2014 The Diner Standoff Finale",
           "duration": 209.77,
           "lines": 73,
           "audio": "movies/pulp-fiction/audio/ch12.m4a",
@@ -683,7 +683,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Sesame Street — Sunny Days on Sesame Street",
+          "title": "Sesame Street \u2014 Sunny Days on Sesame Street",
           "duration": 264.426,
           "lines": 49,
           "audio": "movies/sesame-street/audio/ch01.m4a",
@@ -692,7 +692,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Sesame Street — The Mystery of the Missing Chocolate Chip Cookies",
+          "title": "Sesame Street \u2014 The Mystery of the Missing Chocolate Chip Cookies",
           "duration": 248.597,
           "lines": 51,
           "audio": "movies/sesame-street/audio/ch02.m4a",
@@ -701,7 +701,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Sesame Street — Rubber Duckie and the Great Paperclip Count",
+          "title": "Sesame Street \u2014 Rubber Duckie and the Great Paperclip Count",
           "duration": 286.677,
           "lines": 65,
           "audio": "movies/sesame-street/audio/ch03.m4a",
@@ -710,7 +710,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Sesame Street — Counting Thunderbolts at the Count's Castle",
+          "title": "Sesame Street \u2014 Counting Thunderbolts at the Count's Castle",
           "duration": 230.336,
           "lines": 47,
           "audio": "movies/sesame-street/audio/ch04.m4a",
@@ -719,7 +719,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Sesame Street — Oscar's Trash Can — Why Being Grouchy Is Great",
+          "title": "Sesame Street \u2014 Oscar's Trash Can \u2014 Why Being Grouchy Is Great",
           "duration": 210.517,
           "lines": 48,
           "audio": "movies/sesame-street/audio/ch05.m4a",
@@ -728,7 +728,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Sesame Street — Grover the Waiter at Charlie's Restaurant",
+          "title": "Sesame Street \u2014 Grover the Waiter at Charlie's Restaurant",
           "duration": 236.352,
           "lines": 54,
           "audio": "movies/sesame-street/audio/ch06.m4a",
@@ -737,7 +737,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Sesame Street — Elmo's World — Music, Instruments and Dancing",
+          "title": "Sesame Street \u2014 Elmo's World \u2014 Music, Instruments and Dancing",
           "duration": 226.09,
           "lines": 46,
           "audio": "movies/sesame-street/audio/ch07.m4a",
@@ -746,7 +746,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Sesame Street — News Flash with Kermit — Humpty Dumpty's Big Wall Problem",
+          "title": "Sesame Street \u2014 News Flash with Kermit \u2014 Humpty Dumpty's Big Wall Problem",
           "duration": 159.765,
           "lines": 34,
           "audio": "movies/sesame-street/audio/ch08.m4a",
@@ -755,7 +755,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Sesame Street — Cookie Monster and the Count Share Eight Cookies",
+          "title": "Sesame Street \u2014 Cookie Monster and the Count Share Eight Cookies",
           "duration": 217.514,
           "lines": 46,
           "audio": "movies/sesame-street/audio/ch09.m4a",
@@ -764,7 +764,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Sesame Street — Big Bird's Nest — A Visit from Snuffy",
+          "title": "Sesame Street \u2014 Big Bird's Nest \u2014 A Visit from Snuffy",
           "duration": 165.098,
           "lines": 39,
           "audio": "movies/sesame-street/audio/ch10.m4a",
@@ -773,7 +773,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Sesame Street — Big Bird's Neighborhood Picnic and the Sunny Days Sing-Along",
+          "title": "Sesame Street \u2014 Big Bird's Neighborhood Picnic and the Sunny Days Sing-Along",
           "duration": 202.261,
           "lines": 51,
           "audio": "movies/sesame-street/audio/ch11.m4a",
@@ -803,7 +803,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Back to the Future — A Hill Valley Morning",
+          "title": "Back to the Future \u2014 A Hill Valley Morning",
           "duration": 181.098,
           "lines": 67,
           "audio": "movies/back-to-the-future/audio/ch01.m4a",
@@ -812,7 +812,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Back to the Future — Twin Pines Mall, 1:15 A.M.",
+          "title": "Back to the Future \u2014 Twin Pines Mall, 1:15 A.M.",
           "duration": 167.509,
           "lines": 56,
           "audio": "movies/back-to-the-future/audio/ch02.m4a",
@@ -821,7 +821,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Back to the Future — Welcome to 1955",
+          "title": "Back to the Future \u2014 Welcome to 1955",
           "duration": 148.352,
           "lines": 50,
           "audio": "movies/back-to-the-future/audio/ch03.m4a",
@@ -830,7 +830,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Back to the Future — Lou's Cafe and Biff's Gang",
+          "title": "Back to the Future \u2014 Lou's Cafe and Biff's Gang",
           "duration": 156.416,
           "lines": 59,
           "audio": "movies/back-to-the-future/audio/ch04.m4a",
@@ -839,7 +839,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Back to the Future — Finding Doc Brown in 1955",
+          "title": "Back to the Future \u2014 Finding Doc Brown in 1955",
           "duration": 156.501,
           "lines": 52,
           "audio": "movies/back-to-the-future/audio/ch05.m4a",
@@ -848,7 +848,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Back to the Future — The Photograph Is Fading",
+          "title": "Back to the Future \u2014 The Photograph Is Fading",
           "duration": 168.106,
           "lines": 61,
           "audio": "movies/back-to-the-future/audio/ch06.m4a",
@@ -857,7 +857,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Back to the Future — Teaching George to Stand Tall",
+          "title": "Back to the Future \u2014 Teaching George to Stand Tall",
           "duration": 152.853,
           "lines": 57,
           "audio": "movies/back-to-the-future/audio/ch07.m4a",
@@ -866,7 +866,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Back to the Future — The Night of the Dance",
+          "title": "Back to the Future \u2014 The Night of the Dance",
           "duration": 123.733,
           "lines": 52,
           "audio": "movies/back-to-the-future/audio/ch08.m4a",
@@ -875,7 +875,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Back to the Future — George the Hero and Johnny B. Goode",
+          "title": "Back to the Future \u2014 George the Hero and Johnny B. Goode",
           "duration": 136.853,
           "lines": 54,
           "audio": "movies/back-to-the-future/audio/ch09.m4a",
@@ -884,7 +884,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Back to the Future — The Clock Tower Storm",
+          "title": "Back to the Future \u2014 The Clock Tower Storm",
           "duration": 118.016,
           "lines": 44,
           "audio": "movies/back-to-the-future/audio/ch10.m4a",
@@ -893,7 +893,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Back to the Future — Back to 1985",
+          "title": "Back to the Future \u2014 Back to 1985",
           "duration": 132.672,
           "lines": 52,
           "audio": "movies/back-to-the-future/audio/ch11.m4a",
@@ -902,7 +902,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Back to the Future — Roads? Where We're Going, We Don't Need Roads",
+          "title": "Back to the Future \u2014 Roads? Where We're Going, We Don't Need Roads",
           "duration": 124.586,
           "lines": 44,
           "audio": "movies/back-to-the-future/audio/ch12.m4a",
@@ -932,7 +932,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Talladega Nights — Born to Go Fast",
+          "title": "Talladega Nights \u2014 Born to Go Fast",
           "duration": 219.093,
           "lines": 41,
           "audio": "movies/talladega-nights/audio/ch01.m4a",
@@ -941,7 +941,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Talladega Nights — Shake and Bake",
+          "title": "Talladega Nights \u2014 Shake and Bake",
           "duration": 176.469,
           "lines": 39,
           "audio": "movies/talladega-nights/audio/ch02.m4a",
@@ -950,7 +950,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Talladega Nights — Grace at the Mansion",
+          "title": "Talladega Nights \u2014 Grace at the Mansion",
           "duration": 213.098,
           "lines": 44,
           "audio": "movies/talladega-nights/audio/ch03.m4a",
@@ -959,7 +959,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Talladega Nights — The Frenchman",
+          "title": "Talladega Nights \u2014 The Frenchman",
           "duration": 186.837,
           "lines": 36,
           "audio": "movies/talladega-nights/audio/ch04.m4a",
@@ -968,7 +968,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Talladega Nights — Outfoxed",
+          "title": "Talladega Nights \u2014 Outfoxed",
           "duration": 167.765,
           "lines": 41,
           "audio": "movies/talladega-nights/audio/ch05.m4a",
@@ -977,7 +977,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Talladega Nights — Losing It",
+          "title": "Talladega Nights \u2014 Losing It",
           "duration": 172.501,
           "lines": 45,
           "audio": "movies/talladega-nights/audio/ch06.m4a",
@@ -986,7 +986,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Talladega Nights — The Big One",
+          "title": "Talladega Nights \u2014 The Big One",
           "duration": 119.509,
           "lines": 32,
           "audio": "movies/talladega-nights/audio/ch07.m4a",
@@ -995,7 +995,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Talladega Nights — Afraid",
+          "title": "Talladega Nights \u2014 Afraid",
           "duration": 150.848,
           "lines": 40,
           "audio": "movies/talladega-nights/audio/ch08.m4a",
@@ -1004,7 +1004,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Talladega Nights — Rock Bottom",
+          "title": "Talladega Nights \u2014 Rock Bottom",
           "duration": 152.0,
           "lines": 39,
           "audio": "movies/talladega-nights/audio/ch09.m4a",
@@ -1013,7 +1013,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Talladega Nights — The Cougar in the Car",
+          "title": "Talladega Nights \u2014 The Cougar in the Car",
           "duration": 195.498,
           "lines": 49,
           "audio": "movies/talladega-nights/audio/ch10.m4a",
@@ -1022,7 +1022,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Talladega Nights — Back to Talladega",
+          "title": "Talladega Nights \u2014 Back to Talladega",
           "duration": 226.176,
           "lines": 56,
           "audio": "movies/talladega-nights/audio/ch11.m4a",
@@ -1051,7 +1051,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Arrested Development S1 — Pilot — The Yacht Party",
+          "title": "Arrested Development S1 \u2014 Pilot \u2014 The Yacht Party",
           "duration": 182.933,
           "lines": 50,
           "audio": "movies/arrested-development-s1/audio/ch01.m4a",
@@ -1060,7 +1060,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Arrested Development S1 — Top Banana — The Model Home and the Stair Car",
+          "title": "Arrested Development S1 \u2014 Top Banana \u2014 The Model Home and the Stair Car",
           "duration": 174.677,
           "lines": 49,
           "audio": "movies/arrested-development-s1/audio/ch02.m4a",
@@ -1069,7 +1069,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Arrested Development S1 — Top Banana — The Frozen Banana Stand",
+          "title": "Arrested Development S1 \u2014 Top Banana \u2014 The Frozen Banana Stand",
           "duration": 167.68,
           "lines": 45,
           "audio": "movies/arrested-development-s1/audio/ch03.m4a",
@@ -1078,7 +1078,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Arrested Development S1 — Key Decisions — Gob and the Alliance of Magicians",
+          "title": "Arrested Development S1 \u2014 Key Decisions \u2014 Gob and the Alliance of Magicians",
           "duration": 156.928,
           "lines": 49,
           "audio": "movies/arrested-development-s1/audio/ch04.m4a",
@@ -1087,7 +1087,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Arrested Development S1 — Visiting Ours — Tobias and Carl Weathers",
+          "title": "Arrested Development S1 \u2014 Visiting Ours \u2014 Tobias and Carl Weathers",
           "duration": 164.416,
           "lines": 45,
           "audio": "movies/arrested-development-s1/audio/ch05.m4a",
@@ -1096,7 +1096,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Arrested Development S1 — Charity Drive — The Marta Love Triangle",
+          "title": "Arrested Development S1 \u2014 Charity Drive \u2014 The Marta Love Triangle",
           "duration": 150.762,
           "lines": 45,
           "audio": "movies/arrested-development-s1/audio/ch06.m4a",
@@ -1105,7 +1105,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Arrested Development S1 — Pier Pressure — Buster and Lucille Two",
+          "title": "Arrested Development S1 \u2014 Pier Pressure \u2014 Buster and Lucille Two",
           "duration": 160.256,
           "lines": 44,
           "audio": "movies/arrested-development-s1/audio/ch07.m4a",
@@ -1114,7 +1114,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Arrested Development S1 — In God We Trust — Barry Zuckerkorn, Attorney",
+          "title": "Arrested Development S1 \u2014 In God We Trust \u2014 Barry Zuckerkorn, Attorney",
           "duration": 169.728,
           "lines": 48,
           "audio": "movies/arrested-development-s1/audio/ch08.m4a",
@@ -1123,7 +1123,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Arrested Development S1 — Public Relations — Kitty's Blackmail",
+          "title": "Arrested Development S1 \u2014 Public Relations \u2014 Kitty's Blackmail",
           "duration": 133.546,
           "lines": 38,
           "audio": "movies/arrested-development-s1/audio/ch09.m4a",
@@ -1132,7 +1132,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Arrested Development S1 — Missing Kitty — George Senior's Escape",
+          "title": "Arrested Development S1 \u2014 Missing Kitty \u2014 George Senior's Escape",
           "duration": 151.168,
           "lines": 47,
           "audio": "movies/arrested-development-s1/audio/ch10.m4a",
@@ -1141,7 +1141,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Arrested Development S1 — Beef Consomme — Family Fallout",
+          "title": "Arrested Development S1 \u2014 Beef Consomme \u2014 Family Fallout",
           "duration": 148.01,
           "lines": 45,
           "audio": "movies/arrested-development-s1/audio/ch11.m4a",
@@ -1150,7 +1150,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Arrested Development S1 — Best Man for the Gob — Season Finale",
+          "title": "Arrested Development S1 \u2014 Best Man for the Gob \u2014 Season Finale",
           "duration": 151.253,
           "lines": 48,
           "audio": "movies/arrested-development-s1/audio/ch12.m4a",
@@ -1180,7 +1180,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Arrested Development Season 2 — I'm Going to Phoenix!",
+          "title": "Arrested Development Season 2 \u2014 I'm Going to Phoenix!",
           "duration": 179.434,
           "lines": 54,
           "audio": "movies/arrested-development-s2/audio/ch01.m4a",
@@ -1189,7 +1189,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Arrested Development Season 2 — Pop-Pop in the Attic",
+          "title": "Arrested Development Season 2 \u2014 Pop-Pop in the Attic",
           "duration": 152.256,
           "lines": 43,
           "audio": "movies/arrested-development-s2/audio/ch02.m4a",
@@ -1198,7 +1198,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Arrested Development Season 2 — Oscar and Lucille",
+          "title": "Arrested Development Season 2 \u2014 Oscar and Lucille",
           "duration": 131.434,
           "lines": 42,
           "audio": "movies/arrested-development-s2/audio/ch03.m4a",
@@ -1207,7 +1207,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Arrested Development Season 2 — I Just Blue Myself",
+          "title": "Arrested Development Season 2 \u2014 I Just Blue Myself",
           "duration": 161.834,
           "lines": 45,
           "audio": "movies/arrested-development-s2/audio/ch04.m4a",
@@ -1216,7 +1216,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Arrested Development Season 2 — Buster Joins the Army",
+          "title": "Arrested Development Season 2 \u2014 Buster Joins the Army",
           "duration": 129.365,
           "lines": 40,
           "audio": "movies/arrested-development-s2/audio/ch05.m4a",
@@ -1225,7 +1225,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Arrested Development Season 2 — George Michael and Ann — Her?",
+          "title": "Arrested Development Season 2 \u2014 George Michael and Ann \u2014 Her?",
           "duration": 124.245,
           "lines": 44,
           "audio": "movies/arrested-development-s2/audio/ch06.m4a",
@@ -1234,7 +1234,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Arrested Development Season 2 — Maeby Runs Tantamount Studios",
+          "title": "Arrested Development Season 2 \u2014 Maeby Runs Tantamount Studios",
           "duration": 136.917,
           "lines": 45,
           "audio": "movies/arrested-development-s2/audio/ch07.m4a",
@@ -1243,7 +1243,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Arrested Development Season 2 — Gene Parmesan, Private Eye",
+          "title": "Arrested Development Season 2 \u2014 Gene Parmesan, Private Eye",
           "duration": 144.896,
           "lines": 43,
           "audio": "movies/arrested-development-s2/audio/ch08.m4a",
@@ -1252,7 +1252,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Arrested Development Season 2 — The Loose Seal",
+          "title": "Arrested Development Season 2 \u2014 The Loose Seal",
           "duration": 129.514,
           "lines": 37,
           "audio": "movies/arrested-development-s2/audio/ch09.m4a",
@@ -1261,7 +1261,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Arrested Development Season 2 — Motherboy XXX",
+          "title": "Arrested Development Season 2 \u2014 Motherboy XXX",
           "duration": 122.346,
           "lines": 41,
           "audio": "movies/arrested-development-s2/audio/ch10.m4a",
@@ -1270,7 +1270,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Arrested Development Season 2 — Uncle Jack and the Sitwells",
+          "title": "Arrested Development Season 2 \u2014 Uncle Jack and the Sitwells",
           "duration": 148.309,
           "lines": 42,
           "audio": "movies/arrested-development-s2/audio/ch11.m4a",
@@ -1279,7 +1279,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Arrested Development Season 2 — The Season Two Finale",
+          "title": "Arrested Development Season 2 \u2014 The Season Two Finale",
           "duration": 175.936,
           "lines": 52,
           "audio": "movies/arrested-development-s2/audio/ch12.m4a",
@@ -1309,7 +1309,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Arrested Development Season 3 — The Cabin",
+          "title": "Arrested Development Season 3 \u2014 The Cabin",
           "duration": 199.104,
           "lines": 50,
           "audio": "movies/arrested-development-s3/audio/ch01.m4a",
@@ -1318,7 +1318,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Arrested Development Season 3 — Prison Break-In",
+          "title": "Arrested Development Season 3 \u2014 Prison Break-In",
           "duration": 178.176,
           "lines": 43,
           "audio": "movies/arrested-development-s3/audio/ch02.m4a",
@@ -1327,7 +1327,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Arrested Development Season 3 — Bob Loblaw's Law Blog",
+          "title": "Arrested Development Season 3 \u2014 Bob Loblaw's Law Blog",
           "duration": 181.504,
           "lines": 44,
           "audio": "movies/arrested-development-s3/audio/ch03.m4a",
@@ -1336,7 +1336,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Arrested Development Season 3 — Forget-Me-Now",
+          "title": "Arrested Development Season 3 \u2014 Forget-Me-Now",
           "duration": 216.768,
           "lines": 54,
           "audio": "movies/arrested-development-s3/audio/ch04.m4a",
@@ -1345,7 +1345,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Arrested Development Season 3 — Mr. F",
+          "title": "Arrested Development Season 3 \u2014 Mr. F",
           "duration": 206.848,
           "lines": 51,
           "audio": "movies/arrested-development-s3/audio/ch05.m4a",
@@ -1354,7 +1354,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Arrested Development Season 3 — The Ocean Walker",
+          "title": "Arrested Development Season 3 \u2014 The Ocean Walker",
           "duration": 184.853,
           "lines": 52,
           "audio": "movies/arrested-development-s3/audio/ch06.m4a",
@@ -1363,7 +1363,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Arrested Development Season 3 — Fakin' It",
+          "title": "Arrested Development Season 3 \u2014 Fakin' It",
           "duration": 146.837,
           "lines": 40,
           "audio": "movies/arrested-development-s3/audio/ch07.m4a",
@@ -1372,7 +1372,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Arrested Development Season 3 — Save Our Bluths",
+          "title": "Arrested Development Season 3 \u2014 Save Our Bluths",
           "duration": 176.768,
           "lines": 46,
           "audio": "movies/arrested-development-s3/audio/ch08.m4a",
@@ -1381,7 +1381,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Arrested Development Season 3 — S.O.B.s",
+          "title": "Arrested Development Season 3 \u2014 S.O.B.s",
           "duration": 170.176,
           "lines": 48,
           "audio": "movies/arrested-development-s3/audio/ch09.m4a",
@@ -1390,7 +1390,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Arrested Development Season 3 — The Cabin Show",
+          "title": "Arrested Development Season 3 \u2014 The Cabin Show",
           "duration": 166.677,
           "lines": 45,
           "audio": "movies/arrested-development-s3/audio/ch10.m4a",
@@ -1399,7 +1399,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Arrested Development Season 3 — Development Arrested",
+          "title": "Arrested Development Season 3 \u2014 Development Arrested",
           "duration": 161.834,
           "lines": 41,
           "audio": "movies/arrested-development-s3/audio/ch11.m4a",
@@ -1408,7 +1408,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Arrested Development Season 3 — Exit Strategy",
+          "title": "Arrested Development Season 3 \u2014 Exit Strategy",
           "duration": 174.421,
           "lines": 48,
           "audio": "movies/arrested-development-s3/audio/ch12.m4a",
@@ -1438,7 +1438,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Jingle All the Way — The Promise",
+          "title": "Jingle All the Way \u2014 The Promise",
           "duration": 177.77,
           "lines": 53,
           "audio": "movies/jingle-all-the-way/audio/ch01.m4a",
@@ -1447,7 +1447,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Jingle All the Way — Christmas Eve",
+          "title": "Jingle All the Way \u2014 Christmas Eve",
           "duration": 184.853,
           "lines": 53,
           "audio": "movies/jingle-all-the-way/audio/ch02.m4a",
@@ -1456,7 +1456,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Jingle All the Way — Sold Out",
+          "title": "Jingle All the Way \u2014 Sold Out",
           "duration": 157.674,
           "lines": 42,
           "audio": "movies/jingle-all-the-way/audio/ch03.m4a",
@@ -1465,7 +1465,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Jingle All the Way — Mall Madness",
+          "title": "Jingle All the Way \u2014 Mall Madness",
           "duration": 148.352,
           "lines": 43,
           "audio": "movies/jingle-all-the-way/audio/ch04.m4a",
@@ -1474,7 +1474,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Jingle All the Way — The Neighbor Next Door",
+          "title": "Jingle All the Way \u2014 The Neighbor Next Door",
           "duration": 133.376,
           "lines": 40,
           "audio": "movies/jingle-all-the-way/audio/ch05.m4a",
@@ -1483,7 +1483,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Jingle All the Way — The Alley Deal",
+          "title": "Jingle All the Way \u2014 The Alley Deal",
           "duration": 131.925,
           "lines": 39,
           "audio": "movies/jingle-all-the-way/audio/ch06.m4a",
@@ -1492,7 +1492,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Jingle All the Way — The Crooked Santas",
+          "title": "Jingle All the Way \u2014 The Crooked Santas",
           "duration": 127.253,
           "lines": 40,
           "audio": "movies/jingle-all-the-way/audio/ch07.m4a",
@@ -1501,7 +1501,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Jingle All the Way — The Radio Contest",
+          "title": "Jingle All the Way \u2014 The Radio Contest",
           "duration": 179.541,
           "lines": 54,
           "audio": "movies/jingle-all-the-way/audio/ch08.m4a",
@@ -1510,7 +1510,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Jingle All the Way — Downtown Dash",
+          "title": "Jingle All the Way \u2014 Downtown Dash",
           "duration": 172.181,
           "lines": 50,
           "audio": "movies/jingle-all-the-way/audio/ch09.m4a",
@@ -1519,7 +1519,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Jingle All the Way — The Turbo Man Suit",
+          "title": "Jingle All the Way \u2014 The Turbo Man Suit",
           "duration": 123.008,
           "lines": 36,
           "audio": "movies/jingle-all-the-way/audio/ch10.m4a",
@@ -1528,7 +1528,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Jingle All the Way — The Wintertainment Parade",
+          "title": "Jingle All the Way \u2014 The Wintertainment Parade",
           "duration": 107.925,
           "lines": 31,
           "audio": "movies/jingle-all-the-way/audio/ch11.m4a",
@@ -1537,7 +1537,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Jingle All the Way — The Real Gift",
+          "title": "Jingle All the Way \u2014 The Real Gift",
           "duration": 139.52,
           "lines": 42,
           "audio": "movies/jingle-all-the-way/audio/ch12.m4a",
@@ -1567,7 +1567,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Bad Santa — The Night Before the Job",
+          "title": "Bad Santa \u2014 The Night Before the Job",
           "duration": 161.109,
           "lines": 41,
           "audio": "movies/bad-santa/audio/ch01.m4a",
@@ -1576,7 +1576,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Bad Santa — Welcome to Phoenix",
+          "title": "Bad Santa \u2014 Welcome to Phoenix",
           "duration": 190.101,
           "lines": 53,
           "audio": "movies/bad-santa/audio/ch02.m4a",
@@ -1585,7 +1585,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Bad Santa — Santa's Worst Day on the Job",
+          "title": "Bad Santa \u2014 Santa's Worst Day on the Job",
           "duration": 151.168,
           "lines": 43,
           "audio": "movies/bad-santa/audio/ch03.m4a",
@@ -1594,7 +1594,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Bad Santa — The Bartender and the Security Chief",
+          "title": "Bad Santa \u2014 The Bartender and the Security Chief",
           "duration": 150.677,
           "lines": 40,
           "audio": "movies/bad-santa/audio/ch04.m4a",
@@ -1603,7 +1603,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Bad Santa — The Kid Follows Santa Home",
+          "title": "Bad Santa \u2014 The Kid Follows Santa Home",
           "duration": 140.181,
           "lines": 48,
           "audio": "movies/bad-santa/audio/ch05.m4a",
@@ -1612,7 +1612,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Bad Santa — Santa Moves In",
+          "title": "Bad Santa \u2014 Santa Moves In",
           "duration": 147.349,
           "lines": 47,
           "audio": "movies/bad-santa/audio/ch06.m4a",
@@ -1621,7 +1621,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Bad Santa — Bullies, Bars, and Bad Ideas",
+          "title": "Bad Santa \u2014 Bullies, Bars, and Bad Ideas",
           "duration": 147.008,
           "lines": 52,
           "audio": "movies/bad-santa/audio/ch07.m4a",
@@ -1630,7 +1630,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Bad Santa — Gin Closes In",
+          "title": "Bad Santa \u2014 Gin Closes In",
           "duration": 119.168,
           "lines": 37,
           "audio": "movies/bad-santa/audio/ch08.m4a",
@@ -1639,7 +1639,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Bad Santa — Christmas Eve Approaches",
+          "title": "Bad Santa \u2014 Christmas Eve Approaches",
           "duration": 127.509,
           "lines": 43,
           "audio": "movies/bad-santa/audio/ch09.m4a",
@@ -1648,7 +1648,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Bad Santa — The Night of the Vault",
+          "title": "Bad Santa \u2014 The Night of the Vault",
           "duration": 116.096,
           "lines": 44,
           "audio": "movies/bad-santa/audio/ch10.m4a",
@@ -1657,7 +1657,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Bad Santa — The Chase Through the Mall",
+          "title": "Bad Santa \u2014 The Chase Through the Mall",
           "duration": 111.018,
           "lines": 45,
           "audio": "movies/bad-santa/audio/ch11.m4a",
@@ -1666,7 +1666,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Bad Santa — A Different Kind of Christmas",
+          "title": "Bad Santa \u2014 A Different Kind of Christmas",
           "duration": 117.418,
           "lines": 42,
           "audio": "movies/bad-santa/audio/ch12.m4a",
@@ -1696,7 +1696,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "How the Grinch Stole Christmas — Every Who Down in Whoville",
+          "title": "How the Grinch Stole Christmas \u2014 Every Who Down in Whoville",
           "duration": 129.173,
           "lines": 31,
           "audio": "movies/the-grinch/audio/ch01.m4a",
@@ -1705,7 +1705,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "How the Grinch Stole Christmas — The Post Office Mystery",
+          "title": "How the Grinch Stole Christmas \u2014 The Post Office Mystery",
           "duration": 123.562,
           "lines": 33,
           "audio": "movies/the-grinch/audio/ch02.m4a",
@@ -1714,7 +1714,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "How the Grinch Stole Christmas — The Whobilation Announcement",
+          "title": "How the Grinch Stole Christmas \u2014 The Whobilation Announcement",
           "duration": 140.096,
           "lines": 36,
           "audio": "movies/the-grinch/audio/ch03.m4a",
@@ -1723,7 +1723,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "How the Grinch Stole Christmas — An Invitation to the Cave",
+          "title": "How the Grinch Stole Christmas \u2014 An Invitation to the Cave",
           "duration": 144.042,
           "lines": 41,
           "audio": "movies/the-grinch/audio/ch04.m4a",
@@ -1732,7 +1732,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "How the Grinch Stole Christmas — The Whobilation",
+          "title": "How the Grinch Stole Christmas \u2014 The Whobilation",
           "duration": 202.922,
           "lines": 58,
           "audio": "movies/the-grinch/audio/ch05.m4a",
@@ -1741,7 +1741,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "How the Grinch Stole Christmas — A Terrible, Wonderful Idea",
+          "title": "How the Grinch Stole Christmas \u2014 A Terrible, Wonderful Idea",
           "duration": 124.266,
           "lines": 39,
           "audio": "movies/the-grinch/audio/ch06.m4a",
@@ -1750,7 +1750,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "How the Grinch Stole Christmas — Christmas Eve in Whoville",
+          "title": "How the Grinch Stole Christmas \u2014 Christmas Eve in Whoville",
           "duration": 126.634,
           "lines": 34,
           "audio": "movies/the-grinch/audio/ch07.m4a",
@@ -1759,7 +1759,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "How the Grinch Stole Christmas — Cindy Lou Catches Santa",
+          "title": "How the Grinch Stole Christmas \u2014 Cindy Lou Catches Santa",
           "duration": 142.25,
           "lines": 37,
           "audio": "movies/the-grinch/audio/ch08.m4a",
@@ -1768,7 +1768,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "How the Grinch Stole Christmas — Christmas Morning in Whoville",
+          "title": "How the Grinch Stole Christmas \u2014 Christmas Morning in Whoville",
           "duration": 140.352,
           "lines": 43,
           "audio": "movies/the-grinch/audio/ch09.m4a",
@@ -1777,7 +1777,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "How the Grinch Stole Christmas — The Sleigh on the Ridge",
+          "title": "How the Grinch Stole Christmas \u2014 The Sleigh on the Ridge",
           "duration": 126.848,
           "lines": 42,
           "audio": "movies/the-grinch/audio/ch10.m4a",
@@ -1786,7 +1786,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "How the Grinch Stole Christmas — A Heart Grows Three Sizes",
+          "title": "How the Grinch Stole Christmas \u2014 A Heart Grows Three Sizes",
           "duration": 165.269,
           "lines": 51,
           "audio": "movies/the-grinch/audio/ch11.m4a",
@@ -1795,7 +1795,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "How the Grinch Stole Christmas — The Feast of the Roast Beast",
+          "title": "How the Grinch Stole Christmas \u2014 The Feast of the Roast Beast",
           "duration": 150.592,
           "lines": 45,
           "audio": "movies/the-grinch/audio/ch12.m4a",
@@ -1825,7 +1825,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Die Hard — Welcome to Los Angeles",
+          "title": "Die Hard \u2014 Welcome to Los Angeles",
           "duration": 213.845,
           "lines": 46,
           "audio": "movies/die-hard/audio/ch01.m4a",
@@ -1834,7 +1834,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Die Hard — The Nakatomi Christmas Party",
+          "title": "Die Hard \u2014 The Nakatomi Christmas Party",
           "duration": 174.421,
           "lines": 42,
           "audio": "movies/die-hard/audio/ch02.m4a",
@@ -1843,7 +1843,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Die Hard — Uninvited Guests",
+          "title": "Die Hard \u2014 Uninvited Guests",
           "duration": 214.933,
           "lines": 47,
           "audio": "movies/die-hard/audio/ch03.m4a",
@@ -1852,7 +1852,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Die Hard — The Man in the Vents",
+          "title": "Die Hard \u2014 The Man in the Vents",
           "duration": 163.584,
           "lines": 37,
           "audio": "movies/die-hard/audio/ch04.m4a",
@@ -1861,7 +1861,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Die Hard — Now I Have a Machine Gun",
+          "title": "Die Hard \u2014 Now I Have a Machine Gun",
           "duration": 220.416,
           "lines": 49,
           "audio": "movies/die-hard/audio/ch05.m4a",
@@ -1870,7 +1870,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Die Hard — The Roof and the Radio",
+          "title": "Die Hard \u2014 The Roof and the Radio",
           "duration": 161.45,
           "lines": 41,
           "audio": "movies/die-hard/audio/ch06.m4a",
@@ -1879,7 +1879,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Die Hard — Glass and Gunfire",
+          "title": "Die Hard \u2014 Glass and Gunfire",
           "duration": 171.84,
           "lines": 44,
           "audio": "movies/die-hard/audio/ch07.m4a",
@@ -1888,7 +1888,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Die Hard — Harry's Big Mistake",
+          "title": "Die Hard \u2014 Harry's Big Mistake",
           "duration": 151.765,
           "lines": 42,
           "audio": "movies/die-hard/audio/ch08.m4a",
@@ -1897,7 +1897,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Die Hard — The Vault Opens",
+          "title": "Die Hard \u2014 The Vault Opens",
           "duration": 153.834,
           "lines": 42,
           "audio": "movies/die-hard/audio/ch09.m4a",
@@ -1906,7 +1906,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Die Hard — Fire on the Roof",
+          "title": "Die Hard \u2014 Fire on the Roof",
           "duration": 120.512,
           "lines": 40,
           "audio": "movies/die-hard/audio/ch10.m4a",
@@ -1915,7 +1915,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Die Hard — Holly's Watch",
+          "title": "Die Hard \u2014 Holly's Watch",
           "duration": 102.848,
           "lines": 38,
           "audio": "movies/die-hard/audio/ch11.m4a",
@@ -1924,7 +1924,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Die Hard — Let It Snow",
+          "title": "Die Hard \u2014 Let It Snow",
           "duration": 130.176,
           "lines": 46,
           "audio": "movies/die-hard/audio/ch12.m4a",
@@ -1954,7 +1954,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "Willy Wonka & The Chocolate Factory — The Golden Ticket Diner",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 The Golden Ticket Diner",
           "duration": 204.032,
           "lines": 42,
           "audio": "movies/willy-wonka-tarantino/audio/ch01.m4a",
@@ -1963,7 +1963,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "Willy Wonka & The Chocolate Factory — Grandpa Joe's Twenty-Year Alibi",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 Grandpa Joe's Twenty-Year Alibi",
           "duration": 173.568,
           "lines": 40,
           "audio": "movies/willy-wonka-tarantino/audio/ch02.m4a",
@@ -1972,7 +1972,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "Willy Wonka & The Chocolate Factory — The Candy Man's Territory",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 The Candy Man's Territory",
           "duration": 207.509,
           "lines": 46,
           "audio": "movies/willy-wonka-tarantino/audio/ch03.m4a",
@@ -1981,7 +1981,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "Willy Wonka & The Chocolate Factory — Five Kids, One Syndicate",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 Five Kids, One Syndicate",
           "duration": 160.597,
           "lines": 44,
           "audio": "movies/willy-wonka-tarantino/audio/ch04.m4a",
@@ -1990,7 +1990,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "Willy Wonka & The Chocolate Factory — Pure Imagination (Or Else)",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 Pure Imagination (Or Else)",
           "duration": 188.501,
           "lines": 45,
           "audio": "movies/willy-wonka-tarantino/audio/ch05.m4a",
@@ -1999,7 +1999,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "Willy Wonka & The Chocolate Factory — The Chocolate River Hit",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 The Chocolate River Hit",
           "duration": 145.322,
           "lines": 41,
           "audio": "movies/willy-wonka-tarantino/audio/ch06.m4a",
@@ -2008,7 +2008,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "Willy Wonka & The Chocolate Factory — The Boat Tunnel Interrogation",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 The Boat Tunnel Interrogation",
           "duration": 141.098,
           "lines": 42,
           "audio": "movies/willy-wonka-tarantino/audio/ch07.m4a",
@@ -2017,7 +2017,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "Willy Wonka & The Chocolate Factory — Three-Course Dinner Roulette",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 Three-Course Dinner Roulette",
           "duration": 146.517,
           "lines": 43,
           "audio": "movies/willy-wonka-tarantino/audio/ch08.m4a",
@@ -2026,7 +2026,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "Willy Wonka & The Chocolate Factory — Bad Egg at the Geese Vault",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 Bad Egg at the Geese Vault",
           "duration": 139.349,
           "lines": 39,
           "audio": "movies/willy-wonka-tarantino/audio/ch09.m4a",
@@ -2035,7 +2035,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "Willy Wonka & The Chocolate Factory — The Fizzy Lifting Standoff",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 The Fizzy Lifting Standoff",
           "duration": 125.44,
           "lines": 37,
           "audio": "movies/willy-wonka-tarantino/audio/ch10.m4a",
@@ -2044,7 +2044,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "Willy Wonka & The Chocolate Factory — Slugworth's Briefcase",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 Slugworth's Briefcase",
           "duration": 164.01,
           "lines": 48,
           "audio": "movies/willy-wonka-tarantino/audio/ch11.m4a",
@@ -2053,7 +2053,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "Willy Wonka & The Chocolate Factory — The Glass Elevator",
+          "title": "Willy Wonka & The Chocolate Factory \u2014 The Glass Elevator",
           "duration": 159.509,
           "lines": 42,
           "audio": "movies/willy-wonka-tarantino/audio/ch12.m4a",
@@ -2067,7 +2067,7 @@
         "Fantasy",
         "Crime"
       ],
-      "synopsis": "Written and directed by Quentin Tarantino: five golden tickets open the gates of Willy Wonka’s mysterious chocolate factory, where greedy kids, a briefcase full of secrets, and Oompa-Loompa enforcers turn the tour into a very Tarantino affair.",
+      "synopsis": "Written and directed by Quentin Tarantino: five golden tickets open the gates of Willy Wonka\u2019s mysterious chocolate factory, where greedy kids, a briefcase full of secrets, and Oompa-Loompa enforcers turn the tour into a very Tarantino affair.",
       "maturity": "Teen",
       "cover": "movies/willy-wonka-tarantino/cover.webp",
       "backdrop": "movies/willy-wonka-tarantino/backdrop.webp"
@@ -2083,7 +2083,7 @@
         {
           "id": "ch01",
           "number": 1,
-          "title": "The Room — I Love You So Much",
+          "title": "The Room \u2014 I Love You So Much",
           "duration": 183.936,
           "lines": 43,
           "audio": "movies/the-room/audio/ch01.m4a",
@@ -2092,7 +2092,7 @@
         {
           "id": "ch02",
           "number": 2,
-          "title": "The Room — Hi Doggy",
+          "title": "The Room \u2014 Hi Doggy",
           "duration": 187.584,
           "lines": 43,
           "audio": "movies/the-room/audio/ch02.m4a",
@@ -2101,7 +2101,7 @@
         {
           "id": "ch03",
           "number": 3,
-          "title": "The Room — How Is Your Sex Life?",
+          "title": "The Room \u2014 How Is Your Sex Life?",
           "duration": 164.693,
           "lines": 42,
           "audio": "movies/the-room/audio/ch03.m4a",
@@ -2110,7 +2110,7 @@
         {
           "id": "ch04",
           "number": 4,
-          "title": "The Room — I Definitely Have Breast Cancer",
+          "title": "The Room \u2014 I Definitely Have Breast Cancer",
           "duration": 179.52,
           "lines": 46,
           "audio": "movies/the-room/audio/ch04.m4a",
@@ -2119,7 +2119,7 @@
         {
           "id": "ch05",
           "number": 5,
-          "title": "The Room — Oh Hi Mark",
+          "title": "The Room \u2014 Oh Hi Mark",
           "duration": 175.701,
           "lines": 45,
           "audio": "movies/the-room/audio/ch05.m4a",
@@ -2128,7 +2128,7 @@
         {
           "id": "ch06",
           "number": 6,
-          "title": "The Room — Where's My Money, Denny?",
+          "title": "The Room \u2014 Where's My Money, Denny?",
           "duration": 147.84,
           "lines": 42,
           "audio": "movies/the-room/audio/ch06.m4a",
@@ -2137,7 +2137,7 @@
         {
           "id": "ch07",
           "number": 7,
-          "title": "The Room — Cheep Cheep Cheep",
+          "title": "The Room \u2014 Cheep Cheep Cheep",
           "duration": 142.848,
           "lines": 40,
           "audio": "movies/the-room/audio/ch07.m4a",
@@ -2146,7 +2146,7 @@
         {
           "id": "ch08",
           "number": 8,
-          "title": "The Room — The Psychologist on the Roof",
+          "title": "The Room \u2014 The Psychologist on the Roof",
           "duration": 172.096,
           "lines": 44,
           "audio": "movies/the-room/audio/ch08.m4a",
@@ -2155,7 +2155,7 @@
         {
           "id": "ch09",
           "number": 9,
-          "title": "The Room — The Secret Tape Recorder",
+          "title": "The Room \u2014 The Secret Tape Recorder",
           "duration": 155.669,
           "lines": 45,
           "audio": "movies/the-room/audio/ch09.m4a",
@@ -2164,7 +2164,7 @@
         {
           "id": "ch10",
           "number": 10,
-          "title": "The Room — The Surprise Birthday Party",
+          "title": "The Room \u2014 The Surprise Birthday Party",
           "duration": 138.837,
           "lines": 40,
           "audio": "movies/the-room/audio/ch10.m4a",
@@ -2173,7 +2173,7 @@
         {
           "id": "ch11",
           "number": 11,
-          "title": "The Room — You're Tearing Me Apart, Lisa!",
+          "title": "The Room \u2014 You're Tearing Me Apart, Lisa!",
           "duration": 126.677,
           "lines": 42,
           "audio": "movies/the-room/audio/ch11.m4a",
@@ -2182,7 +2182,7 @@
         {
           "id": "ch12",
           "number": 12,
-          "title": "The Room — It's All Over",
+          "title": "The Room \u2014 It's All Over",
           "duration": 147.626,
           "lines": 41,
           "audio": "movies/the-room/audio/ch12.m4a",
@@ -2204,7 +2204,7 @@
     {
       "id": "sub-standard",
       "title": "SUB-STANDARD",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+      "subtitle": "Matthew & Kyle Originals \u00b7 Season 1 \u00b7 Live animated series",
       "duration": 1200.0,
       "chapterCount": 4,
       "unit": "episodes",
@@ -2213,7 +2213,7 @@
         {
           "id": "ep01",
           "number": 1,
-          "title": "SUB-STANDARD — Episode 1: The Morale Pool",
+          "title": "SUB-STANDARD \u2014 Episode 1: The Morale Pool",
           "duration": 300.0,
           "lines": 96,
           "voicedLines": 66,
@@ -2223,7 +2223,7 @@
         {
           "id": "ep02",
           "number": 2,
-          "title": "SUB-STANDARD — Episode 2: Boiled Ham",
+          "title": "SUB-STANDARD \u2014 Episode 2: Boiled Ham",
           "duration": 300.0,
           "lines": 97,
           "voicedLines": 71,
@@ -2233,7 +2233,7 @@
         {
           "id": "ep03",
           "number": 3,
-          "title": "SUB-STANDARD — Episode 3: Terms and Conditions",
+          "title": "SUB-STANDARD \u2014 Episode 3: Terms and Conditions",
           "duration": 300.0,
           "lines": 100,
           "voicedLines": 75,
@@ -2243,7 +2243,7 @@
         {
           "id": "ep04",
           "number": 4,
-          "title": "SUB-STANDARD — Episode 4: White Glove",
+          "title": "SUB-STANDARD \u2014 Episode 4: White Glove",
           "duration": 300.0,
           "lines": 105,
           "voicedLines": 82,
@@ -2267,7 +2267,7 @@
     {
       "id": "dead-weight",
       "title": "DEAD WEIGHT",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+      "subtitle": "Matthew & Kyle Originals \u00b7 Season 1 \u00b7 Live animated series",
       "duration": 1200.0,
       "chapterCount": 4,
       "unit": "episodes",
@@ -2276,7 +2276,7 @@
         {
           "id": "ep01",
           "number": 1,
-          "title": "DEAD WEIGHT — Episode 1: Orientation",
+          "title": "DEAD WEIGHT \u2014 Episode 1: Orientation",
           "duration": 300.0,
           "lines": 126,
           "voicedLines": 93,
@@ -2286,7 +2286,7 @@
         {
           "id": "ep02",
           "number": 2,
-          "title": "DEAD WEIGHT — Episode 2: Number Two",
+          "title": "DEAD WEIGHT \u2014 Episode 2: Number Two",
           "duration": 300.0,
           "lines": 113,
           "voicedLines": 88,
@@ -2296,7 +2296,7 @@
         {
           "id": "ep03",
           "number": 3,
-          "title": "DEAD WEIGHT — Episode 3: Extravehicular",
+          "title": "DEAD WEIGHT \u2014 Episode 3: Extravehicular",
           "duration": 300.0,
           "lines": 131,
           "voicedLines": 106,
@@ -2306,7 +2306,7 @@
         {
           "id": "ep04",
           "number": 4,
-          "title": "DEAD WEIGHT — Episode 4: First Contact",
+          "title": "DEAD WEIGHT \u2014 Episode 4: First Contact",
           "duration": 300.0,
           "lines": 120,
           "voicedLines": 96,
@@ -2330,7 +2330,7 @@
     {
       "id": "nobody-asked",
       "title": "NOBODY ASKED",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+      "subtitle": "Matthew & Kyle Originals \u00b7 Season 1 \u00b7 Live animated series",
       "duration": 1200.0,
       "chapterCount": 4,
       "unit": "episodes",
@@ -2339,7 +2339,7 @@
         {
           "id": "ep01",
           "number": 1,
-          "title": "NOBODY ASKED — Episode 1: Pilot",
+          "title": "NOBODY ASKED \u2014 Episode 1: Pilot",
           "duration": 300.0,
           "lines": 115,
           "voicedLines": 84,
@@ -2349,7 +2349,7 @@
         {
           "id": "ep02",
           "number": 2,
-          "title": "NOBODY ASKED — Episode 2: The Sponsor",
+          "title": "NOBODY ASKED \u2014 Episode 2: The Sponsor",
           "duration": 300.0,
           "lines": 119,
           "voicedLines": 89,
@@ -2359,7 +2359,7 @@
         {
           "id": "ep03",
           "number": 3,
-          "title": "NOBODY ASKED — Episode 3: The Guest",
+          "title": "NOBODY ASKED \u2014 Episode 3: The Guest",
           "duration": 300.0,
           "lines": 126,
           "voicedLines": 91,
@@ -2369,7 +2369,7 @@
         {
           "id": "ep04",
           "number": 4,
-          "title": "NOBODY ASKED — Episode 4: Live",
+          "title": "NOBODY ASKED \u2014 Episode 4: Live",
           "duration": 300.0,
           "lines": 139,
           "voicedLines": 104,
@@ -2393,7 +2393,7 @@
     {
       "id": "carry-on",
       "title": "CARRY ON",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+      "subtitle": "Matthew & Kyle Originals \u00b7 Season 1 \u00b7 Live animated series",
       "duration": 1200.0,
       "chapterCount": 4,
       "unit": "episodes",
@@ -2402,7 +2402,7 @@
         {
           "id": "ep01",
           "number": 1,
-          "title": "CARRY ON — Episode 1: Light Lifting",
+          "title": "CARRY ON \u2014 Episode 1: Light Lifting",
           "duration": 300.0,
           "lines": 118,
           "voicedLines": 97,
@@ -2412,7 +2412,7 @@
         {
           "id": "ep02",
           "number": 2,
-          "title": "CARRY ON — Episode 2: Nothing to Declare",
+          "title": "CARRY ON \u2014 Episode 2: Nothing to Declare",
           "duration": 300.0,
           "lines": 123,
           "voicedLines": 95,
@@ -2422,7 +2422,7 @@
         {
           "id": "ep03",
           "number": 3,
-          "title": "CARRY ON — Episode 3: Lost Luggage",
+          "title": "CARRY ON \u2014 Episode 3: Lost Luggage",
           "duration": 300.0,
           "lines": 112,
           "voicedLines": 88,
@@ -2432,7 +2432,7 @@
         {
           "id": "ep04",
           "number": 4,
-          "title": "CARRY ON — Episode 4: Handover",
+          "title": "CARRY ON \u2014 Episode 4: Handover",
           "duration": 300.0,
           "lines": 119,
           "voicedLines": 90,
@@ -2456,7 +2456,7 @@
     {
       "id": "human-in-the-loop",
       "title": "HUMAN IN THE LOOP",
-      "subtitle": "Matthew & Kyle Originals · Season 1 · Live animated series",
+      "subtitle": "Matthew & Kyle Originals \u00b7 Season 1 \u00b7 Live animated series",
       "duration": 1200.0,
       "chapterCount": 4,
       "unit": "episodes",
@@ -2465,7 +2465,7 @@
         {
           "id": "ep01",
           "number": 1,
-          "title": "HUMAN IN THE LOOP — Episode 1: Onboarding",
+          "title": "HUMAN IN THE LOOP \u2014 Episode 1: Onboarding",
           "duration": 300.0,
           "lines": 119,
           "voicedLines": 96,
@@ -2475,7 +2475,7 @@
         {
           "id": "ep02",
           "number": 2,
-          "title": "HUMAN IN THE LOOP — Episode 2: Alignment",
+          "title": "HUMAN IN THE LOOP \u2014 Episode 2: Alignment",
           "duration": 300.0,
           "lines": 130,
           "voicedLines": 104,
@@ -2485,7 +2485,7 @@
         {
           "id": "ep03",
           "number": 3,
-          "title": "HUMAN IN THE LOOP — Episode 3: Red Team",
+          "title": "HUMAN IN THE LOOP \u2014 Episode 3: Red Team",
           "duration": 300.0,
           "lines": 123,
           "voicedLines": 97,
@@ -2495,7 +2495,7 @@
         {
           "id": "ep04",
           "number": 4,
-          "title": "HUMAN IN THE LOOP — Episode 4: Launch Day",
+          "title": "HUMAN IN THE LOOP \u2014 Episode 4: Launch Day",
           "duration": 300.0,
           "lines": 119,
           "voicedLines": 92,
@@ -2519,7 +2519,7 @@
     {
       "id": "rizztv-commercials",
       "title": "RizzTV Commercials: All 26 Back-to-Back",
-      "subtitle": "26 ads · back-to-back",
+      "subtitle": "26 ads \u00b7 back-to-back",
       "duration": 480,
       "chapterCount": 26,
       "castSheet": "assets/rizztv-commercials-cast-sheet.png",
@@ -2576,7 +2576,7 @@
           "id": "ch05",
           "number": 5,
           "title": "BETA AIR",
-          "tagline": "We’ll fix it in the next flight.",
+          "tagline": "We\u2019ll fix it in the next flight.",
           "seconds": 30,
           "duration": 30,
           "lines": 8,
@@ -2708,7 +2708,7 @@
           "id": "ch16",
           "number": 16,
           "title": "PleaseCover",
-          "tagline": "For everyone who didn’t say please.",
+          "tagline": "For everyone who didn\u2019t say please.",
           "seconds": 15,
           "duration": 15,
           "lines": 6,
@@ -2865,7 +2865,7 @@
     {
       "id": "big-honk",
       "title": "The Big Honk",
-      "subtitle": "RizzTV Original · One muffin. One goose. One clipboard.",
+      "subtitle": "RizzTV Original \u00b7 One muffin. One goose. One clipboard.",
       "duration": 120,
       "chapterCount": 1,
       "unit": "shorts",
@@ -2912,7 +2912,7 @@
     {
       "id": "goose-noir",
       "title": "The Long Honk",
-      "subtitle": "RizzTV Original · Somebody ate the office ham. Somebody is not talking.",
+      "subtitle": "RizzTV Original \u00b7 Somebody ate the office ham. Somebody is not talking.",
       "duration": 118,
       "chapterCount": 1,
       "unit": "shorts",
@@ -2959,7 +2959,7 @@
     {
       "id": "high-noon-rinse",
       "title": "High Noon Rinse",
-      "subtitle": "RizzTV Original · One dryer. Three wet men. One of them is nine inches tall.",
+      "subtitle": "RizzTV Original \u00b7 One dryer. Three wet men. One of them is nine inches tall.",
       "duration": 120,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3006,7 +3006,7 @@
     {
       "id": "i-agree",
       "title": "I Agree",
-      "subtitle": "RizzTV Original · Forty pages. Eight kicks. One button.",
+      "subtitle": "RizzTV Original \u00b7 Forty pages. Eight kicks. One button.",
       "duration": 120,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3053,7 +3053,7 @@
     {
       "id": "one-take",
       "title": "One Continuous Package",
-      "subtitle": "RizzTV Original · Two couriers. One parcel. Zero cuts.",
+      "subtitle": "RizzTV Original \u00b7 Two couriers. One parcel. Zero cuts.",
       "duration": 120,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3100,7 +3100,7 @@
     {
       "id": "tape-four",
       "title": "Tape Four",
-      "subtitle": "RizzTV Original · A quick fifteen-minute sync. Year eleven.",
+      "subtitle": "RizzTV Original \u00b7 A quick fifteen-minute sync. Year eleven.",
       "duration": 120,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3147,7 +3147,7 @@
     {
       "id": "the-ham-job",
       "title": "The Gravy Job",
-      "subtitle": "RizzTV Original · One gravy boat. Far too much security.",
+      "subtitle": "RizzTV Original \u00b7 One gravy boat. Far too much security.",
       "duration": 119,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3194,7 +3194,7 @@
     {
       "id": "the-left-sock",
       "title": "The Left Sock",
-      "subtitle": "RizzTV Original · One small sock for a man.",
+      "subtitle": "RizzTV Original \u00b7 One small sock for a man.",
       "duration": 120,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3241,7 +3241,7 @@
     {
       "id": "welcome-back",
       "title": "Welcome Back",
-      "subtitle": "RizzTV Original · Same eight seconds. More Kyles every time.",
+      "subtitle": "RizzTV Original \u00b7 Same eight seconds. More Kyles every time.",
       "duration": 119,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3288,7 +3288,7 @@
     {
       "id": "wild-baggage",
       "title": "The Great Reclaim",
-      "subtitle": "RizzTV Original · Some of them will never be claimed.",
+      "subtitle": "RizzTV Original \u00b7 Some of them will never be claimed.",
       "duration": 120,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3335,7 +3335,7 @@
     {
       "id": "guess-the-wet",
       "title": "Guess the Wet",
-      "subtitle": "RizzTV Original · One bare foot. One mystery puddle. One brand-new Hyundai.",
+      "subtitle": "RizzTV Original \u00b7 One bare foot. One mystery puddle. One brand-new Hyundai.",
       "duration": 260.2,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3381,7 +3381,7 @@
     {
       "id": "captain-lint",
       "title": "Captain Lint",
-      "subtitle": "RizzTV Short · Two captains. One basket. Nine inches of open sea.",
+      "subtitle": "RizzTV Short \u00b7 Two captains. One basket. Nine inches of open sea.",
       "duration": 79,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3429,7 +3429,7 @@
     {
       "id": "dust-to-dust",
       "title": "Dust to Dust",
-      "subtitle": "RizzTV Short · He dropped it. It is mine now.",
+      "subtitle": "RizzTV Short \u00b7 He dropped it. It is mine now.",
       "duration": 80,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3477,7 +3477,7 @@
     {
       "id": "elevator-pitch",
       "title": "Elevator Pitch",
-      "subtitle": "RizzTV Short · Going up. Eventually.",
+      "subtitle": "RizzTV Short \u00b7 Going up. Eventually.",
       "duration": 79,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3525,7 +3525,7 @@
     {
       "id": "gnome-island",
       "title": "Gnome Island",
-      "subtitle": "RizzTV Short · Four singles. One birdbath. One of them is Matthew.",
+      "subtitle": "RizzTV Short \u00b7 Four singles. One birdbath. One of them is Matthew.",
       "duration": 79,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3573,7 +3573,7 @@
     {
       "id": "honk-court",
       "title": "Honk Court",
-      "subtitle": "RizzTV Short · Twelve angry geese. One medium opinion.",
+      "subtitle": "RizzTV Short \u00b7 Twelve angry geese. One medium opinion.",
       "duration": 79.4,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3621,7 +3621,7 @@
     {
       "id": "is-it-ham",
       "title": "Is It Ham?",
-      "subtitle": "RizzTV Short · One question for everything Matthew owns.",
+      "subtitle": "RizzTV Short \u00b7 One question for everything Matthew owns.",
       "duration": 78,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3669,7 +3669,7 @@
     {
       "id": "last-muffin",
       "title": "The Last Muffin",
-      "subtitle": "RizzTV Short · Two swordsmen. Two baguettes. One muffin. Forty years.",
+      "subtitle": "RizzTV Short \u00b7 Two swordsmen. Two baguettes. One muffin. Forty years.",
       "duration": 76,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3717,7 +3717,7 @@
     {
       "id": "local-weather",
       "title": "Partly Kyle",
-      "subtitle": "RizzTV Short · Whatever he draws, you get.",
+      "subtitle": "RizzTV Short \u00b7 Whatever he draws, you get.",
       "duration": 78,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3765,7 +3765,7 @@
     {
       "id": "mandatory-fun",
       "title": "Mandatory Fun",
-      "subtitle": "RizzTV Short · One trust fall. No survivors of the team spirit.",
+      "subtitle": "RizzTV Short \u00b7 One trust fall. No survivors of the team spirit.",
       "duration": 80,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3813,7 +3813,7 @@
     {
       "id": "moon-landlord",
       "title": "The Moon's Landlord",
-      "subtitle": "RizzTV Short · Rent is due for everything you have looked at.",
+      "subtitle": "RizzTV Short \u00b7 Rent is due for everything you have looked at.",
       "duration": 78,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3861,7 +3861,7 @@
     {
       "id": "one-crisp",
       "title": "One Crisp",
-      "subtitle": "RizzTV Short · The quietest library on earth. The loudest snack.",
+      "subtitle": "RizzTV Short \u00b7 The quietest library on earth. The loudest snack.",
       "duration": 78,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3909,7 +3909,7 @@
     {
       "id": "power-nap",
       "title": "Power Nap",
-      "subtitle": "RizzTV Short · Twenty minutes. No more. No less.",
+      "subtitle": "RizzTV Short \u00b7 Twenty minutes. No more. No less.",
       "duration": 77,
       "chapterCount": 1,
       "unit": "shorts",
@@ -3957,7 +3957,7 @@
     {
       "id": "queue-finals",
       "title": "Queue Finals",
-      "subtitle": "RizzTV Short · Nothing moves. Everything is at stake.",
+      "subtitle": "RizzTV Short \u00b7 Nothing moves. Everything is at stake.",
       "duration": 79.6,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4005,7 +4005,7 @@
     {
       "id": "return-policy",
       "title": "Return Policy",
-      "subtitle": "RizzTV Short · All abductions are final.",
+      "subtitle": "RizzTV Short \u00b7 All abductions are final.",
       "duration": 74,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4053,7 +4053,7 @@
     {
       "id": "silent-running-sandwich",
       "title": "Nobody Chew",
-      "subtitle": "RizzTV Short · Absolute silence has been ordered. Kyle has packed egg.",
+      "subtitle": "RizzTV Short \u00b7 Absolute silence has been ordered. Kyle has packed egg.",
       "duration": 80,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4101,7 +4101,7 @@
     {
       "id": "sock-neighbourhood",
       "title": "Sockberry Lane",
-      "subtitle": "RizzTV Short · Today we learn a new word: weekend.",
+      "subtitle": "RizzTV Short \u00b7 Today we learn a new word: weekend.",
       "duration": 80,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4149,7 +4149,7 @@
     {
       "id": "sofa-so-good",
       "title": "Sofa So Good",
-      "subtitle": "RizzTV Short · Cross a continent. Never get up.",
+      "subtitle": "RizzTV Short \u00b7 Cross a continent. Never get up.",
       "duration": 80,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4197,7 +4197,7 @@
     {
       "id": "soup-knows",
       "title": "Soup Knows",
-      "subtitle": "RizzTV Short · Tonight’s soup has some notes.",
+      "subtitle": "RizzTV Short \u00b7 Tonight\u2019s soup has some notes.",
       "duration": 78,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4209,7 +4209,7 @@
           "id": "ch01",
           "number": 1,
           "title": "SOUP KNOWS",
-          "tagline": "Tonight’s soup has some notes.",
+          "tagline": "Tonight\u2019s soup has some notes.",
           "seconds": 78,
           "duration": 78,
           "lines": 21,
@@ -4236,7 +4236,7 @@
         "PR #43 rizztv-library",
         "rizztv shorts"
       ],
-      "synopsis": "Tonight’s soup has some notes.",
+      "synopsis": "Tonight\u2019s soup has some notes.",
       "maturity": "TV-PG",
       "cover": "movies/soup-knows/cover.webp",
       "backdrop": "movies/soup-knows/backdrop.webp",
@@ -4245,7 +4245,7 @@
     {
       "id": "the-chair-waits",
       "title": "The Chair Waits",
-      "subtitle": "RizzTV Short · Two men. One chair. No one goes first.",
+      "subtitle": "RizzTV Short \u00b7 Two men. One chair. No one goes first.",
       "duration": 77,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4293,7 +4293,7 @@
     {
       "id": "the-red-stapler-of-destiny",
       "title": "Full Clinch!!",
-      "subtitle": "RizzTV Short · One good stapler. Two grown men. No indoor voices.",
+      "subtitle": "RizzTV Short \u00b7 One good stapler. Two grown men. No indoor voices.",
       "duration": 77,
       "chapterCount": 1,
       "unit": "shorts",
@@ -4337,6 +4337,90 @@
       "cover": "movies/the-red-stapler-of-destiny/cover.webp",
       "backdrop": "movies/the-red-stapler-of-destiny/backdrop.webp",
       "source": "PR #43 rizztv-library"
+    },
+    {
+      "id": "good-dirt-with-dale",
+      "title": "Good Dirt with Dale",
+      "subtitle": "RizzTV Original \u00b7 Season 1 \u00b7 Live animated farming series",
+      "duration": 1234.866,
+      "chapterCount": 4,
+      "unit": "episodes",
+      "type": "film",
+      "noMidrollAds": true,
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "Good Dirt with Dale \u2014 Episode 1: Nitrogen 101: Urea vs. Ammonium Nitrate",
+          "tagline": "Nitrogen 101: Urea vs. Ammonium Nitrate",
+          "seconds": 308.679,
+          "duration": 308.679,
+          "lines": 73,
+          "voicedLines": 73,
+          "filmId": "good-dirt-with-dale-ep1",
+          "audio": "movies/good-dirt-with-dale/audio/ep01.m4a"
+        },
+        {
+          "id": "ep02",
+          "number": 2,
+          "title": "Good Dirt with Dale \u2014 Episode 2: Anhydrous Ammonia, Ammonium Sulfate & Soil pH",
+          "tagline": "Anhydrous Ammonia, Ammonium Sulfate & Soil pH",
+          "seconds": 308.493,
+          "duration": 308.493,
+          "lines": 74,
+          "voicedLines": 74,
+          "filmId": "good-dirt-with-dale-ep2",
+          "audio": "movies/good-dirt-with-dale/audio/ep02.m4a"
+        },
+        {
+          "id": "ep03",
+          "number": 3,
+          "title": "Good Dirt with Dale \u2014 Episode 3: Legumes, Rhizobia & Four-Year Crop Rotation",
+          "tagline": "Legumes, Rhizobia & Four-Year Crop Rotation",
+          "seconds": 313.229,
+          "duration": 313.229,
+          "lines": 75,
+          "voicedLines": 75,
+          "filmId": "good-dirt-with-dale-ep3",
+          "audio": "movies/good-dirt-with-dale/audio/ep03.m4a"
+        },
+        {
+          "id": "ep04",
+          "number": 4,
+          "title": "Good Dirt with Dale \u2014 Episode 4: Split Applications, Side-Dressing & Stopping Nitrate Leaching",
+          "tagline": "Split Applications, Side-Dressing & Stopping Nitrate Leaching",
+          "seconds": 304.465,
+          "duration": 304.465,
+          "lines": 59,
+          "voicedLines": 59,
+          "filmId": "good-dirt-with-dale-ep4",
+          "audio": "movies/good-dirt-with-dale/audio/ep04.m4a"
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Series",
+        "Farming",
+        "Education",
+        "Comedy"
+      ],
+      "keywords": [
+        "good dirt",
+        "dale",
+        "farming",
+        "soil",
+        "fertilizer",
+        "nitrogen",
+        "crop rotation",
+        "rizztv originals"
+      ],
+      "synopsis": "Farmer Dale talks warmly and earnestly to camera about real soil chemistry: nitrogen fertilizers, soil pH, legumes and rhizobia, and crop rotation. Far behind him, something very small is happening on the farm. Dale never mentions it.",
+      "maturity": "PG-13",
+      "cover": "movies/good-dirt-with-dale/cover.webp",
+      "backdrop": "movies/good-dirt-with-dale/backdrop.webp",
+      "source": "PR #42 film kit + PR #43 asset library"
     }
   ]
 }

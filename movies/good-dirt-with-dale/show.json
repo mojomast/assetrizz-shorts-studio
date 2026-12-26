@@ -1,0 +1,50 @@
+{
+  "id": "good-dirt-with-dale",
+  "title": "Good Dirt with Dale",
+  "kit": "PR #42 film kit (makeCine, stage3d, golden grade, godrays)",
+  "library": [
+    "prop.storybook-tree",
+    "prop.mailbox",
+    "shot.lint-motes"
+  ],
+  "cast": {
+    "dale": {
+      "rig": "122_athletic_western",
+      "accessory": "straw_sun_hat_head_top"
+    }
+  },
+  "episodes": [
+    {
+      "episode": 1,
+      "title": "Nitrogen 101: Urea vs. Ammonium Nitrate",
+      "seconds": 308.679,
+      "filmId": "good-dirt-with-dale-ep1",
+      "stage": "stage/good-dirt-ep1.mjs",
+      "lines": 73
+    },
+    {
+      "episode": 2,
+      "title": "Anhydrous Ammonia, Ammonium Sulfate & Soil pH",
+      "seconds": 308.493,
+      "filmId": "good-dirt-with-dale-ep2",
+      "stage": "stage/good-dirt-ep2.mjs",
+      "lines": 74
+    },
+    {
+      "episode": 3,
+      "title": "Legumes, Rhizobia & Four-Year Crop Rotation",
+      "seconds": 313.229,
+      "filmId": "good-dirt-with-dale-ep3",
+      "stage": "stage/good-dirt-ep3.mjs",
+      "lines": 75
+    },
+    {
+      "episode": 4,
+      "title": "Split Applications, Side-Dressing & Stopping Nitrate Leaching",
+      "seconds": 304.465,
+      "filmId": "good-dirt-with-dale-ep4",
+      "stage": "stage/good-dirt-ep4.mjs",
+      "lines": 59
+    }
+  ]
+}
