@@ -89,7 +89,73 @@ import f_antique_roadshow_scam from './lib/originals/films/antique-roadshow-scam
 import f_cart_giga_drive from './lib/originals/films/cart-giga-drive.mjs';
 import f_midnight_drive_thru from './lib/originals/films/midnight-drive-thru.mjs';
 import f_unexpected_item from './lib/originals/films/unexpected-item.mjs';
+import f_antique_road_rage from './lib/originals/films/antique-road-rage.mjs';
+import f_antique_tupperware from './lib/originals/films/antique-tupperware.mjs';
+import f_dentist_small_talk from './lib/originals/films/dentist-small-talk.mjs';
+import f_elevator_agreement from './lib/originals/films/elevator-agreement.mjs';
+import f_grandma_esports_pro from './lib/originals/films/grandma-esports-pro.mjs';
+import f_gym_bro_librarian from './lib/originals/films/gym-bro-librarian.mjs';
+import f_haunted_ikea from './lib/originals/films/haunted-ikea.mjs';
+import f_hoa_space_station from './lib/originals/films/hoa-space-station.mjs';
+import f_hungry_roommate from './lib/originals/films/hungry-roommate.mjs';
+import f_lawn_order from './lib/originals/films/lawn-order.mjs';
+import f_magical_tax_season from './lib/originals/films/magical-tax-season.mjs';
+import f_mall_walkers from './lib/originals/films/mall-walkers.mjs';
+import f_medieval_tech_support from './lib/originals/films/medieval-tech-support.mjs';
+import f_midnight_laundromat_detective from './lib/originals/films/midnight-laundromat-detective.mjs';
+import f_neo_suburb_2099 from './lib/originals/films/neo-suburb-2099.mjs';
+import f_outrun_the_pack_crocs from './lib/originals/films/outrun-the-pack-crocs.mjs';
+import f_outrun_the_pack_hyenas from './lib/originals/films/outrun-the-pack-hyenas.mjs';
+import f_outrun_the_pack_lions from './lib/originals/films/outrun-the-pack-lions.mjs';
+import f_outrun_the_pack_wolves from './lib/originals/films/outrun-the-pack-wolves.mjs';
+import f_painted_bench_ch01 from './lib/originals/films/painted-bench-ch01.mjs';
+import f_painted_bench_ch02 from './lib/originals/films/painted-bench-ch02.mjs';
+import f_painted_bench_ch03 from './lib/originals/films/painted-bench-ch03.mjs';
+import f_painted_bench_ch04 from './lib/originals/films/painted-bench-ch04.mjs';
+import f_painted_bench_ch05 from './lib/originals/films/painted-bench-ch05.mjs';
+import f_parallel_park_99 from './lib/originals/films/parallel-park-99.mjs';
+import f_pigeon_air_traffic from './lib/originals/films/pigeon-air-traffic.mjs';
+import f_ping_pong_heart from './lib/originals/films/ping-pong-heart.mjs';
+import f_quiet_car from './lib/originals/films/quiet-car.mjs';
+import f_range_of_motion from './lib/originals/films/range-of-motion.mjs';
+import f_set_dough_club from './lib/originals/films/set-dough-club.mjs';
+import f_set_ink_hours from './lib/originals/films/set-ink-hours.mjs';
+import f_tiny_mayor_big_pigeon from './lib/originals/films/tiny-mayor-big-pigeon.mjs';
+import f_underwater_cooking_show from './lib/originals/films/underwater-cooking-show.mjs';
 export const FILMS = {
+  'antique-road-rage': f_antique_road_rage,
+  'antique-tupperware': f_antique_tupperware,
+  'dentist-small-talk': f_dentist_small_talk,
+  'elevator-agreement': f_elevator_agreement,
+  'grandma-esports-pro': f_grandma_esports_pro,
+  'gym-bro-librarian': f_gym_bro_librarian,
+  'haunted-ikea': f_haunted_ikea,
+  'hoa-space-station': f_hoa_space_station,
+  'hungry-roommate': f_hungry_roommate,
+  'lawn-order': f_lawn_order,
+  'magical-tax-season': f_magical_tax_season,
+  'mall-walkers': f_mall_walkers,
+  'medieval-tech-support': f_medieval_tech_support,
+  'midnight-laundromat-detective': f_midnight_laundromat_detective,
+  'neo-suburb-2099': f_neo_suburb_2099,
+  'outrun-the-pack-crocs': f_outrun_the_pack_crocs,
+  'outrun-the-pack-hyenas': f_outrun_the_pack_hyenas,
+  'outrun-the-pack-lions': f_outrun_the_pack_lions,
+  'outrun-the-pack-wolves': f_outrun_the_pack_wolves,
+  'painted-bench-ch01': f_painted_bench_ch01,
+  'painted-bench-ch02': f_painted_bench_ch02,
+  'painted-bench-ch03': f_painted_bench_ch03,
+  'painted-bench-ch04': f_painted_bench_ch04,
+  'painted-bench-ch05': f_painted_bench_ch05,
+  'parallel-park-99': f_parallel_park_99,
+  'pigeon-air-traffic': f_pigeon_air_traffic,
+  'ping-pong-heart': f_ping_pong_heart,
+  'quiet-car': f_quiet_car,
+  'range-of-motion': f_range_of_motion,
+  'set-dough-club': f_set_dough_club,
+  'set-ink-hours': f_set_ink_hours,
+  'tiny-mayor-big-pigeon': f_tiny_mayor_big_pigeon,
+  'underwater-cooking-show': f_underwater_cooking_show,
   'antique-roadshow-scam': f_antique_roadshow_scam,
   'cart-giga-drive': f_cart_giga_drive,
   'midnight-drive-thru': f_midnight_drive_thru,

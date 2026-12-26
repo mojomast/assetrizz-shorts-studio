@@ -5971,6 +5971,1218 @@
       "backdrop": "movies/high-water/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 21
+    },
+    {
+      "id": "antique-road-rage",
+      "title": "ANTIQUE ROAD RAGE",
+      "subtitle": "RizzTV Original · Two heirs. One goose lamp. Four miles an hour.",
+      "duration": 150,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "antique-road-rage",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "ANTIQUE ROAD RAGE",
+          "tagline": "Two heirs. One goose lamp. Four miles an hour.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 36,
+          "voicedLines": 36,
+          "filmId": "antique-road-rage",
+          "audio": "movies/antique-road-rage/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "antique road rage"
+      ],
+      "synopsis": "Two heirs. One goose lamp. Four miles an hour.",
+      "maturity": "TV-PG",
+      "cover": "movies/antique-road-rage/cover.webp",
+      "backdrop": "movies/antique-road-rage/backdrop.webp",
+      "releaseOrder": 22,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "antique-tupperware",
+      "title": "ANTIQUE TUPPERWARE",
+      "subtitle": "RizzTV Original · Provenance: back of the fridge, third shelf.",
+      "duration": 98,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "antique-tupperware",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "ANTIQUE TUPPERWARE",
+          "tagline": "Provenance: back of the fridge, third shelf.",
+          "seconds": 98,
+          "duration": 98,
+          "lines": 19,
+          "voicedLines": 19,
+          "filmId": "antique-tupperware",
+          "audio": "movies/antique-tupperware/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "antique tupperware"
+      ],
+      "synopsis": "Provenance: back of the fridge, third shelf.",
+      "maturity": "TV-PG",
+      "cover": "movies/antique-tupperware/cover.webp",
+      "backdrop": "movies/antique-tupperware/backdrop.webp",
+      "releaseOrder": 23,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "dentist-small-talk",
+      "title": "OPEN WIDE & EXPLAIN YOUR TAXES",
+      "subtitle": "RizzTV Original · Zero consonants. Ten thousand insights.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "dentist-small-talk",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "OPEN WIDE & EXPLAIN YOUR TAXES",
+          "tagline": "Zero consonants. Ten thousand insights.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 32,
+          "voicedLines": 32,
+          "filmId": "dentist-small-talk",
+          "audio": "movies/dentist-small-talk/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "open wide & explain your taxes"
+      ],
+      "synopsis": "Zero consonants. Ten thousand insights.",
+      "maturity": "TV-PG",
+      "cover": "movies/dentist-small-talk/cover.webp",
+      "backdrop": "movies/dentist-small-talk/backdrop.webp",
+      "releaseOrder": 24,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "elevator-agreement",
+      "title": "THE ELEVATOR AGREEMENT",
+      "subtitle": "RizzTV Original · Fourteen floors. Zero eye contact.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "elevator-agreement",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE ELEVATOR AGREEMENT",
+          "tagline": "Fourteen floors. Zero eye contact.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 23,
+          "voicedLines": 23,
+          "filmId": "elevator-agreement",
+          "audio": "movies/elevator-agreement/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the elevator agreement"
+      ],
+      "synopsis": "Fourteen floors. Zero eye contact.",
+      "maturity": "TV-PG",
+      "cover": "movies/elevator-agreement/cover.webp",
+      "backdrop": "movies/elevator-agreement/backdrop.webp",
+      "releaseOrder": 25,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "grandma-esports-pro",
+      "title": "NANA'S CLUTCH",
+      "subtitle": "RizzTV Original · She came for the wool. She stayed for the win.",
+      "duration": 144,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "grandma-esports-pro",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "NANA'S CLUTCH",
+          "tagline": "She came for the wool. She stayed for the win.",
+          "seconds": 144,
+          "duration": 144,
+          "lines": 22,
+          "voicedLines": 22,
+          "filmId": "grandma-esports-pro",
+          "audio": "movies/grandma-esports-pro/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "nana's clutch"
+      ],
+      "synopsis": "She came for the wool. She stayed for the win.",
+      "maturity": "TV-PG",
+      "cover": "movies/grandma-esports-pro/cover.webp",
+      "backdrop": "movies/grandma-esports-pro/backdrop.webp",
+      "releaseOrder": 26,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "gym-bro-librarian",
+      "title": "SHUSH & LIFT",
+      "subtitle": "RizzTV Original · Silence is a muscle. Never break thirty-five decibels.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "gym-bro-librarian",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "SHUSH & LIFT",
+          "tagline": "Silence is a muscle. Never break thirty-five decibels.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 36,
+          "voicedLines": 36,
+          "filmId": "gym-bro-librarian",
+          "audio": "movies/gym-bro-librarian/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "shush & lift"
+      ],
+      "synopsis": "Silence is a muscle. Never break thirty-five decibels.",
+      "maturity": "TV-PG",
+      "cover": "movies/gym-bro-librarian/cover.webp",
+      "backdrop": "movies/gym-bro-librarian/backdrop.webp",
+      "releaseOrder": 27,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "haunted-ikea",
+      "title": "FLAT-PACK PHANTOM",
+      "subtitle": "RizzTV Original · Some assembly required. Exorcism sold separately.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "haunted-ikea",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "FLAT-PACK PHANTOM",
+          "tagline": "Some assembly required. Exorcism sold separately.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 32,
+          "voicedLines": 32,
+          "filmId": "haunted-ikea",
+          "audio": "movies/haunted-ikea/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "flat-pack phantom"
+      ],
+      "synopsis": "Some assembly required. Exorcism sold separately.",
+      "maturity": "TV-PG",
+      "cover": "movies/haunted-ikea/cover.webp",
+      "backdrop": "movies/haunted-ikea/backdrop.webp",
+      "releaseOrder": 28,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "hoa-space-station",
+      "title": "ORBITAL HOA: VIOLATION #402",
+      "subtitle": "RizzTV Original · In low Earth orbit, no one can hear you skip Form 12-B.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "hoa-space-station",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "ORBITAL HOA: VIOLATION #402",
+          "tagline": "In low Earth orbit, no one can hear you skip Form 12-B.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 39,
+          "voicedLines": 39,
+          "filmId": "hoa-space-station",
+          "audio": "movies/hoa-space-station/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "orbital hoa: violation #402"
+      ],
+      "synopsis": "In low Earth orbit, no one can hear you skip Form 12-B.",
+      "maturity": "TV-PG",
+      "cover": "movies/hoa-space-station/cover.webp",
+      "backdrop": "movies/hoa-space-station/backdrop.webp",
+      "releaseOrder": 29,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "hungry-roommate",
+      "title": "THE VERY HUNGRY ROOMMATE",
+      "subtitle": "RizzTV Original · On Monday he ate one of your yogurts.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "hungry-roommate",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE VERY HUNGRY ROOMMATE",
+          "tagline": "On Monday he ate one of your yogurts.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 20,
+          "voicedLines": 20,
+          "filmId": "hungry-roommate",
+          "audio": "movies/hungry-roommate/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the very hungry roommate"
+      ],
+      "synopsis": "On Monday he ate one of your yogurts.",
+      "maturity": "TV-PG",
+      "cover": "movies/hungry-roommate/cover.webp",
+      "backdrop": "movies/hungry-roommate/backdrop.webp",
+      "releaseOrder": 30,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "lawn-order",
+      "title": "HOA: LAWN ORDER",
+      "subtitle": "RizzTV Original · Three inches is the law. Three-point-two is anarchy.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "lawn-order",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "HOA: LAWN ORDER",
+          "tagline": "Three inches is the law. Three-point-two is anarchy.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 17,
+          "voicedLines": 17,
+          "filmId": "lawn-order",
+          "audio": "movies/lawn-order/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "hoa: lawn order"
+      ],
+      "synopsis": "Three inches is the law. Three-point-two is anarchy.",
+      "maturity": "TV-PG",
+      "cover": "movies/lawn-order/cover.webp",
+      "backdrop": "movies/lawn-order/backdrop.webp",
+      "releaseOrder": 31,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "magical-tax-season",
+      "title": "MAGICAL TAX SEASON",
+      "subtitle": "RizzTV Original · Every receipt has a destiny.",
+      "duration": 180,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "magical-tax-season",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "MAGICAL TAX SEASON",
+          "tagline": "Every receipt has a destiny.",
+          "seconds": 180,
+          "duration": 180,
+          "lines": 24,
+          "voicedLines": 24,
+          "filmId": "magical-tax-season",
+          "audio": "movies/magical-tax-season/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "magical tax season"
+      ],
+      "synopsis": "Every receipt has a destiny.",
+      "maturity": "TV-PG",
+      "cover": "movies/magical-tax-season/cover.webp",
+      "backdrop": "movies/magical-tax-season/backdrop.webp",
+      "releaseOrder": 32,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "mall-walkers",
+      "title": "MALL WALKERS 2099",
+      "subtitle": "RizzTV Original · Three laps before the food court opens.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "mall-walkers",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "MALL WALKERS 2099",
+          "tagline": "Three laps before the food court opens.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 18,
+          "voicedLines": 18,
+          "filmId": "mall-walkers",
+          "audio": "movies/mall-walkers/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "mall walkers 2099"
+      ],
+      "synopsis": "Three laps before the food court opens.",
+      "maturity": "TV-PG",
+      "cover": "movies/mall-walkers/cover.webp",
+      "backdrop": "movies/mall-walkers/backdrop.webp",
+      "releaseOrder": 33,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "medieval-tech-support",
+      "title": "Ye Olde Helpdesk",
+      "subtitle": "RizzTV Original · Have ye tried blowing out the candle and relighting it?",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "medieval-tech-support",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Ye Olde Helpdesk",
+          "tagline": "Have ye tried blowing out the candle and relighting it?",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 33,
+          "voicedLines": 33,
+          "filmId": "medieval-tech-support",
+          "audio": "movies/medieval-tech-support/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "ye olde helpdesk"
+      ],
+      "synopsis": "Have ye tried blowing out the candle and relighting it?",
+      "maturity": "TV-PG",
+      "cover": "movies/medieval-tech-support/cover.webp",
+      "backdrop": "movies/medieval-tech-support/backdrop.webp",
+      "releaseOrder": 34,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "midnight-laundromat-detective",
+      "title": "Spin Cycle Noir",
+      "subtitle": "RizzTV Original · Every dryer has an alibi. Only one gives refunds.",
+      "duration": 136,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "midnight-laundromat-detective",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Spin Cycle Noir",
+          "tagline": "Every dryer has an alibi. Only one gives refunds.",
+          "seconds": 136,
+          "duration": 136,
+          "lines": 22,
+          "voicedLines": 22,
+          "filmId": "midnight-laundromat-detective",
+          "audio": "movies/midnight-laundromat-detective/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "spin cycle noir"
+      ],
+      "synopsis": "Every dryer has an alibi. Only one gives refunds.",
+      "maturity": "TV-PG",
+      "cover": "movies/midnight-laundromat-detective/cover.webp",
+      "backdrop": "movies/midnight-laundromat-detective/backdrop.webp",
+      "releaseOrder": 35,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "neo-suburb-2099",
+      "title": "NEO-SUBURB 2099",
+      "subtitle": "RizzTV Original · One umbrella. One rain window. One suburb with a firmware problem.",
+      "duration": 180,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "neo-suburb-2099",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "NEO-SUBURB 2099",
+          "tagline": "One umbrella. One rain window. One suburb with a firmware problem.",
+          "seconds": 180,
+          "duration": 180,
+          "lines": 32,
+          "voicedLines": 32,
+          "filmId": "neo-suburb-2099",
+          "audio": "movies/neo-suburb-2099/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "neo-suburb 2099"
+      ],
+      "synopsis": "One umbrella. One rain window. One suburb with a firmware problem.",
+      "maturity": "TV-PG",
+      "cover": "movies/neo-suburb-2099/cover.webp",
+      "backdrop": "movies/neo-suburb-2099/backdrop.webp",
+      "releaseOrder": 36,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "outrun-the-pack",
+      "title": "Outrun the Pack",
+      "subtitle": "RizzTV Original · Three runners, five danger paws, one rubber duck with a TV deal.",
+      "duration": 600,
+      "chapterCount": 4,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Outrun the Pack — Saltwater Crocodiles",
+          "tagline": "Three runners, five danger paws, one rubber duck with a TV deal.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 29,
+          "voicedLines": 29,
+          "filmId": "outrun-the-pack-crocs",
+          "audio": "movies/outrun-the-pack/audio/outrun-the-pack-crocs.m4a"
+        },
+        {
+          "id": "ch02",
+          "number": 2,
+          "title": "OUTRUN THE PACK: Spotted Hyenas",
+          "tagline": "Three runners, one cackle, and a very suspicious replay button.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 28,
+          "voicedLines": 28,
+          "filmId": "outrun-the-pack-hyenas",
+          "audio": "movies/outrun-the-pack/audio/outrun-the-pack-hyenas.m4a"
+        },
+        {
+          "id": "ch03",
+          "number": 3,
+          "title": "OUTRUN THE PACK • Episode 2: Savanna Lions",
+          "tagline": "Three paw pads, two fast socks, one very organized pride.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 34,
+          "voicedLines": 34,
+          "filmId": "outrun-the-pack-lions",
+          "audio": "movies/outrun-the-pack/audio/outrun-the-pack-lions.m4a"
+        },
+        {
+          "id": "ch04",
+          "number": 4,
+          "title": "OUTRUN THE PACK: Episode 1 — Timber Wolves",
+          "tagline": "Three bells. Six contestants. One way out.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 27,
+          "voicedLines": 27,
+          "filmId": "outrun-the-pack-wolves",
+          "audio": "movies/outrun-the-pack/audio/outrun-the-pack-wolves.m4a"
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Series",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "outrun the pack"
+      ],
+      "synopsis": "Three runners, five danger paws, one rubber duck with a TV deal.",
+      "maturity": "TV-PG",
+      "cover": "movies/outrun-the-pack/cover.webp",
+      "backdrop": "movies/outrun-the-pack/backdrop.webp",
+      "releaseOrder": 37,
+      "row": "rizztv-series"
+    },
+    {
+      "id": "painted-bench",
+      "title": "The Painted Bench",
+      "subtitle": "RizzTV Original · Two painted judges. Two choppers. One small-claims docket.",
+      "duration": 600,
+      "chapterCount": 5,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "COURT OF THE PAINTED BENCH — PART 1: ALL RISE",
+          "tagline": "Two painted judges. Two choppers. One small-claims docket.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 19,
+          "voicedLines": 19,
+          "filmId": "painted-bench-ch01",
+          "audio": "movies/painted-bench/audio/painted-bench-ch01.m4a"
+        },
+        {
+          "id": "ch02",
+          "number": 2,
+          "title": "COURT OF THE PAINTED BENCH — PART 2: EXHIBIT A",
+          "tagline": "A borrowed mower. A bent blade. Strictly by the book.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 22,
+          "voicedLines": 22,
+          "filmId": "painted-bench-ch02",
+          "audio": "movies/painted-bench/audio/painted-bench-ch02.m4a"
+        },
+        {
+          "id": "ch03",
+          "number": 3,
+          "title": "COURT OF THE PAINTED BENCH — PART 3: CROSS-EXAMINATION",
+          "tagline": "Subsurface boulders. Property lines. Zero patience.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 35,
+          "voicedLines": 35,
+          "filmId": "painted-bench-ch03",
+          "audio": "movies/painted-bench/audio/painted-bench-ch03.m4a"
+        },
+        {
+          "id": "ch04",
+          "number": 4,
+          "title": "COURT OF THE PAINTED BENCH — PART 4: CONTEMPT OF MIRACLES",
+          "tagline": "Never mock magnetism in Department Nine.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 20,
+          "voicedLines": 20,
+          "filmId": "painted-bench-ch04",
+          "audio": "movies/painted-bench/audio/painted-bench-ch04.m4a"
+        },
+        {
+          "id": "ch05",
+          "number": 5,
+          "title": "COURT OF THE PAINTED BENCH — PART 5: HOW DO THEY STICK?!",
+          "tagline": "Judgment for the plaintiff. Now cue the magnet anthem.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 25,
+          "voicedLines": 25,
+          "filmId": "painted-bench-ch05",
+          "audio": "movies/painted-bench/audio/painted-bench-ch05.m4a"
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Series",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the painted bench"
+      ],
+      "synopsis": "Two painted judges. Two choppers. One small-claims docket.",
+      "maturity": "TV-PG",
+      "cover": "movies/painted-bench/cover.webp",
+      "backdrop": "movies/painted-bench/backdrop.webp",
+      "releaseOrder": 38,
+      "row": "rizztv-series"
+    },
+    {
+      "id": "parallel-park-99",
+      "title": "PARALLEL PARK '99",
+      "subtitle": "RizzTV Original · Four centimetres of clearance. Zero spatial awareness.",
+      "duration": 98,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "parallel-park-99",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "PARALLEL PARK '99",
+          "tagline": "Four centimetres of clearance. Zero spatial awareness.",
+          "seconds": 98,
+          "duration": 98,
+          "lines": 23,
+          "voicedLines": 23,
+          "filmId": "parallel-park-99",
+          "audio": "movies/parallel-park-99/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "parallel park '99"
+      ],
+      "synopsis": "Four centimetres of clearance. Zero spatial awareness.",
+      "maturity": "TV-PG",
+      "cover": "movies/parallel-park-99/cover.webp",
+      "backdrop": "movies/parallel-park-99/backdrop.webp",
+      "releaseOrder": 39,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "pigeon-air-traffic",
+      "title": "TOWER CONTROL: PIGEON ONE",
+      "subtitle": "RizzTV Original · One dropped french fry. Fourteen incoming flocks. Zero mercy.",
+      "duration": 165,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "pigeon-air-traffic",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "TOWER CONTROL: PIGEON ONE",
+          "tagline": "One dropped french fry. Fourteen incoming flocks. Zero mercy.",
+          "seconds": 165,
+          "duration": 165,
+          "lines": 30,
+          "voicedLines": 30,
+          "filmId": "pigeon-air-traffic",
+          "audio": "movies/pigeon-air-traffic/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "tower control: pigeon one"
+      ],
+      "synopsis": "One dropped french fry. Fourteen incoming flocks. Zero mercy.",
+      "maturity": "TV-PG",
+      "cover": "movies/pigeon-air-traffic/cover.webp",
+      "backdrop": "movies/pigeon-air-traffic/backdrop.webp",
+      "releaseOrder": 40,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "ping-pong-heart",
+      "title": "PING PONG HEART",
+      "subtitle": "RizzTV Original · One serve. Forty seconds. No second cardigan.",
+      "duration": 180,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "ping-pong-heart",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "PING PONG HEART",
+          "tagline": "One serve. Forty seconds. No second cardigan.",
+          "seconds": 180,
+          "duration": 180,
+          "lines": 26,
+          "voicedLines": 26,
+          "filmId": "ping-pong-heart",
+          "audio": "movies/ping-pong-heart/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "ping pong heart"
+      ],
+      "synopsis": "One serve. Forty seconds. No second cardigan.",
+      "maturity": "TV-PG",
+      "cover": "movies/ping-pong-heart/cover.webp",
+      "backdrop": "movies/ping-pong-heart/backdrop.webp",
+      "releaseOrder": 41,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "quiet-car",
+      "title": "THE QUIET CAR",
+      "subtitle": "RizzTV Original · Speak softly. Do not open the mint.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "quiet-car",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE QUIET CAR",
+          "tagline": "Speak softly. Do not open the mint.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 26,
+          "voicedLines": 26,
+          "filmId": "quiet-car",
+          "audio": "movies/quiet-car/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the quiet car"
+      ],
+      "synopsis": "Speak softly. Do not open the mint.",
+      "maturity": "TV-PG",
+      "cover": "movies/quiet-car/cover.webp",
+      "backdrop": "movies/quiet-car/backdrop.webp",
+      "releaseOrder": 42,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "range-of-motion",
+      "title": "RANGE OF MOTION",
+      "subtitle": "RizzTV Original · How far can the human spine go? Further than anyone asked.",
+      "duration": 105,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "range-of-motion",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "RANGE OF MOTION",
+          "tagline": "How far can the human spine go? Further than anyone asked.",
+          "seconds": 105,
+          "duration": 105,
+          "lines": 24,
+          "voicedLines": 24,
+          "filmId": "range-of-motion",
+          "audio": "movies/range-of-motion/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "range of motion"
+      ],
+      "synopsis": "How far can the human spine go? Further than anyone asked.",
+      "maturity": "TV-PG",
+      "cover": "movies/range-of-motion/cover.webp",
+      "backdrop": "movies/range-of-motion/backdrop.webp",
+      "releaseOrder": 43,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-dough-club",
+      "title": "DOUGH CLUB",
+      "subtitle": "RizzTV Original · Life on the kitchen table, moulded by hand.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-dough-club",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "DOUGH CLUB",
+          "tagline": "Life on the kitchen table, moulded by hand.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 15,
+          "voicedLines": 15,
+          "filmId": "set-dough-club",
+          "audio": "movies/set-dough-club/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "dough club"
+      ],
+      "synopsis": "Life on the kitchen table, moulded by hand.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-dough-club/cover.webp",
+      "backdrop": "movies/set-dough-club/backdrop.webp",
+      "releaseOrder": 44,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "set-ink-hours",
+      "title": "THE QUIET HOURS",
+      "subtitle": "RizzTV Original · Three small things, painted slowly.",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-ink-hours",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE QUIET HOURS",
+          "tagline": "Three small things, painted slowly.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 12,
+          "voicedLines": 12,
+          "filmId": "set-ink-hours",
+          "audio": "movies/set-ink-hours/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the quiet hours"
+      ],
+      "synopsis": "Three small things, painted slowly.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-ink-hours/cover.webp",
+      "backdrop": "movies/set-ink-hours/backdrop.webp",
+      "releaseOrder": 45,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "tiny-mayor-big-pigeon",
+      "title": "PIGEON CITY HALL",
+      "subtitle": "RizzTV Original · A 4-inch mayor. A 9-foot filibuster.",
+      "duration": 132,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "tiny-mayor-big-pigeon",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "PIGEON CITY HALL",
+          "tagline": "A 4-inch mayor. A 9-foot filibuster.",
+          "seconds": 132,
+          "duration": 132,
+          "lines": 29,
+          "voicedLines": 29,
+          "filmId": "tiny-mayor-big-pigeon",
+          "audio": "movies/tiny-mayor-big-pigeon/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "pigeon city hall"
+      ],
+      "synopsis": "A 4-inch mayor. A 9-foot filibuster.",
+      "maturity": "TV-PG",
+      "cover": "movies/tiny-mayor-big-pigeon/cover.webp",
+      "backdrop": "movies/tiny-mayor-big-pigeon/backdrop.webp",
+      "releaseOrder": 46,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "underwater-cooking-show",
+      "title": "Abyssal Bake-Off",
+      "subtitle": "RizzTV Original · At 10,000 feet, a whole centimeter is a triumph.",
+      "duration": 132,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "underwater-cooking-show",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Abyssal Bake-Off",
+          "tagline": "At 10,000 feet, a whole centimeter is a triumph.",
+          "seconds": 132,
+          "duration": 132,
+          "lines": 22,
+          "voicedLines": 22,
+          "filmId": "underwater-cooking-show",
+          "audio": "movies/underwater-cooking-show/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "abyssal bake-off"
+      ],
+      "synopsis": "At 10,000 feet, a whole centimeter is a triumph.",
+      "maturity": "TV-PG",
+      "cover": "movies/underwater-cooking-show/cover.webp",
+      "backdrop": "movies/underwater-cooking-show/backdrop.webp",
+      "releaseOrder": 47,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "hench",
+      "title": "HENCH",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 299.9999999999999,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "HENCH — Episode 1",
+          "duration": 299.9999999999999,
+          "lines": 117,
+          "audio": "movies/hench/audio/ep01.m4a",
+          "data": "movies/hench/chapters/ep01.json",
+          "voicedLines": 90
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Sitcom",
+        "Workplace"
+      ],
+      "synopsis": "A volcano lair's henchmen try to unionise. Their new shop steward has never said no to anyone, and their villain boss takes it very personally.",
+      "maturity": "TV-PG",
+      "cover": "movies/hench/cover.webp",
+      "backdrop": "movies/hench/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 48
+    },
+    {
+      "id": "maple-court",
+      "title": "MAPLE COURT",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 299.99999999999994,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "MAPLE COURT — Episode 1",
+          "duration": 299.99999999999994,
+          "lines": 112,
+          "audio": "movies/maple-court/audio/ep01.m4a",
+          "data": "movies/maple-court/chapters/ep01.json",
+          "voicedLines": 83
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Heist",
+        "Sitcom"
+      ],
+      "synopsis": "When a cheerful activities director confiscates a kettle, four retirement home residents plan the job of their lives.",
+      "maturity": "TV-PG",
+      "cover": "movies/maple-court/cover.webp",
+      "backdrop": "movies/maple-court/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 49
     }
   ]
 }
