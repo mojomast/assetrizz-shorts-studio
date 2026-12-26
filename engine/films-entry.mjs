@@ -67,7 +67,17 @@ import f_grandmas_tactical_kitchen from './lib/originals/films/grandmas-tactical
 import f_extreme_commute_the_musical from './lib/originals/films/extreme-commute-the-musical.mjs';
 import f_group_chat from './lib/originals/films/group-chat.mjs';
 import f_set_silent_reels from './lib/originals/films/set-silent-reels.mjs';
+import f_field_notes_mara_reed from './lib/originals/films/field-notes-mara-reed.mjs';
+import f_field_notes_mara_reed_cover_crops_compost from './lib/originals/films/field-notes-mara-reed-cover-crops-compost.mjs';
+import f_field_notes_mara_reed_phosphorus from './lib/originals/films/field-notes-mara-reed-phosphorus.mjs';
+import f_field_notes_mara_reed_potassium from './lib/originals/films/field-notes-mara-reed-potassium.mjs';
+import f_field_notes_mara_reed_soil_ph_lime from './lib/originals/films/field-notes-mara-reed-soil-ph-lime.mjs';
 export const FILMS = {
+  'field-notes-mara-reed': f_field_notes_mara_reed,
+  'field-notes-mara-reed-cover-crops-compost': f_field_notes_mara_reed_cover_crops_compost,
+  'field-notes-mara-reed-phosphorus': f_field_notes_mara_reed_phosphorus,
+  'field-notes-mara-reed-potassium': f_field_notes_mara_reed_potassium,
+  'field-notes-mara-reed-soil-ph-lime': f_field_notes_mara_reed_soil_ph_lime,
   'set-silent-reels': f_set_silent_reels,
   'group-chat': f_group_chat,
   'good-dirt-with-dale-ep1': f_good_dirt_ep1,

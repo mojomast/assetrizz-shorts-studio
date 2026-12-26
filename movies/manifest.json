@@ -5154,6 +5154,93 @@
       "backdrop": "movies/set-silent-reels/backdrop.webp",
       "releaseOrder": 2,
       "row": "rizztv-originals"
+    },
+    {
+      "id": "field-notes-mara-reed",
+      "title": "Field Notes with Mara Reed",
+      "subtitle": "RizzTV Original · Good nitrogen goes where the crop can use it.",
+      "duration": 3000,
+      "chapterCount": 5,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Field Notes with Mara Reed",
+          "tagline": "Good nitrogen goes where the crop can use it.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "field-notes-mara-reed",
+          "audio": "movies/field-notes-mara-reed/audio/field-notes-mara-reed.m4a"
+        },
+        {
+          "id": "ch02",
+          "number": 2,
+          "title": "Field Notes with Mara Reed",
+          "tagline": "Cover Crops & Compost: Work backward from the next crop.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "field-notes-mara-reed-cover-crops-compost",
+          "audio": "movies/field-notes-mara-reed/audio/field-notes-mara-reed-cover-crops-compost.m4a"
+        },
+        {
+          "id": "ch03",
+          "number": 3,
+          "title": "Field Notes with Mara Reed: Phosphorus",
+          "tagline": "Good phosphorus stays near the roots, not in the creek.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "field-notes-mara-reed-phosphorus",
+          "audio": "movies/field-notes-mara-reed/audio/field-notes-mara-reed-phosphorus.m4a"
+        },
+        {
+          "id": "ch04",
+          "number": 4,
+          "title": "Field Notes with Mara Reed",
+          "tagline": "Count the potassium that goes out the gate.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "field-notes-mara-reed-potassium",
+          "audio": "movies/field-notes-mara-reed/audio/field-notes-mara-reed-potassium.m4a"
+        },
+        {
+          "id": "ch05",
+          "number": 5,
+          "title": "Field Notes with Mara Reed: Soil pH & Liming",
+          "tagline": "Same pH doesn’t always mean the same lime rate.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "field-notes-mara-reed-soil-ph-lime",
+          "audio": "movies/field-notes-mara-reed/audio/field-notes-mara-reed-soil-ph-lime.m4a"
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Series",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "field notes with mara reed"
+      ],
+      "synopsis": "Good nitrogen goes where the crop can use it.",
+      "maturity": "TV-PG",
+      "cover": "movies/field-notes-mara-reed/cover.webp",
+      "backdrop": "movies/field-notes-mara-reed/backdrop.webp",
+      "releaseOrder": 3,
+      "row": "rizztv-series"
     }
   ]
 }
