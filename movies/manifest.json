@@ -8913,6 +8913,71 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/hard-sweep/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 86
+    },
+    {
+      "id": "teasel-hall",
+      "title": "TEASEL HALL",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "TEASEL HALL — Episode 1",
+          "duration": 300,
+          "lines": 98,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/teasel-hall/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/teasel-hall/ep01.json",
+          "voicedLines": 84
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Period Drama"
+      ],
+      "synopsis": "A rich guest expects dinner off the family silver. There is one spoon left, and upstairs and downstairs are each hiding that from the other.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/teasel-hall/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/teasel-hall/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 87
+    },
+    {
+      "id": "lesser-prophecy",
+      "title": "THE LESSER PROPHECY",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "THE LESSER PROPHECY — Episode 1",
+          "duration": 300,
+          "lines": 110,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/lesser-prophecy/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/lesser-prophecy/ep01.json",
+          "voicedLines": 87
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Fantasy",
+        "Adventure"
+      ],
+      "synopsis": "A halfling pot-washer learns he is foretold: at sundown he will hold a door. Briefly.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/lesser-prophecy/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6a4497af7f652c7c6779b72edbcf0951398217fe/lesser-prophecy/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 88
     }
   ]
 }
