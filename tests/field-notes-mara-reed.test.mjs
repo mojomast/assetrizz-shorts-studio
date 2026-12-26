@@ -20,7 +20,10 @@ test('Field Notes is a ten-minute fictional special with a single readable dialo
     assert.equal(line.who,'mara');
     assert.ok(line.from>=previousEnd&&line.to<=film.seconds);
     assert.ok(line.to-line.from>=line.text.length/15,line.text);
-    if(i)assert.equal(line.from,lessonStart+(i-1)*beatSeconds);
+    if(i){
+      assert.equal(line.from,lessonStart+(i-1)*beatSeconds);
+      assert.ok(line.notebookRow===null||[0,1,2].includes(line.notebookRow));
+    }
     previousEnd=line.to;
   }
 });
@@ -28,6 +31,22 @@ test('Field Notes is a ten-minute fictional special with a single readable dialo
 test('the long-format opt-in keeps the default film duration limit',()=>{
   assert.throws(()=>defineFilm({...film,format:undefined}),/60 to 180 seconds/);
   assert.throws(()=>defineFilm({...film,seconds:601}),/60 to 600 seconds/);
+});
+
+test('the notebook emphasizes urea and crop credits only during the matching captions',()=>{
+  globalThis.Path2D??=Path2D;
+  const ctx=createCanvas(320,180).getContext('2d');
+  const k=makeCine(ctx,film,castEpisode(film));
+  for(const [t,active] of [[151,0],[159,0],[165.8,null],[167,2],[488,2],[496,1]]){
+    ctx.setTransform(.25,0,0,.25,0,0);
+    k.at(t);
+    film.draw(k);
+    for(let row=0;row<3;row++){
+      const {data}=ctx.getImageData(197,Math.floor((185+42*row)/4),1,1);
+      const expected=row===active?[228,212,168,255]:[251,239,211,255];
+      assert.ok(data.every((value,i)=>Math.abs(value-expected[i])<=2),`${t}s, row ${row}: ${data}`);
+    }
+  }
 });
 
 test('each lesson, the title and the closing cards draw offline and scrub deterministically',()=>{
