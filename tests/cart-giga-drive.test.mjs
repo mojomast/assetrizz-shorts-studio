@@ -64,12 +64,20 @@ test('Corral-Omega pulls the parked car in once without resetting it',t=>{
 
 test('Cart Giga-Drive schedules supported cues and scores the full episode',()=>{
   const options=new Set(['gain','pan','rate','to','fadeOut']);
+  const cues=[];
   film.sound({
     bed(){},music(){},q(id,at,opts){
       assert.ok(Object.keys(opts).every(key=>options.has(key)),id);
       assert.ok(opts.to==null||(opts.to>at&&opts.to<=film.seconds),id);
+      cues.push({id,at,to:opts.to,rate:opts.rate});
     },
   });
+  const riser=cues.find(({id,at})=>id==='riser_long'&&at===81.8);
+  const impact=cues.find(({id,at})=>id==='impact_metal_clang'&&at===85.8);
+  assert.ok(riser&&impact,'the transformation has a riser and impact');
+  assert.equal(riser.rate,1);
+  assert.equal(riser.to-riser.at,4);
+  assert.equal(riser.to,impact.at,'the full riser ends at the transformation impact');
   const {levels}=mixAd(film);
   assert.equal(levels.length,film.seconds);
   assert.ok(levels.filter(db=>db>-40).length>=film.seconds-2,'mostly audible');
