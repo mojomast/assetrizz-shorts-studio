@@ -4974,6 +4974,54 @@
       "maturity": "TV-G",
       "cover": "movies/still-waters/cover.webp",
       "backdrop": "movies/still-waters/backdrop.webp"
+    },
+    {
+      "id": "grandmas-tactical-kitchen",
+      "title": "Grandma's Tactical Kitchen",
+      "subtitle": "RizzTV Original \u00b7 Sunday gnocchi. Silent signals. Nobody mentions the shed.",
+      "duration": 319,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "grandmas-tactical-kitchen",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "GRANDMA'S TACTICAL KITCHEN",
+          "tagline": "Sunday gnocchi. Silent signals. Nobody mentions the shed.",
+          "seconds": 319,
+          "duration": 319,
+          "lines": 51,
+          "voicedLines": 51,
+          "filmId": "grandmas-tactical-kitchen",
+          "audio": "movies/grandmas-tactical-kitchen/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy",
+        "Cooking Show"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "short",
+        "grandma",
+        "nonna rosa",
+        "gnocchi",
+        "cooking",
+        "swat",
+        "tactical",
+        "night vision"
+      ],
+      "synopsis": "A cosy Sunday Italian cooking show. Nonna Rosa, wearing quad-tube night-vision goggles, walks viewers through traditional potato gnocchi: russet potatoes, one egg yolk, flour, and a gentle touch. Outside the window, a SWAT team stacks on the garden wall and waits for her signal before breaching the neighbour's shed. She answers only with cooking advice, and nobody ever mentions the shed.",
+      "maturity": "TV-PG",
+      "cover": "movies/grandmas-tactical-kitchen/cover.webp",
+      "backdrop": "movies/grandmas-tactical-kitchen/backdrop.webp"
     }
   ]
 }
