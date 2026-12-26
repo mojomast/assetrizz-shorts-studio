@@ -56,6 +56,32 @@ test('story, replay, reveal and tag frames are deterministic and carry the ficti
   }
 });
 
+function traceFrame(t, method, select) {
+  const ctx = createCanvas(320, 180).getContext('2d');
+  ctx.scale(.25, .25);
+  const k = makeCine(ctx, film, castEpisode(film));
+  const samples = [];
+  const draw = k[method];
+  k[method] = (...args) => {
+    if (select(...args)) samples.push(args[0]);
+    return draw(...args);
+  };
+  k.at(t);
+  film.draw(k);
+  assert.equal(k.t, t);
+  return samples;
+}
+
+test('the same instant in the security footage has the same drum position at either playback speed', () => {
+  const drum = t => traceFrame(t, 'ellipse', (x, y, rx, ry) => rx === 28 && ry === 16);
+  const normal = drum(57);
+  assert.equal(normal.length, 6);
+  const slow = drum(60 + 6 * (.4 - .24) / (.65 - .24));
+  assert.equal(slow.length, normal.length);
+  assert.ok(slow.every((x, i) => Math.abs(x - normal[i]) < 1e-9));
+  assert.deepEqual(drum(59), []);
+});
+
 test('score and effects resolve and stay on the film clock', () => {
   const recipes = new Set(catalog().map(({id}) => id));
   const music = [];
