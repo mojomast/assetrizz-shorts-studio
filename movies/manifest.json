@@ -5241,6 +5241,47 @@
       "backdrop": "movies/field-notes-mara-reed/backdrop.webp",
       "releaseOrder": 3,
       "row": "rizztv-series"
+    },
+    {
+      "id": "rise-and-grind",
+      "title": "Rise & Grind with Tomas Vega",
+      "subtitle": "RizzTV Original · Read the dough, not the clock.",
+      "duration": 600,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "rise-and-grind",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Rise & Grind with Tomas Vega",
+          "tagline": "Read the dough, not the clock.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "rise-and-grind",
+          "audio": "movies/rise-and-grind/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "rise & grind with tomas vega"
+      ],
+      "synopsis": "Read the dough, not the clock.",
+      "maturity": "TV-PG",
+      "cover": "movies/rise-and-grind/cover.webp",
+      "backdrop": "movies/rise-and-grind/backdrop.webp",
+      "releaseOrder": 4,
+      "row": "rizztv-originals"
     }
   ]
 }

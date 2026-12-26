@@ -72,7 +72,9 @@ import f_field_notes_mara_reed_cover_crops_compost from './lib/originals/films/f
 import f_field_notes_mara_reed_phosphorus from './lib/originals/films/field-notes-mara-reed-phosphorus.mjs';
 import f_field_notes_mara_reed_potassium from './lib/originals/films/field-notes-mara-reed-potassium.mjs';
 import f_field_notes_mara_reed_soil_ph_lime from './lib/originals/films/field-notes-mara-reed-soil-ph-lime.mjs';
+import f_rise_and_grind from './lib/originals/films/rise-and-grind.mjs';
 export const FILMS = {
+  'rise-and-grind': f_rise_and_grind,
   'field-notes-mara-reed': f_field_notes_mara_reed,
   'field-notes-mara-reed-cover-crops-compost': f_field_notes_mara_reed_cover_crops_compost,
   'field-notes-mara-reed-phosphorus': f_field_notes_mara_reed_phosphorus,
