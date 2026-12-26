@@ -40,6 +40,26 @@ import f_good_dirt_ep4 from '../movies/good-dirt-with-dale/stage/good-dirt-ep4.m
 import f_pawn_of_the_dead from './lib/originals/films/pawn-of-the-dead.mjs';
 import f_worlds_worst_translator from './lib/originals/films/worlds-worst-translator.mjs';
 import f_the_quiet_hour_with_greg from './lib/originals/films/the-quiet-hour-with-greg.mjs';
+import f_bumper_after_dark from './lib/originals/films/bumper-after-dark.mjs';
+import f_bumper_channel_surf from './lib/originals/films/bumper-channel-surf.mjs';
+import f_bumper_coming_up_next from './lib/originals/films/bumper-coming-up-next.mjs';
+import f_bumper_couch_dive from './lib/originals/films/bumper-couch-dive.mjs';
+import f_bumper_farm_fresh from './lib/originals/films/bumper-farm-fresh.mjs';
+import f_bumper_neon_city from './lib/originals/films/bumper-neon-city.mjs';
+import f_bumper_popcorn_pop from './lib/originals/films/bumper-popcorn-pop.mjs';
+import f_bumper_retro_vhs from './lib/originals/films/bumper-retro-vhs.mjs';
+import f_bumper_space_broadcast from './lib/originals/films/bumper-space-broadcast.mjs';
+import f_bumper_stay_tuned from './lib/originals/films/bumper-stay-tuned.mjs';
+import f_bumper_bee_line from './lib/originals/films/bumper-bee-line.mjs';
+import f_bumper_big_reveal from './lib/originals/films/bumper-big-reveal.mjs';
+import f_bumper_ice_cream_truck from './lib/originals/films/bumper-ice-cream-truck.mjs';
+import f_bumper_orchard_drop from './lib/originals/films/bumper-orchard-drop.mjs';
+import f_bumper_pipe_burst from './lib/originals/films/bumper-pipe-burst.mjs';
+import f_bumper_pixel_arcade from './lib/originals/films/bumper-pixel-arcade.mjs';
+import f_bumper_pond_ripple from './lib/originals/films/bumper-pond-ripple.mjs';
+import f_bumper_rizz_rain from './lib/originals/films/bumper-rizz-rain.mjs';
+import f_bumper_sourdough_rise from './lib/originals/films/bumper-sourdough-rise.mjs';
+import f_bumper_weather_report from './lib/originals/films/bumper-weather-report.mjs';
 export const FILMS = {
   'good-dirt-with-dale-ep1': f_good_dirt_ep1,
   'good-dirt-with-dale-ep2': f_good_dirt_ep2,
@@ -78,7 +98,27 @@ export const FILMS = {
   'guess-the-wet': f_guess_the_wet,
   'pawn-of-the-dead': f_pawn_of_the_dead,
   'worlds-worst-translator': f_worlds_worst_translator,
-  'the-quiet-hour-with-greg': f_the_quiet_hour_with_greg
+  'the-quiet-hour-with-greg': f_the_quiet_hour_with_greg,
+  'bumper-after-dark': f_bumper_after_dark,
+  'bumper-channel-surf': f_bumper_channel_surf,
+  'bumper-coming-up-next': f_bumper_coming_up_next,
+  'bumper-couch-dive': f_bumper_couch_dive,
+  'bumper-farm-fresh': f_bumper_farm_fresh,
+  'bumper-neon-city': f_bumper_neon_city,
+  'bumper-popcorn-pop': f_bumper_popcorn_pop,
+  'bumper-retro-vhs': f_bumper_retro_vhs,
+  'bumper-space-broadcast': f_bumper_space_broadcast,
+  'bumper-stay-tuned': f_bumper_stay_tuned,
+  'bumper-bee-line': f_bumper_bee_line,
+  'bumper-big-reveal': f_bumper_big_reveal,
+  'bumper-ice-cream-truck': f_bumper_ice_cream_truck,
+  'bumper-orchard-drop': f_bumper_orchard_drop,
+  'bumper-pipe-burst': f_bumper_pipe_burst,
+  'bumper-pixel-arcade': f_bumper_pixel_arcade,
+  'bumper-pond-ripple': f_bumper_pond_ripple,
+  'bumper-rizz-rain': f_bumper_rizz_rain,
+  'bumper-sourdough-rise': f_bumper_sourdough_rise,
+  'bumper-weather-report': f_bumper_weather_report,
 };
 const prepared = new Map();
 export async function loadFilm(id) {

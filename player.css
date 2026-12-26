@@ -167,3 +167,12 @@ dialog img{display:block;width:100%;height:auto}
 /* Commercials reel drawer: brand + tagline */
 .chapters .t .reel-name{display:block}
 .chapters .t .reel-tag{display:block;font-size:12.5px;color:#a3a3a3;margin-top:2px}
+
+/* RizzTV promo bumpers */
+.bumper-pill{border-color:#ffffff1f;background:#00000080}
+.bumper-badge{background:#ffffff26;color:#fff;letter-spacing:.12em;font-size:11px}
+.stage-wrap.bumper-mode .nf-topbar{opacity:0;pointer-events:none}
+.stage-wrap.bumper-mode .nf-timeline{pointer-events:none}
+.stage-wrap.bumper-mode .nf-played{background:#ffffffd0}
+.stage-wrap.bumper-mode .nf-thumb{background:#fff;box-shadow:none}
+.bumper-actions .ad-skip{padding:9px 18px;font-size:16px}

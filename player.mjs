@@ -35,6 +35,7 @@ const ui = {
   settingsMenu: $('settingsMenu'), watchAdBtn: $('watchAdBtn'), castMenuBtn: $('castMenuBtn'), spinner: $('spinner'),
   adPill: $('adPill'), adName: $('adName'), adCount: $('adCount'), adActions: $('adActions'), skipAdBtn: $('skipAdBtn'),
   adNext: $('adNext'), adFade: $('adFade'),
+  bumperPill: $('bumperPill'), bumperName: $('bumperName'), bumperCount: $('bumperCount'), bumperActions: $('bumperActions'), skipBumperBtn: $('skipBumperBtn'),
 };
 const adAudio = new Audio();
 adAudio.preload = 'auto';
@@ -229,6 +230,7 @@ async function playAudio() {
   updateButtons();
 }
 function togglePlay() {
+  if (bumpers.active) { toggleBumperPlay(); return; }
   if (ads.active) { toggleAdPlay(); return; }
   if (!state.started) { playAudio(); return; }
   if (audio.paused || audio.ended) {
@@ -280,17 +282,18 @@ audio.addEventListener('seeked', () => { draw(); updateTime(); saveProgress(); }
 ui.bigPlay.addEventListener('click', () => playAudio());
 ui.playBtn.addEventListener('click', togglePlay);
 canvas.addEventListener('click', () => { if (state.started) togglePlay(); });
-ui.prevBtn.addEventListener('click', () => { if (!ads.active && state.index > 0) loadChapter(state.index - 1, { play: state.started && !audio.paused }); });
+ui.prevBtn.addEventListener('click', () => { if (bumpers.active) return; if (!ads.active && state.index > 0) loadChapter(state.index - 1, { play: state.started && !audio.paused }); });
 ui.nextBtn.addEventListener('click', () => {
+  if (bumpers.active) { skipBumper(); return; }
   if (ads.active) { endAdBreak({ skipped: true }); return; }
   if (state.index < state.chapters.length - 1) advanceTo(state.index + 1, { auto: false });
   else if (pl.active && pl.pos < pl.order.length - 1) advancePlaylist();
   else showUpNext();
 });
-ui.list.addEventListener('click', () => { if (ads.active) endAdBreak({ skipped: true, resume: false }); }, true);
+ui.list.addEventListener('click', () => { if (bumpers.active) return; if (ads.active) endAdBreak({ skipped: true, resume: false }); }, true);
 
-ui.seek.addEventListener('input', () => { if (ads.active) return; state.seeking = true; ui.cur.textContent = fmt(Number(ui.seek.value)); if (audio.readyState >= 1) { audio.currentTime = Number(ui.seek.value); } draw(); });
-ui.seek.addEventListener('change', () => { if (ads.active) return; if (audio.readyState >= 1) audio.currentTime = Number(ui.seek.value); state.seeking = false; draw(); updateTime(); });
+ui.seek.addEventListener('input', () => { if (ads.active || bumpers.active) return; state.seeking = true; ui.cur.textContent = fmt(Number(ui.seek.value)); if (audio.readyState >= 1) { audio.currentTime = Number(ui.seek.value); } draw(); });
+ui.seek.addEventListener('change', () => { if (ads.active || bumpers.active) return; if (audio.readyState >= 1) audio.currentTime = Number(ui.seek.value); state.seeking = false; draw(); updateTime(); });
 
 ui.vol.addEventListener('input', () => { audio.volume = Number(ui.vol.value); audio.muted = audio.volume === 0; syncMute(); });
 ui.muteBtn.addEventListener('click', () => { audio.muted = !audio.muted; syncMute(); });
@@ -318,8 +321,9 @@ window.addEventListener('keydown', (e) => {
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.code !== 'Space') return;
   showChrome();
   if (e.code === 'Space' || e.code === 'KeyK') { e.preventDefault(); togglePlay(); }
-  else if (e.code === 'ArrowRight') { e.preventDefault(); if (!ads.active) { audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 10); draw(); } }
-  else if (e.code === 'ArrowLeft') { e.preventDefault(); if (!ads.active) { audio.currentTime = Math.max(0, audio.currentTime - 10); draw(); } }
+  else if (bumpers.active && (e.code === 'KeyS' || e.code === 'KeyN' || e.code === 'Escape')) { e.preventDefault(); skipBumper(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); if (!ads.active && !bumpers.active) { audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 10); draw(); } }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); if (!ads.active && !bumpers.active) { audio.currentTime = Math.max(0, audio.currentTime - 10); draw(); } }
   else if (e.code === 'KeyC') ui.ccBtn.click();
   else if (e.code === 'KeyS' && ads.active) endAdBreak({ skipped: true });
   else if (e.code === 'Escape') { if (ads.active && ads.standalone) endAdBreak({ skipped: true }); else if (ui.chapters.classList.contains('open')) closeDrawer(); else if (!document.fullscreenElement) goBrowse(); }
@@ -402,6 +406,7 @@ function showBrowse() {
   routeToken++;
   saveProgress(true);
   if (ads.active) endAdBreak({ skipped: true, resume: false });
+  if (bumpers.active) cancelBumper();
   if (pl.active) exitPlaylist({ silent: true });
   audio.pause();
   closeDrawer();
@@ -697,6 +702,12 @@ async function startAdBreak({ target = null, standalone = false, adId = null, pl
   const id = adId || nextAdId();
   const meta = (ads.manifest.ads || []).find(a => a.id === id);
   if (!meta) { if (playlistTarget != null) await switchPlaylistTitle(playlistTarget, { play: true }); else if (!standalone && target != null) await loadChapter(target, { play: true }); return; }
+  {
+    // going-to-break bumper right before the commercial
+    if (bumpers.manifest === null) await loadBumperManifest();
+    if ((bumpers.manifest.bumpers || []).length && state.movie?.id !== BUMPER_REEL) await playBumper('pre-ad');
+    if (document.body.dataset.view !== 'theater') return;
+  }
   const token = ++ads.token;
   const wasPlaying = state.started && !audio.paused;
   ads.resume = { target: standalone ? null : target, playlistTarget, wasPlaying, standalone, index: state.index, time: audio.currentTime };
@@ -761,7 +772,13 @@ async function endAdBreak({ skipped = false, resume = true } = {}) {
   ads.active = false; ads.standalone = false; ads.entry = null; ads.meta = null;
   ui.stageWrap.classList.remove('ad-mode');
   ui.adPill.hidden = true; ui.adActions.hidden = true; ui.adNext.hidden = true;
-  if (resume) {
+  if (resume && bumpers.manifest === null) await loadBumperManifest();
+  const postBumper = resume && (bumpers.manifest.bumpers || []).length > 0 && state.movie?.id !== BUMPER_REEL && document.body.dataset.view === 'theater';
+  if (postBumper) {
+    // hold the show until the coming-back bumper has played
+    audio.pause();
+    draw();
+  } else if (resume) {
     if (r.standalone) {
       draw();
       if (r.wasPlaying) await playAudio(); else updateButtons();
@@ -776,6 +793,20 @@ async function endAdBreak({ skipped = false, resume = true } = {}) {
   }
   await fade(false);
   ads.ending = false;
+  // coming-back bumper after the commercial (finished or skipped), once the picture is back
+  if (postBumper && document.body.dataset.view === 'theater') {
+    {
+      if (r.playlistTarget != null) bumpers.suppressPreRoll = true;
+      audio.pause();
+      await playBumper('post-ad');
+      if (token === ads.token && document.body.dataset.view === 'theater') {
+        if (r.standalone) { if (r.wasPlaying) await playAudio(); }
+        else if (r.playlistTarget != null) { if (pl.active) await switchPlaylistTitle(r.playlistTarget, { play: true }); }
+        else if (r.target != null && state.index !== r.target) await loadChapter(r.target, { play: true, time: 0 });
+        else if (audio.paused) await playAudio();
+      }
+    }
+  }
   updateButtons();
 }
 adAudio.addEventListener('ended', () => { if (ads.active) endAdBreak({ skipped: false }); });
@@ -861,8 +892,8 @@ ui.ccBtn.addEventListener('click', () => {
 });
 
 // ±10 s
-ui.back10.addEventListener('click', () => { if (ads.active) return; audio.currentTime = Math.max(0, audio.currentTime - 10); draw(); updateTime(); showChrome(); });
-ui.fwd10.addEventListener('click', () => { if (ads.active) return; audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 10); draw(); updateTime(); showChrome(); });
+ui.back10.addEventListener('click', () => { if (ads.active || bumpers.active) return; audio.currentTime = Math.max(0, audio.currentTime - 10); draw(); updateTime(); showChrome(); });
+ui.fwd10.addEventListener('click', () => { if (ads.active || bumpers.active) return; audio.currentTime = Math.min(chapterDuration(), audio.currentTime + 10); draw(); updateTime(); showChrome(); });
 
 // Drawer
 function closeDrawer() { ui.chapters.classList.remove('open'); ui.listBtn.setAttribute('aria-expanded', 'false'); }
@@ -1129,3 +1160,149 @@ if (ui.playlistPill) ui.playlistPill.addEventListener('click', () => {
 if (ui.plShuffleBtn) ui.plShuffleBtn.addEventListener('click', () => setPlaylistShuffle(!pl.shuffle));
 if (ui.plExitBtn) ui.plExitBtn.addEventListener('click', () => { exitPlaylist(); closeDrawer(); });
 
+// ======================= RizzTV promo bumpers (PRs #82/#83) =======================
+// A shuffled, no-repeat station ident plays (1) before a show starts, (2) right before a mid-roll or
+// playlist commercial, and (3) right after that commercial ends or is skipped. The commercials reel
+// (#rizztv-commercials) gets a single opener bumper and no bumpers between its ads; the bumpers reel
+// itself never plays bumpers around itself.
+const bumperAudio = new Audio();
+bumperAudio.preload = 'auto';
+bumperAudio.id = 'bumperAudio';
+document.body.appendChild(bumperAudio);
+const bumpers = { manifest: null, deck: [], last: null, active: false, entry: null, meta: null, finish: null, seq: 0, log: [], suppressPreRoll: false, prerollToken: 0 };
+const BUMPER_KEY = 'rizztv.bumperdeck.v1';
+const BUMPER_REEL = 'rizztv-bumpers';
+async function loadBumperManifest() {
+  if (bumpers.manifest) return bumpers.manifest;
+  try { bumpers.manifest = await fetch('bumpers/manifest.json').then(r => { if (!r.ok) throw new Error('bumpers manifest HTTP ' + r.status); return r.json(); }); }
+  catch (e) { console.warn('bumpers unavailable', e); bumpers.manifest = { bumpers: [] }; }
+  return bumpers.manifest;
+}
+function nextBumperId() {
+  const ids = (bumpers.manifest?.bumpers || []).map(b => b.id);
+  if (!ids.length) return null;
+  if (!bumpers.deck.length) {
+    try { const saved = JSON.parse(localStorage.getItem(BUMPER_KEY) || 'null'); if (saved && Array.isArray(saved.deck)) { bumpers.deck = saved.deck.filter(id => ids.includes(id)); bumpers.last = saved.last || null; } } catch {}
+  }
+  if (!bumpers.deck.length) {
+    bumpers.deck = shuffle(ids);
+    if (bumpers.deck.length > 1 && bumpers.deck[0] === bumpers.last) bumpers.deck.push(bumpers.deck.shift());
+  }
+  const id = bumpers.deck.shift();
+  bumpers.last = id;
+  try { localStorage.setItem(BUMPER_KEY, JSON.stringify({ deck: bumpers.deck, last: bumpers.last })); } catch {}
+  return id;
+}
+function noteBumper(trigger, id, how) {
+  bumpers.log.push({ trigger, id, how, at: Math.round(performance.now()) });
+  if (bumpers.log.length > 60) bumpers.log.shift();
+  try { window.__rizztvBumpers = { log: bumpers.log, active: bumpers.active, deck: bumpers.deck.slice() }; } catch {}
+}
+// Plays one bumper and resolves when it ends ('ended'), is skipped ('skipped'), or cannot play ('error').
+async function playBumper(trigger) {
+  await loadBumperManifest();
+  if (bumpers.active) return 'busy';
+  const id = nextBumperId();
+  const meta = (bumpers.manifest.bumpers || []).find(b => b.id === id);
+  if (!meta) return 'none';
+  let entry;
+  try {
+    const mod = await filmModule();
+    await ensureAdFonts();
+    entry = await mod.loadFilm(meta.filmId || meta.id);
+  } catch (e) { console.warn('bumper load failed', id, e); noteBumper(trigger, id, 'error'); return 'error'; }
+  const seq = ++bumpers.seq;
+  bumpers.active = true; bumpers.entry = entry; bumpers.meta = meta;
+  audio.pause(); adAudio.pause();
+  ui.stageWrap.classList.add('bumper-mode');
+  ui.overlay.classList.add('hidden');
+  ui.bumperName.textContent = meta.title;
+  ui.bumperPill.hidden = false; ui.bumperActions.hidden = false;
+  bumperAudio.src = meta.audio;
+  bumperAudio.muted = audio.muted; bumperAudio.volume = audio.volume;
+  try { bumperAudio.currentTime = 0; } catch {}
+  noteBumper(trigger, id, 'start');
+  draw();
+  updateBumperUi();
+  const how = await new Promise(resolve => {
+    let done = false;
+    const finish = (why) => { if (done) return; done = true; cleanup(); resolve(why); };
+    const onEnd = () => finish('ended');
+    const onErr = () => finish('error');
+    const guard = setTimeout(() => finish('timeout'), (meta.seconds + 6) * 1000);
+    function cleanup() { clearTimeout(guard); bumperAudio.removeEventListener('ended', onEnd); bumperAudio.removeEventListener('error', onErr); bumpers.finish = null; }
+    bumpers.finish = finish;
+    bumperAudio.addEventListener('ended', onEnd);
+    bumperAudio.addEventListener('error', onErr);
+    bumperAudio.play().catch(() => { /* autoplay blocked: the Skip button or the guard ends the bumper */ });
+  });
+  if (seq !== bumpers.seq) return how;
+  bumperAudio.pause();
+  bumpers.active = false; bumpers.entry = null; bumpers.meta = null;
+  ui.stageWrap.classList.remove('bumper-mode');
+  ui.bumperPill.hidden = true; ui.bumperActions.hidden = true;
+  noteBumper(trigger, id, how);
+  const ch = state.chapters[state.index];
+  if (ch) { ui.dur.textContent = fmt(ch.duration); ui.seek.max = String(ch.duration); }
+  draw();
+  updateTime();
+  updateButtons();
+  return how;
+}
+function skipBumper() { if (bumpers.active && bumpers.finish) bumpers.finish('skipped'); }
+function cancelBumper() { bumpers.seq++; if (bumpers.active && bumpers.finish) bumpers.finish('cancelled'); }
+function updateBumperUi() {
+  if (!bumpers.active || !bumpers.meta) return;
+  const d = Number.isFinite(bumperAudio.duration) && bumperAudio.duration > 0 ? bumperAudio.duration : bumpers.meta.seconds;
+  const t = bumperAudio.currentTime || 0;
+  ui.bumperCount.textContent = fmt(Math.ceil(Math.max(0, d - t)));
+  ui.cur.textContent = fmt(t);
+  ui.dur.textContent = fmt(d);
+  const p = d ? Math.min(100, 100 * t / d) : 0;
+  ui.seek.value = String(t); ui.seek.max = String(d);
+  ui.played.style.width = p + '%'; ui.thumb.style.left = p + '%';
+  const playing = !bumperAudio.paused && !bumperAudio.ended;
+  ui.playBtn.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+  ui.playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+function drawBumperFrame() {
+  if (!bumpers.entry || !films.module) return;
+  try { films.module.drawFilm(ctx, bumpers.entry, bumperAudio.currentTime || 0, state.cc === false ? { captions: false } : undefined); }
+  catch (e) { console.error('drawFilm failed (bumper)', e); state.drawError = String(e); }
+}
+function toggleBumperPlay() {
+  if (bumperAudio.paused || bumperAudio.ended) bumperAudio.play().catch(() => {});
+  else bumperAudio.pause();
+  updateButtons();
+}
+// Pre-roll: only when a title starts from its very beginning (not on resume, not mid-title).
+function wantsPreRoll() {
+  const m = state.movie;
+  if (!m || m.id === BUMPER_REEL || state.started || state.index !== 0) return false;
+  if ((audio.currentTime || 0) > 0.5) return false;
+  if (bumpers.suppressPreRoll) { bumpers.suppressPreRoll = false; return false; }
+  return (bumpers.manifest?.bumpers || []).length > 0;
+}
+ui.skipBumperBtn.addEventListener('click', (e) => { e.stopPropagation(); skipBumper(); });
+canvas.addEventListener('click', (e) => { if (bumpers.active) { e.stopImmediatePropagation(); toggleBumperPlay(); } }, true);
+const _drawForBumpers = draw;
+draw = function () { if (bumpers.active) { drawBumperFrame(); return; } _drawForBumpers(); };
+const _updateTimeForBumpers = updateTime;
+updateTime = function () { if (bumpers.active) { updateBumperUi(); return; } _updateTimeForBumpers(); };
+const _playAudioForBumpers = playAudio;
+playAudio = async function () {
+  if (bumpers.active) { toggleBumperPlay(); return; }
+  if (bumpers.manifest === null) await loadBumperManifest();
+  if (wantsPreRoll()) {
+    state.started = true;
+    ui.overlay.classList.add('hidden');
+    await playBumper('pre-show');
+    if (document.body.dataset.view !== 'theater') return;
+  }
+  return _playAudioForBumpers();
+};
+const _togglePlayForBumpers = togglePlay;
+togglePlay = function () {
+  if (bumpers.active) { toggleBumperPlay(); return; }
+  return _togglePlayForBumpers();
+};
