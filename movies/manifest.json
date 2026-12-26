@@ -5113,6 +5113,47 @@
       "backdrop": "movies/group-chat/backdrop.webp",
       "row": "rizztv-originals",
       "releaseOrder": 1
+    },
+    {
+      "id": "set-silent-reels",
+      "title": "THREE SILENT REELS",
+      "subtitle": "Silent film · Intertitles and piano",
+      "duration": 90,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "set-silent-reels",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THREE SILENT REELS",
+          "tagline": "Nobody says a word. The piano says plenty.",
+          "seconds": 90,
+          "duration": 90,
+          "lines": 0,
+          "voicedLines": 0,
+          "filmId": "set-silent-reels",
+          "audio": "movies/set-silent-reels/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "three silent reels"
+      ],
+      "synopsis": "Nobody says a word. The piano says plenty.",
+      "maturity": "TV-PG",
+      "cover": "movies/set-silent-reels/cover.webp",
+      "backdrop": "movies/set-silent-reels/backdrop.webp",
+      "releaseOrder": 2,
+      "row": "rizztv-originals"
     }
   ]
 }
