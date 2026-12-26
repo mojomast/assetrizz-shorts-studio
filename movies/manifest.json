@@ -8197,6 +8197,70 @@
       ],
       "duration": 360,
       "releaseOrder": 74
+    },
+    {
+      "id": "mc-d-crossing-line",
+      "title": "The Crossing Line",
+      "subtitle": "Moose Crossing · Talk show",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "1994",
+      "genres": [
+        "Moose Crossing",
+        "Talk show"
+      ],
+      "synopsis": "Four councillors join Doreen on air to debate whether a casino can solve the town’s money problems.",
+      "maturity": "TV-PG",
+      "cover": "movies/mc-d-crossing-line/cover.webp",
+      "backdrop": "movies/mc-d-crossing-line/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "The Crossing Line: The Casino Question",
+          "duration": 360,
+          "audio": "movies/mc-d-crossing-line/audio/mc-d-crossing-line.m4a",
+          "data": "movies/mc-d-crossing-line/chapters/mc-d-crossing-line.json",
+          "lines": 52,
+          "voicedLines": 48,
+          "number": 1
+        }
+      ],
+      "duration": 360,
+      "releaseOrder": 75
+    },
+    {
+      "id": "mc-f-midnight-signal",
+      "title": "The Midnight Signal",
+      "subtitle": "Moose Crossing · Talk show",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "1994",
+      "genres": [
+        "Moose Crossing",
+        "Talk show"
+      ],
+      "synopsis": "One phone line, no screening. The Owl takes calls about a phantom whistle in a town that should be asleep.",
+      "maturity": "TV-PG",
+      "cover": "movies/mc-f-midnight-signal/cover.webp",
+      "backdrop": "movies/mc-f-midnight-signal/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "The Midnight Signal: The Phantom Whistle",
+          "duration": 300,
+          "audio": "movies/mc-f-midnight-signal/audio/mc-f-midnight-signal.m4a",
+          "data": "movies/mc-f-midnight-signal/chapters/mc-f-midnight-signal.json",
+          "lines": 43,
+          "voicedLines": 38,
+          "number": 1
+        }
+      ],
+      "duration": 300,
+      "releaseOrder": 76
     }
   ]
 }
