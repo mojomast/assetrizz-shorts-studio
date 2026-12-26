@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createCanvas, Path2D} from '@napi-rs/canvas';
+import {castEpisode, makeCine} from '../lib/originals/cine.mjs';
+import {catalog} from '../lib/sound-library.mjs';
+import film from '../lib/originals/films/midnight-laundromat-detective.mjs';
+
+globalThis.Path2D ??= Path2D;
+
+test('Spin Cycle Noir is a captioned fiction Original with a readable, non-overlapping line clock', () => {
+  assert.equal(film.id, 'midnight-laundromat-detective');
+  assert.equal(film.title, 'Spin Cycle Noir');
+  assert.equal(film.editorial.mode, 'fiction');
+  assert.ok(film.seconds >= 120 && film.seconds <= 150);
+  assert.ok(film.lines.length > 0);
+  let end = 0;
+  for (const {from, to, who, text} of film.lines) {
+    assert.ok(from >= end && to <= film.seconds, text);
+    assert.ok(text.length > 0 && (text.length / (to - from)) <= 15, text);
+    if (who !== null) assert.ok(Object.hasOwn(film.cast, who), who);
+    end = to;
+  }
+});
+
+test('story, replay, reveal and tag frames are deterministic and carry the fiction disclosure', () => {
+  const canvas = createCanvas(640, 360);
+  const ctx = canvas.getContext('2d');
+  const text = [];
+  const k = makeCine(ctx, film, castEpisode(film), {log: event => text.push(event.text)});
+  function paint(t) {
+    ctx.setTransform(.5, 0, 0, .5, 0, 0);
+    ctx.clearRect(0, 0, 1280, 720);
+    text.length = 0;
+    k.captionStyle = null;
+    k.at(t);
+    film.draw(k);
+    k.captions();
+    return Buffer.from(canvas.data());
+  }
+
+  const opening = paint(1.4);
+  assert.ok(text.includes('FICTION · SYNTHETIC'));
+  for (const t of [7, 13.4, 18, 23, 29, 33, 38, 42, 45, 49, 52, 58, 63, 69, 74, 80, 82.5,
+    87.5, 93, 98, 104, 108, 114, 120, 128, 133, film.seconds - 1 / 24]) {
+    const frame = paint(t);
+    assert.ok(text.includes('FICTION · SYNTHETIC'), `Missing disclosure at ${t}s`);
+    assert.notDeepEqual(frame, opening, `Unexpectedly repeated the opening at ${t}s`);
+  }
+  paint(82.5);
+  const silentText = [...text];
+  k.captions();
+  assert.deepEqual(text, silentText, 'the portal reveal has no caption');
+  assert.deepEqual(paint(1.4), opening);
+  for (const t of [-1, film.seconds]) {
+    assert.ok(paint(t).every(value => value === 0), `Out-of-range frame at ${t}s should be empty`);
+  }
+});
+
+test('score and effects resolve and stay on the film clock', () => {
+  const recipes = new Set(catalog().map(({id}) => id));
+  const music = [];
+  const effects = new Set();
+  function span(from, to) {
+    assert.ok(from >= 0 && from < to && to <= film.seconds, `${from}–${to}`);
+  }
+  film.sound({
+    music(tune, {from, to}) {
+      assert.ok(tune.bpm > 0);
+      span(from, to);
+      music.push(tune);
+    },
+    q(recipe, at, {to} = {}) {
+      assert.ok(recipes.has(recipe), recipe);
+      assert.ok(at >= 0 && at < film.seconds, at);
+      if (to !== undefined) span(at, to);
+      effects.add(recipe);
+    },
+    bed(recipe, from, to) {
+      assert.ok(recipes.has(recipe), recipe);
+      span(from, to);
+    },
+  });
+  assert.ok(new Set(music).size >= 3);
+  assert.ok(effects.has('microwave_ding') && effects.has('fabric_rustle'));
+});
