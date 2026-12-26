@@ -4421,6 +4421,52 @@
       "cover": "movies/good-dirt-with-dale/cover.webp",
       "backdrop": "movies/good-dirt-with-dale/backdrop.webp",
       "source": "PR #42 film kit + PR #43 asset library"
+    },
+    {
+      "id": "pawn-of-the-dead",
+      "title": "Pawn of the Dead",
+      "subtitle": "RizzTV Original \u00b7 Every deal has a price. Some have teeth.",
+      "duration": 350.43,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "pawn-of-the-dead",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "PAWN OF THE DEAD",
+          "tagline": "Every deal has a price. Some have teeth.",
+          "seconds": 350.43,
+          "duration": 350.43,
+          "lines": 56,
+          "voicedLines": 56,
+          "filmId": "pawn-of-the-dead",
+          "audio": "movies/pawn-of-the-dead/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy",
+        "Reality TV"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "short",
+        "pawn shop",
+        "zombie",
+        "pawn of the dead",
+        "las vegas",
+        "earl harlan"
+      ],
+      "synopsis": "A normal Pawn Stars-style reality show set in a strip mall in Nevada, except every customer haggling over a dusty guitar or a signed baseball is mid-transformation into a zombie. Owner Earl Harlan treats it strictly as a business inconvenience: he sighs, wipes black ooze off the glass counter, and says, \"Best I can do is forty bucks store credit.\"",
+      "maturity": "TV-PG",
+      "cover": "movies/pawn-of-the-dead/cover.webp",
+      "backdrop": "movies/pawn-of-the-dead/backdrop.webp"
     }
   ]
 }

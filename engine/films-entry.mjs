@@ -37,6 +37,7 @@ import f_good_dirt_ep1 from '../movies/good-dirt-with-dale/stage/good-dirt-ep1.m
 import f_good_dirt_ep2 from '../movies/good-dirt-with-dale/stage/good-dirt-ep2.mjs';
 import f_good_dirt_ep3 from '../movies/good-dirt-with-dale/stage/good-dirt-ep3.mjs';
 import f_good_dirt_ep4 from '../movies/good-dirt-with-dale/stage/good-dirt-ep4.mjs';
+import f_pawn_of_the_dead from './lib/originals/films/pawn-of-the-dead.mjs';
 export const FILMS = {
   'good-dirt-with-dale-ep1': f_good_dirt_ep1,
   'good-dirt-with-dale-ep2': f_good_dirt_ep2,
@@ -73,6 +74,7 @@ export const FILMS = {
   'welcome-back': f_welcome_back,
   'wild-baggage': f_wild_baggage,
   'guess-the-wet': f_guess_the_wet,
+  'pawn-of-the-dead': f_pawn_of_the_dead,
 };
 const prepared = new Map();
 export async function loadFilm(id) {
