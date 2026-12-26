@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createCanvas,Path2D} from '@napi-rs/canvas';
+import {castEpisode,defineFilm,makeCine} from '../lib/originals/cine.mjs';
+import film from '../lib/originals/films/field-notes-mara-reed.mjs';
+import {beatSeconds,lessonEnd,lessons,lessonStart,linesPerLesson} from '../lib/originals/films/field-notes-mara-reed-script.mjs';
+
+test('Field Notes is a ten-minute fictional special with a single readable dialogue track',()=>{
+  assert.equal(film.id,'field-notes-mara-reed');
+  assert.equal(film.title,'Field Notes with Mara Reed');
+  assert.equal(film.seconds,600);
+  assert.equal(film.editorial.mode,'fiction');
+  assert.equal(film.cast.mara.name,'Mara Reed');
+  assert.equal(lessons.length,10);
+  assert.equal(lessonEnd,574);
+  assert.equal(film.lines.length,1+lessons.length*linesPerLesson);
+  assert.deepEqual([...new Set(lessons.map(({place})=>place))],['field','bench','barn','tractor','silo','fence']);
+  let previousEnd=0;
+  for(const [i,line] of film.lines.entries()){
+    assert.equal(line.who,'mara');
+    assert.ok(line.from>=previousEnd&&line.to<=film.seconds);
+    assert.ok(line.to-line.from>=line.text.length/15,line.text);
+    if(i)assert.equal(line.from,lessonStart+(i-1)*beatSeconds);
+    previousEnd=line.to;
+  }
+});
+
+test('the long-format opt-in keeps the default film duration limit',()=>{
+  assert.throws(()=>defineFilm({...film,format:undefined}),/60 to 180 seconds/);
+  assert.throws(()=>defineFilm({...film,seconds:601}),/60 to 600 seconds/);
+});
+
+test('each lesson, the title and the closing cards draw offline and scrub deterministically',()=>{
+  globalThis.Path2D??=Path2D;
+  const canvas=createCanvas(320,180),ctx=canvas.getContext('2d');
+  const k=makeCine(ctx,film,castEpisode(film));
+  const frame=t=>{
+    ctx.setTransform(.25,0,0,.25,0,0);
+    k.at(t);
+    film.draw(k);
+    k.captions();
+    return canvas.toBuffer('image/png');
+  };
+  const times=[3,12,...lessons.map((_,i)=>lessonStart+(i*linesPerLesson+2)*beatSeconds+2),580,597];
+  const frames=times.map(frame);
+  assert.equal(new Set(frames.map(f=>f.toString('base64'))).size,times.length);
+  assert.deepEqual(frame(times[4]),frames[4]);
+});
