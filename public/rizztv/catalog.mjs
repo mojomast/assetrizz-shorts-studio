@@ -4,7 +4,7 @@ export const FEATURED = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingl
 export const HOLIDAY = ['die-hard', 'jingle-all-the-way', 'the-grinch', 'bad-santa'];
 export const FILMS = ['willy-wonka-tarantino', 'the-room', 'die-hard', 'jingle-all-the-way', 'star-wars', 'back-to-the-future', 'the-grinch', 'pulp-fiction', 'ghostbusters', 'bad-santa', 'talladega-nights', 'harry-potter', 'beavis-and-butthead'];
 export const SERIES = ['arrested-development-s1', 'arrested-development-s2', 'arrested-development-s3', 'sesame-street', 'rizztv-commercials'];
-export const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop', 'rizztv-commercials'];
+export const ORIGINALS = ['sub-standard', 'dead-weight', 'nobody-asked', 'carry-on', 'human-in-the-loop', 'night-rate', 'good-bones', 'hench', 'maple-court', 'high-water', 'rizztv-commercials'];
 export const ORDER = [...FILMS, ...SERIES, ...ORIGINALS];
 
 export const isReel = (movie) => !!(movie && (movie.type === 'commercials' || movie.noMidrollAds));
