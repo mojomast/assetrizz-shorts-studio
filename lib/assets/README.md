@@ -8,7 +8,7 @@ One module per category, each `export default [ ...assets ]`; `index.mjs` joins 
 
 | kind | file | payload |
 |---|---|---|
-| set | sets.mjs | `make(opts)` -> vector art document 1280x720 (anchor bottom centre at 640,720), or `draw(k,opts)` painting the whole 1280x720 frame |
+| set | sets.mjs | `make(opts)` -> vector art document 1280x720, or `draw(k,opts)`. Both are anchored bottom centre: always show one with `place(k,id)` |
 | prop | props.mjs | `make(opts)` -> vector art, or `draw(k,opts)` around the origin = bottom centre; `size:[w,h]` |
 | creature | characters.mjs | `draw(k,opts)` origin = feet centre; `size:[w,h]`; non-rig beings, costumes, hats |
 | character | characters.mjs | `name`, `rig` (a studio rig, as `rig(id)` returns), put it straight into a film's `cast` |

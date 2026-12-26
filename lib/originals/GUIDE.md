@@ -6,6 +6,9 @@ Create only your own files. The kits, engine, assets and other films are shared:
 ## Read first
 `lib/originals/cine.mjs` (the film kit, short) and `lib/commercials/GUIDE.md` (the base kit it extends: time, layers, cam, paint, type, actors, vector art, effects, sound). Then **look at** `data/originals/assets-sets-*.png` and `assets-props-*.png`: every set and prop made for earlier shows. Names are MODULE.export: SS/S2/S3 = `lib/substandard-art[2|3].mjs`, CO/DW/HL/NA = `lib/shows/<carry-on|dead-weight|human-in-the-loop|nobody-asked>/world.mjs`, CO1..NA4 = `.../ep<N>-art.mjs`. Reuse them heavily; combine them in ways they were never meant for. Character faces: `data/commercials/cast-preview.png`, `cast-robots.png`. `lib/commercials/ads/*.mjs` are 26 finished ads you can read for technique, show on an in-world screen (`ads:['fort-nox']`, `k.tv(...)`), or borrow products from in spirit.
 
+## The asset library (use it first)
+`lib/assets/` holds 800 sets, props, characters, creatures, camera/effect shots, themes and sound cues from every earlier production. Read `lib/assets/README.md`; search `docs/ASSETS.md` or `find('goose',{kind:'creature'})`; **look at** the sheets in `data/assets/*.png`. Build from these, combine them in new ways, and draw new things only when the story needs them. Put new, reusable things in your `<id>-art.mjs` as exported functions with a one-line comment, so they can be harvested later.
+
 ## The stars
 Matthew and Kyle star in every Original (import a show's `cast.m` / `cast.k` from its world.mjs; dead-weight also has spacesuit versions). Matthew: confident, terrible plan. Kyle: delighted, worse plan. They bicker like brothers, never cruel. Everyone else plays it completely straight. Supporting characters from the worlds' casts, robots, aliens and monsters are all welcome. Avoid `0487_petite_sports`.
 
