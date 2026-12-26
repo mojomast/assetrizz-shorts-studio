@@ -2,7 +2,9 @@
 // Writes scripts/release/lines.json.
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-const SERIES = ['night-rate', 'good-bones', 'hench', 'maple-court', 'high-water'];
+// female-voices.json lists the women in each newer series; its keys are the series to add.
+const FEMALE = JSON.parse(fs.readFileSync('scripts/release/female-voices.json'));
+const SERIES = ['night-rate', 'good-bones', 'hench', 'maple-court', 'high-water', ...Object.keys(FEMALE)];
 const list = JSON.parse(process.argv[2] ? fs.readFileSync(process.argv[2]) : execFileSync('git', ['show', 'origin/gh-pages:movies/manifest.json']));
 const have = new Set(list.movies.flatMap(x => [x.id, x.filmId, ...(x.chapters ?? []).map(c => c.filmId)]));
 const title = s => s.replace(/^character\./, '').replace(/-hoodie$/, '').replace(/-in$|In$/, '').replace(/(^|[-_ ])\w/g, c => c.toUpperCase()).replaceAll('-', ' ');
@@ -18,11 +20,13 @@ for (const f of fs.readdirSync('lib/originals/films').sort()) {
   });
 }
 for (const id of SERIES) {
+  if (have.has(id)) continue;
   const d = JSON.parse(fs.readFileSync(`content/rizztv/movies/${id}/chapters/ep01.json`));
   d.lines.forEach((l, i) => {
     if (!l.text || l.speaker < 0) return;
     const c = d.cast[l.speaker];  // a name string
-    lines.push({title: id, i, who: title(String(typeof c === 'string' ? c : c.name ?? c.id)), seconds: l.duration, text: l.text});
+    const name = String(typeof c === 'string' ? c : c.name ?? c.id);
+    lines.push({title: id, i, who: title(name), seconds: l.duration, text: l.text, ...(FEMALE[id] && {gender: FEMALE[id].includes(name) ? 'f' : 'm'})});
   });
 }
 fs.writeFileSync('scripts/release/lines.json', JSON.stringify(lines, null, 1));

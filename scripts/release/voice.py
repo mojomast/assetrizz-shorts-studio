@@ -21,13 +21,19 @@ WOMEN = re.compile(r"\b(Barb|Bea|Bex|Cora|Dana|Derya|Dot|Duchess|Ethel|Evelyn|Ju
 female = ['af_bella', 'af_nova', 'af_sarah', 'af_kore', 'af_jessica', 'af_aoede', 'af_river', 'af_sky', 'af_alloy', 'bf_emma', 'bf_isabella', 'bf_alice', 'bf_lily']
 male = ['am_adam', 'am_echo', 'am_fenrir', 'am_liam', 'bm_daniel', 'bm_lewis', 'am_eric', 'am_onyx', 'bm_fable']
 
+# Newer series say each speaker's gender and are cast per show, so namesakes in two shows stay separate.
+def key(l):
+    return f"{l['title']}/{l['who']}" if l.get('gender') and l['who'] not in FIXED else l['who']
+
 cast, used = {}, {}
-for who in sorted({l['who'] for l in lines}):
-    titles = {l['title'] for l in lines if l['who'] == who}
+for who in sorted({key(l) for l in lines}):
+    mine = [l for l in lines if key(l) == who]
+    titles = {l['title'] for l in mine}
     if who in FIXED:
         cast[who] = FIXED[who]
     else:
-        pool = female if WOMEN.search(who) else male
+        gender = mine[0].get('gender')
+        pool = female if (gender == 'f' if gender else WOMEN.search(who)) else male
         start = zlib.crc32(who.encode())
         taken = set().union(*(used.get(t, set()) for t in titles))
         voice = next((pool[(start + n) % len(pool)] for n in range(len(pool)) if pool[(start + n) % len(pool)] not in taken), pool[start % len(pool)])
@@ -54,14 +60,14 @@ model = ChatterboxTurboTTS.from_local(snapshot_download('ResembleAI/chatterbox-t
     allow_patterns=['*.safetensors', '*.json', '*.txt', '*.pt', '*.model']), 'cuda')
 
 failed, current = [], None
-for n, line in enumerate(sorted(lines, key=lambda l: cast[l['who']])):
+for n, line in enumerate(sorted(lines, key=lambda l: cast[key(l)])):
     path = f"{OUT}/lines/{line['title']}/{line['i']}.ogg"
     if os.path.exists(path):
         continue
     os.makedirs(os.path.dirname(path), exist_ok=True)
     try:
-        if current != cast[line['who']]:
-            current = cast[line['who']]
+        if current != cast[key(line)]:
+            current = cast[key(line)]
             model.prepare_conditionals(reference(*current))
         audio = model.generate(line['text']).squeeze().cpu().numpy()
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(model.sr), '-ac', '1', '-i', 'pipe:0',
