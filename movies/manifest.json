@@ -9174,6 +9174,105 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6e18030638502035f1b77edb991a9ca6981719f0/seed-ship/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 94
+    },
+    {
+      "id": "lifeboat-nine",
+      "title": "LIFEBOAT NINE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "LIFEBOAT NINE — Episode 1",
+          "duration": 300,
+          "lines": 96,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/lifeboat-nine/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/lifeboat-nine/ep01.json",
+          "voicedLines": 75
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Drama",
+        "Action",
+        "Adventure"
+      ],
+      "synopsis": "On a trainee's first night, a volunteer lifeboat goes out for an old man who will not leave his dead wife's boat.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/lifeboat-nine/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/lifeboat-nine/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 95
+    },
+    {
+      "id": "pit-stop-bloom",
+      "title": "PIT STOP BLOOM",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "PIT STOP BLOOM — Episode 1",
+          "duration": 300,
+          "lines": 118,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/pit-stop-bloom/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/pit-stop-bloom/ep01.json",
+          "voicedLines": 94
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Drama",
+        "Feel-good"
+      ],
+      "synopsis": "A retired librarian needs her old bookmobile to start just once. The garage electrician, who refuses nothing, refuses to touch it.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/pit-stop-bloom/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/pit-stop-bloom/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 96
+    },
+    {
+      "id": "ring-of-pluto",
+      "title": "RING OF PLUTO",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "RING OF PLUTO — Episode 1",
+          "duration": 300,
+          "lines": 102,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/ring-of-pluto/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/ring-of-pluto/ep01.json",
+          "voicedLines": 80
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Animation",
+        "Adventure",
+        "Science Fiction"
+      ],
+      "synopsis": "On the unfinished ring around Pluto, a trainee wakes a sixty-year-old ice hauler hours before it is scrapped, just as a mountain of ice comes loose.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/ring-of-pluto/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/ring-of-pluto/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 97
     }
   ]
 }
