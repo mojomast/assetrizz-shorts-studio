@@ -93,6 +93,17 @@ test('the opening sock keeps moving after the dryer stops', () => {
   assert.deepEqual(sock(4.4), []);
 });
 
+test('the sheet rotates forward, decelerates, and holds as it unrolls', () => {
+  const angles = [84, 85, 86, 87, 88, 89, 89.3, 89.7].map(t => {
+    const layers = traceFrame(t, 'layer', ({x, y}) => x === 640 && y === 333);
+    assert.equal(layers.length, 1);
+    return layers[0].rot;
+  });
+  const steps = angles.slice(1, 6).map((angle, i) => angle - angles[i]);
+  assert.ok(steps.every((step, i) => step > 0 && (!i || step < steps[i - 1])));
+  assert.equal(angles[6], angles[7]);
+});
+
 test('score and effects resolve and stay on the film clock', () => {
   const recipes = new Set(catalog().map(({id}) => id));
   const music = [];
