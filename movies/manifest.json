@@ -4832,6 +4832,54 @@
       "cover": "movies/rizztv-bumpers/cover.webp",
       "backdrop": "movies/rizztv-bumpers/backdrop.webp",
       "row": "rizztv-originals"
+    },
+    {
+      "id": "csi-food-court",
+      "title": "CSI: Food Court",
+      "subtitle": "RizzTV Original \u00b7 One tray of orange chicken. Down. Near the Sbarro.",
+      "duration": 258.9,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "csi-food-court",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "CSI: FOOD COURT",
+          "tagline": "One tray of orange chicken. Down. Near the Sbarro.",
+          "seconds": 258.9,
+          "duration": 258.9,
+          "lines": 63,
+          "voicedLines": 63,
+          "filmId": "csi-food-court",
+          "audio": "movies/csi-food-court/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy",
+        "Crime Procedural"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "short",
+        "csi",
+        "food court",
+        "orange chicken",
+        "sbarro",
+        "crime",
+        "procedural",
+        "detectives"
+      ],
+      "synopsis": "A gritty, blue-tinted crime procedural. At 12:06 on a Tuesday in the Westfield Galleria food court, one tray of orange chicken is found down, near the Sbarro. Detectives Matthew Cross and Kyle Vega put on their indoor sunglasses, interview a shaken witness, lift fingerprints, and send the sauce to the lab, where Lab Tech Dana runs it through every test the department owns. The trail leads to an interrogation room, a suspect, and a confession nobody saw coming.",
+      "maturity": "TV-PG",
+      "cover": "movies/csi-food-court/cover.webp",
+      "backdrop": "movies/csi-food-court/backdrop.webp"
     }
   ]
 }
