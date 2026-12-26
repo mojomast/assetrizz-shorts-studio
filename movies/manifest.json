@@ -8101,6 +8101,102 @@
       ],
       "duration": 183.9,
       "releaseOrder": 71
+    },
+    {
+      "id": "mc-a-hard-water",
+      "title": "Hard Water",
+      "subtitle": "Moose Crossing · Sitcom",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "1994",
+      "genres": [
+        "Moose Crossing",
+        "Sitcom"
+      ],
+      "synopsis": "Aunt Fern has kept Booth Three roped off for sixteen years. The town has questions about the napkin.",
+      "maturity": "TV-PG",
+      "cover": "movies/mc-a-hard-water/cover.webp",
+      "backdrop": "movies/mc-a-hard-water/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "Hard Water",
+          "duration": 420,
+          "audio": "movies/mc-a-hard-water/audio/mc-a-hard-water.m4a",
+          "data": "movies/mc-a-hard-water/chapters/mc-a-hard-water.json",
+          "lines": 65,
+          "voicedLines": 57,
+          "number": 1
+        }
+      ],
+      "duration": 420,
+      "releaseOrder": 72
+    },
+    {
+      "id": "mc-b-under-the-headframe",
+      "title": "Under the Headframe",
+      "subtitle": "Moose Crossing · Documentary",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "1994",
+      "genres": [
+        "Moose Crossing",
+        "Documentary"
+      ],
+      "synopsis": "Roxie Delacroix investigates the sealed report of a 1966 mining accident. Nine men came out. Their story stayed underground.",
+      "maturity": "TV-PG",
+      "cover": "movies/mc-b-under-the-headframe/cover.webp",
+      "backdrop": "movies/mc-b-under-the-headframe/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "Under the Headframe: The Sealed Report",
+          "duration": 300,
+          "audio": "movies/mc-b-under-the-headframe/audio/mc-b-under-the-headframe.m4a",
+          "data": "movies/mc-b-under-the-headframe/chapters/mc-b-under-the-headframe.json",
+          "lines": 46,
+          "voicedLines": 41,
+          "number": 1
+        }
+      ],
+      "duration": 300,
+      "releaseOrder": 73
+    },
+    {
+      "id": "mc-c-news-at-six",
+      "title": "CKMC News at Six",
+      "subtitle": "Moose Crossing · News",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "1994",
+      "genres": [
+        "Moose Crossing",
+        "News"
+      ],
+      "synopsis": "CKMC follows the Level Seven report from the council chamber to the people it names.",
+      "maturity": "TV-PG",
+      "cover": "movies/mc-c-news-at-six/cover.webp",
+      "backdrop": "movies/mc-c-news-at-six/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "CKMC News at Six: The Level Seven Report",
+          "duration": 360,
+          "audio": "movies/mc-c-news-at-six/audio/mc-c-news-at-six.m4a",
+          "data": "movies/mc-c-news-at-six/chapters/mc-c-news-at-six.json",
+          "lines": 51,
+          "voicedLines": 47,
+          "number": 1
+        }
+      ],
+      "duration": 360,
+      "releaseOrder": 74
     }
   ]
 }
