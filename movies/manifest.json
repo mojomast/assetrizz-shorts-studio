@@ -8261,6 +8261,396 @@
       ],
       "duration": 300,
       "releaseOrder": 76
+    },
+    {
+      "id": "flagships-interactive",
+      "title": "The Missing Topper",
+      "subtitle": "Lantern Bay · Interactive",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "2026",
+      "genres": [
+        "Lantern Bay",
+        "Interactive"
+      ],
+      "synopsis": "The wedding cake is missing its topper. Choose how Marnie handles the crisis, who gives the toast and who gets the last slice.",
+      "maturity": "TV-PG",
+      "cover": "movies/flagships-interactive/cover.webp",
+      "backdrop": "movies/flagships-interactive/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "The Missing Topper",
+          "duration": 180,
+          "audio": "movies/flagships-interactive/audio/flagships-interactive.m4a",
+          "data": "movies/flagships-interactive/chapters/flagships-interactive.json",
+          "lines": 47,
+          "voicedLines": 36,
+          "number": 1,
+          "paths": {
+            "flagships-interactive": {
+              "id": "flagships-interactive",
+              "title": "The Missing Topper",
+              "duration": 180,
+              "audio": "movies/flagships-interactive/audio/flagships-interactive.m4a",
+              "data": "movies/flagships-interactive/chapters/flagships-interactive.json",
+              "lines": 47,
+              "voicedLines": 36
+            },
+            "flagships-interactive-open": {
+              "id": "flagships-interactive-open",
+              "title": "The Missing Topper: Open the Kitchen",
+              "duration": 180,
+              "audio": "movies/flagships-interactive/audio/flagships-interactive-open.m4a",
+              "data": "movies/flagships-interactive/chapters/flagships-interactive-open.json",
+              "lines": 46,
+              "voicedLines": 35
+            },
+            "flagships-interactive-nana": {
+              "id": "flagships-interactive-nana",
+              "title": "The Missing Topper: Ask Nana",
+              "duration": 180,
+              "audio": "movies/flagships-interactive/audio/flagships-interactive-nana.m4a",
+              "data": "movies/flagships-interactive/chapters/flagships-interactive-nana.json",
+              "lines": 47,
+              "voicedLines": 36
+            },
+            "flagships-interactive-ending-gideon": {
+              "id": "flagships-interactive-ending-gideon",
+              "title": "The Missing Topper: Gideon’s Toast",
+              "duration": 60,
+              "audio": "movies/flagships-interactive/audio/flagships-interactive-ending-gideon.m4a",
+              "data": "movies/flagships-interactive/chapters/flagships-interactive-ending-gideon.json",
+              "lines": 15,
+              "voicedLines": 11
+            },
+            "flagships-interactive-stinger-nana": {
+              "id": "flagships-interactive-stinger-nana",
+              "title": "The Missing Topper: Nana’s Slice",
+              "duration": 20,
+              "audio": "movies/flagships-interactive/audio/flagships-interactive-stinger-nana.m4a",
+              "data": "movies/flagships-interactive/chapters/flagships-interactive-stinger-nana.json",
+              "lines": 4,
+              "voicedLines": 2
+            }
+          },
+          "choices": [
+            {
+              "id": "topper",
+              "key": true,
+              "prompt": "The cake has no topper. What should Marnie do?",
+              "start": 48,
+              "end": 60,
+              "resolveAt": 60,
+              "defaultOption": "hold",
+              "marker": "Your call • The missing topper (vote 0:48–1:00)",
+              "cue": {
+                "type": "countdown",
+                "title": "YOUR CALL: THE MISSING TOPPER",
+                "detail": "Hold the doors • Open the kitchen • Ask Nana",
+                "start": 48,
+                "duration": 12
+              },
+              "options": [
+                {
+                  "id": "hold",
+                  "label": "Hold the doors",
+                  "default": true,
+                  "effect": "continue",
+                  "episodeId": "flagships-interactive",
+                  "resumeAt": 60,
+                  "summary": "Marnie holds the doors. Milo finds the gilded spoon hidden in the bouquet."
+                },
+                {
+                  "id": "open",
+                  "label": "Open the kitchen",
+                  "default": false,
+                  "effect": "replace",
+                  "episodeId": "flagships-interactive-open",
+                  "resumeAt": 60,
+                  "summary": "Theo and Milo crown the cake with a silver ladle and a lemon."
+                },
+                {
+                  "id": "nana",
+                  "label": "Ask Nana",
+                  "default": false,
+                  "effect": "replace",
+                  "episodeId": "flagships-interactive-nana",
+                  "resumeAt": 60,
+                  "summary": "Nana admits she tucked the topper into the bouquet so everyone would slow down."
+                }
+              ],
+              "branches": [
+                {
+                  "id": "open",
+                  "optionId": "open",
+                  "episodeId": "flagships-interactive-open",
+                  "divergesAt": 60,
+                  "reconvergesAt": 120
+                },
+                {
+                  "id": "nana",
+                  "optionId": "nana",
+                  "episodeId": "flagships-interactive-nana",
+                  "divergesAt": 60,
+                  "reconvergesAt": 120
+                }
+              ],
+              "winWindow": {
+                "start": 48,
+                "end": 60
+              },
+              "markerAt": 48,
+              "branchEpisodeIds": [
+                "flagships-interactive-open",
+                "flagships-interactive-nana"
+              ]
+            },
+            {
+              "id": "toast",
+              "key": false,
+              "prompt": "Who gives the toast?",
+              "start": 108,
+              "end": 120,
+              "resolveAt": 120,
+              "defaultOption": "priya",
+              "marker": "Your call • The toast (vote 1:48–2:00)",
+              "cue": {
+                "type": "countdown",
+                "title": "YOUR CALL: THE TOAST",
+                "detail": "Priya, the planner • Gideon, second in line",
+                "start": 108,
+                "duration": 12
+              },
+              "options": [
+                {
+                  "id": "priya",
+                  "label": "Priya, the planner",
+                  "default": true,
+                  "effect": "continue",
+                  "episodeId": "flagships-interactive",
+                  "resumeAt": 120,
+                  "summary": "Every entry and branch episode continues into Priya’s toast."
+                },
+                {
+                  "id": "gideon",
+                  "label": "Gideon, second in line",
+                  "default": false,
+                  "effect": "replace",
+                  "episodeId": "flagships-interactive-ending-gideon",
+                  "resumeAt": 0,
+                  "summary": "Switch at 2:00 to Gideon’s toast from its 0:00; it rejoins the last-slice vote and Crumb’s stinger."
+                }
+              ],
+              "branches": [
+                {
+                  "id": "gideon",
+                  "optionId": "gideon",
+                  "episodeId": "flagships-interactive-ending-gideon",
+                  "resumeAt": 0,
+                  "divergesAt": 120,
+                  "reconvergesAt": 160
+                }
+              ],
+              "winWindow": {
+                "start": 108,
+                "end": 120
+              },
+              "markerAt": 108,
+              "branchEpisodeIds": [
+                "flagships-interactive-ending-gideon"
+              ]
+            },
+            {
+              "id": "last-slice",
+              "key": false,
+              "prompt": "One slice left. Who gets it?",
+              "start": 142,
+              "end": 152,
+              "resolveAt": 160,
+              "defaultOption": "crumb",
+              "marker": "Your call • The last slice (vote 2:22–2:32)",
+              "cue": {
+                "type": "countdown",
+                "title": "YOUR CALL: THE LAST SLICE",
+                "detail": "Lachlan Crumb, inspector • Nana Saffron",
+                "start": 142,
+                "duration": 10
+              },
+              "options": [
+                {
+                  "id": "crumb",
+                  "label": "Lachlan Crumb, inspector",
+                  "default": true,
+                  "effect": "continue",
+                  "episodeId": "flagships-interactive",
+                  "resumeAt": 160,
+                  "summary": "Every ending continues into Crumb’s slice and credits."
+                },
+                {
+                  "id": "nana",
+                  "label": "Nana Saffron",
+                  "default": false,
+                  "effect": "replace",
+                  "episodeId": "flagships-interactive-stinger-nana",
+                  "resumeAt": 0,
+                  "summary": "Switch at 2:40 to Nana’s slice and credits from its 0:00."
+                }
+              ],
+              "branches": [
+                {
+                  "id": "nana",
+                  "optionId": "nana",
+                  "episodeId": "flagships-interactive-stinger-nana",
+                  "resumeAt": 0,
+                  "divergesAt": 160
+                }
+              ],
+              "winWindow": {
+                "start": 142,
+                "end": 152
+              },
+              "markerAt": 142,
+              "branchEpisodeIds": [
+                "flagships-interactive-stinger-nana"
+              ]
+            }
+          ]
+        }
+      ],
+      "duration": 180,
+      "releaseOrder": 77
+    },
+    {
+      "id": "mc-g-casino-night",
+      "title": "Casino Night at the Legion",
+      "subtitle": "Moose Crossing · Interactive",
+      "kind": "series",
+      "row": "rizztv-series",
+      "year": "1994",
+      "genres": [
+        "Moose Crossing",
+        "Interactive"
+      ],
+      "synopsis": "The Legion has a $25,000 stake and a leaking arena roof. Choose whether the town cashes out, lets it ride or folds, then see the morning after.",
+      "maturity": "TV-PG",
+      "cover": "movies/mc-g-casino-night/cover.webp",
+      "backdrop": "movies/mc-g-casino-night/backdrop.webp",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "Casino Night at the Legion: The Odds Have It",
+          "duration": 300,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-casino-night.m4a",
+          "data": "movies/mc-g-casino-night/chapters/mc-g-casino-night.json",
+          "lines": 44,
+          "voicedLines": 40,
+          "number": 1,
+          "paths": {
+            "mc-g-casino-night": {
+              "id": "mc-g-casino-night",
+              "title": "Casino Night at the Legion: The Odds Have It",
+              "duration": 300,
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-casino-night.m4a",
+              "data": "movies/mc-g-casino-night/chapters/mc-g-casino-night.json",
+              "lines": 44,
+              "voicedLines": 40
+            },
+            "mc-g-casino-branch-cash": {
+              "id": "mc-g-casino-branch-cash",
+              "title": "Casino Night at the Legion: Cash Out",
+              "duration": 300,
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-casino-branch-cash.m4a",
+              "data": "movies/mc-g-casino-night/chapters/mc-g-casino-branch-cash.json",
+              "lines": 46,
+              "voicedLines": 42
+            },
+            "mc-g-casino-branch-ride": {
+              "id": "mc-g-casino-branch-ride",
+              "title": "Casino Night at the Legion: Let It Ride",
+              "duration": 300,
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-casino-branch-ride.m4a",
+              "data": "movies/mc-g-casino-night/chapters/mc-g-casino-branch-ride.json",
+              "lines": 45,
+              "voicedLines": 41
+            },
+            "mc-g-casino-branch-fold": {
+              "id": "mc-g-casino-branch-fold",
+              "title": "Casino Night at the Legion: Fold the Table",
+              "duration": 300,
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-casino-branch-fold.m4a",
+              "data": "movies/mc-g-casino-night/chapters/mc-g-casino-branch-fold.json",
+              "lines": 46,
+              "voicedLines": 40
+            },
+            "mc-g-morning-cash": {
+              "id": "mc-g-morning-cash",
+              "title": "The Morning After: Cash Out",
+              "duration": 180,
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-morning-cash.m4a",
+              "data": "movies/mc-g-casino-night/chapters/mc-g-morning-cash.json",
+              "lines": 29,
+              "voicedLines": 27
+            },
+            "mc-g-morning-ride": {
+              "id": "mc-g-morning-ride",
+              "title": "The Morning After: Let It Ride",
+              "duration": 180,
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-morning-ride.m4a",
+              "data": "movies/mc-g-casino-night/chapters/mc-g-morning-ride.json",
+              "lines": 26,
+              "voicedLines": 24
+            },
+            "mc-g-morning-fold": {
+              "id": "mc-g-morning-fold",
+              "title": "The Morning After: Fold the Table",
+              "duration": 180,
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/6adf82d7265eca17a5c3a7cc29134572855891c9/mc-g-casino-night/mc-g-morning-fold.m4a",
+              "data": "movies/mc-g-casino-night/chapters/mc-g-morning-fold.json",
+              "lines": 29,
+              "voicedLines": 27
+            }
+          },
+          "choices": [
+            {
+              "id": "house-edge",
+              "start": 50,
+              "end": 62,
+              "resolveAt": 62,
+              "prompt": "Cash out the town's $25,000 stake, let it ride, or fold the table?",
+              "options": [
+                {
+                  "id": "cash",
+                  "label": "Cash out the $25,000",
+                  "episodeId": "mc-g-casino-branch-cash",
+                  "followUp": "mc-g-morning-cash",
+                  "resumeAt": 62
+                },
+                {
+                  "id": "ride",
+                  "label": "Let it ride",
+                  "episodeId": "mc-g-casino-branch-ride",
+                  "followUp": "mc-g-morning-ride",
+                  "resumeAt": 62
+                },
+                {
+                  "id": "fold",
+                  "label": "Fold the table",
+                  "episodeId": "mc-g-casino-branch-fold",
+                  "followUp": "mc-g-morning-fold",
+                  "resumeAt": 62
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "duration": 300,
+      "releaseOrder": 78
     }
   ]
 }
