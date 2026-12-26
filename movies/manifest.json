@@ -9339,6 +9339,104 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/supper-rush/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 99
+    },
+    {
+      "id": "curtain-up",
+      "title": "PLACES, PLEASE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "PLACES, PLEASE — Episode 1",
+          "duration": 300,
+          "lines": 115,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/curtain-up/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/curtain-up/ep01.json",
+          "voicedLines": 96
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Sitcom",
+        "Farce"
+      ],
+      "synopsis": "Opening night at a thirty-one seat theatre. The leading man learned the wrong play, the corpse has written himself a speech, and the only ticket holder has a notepad.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/curtain-up/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/curtain-up/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 100
+    },
+    {
+      "id": "gate-fourteen",
+      "title": "GATE FOURTEEN",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "GATE FOURTEEN — Episode 1",
+          "duration": 300,
+          "lines": 94,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/gate-fourteen/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/gate-fourteen/ep01.json",
+          "voicedLines": 74
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Dramedy",
+        "Ensemble"
+      ],
+      "synopsis": "Fog traps five strangers at an airport gate overnight: a groom with no vows, a woman who keeps not boarding, and a gate agent out of vouchers.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/gate-fourteen/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/gate-fourteen/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 101
+    },
+    {
+      "id": "night-museum",
+      "title": "THE NIGHT MUSEUM",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "THE NIGHT MUSEUM — Episode 1",
+          "duration": 300,
+          "lines": 81,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/night-museum/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/night-museum/ep01.json",
+          "voicedLines": 68
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Family",
+        "Adventure",
+        "History"
+      ],
+      "synopsis": "A boy and his grandfather follow Grandma's clues through a museum after closing, where the exhibits explain their own times and remember her.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/night-museum/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/night-museum/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 102
     }
   ]
 }
