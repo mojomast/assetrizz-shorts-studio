@@ -36,7 +36,7 @@ test('the phosphorus notebook highlights rows only during the matching captions'
   globalThis.Path2D??=Path2D;
   const ctx=createCanvas(320,180).getContext('2d');
   const k=makeCine(ctx,film,castEpisode(film));
-  for(const [t,active] of [[128,0],[144,1],[160,2],[165.8,null],[360,0],[376,1],[384,2]]){
+  for(const [t,active] of [[128,0],[144,1],[160,null],[168,2],[173.8,null],[208,null],[360,0],[376,1],[384,2],[560,null]]){
     ctx.setTransform(.25,0,0,.25,0,0);
     k.at(t);
     film.draw(k);
