@@ -9437,6 +9437,103 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/621b013bf1d5eab292a1228131d0e6ef2db24296/night-museum/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 102
+    },
+    {
+      "id": "sunset-court",
+      "title": "SUNSET COURT",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "SUNSET COURT — Episode 1",
+          "duration": 300,
+          "lines": 97,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/sunset-court/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/sunset-court/ep01.json",
+          "voicedLines": 73
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Sitcom"
+      ],
+      "synopsis": "The new director quietly switches the residents to decaf. The residents, who have been up since three-forty, would like to see that in writing.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/sunset-court/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/sunset-court/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 103
+    },
+    {
+      "id": "hex-and-homework",
+      "title": "HEX AND HOMEWORK",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "HEX AND HOMEWORK — Episode 1",
+          "duration": 300,
+          "lines": 95,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/hex-and-homework/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/hex-and-homework/ep01.json",
+          "voicedLines": 69
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Fantasy",
+        "Sitcom"
+      ],
+      "synopsis": "Three grown-up beginners join a night class in witchcraft, where spells run only on the truth and every fib becomes a frog.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/hex-and-homework/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/hex-and-homework/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 104
+    },
+    {
+      "id": "iron-sprout",
+      "title": "IRON SPROUT",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "IRON SPROUT — Episode 1",
+          "duration": 300,
+          "lines": 96,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/iron-sprout/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/iron-sprout/ep01.json",
+          "voicedLines": 75
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Kids",
+        "Family"
+      ],
+      "synopsis": "Nell wants a sunflower by Saturday. Sprout, a small iron garden robot, knows that seeds do not do Saturdays.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/iron-sprout/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/iron-sprout/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 105
     }
   ]
 }
