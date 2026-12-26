@@ -57,7 +57,7 @@ test('Still Waters needs the existing long-format opt-in and cannot exceed it',(
 
 test('the sampling log highlights matching rows and rests between captions',()=>{
   const {ctx,frame}=painter();
-  for(const [t,active] of [[463,0],[469.8,null],[479,1],[495,2]]){
+  for(const [t,active] of [[463,0],[469.8,null],[479,null],[487,1],[495,2]]){
     frame(t);
     for(let i=0;i<3;i++){
       const y=Math.floor((86+89+i*41-11)/4);
