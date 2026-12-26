@@ -83,7 +83,11 @@ import f_polite_heist from './lib/originals/films/polite-heist.mjs';
 import f_shadow_tax from './lib/originals/films/shadow-tax.mjs';
 import f_speed_of_soup from './lib/originals/films/speed-of-soup.mjs';
 import f_suburban_kaiju_hoa from './lib/originals/films/suburban-kaiju-hoa.mjs';
+import f_pipe_dreams from './lib/originals/films/pipe-dreams.mjs';
+import f_space_hoa from './lib/originals/films/space-hoa.mjs';
 export const FILMS = {
+  'pipe-dreams': f_pipe_dreams,
+  'space-hoa': f_space_hoa,
   'elevator-pitch-heist': f_elevator_pitch_heist,
   'ghost-inspector-general': f_ghost_inspector_general,
   'noodle-fist': f_noodle_fist,

@@ -5692,6 +5692,88 @@
       "backdrop": "movies/suburban-kaiju-hoa/backdrop.webp",
       "releaseOrder": 14,
       "row": "rizztv-originals"
+    },
+    {
+      "id": "pipe-dreams",
+      "title": "Pipe Dreams with Dale Kovacs",
+      "subtitle": "RizzTV Original · Find the valve before you need the valve.",
+      "duration": 600,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "pipe-dreams",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Pipe Dreams with Dale Kovacs",
+          "tagline": "Find the valve before you need the valve.",
+          "seconds": 600,
+          "duration": 600,
+          "lines": 71,
+          "voicedLines": 71,
+          "filmId": "pipe-dreams",
+          "audio": "movies/pipe-dreams/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "pipe dreams with dale kovacs"
+      ],
+      "synopsis": "Find the valve before you need the valve.",
+      "maturity": "TV-PG",
+      "cover": "movies/pipe-dreams/cover.webp",
+      "backdrop": "movies/pipe-dreams/backdrop.webp",
+      "releaseOrder": 15,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "space-hoa",
+      "title": "SPACE HOA",
+      "subtitle": "RizzTV Original · The rules apply in a vacuum.",
+      "duration": 150,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "space-hoa",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "SPACE HOA",
+          "tagline": "The rules apply in a vacuum.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 30,
+          "voicedLines": 30,
+          "filmId": "space-hoa",
+          "audio": "movies/space-hoa/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "space hoa"
+      ],
+      "synopsis": "The rules apply in a vacuum.",
+      "maturity": "TV-PG",
+      "cover": "movies/space-hoa/cover.webp",
+      "backdrop": "movies/space-hoa/backdrop.webp",
+      "releaseOrder": 16,
+      "row": "rizztv-originals"
     }
   ]
 }
