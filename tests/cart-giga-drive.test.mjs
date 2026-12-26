@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCanvas,Path2D} from '@napi-rs/canvas';
+import {asset} from '../lib/assets/index.mjs';
 import {setCanvasFactory} from '../lib/commercials/canvas.mjs';
 import {mixAd} from '../lib/commercials/kit.mjs';
 import {castEpisode,makeCine} from '../lib/originals/cine.mjs';
@@ -40,6 +41,25 @@ test('Cart Giga-Drive draws each phase and remains seekable on one canvas',async
   assert.equal(frames[0][3],255,'cold open paints an opaque picture');
   assert.equal(new Set(frames.map(b=>b.toString('base64'))).size,times.length);
   for(const i of [3,12,17,24,27,34,36])assert.deepEqual(paint(times[i]),frames[i],`frame at ${times[i]}s must depend only on time`);
+});
+
+test('Corral-Omega pulls the parked car in once without resetting it',t=>{
+  const ctx=createCanvas(320,180).getContext('2d'),k=makeCine(ctx,film,castEpisode(film));
+  ctx.scale(.25,.25);
+  const car=asset('prop.night-coupe'),draw=car.draw,poses=[];
+  t.mock.method(car,'draw',(kit,options)=>{
+    const {e:x,f:y}=kit.ctx.getTransform();
+    poses.push({x,y,alpha:kit.ctx.globalAlpha});
+    draw(kit,options);
+  });
+  for(const at of [46.8,48.9,50.7,51,51.1,54.9]){
+    k.at(at);
+    film.draw(k);
+  }
+  assert.equal(poses.length,3,'the car does not reappear after capture');
+  assert.ok(poses[0].x<poses[1].x&&poses[1].x<poses[2].x,'moves toward the return mouth');
+  assert.ok(poses[0].y>poses[1].y&&poses[1].y>poses[2].y,'lifts off the ground');
+  assert.ok(poses[2].alpha<poses[1].alpha,'fades into the beam at the mouth');
 });
 
 test('Cart Giga-Drive schedules supported cues and scores the full episode',()=>{
