@@ -74,7 +74,9 @@ import f_field_notes_mara_reed_potassium from './lib/originals/films/field-notes
 import f_field_notes_mara_reed_soil_ph_lime from './lib/originals/films/field-notes-mara-reed-soil-ph-lime.mjs';
 import f_rise_and_grind from './lib/originals/films/rise-and-grind.mjs';
 import f_grafted from './lib/originals/films/grafted.mjs';
+import f_dino_real_estate from './lib/originals/films/dino-real-estate.mjs';
 export const FILMS = {
+  'dino-real-estate': f_dino_real_estate,
   'grafted': f_grafted,
   'rise-and-grind': f_rise_and_grind,
   'field-notes-mara-reed': f_field_notes_mara_reed,

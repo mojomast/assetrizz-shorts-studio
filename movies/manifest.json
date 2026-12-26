@@ -5323,6 +5323,47 @@
       "backdrop": "movies/grafted/backdrop.webp",
       "releaseOrder": 5,
       "row": "rizztv-originals"
+    },
+    {
+      "id": "dino-real-estate",
+      "title": "Jurassic Open House",
+      "subtitle": "RizzTV Original · Charming fixer-upper. Lively neighbour.",
+      "duration": 132,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "dino-real-estate",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Jurassic Open House",
+          "tagline": "Charming fixer-upper. Lively neighbour.",
+          "seconds": 132,
+          "duration": 132,
+          "lines": 29,
+          "voicedLines": 29,
+          "filmId": "dino-real-estate",
+          "audio": "movies/dino-real-estate/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "jurassic open house"
+      ],
+      "synopsis": "Charming fixer-upper. Lively neighbour.",
+      "maturity": "TV-PG",
+      "cover": "movies/dino-real-estate/cover.webp",
+      "backdrop": "movies/dino-real-estate/backdrop.webp",
+      "releaseOrder": 6,
+      "row": "rizztv-originals"
     }
   ]
 }
