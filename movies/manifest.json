@@ -9273,6 +9273,72 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/1de000726f3da28ad5fb058aabfc7dd3384088c7/ring-of-pluto/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 97
+    },
+    {
+      "id": "fog-harbor-blues",
+      "title": "FOG HARBOR BLUES",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "FOG HARBOR BLUES — Episode 1",
+          "duration": 300,
+          "lines": 91,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/fog-harbor-blues/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/fog-harbor-blues/ep01.json",
+          "voicedLines": 70
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Mystery",
+        "Crime",
+        "Drama"
+      ],
+      "synopsis": "A private investigator is hired to find out who has been sounding a dead man's foghorn, and why, last night, they stopped one blast short.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/fog-harbor-blues/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/fog-harbor-blues/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 98
+    },
+    {
+      "id": "supper-rush",
+      "title": "SUPPER RUSH",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "SUPPER RUSH — Episode 1",
+          "duration": 300,
+          "lines": 117,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/supper-rush/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/supper-rush/ep01.json",
+          "voicedLines": 95
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Reality",
+        "Competition",
+        "Comedy"
+      ],
+      "synopsis": "Three home cooks have one hour to make the dish they owe somebody. The pantry held twelve sticks of butter this morning. Now it holds one.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/supper-rush/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/79ac7586ebfd31b7b42003ea95068d6a01f37ab3/supper-rush/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 99
     }
   ]
 }
