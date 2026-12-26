@@ -34,7 +34,7 @@ for(const {film,id,tagline,cues} of [
     assert.deepEqual(film.ads,[]);
     const frame=preview(film);
     const first=frame(.5),middle=frame(3),last=frame(film.seconds-.1);
-    assert.deepEqual(first.words,[]);
+    assert.deepEqual(first.words,['FICTION · SYNTHETIC']);
     assert.ok(last.words.includes(tagline));
     assert.notDeepEqual(first.bytes,middle.bytes);
     assert.notDeepEqual(middle.bytes,last.bytes);
