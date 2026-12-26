@@ -5364,6 +5364,334 @@
       "backdrop": "movies/dino-real-estate/backdrop.webp",
       "releaseOrder": 6,
       "row": "rizztv-originals"
+    },
+    {
+      "id": "elevator-pitch-heist",
+      "title": "FLOOR 42",
+      "subtitle": "RizzTV Original · Going up was the easy part.",
+      "duration": 132,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "elevator-pitch-heist",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "FLOOR 42",
+          "tagline": "Going up was the easy part.",
+          "seconds": 132,
+          "duration": 132,
+          "lines": 38,
+          "voicedLines": 38,
+          "filmId": "elevator-pitch-heist",
+          "audio": "movies/elevator-pitch-heist/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "floor 42"
+      ],
+      "synopsis": "Going up was the easy part.",
+      "maturity": "TV-PG",
+      "cover": "movies/elevator-pitch-heist/cover.webp",
+      "backdrop": "movies/elevator-pitch-heist/backdrop.webp",
+      "releaseOrder": 7,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "ghost-inspector-general",
+      "title": "GHOST INSPECTOR GENERAL",
+      "subtitle": "RizzTV Original · Some things are not up to code.",
+      "duration": 150,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "ghost-inspector-general",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "GHOST INSPECTOR GENERAL",
+          "tagline": "Some things are not up to code.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 30,
+          "voicedLines": 30,
+          "filmId": "ghost-inspector-general",
+          "audio": "movies/ghost-inspector-general/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "ghost inspector general"
+      ],
+      "synopsis": "Some things are not up to code.",
+      "maturity": "TV-PG",
+      "cover": "movies/ghost-inspector-general/cover.webp",
+      "backdrop": "movies/ghost-inspector-general/backdrop.webp",
+      "releaseOrder": 8,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "noodle-fist",
+      "title": "NOODLE FIST",
+      "subtitle": "RizzTV Original · One bowl. One judge. A universe on the line.",
+      "duration": 180,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "noodle-fist",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "NOODLE FIST",
+          "tagline": "One bowl. One judge. A universe on the line.",
+          "seconds": 180,
+          "duration": 180,
+          "lines": 19,
+          "voicedLines": 19,
+          "filmId": "noodle-fist",
+          "audio": "movies/noodle-fist/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "noodle fist"
+      ],
+      "synopsis": "One bowl. One judge. A universe on the line.",
+      "maturity": "TV-PG",
+      "cover": "movies/noodle-fist/cover.webp",
+      "backdrop": "movies/noodle-fist/backdrop.webp",
+      "releaseOrder": 9,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "orbital-dmv",
+      "title": "ORBITAL DMV",
+      "subtitle": "RizzTV Original · Please take a ticket. Please take only one.",
+      "duration": 132,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "orbital-dmv",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "ORBITAL DMV",
+          "tagline": "Please take a ticket. Please take only one.",
+          "seconds": 132,
+          "duration": 132,
+          "lines": 30,
+          "voicedLines": 30,
+          "filmId": "orbital-dmv",
+          "audio": "movies/orbital-dmv/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "orbital dmv"
+      ],
+      "synopsis": "Please take a ticket. Please take only one.",
+      "maturity": "TV-PG",
+      "cover": "movies/orbital-dmv/cover.webp",
+      "backdrop": "movies/orbital-dmv/backdrop.webp",
+      "releaseOrder": 10,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "polite-heist",
+      "title": "THE POLITE HEIST",
+      "subtitle": "RizzTV Original · A crime of good manners.",
+      "duration": 150,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "polite-heist",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE POLITE HEIST",
+          "tagline": "A crime of good manners.",
+          "seconds": 150,
+          "duration": 150,
+          "lines": 28,
+          "voicedLines": 28,
+          "filmId": "polite-heist",
+          "audio": "movies/polite-heist/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the polite heist"
+      ],
+      "synopsis": "A crime of good manners.",
+      "maturity": "TV-PG",
+      "cover": "movies/polite-heist/cover.webp",
+      "backdrop": "movies/polite-heist/backdrop.webp",
+      "releaseOrder": 11,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "shadow-tax",
+      "title": "SHADOW PUPPET TAX SEASON",
+      "subtitle": "RizzTV Original · Every receipt casts a shadow.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "shadow-tax",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "SHADOW PUPPET TAX SEASON",
+          "tagline": "Every receipt casts a shadow.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 19,
+          "voicedLines": 19,
+          "filmId": "shadow-tax",
+          "audio": "movies/shadow-tax/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "shadow puppet tax season"
+      ],
+      "synopsis": "Every receipt casts a shadow.",
+      "maturity": "TV-PG",
+      "cover": "movies/shadow-tax/cover.webp",
+      "backdrop": "movies/shadow-tax/backdrop.webp",
+      "releaseOrder": 12,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "speed-of-soup",
+      "title": "THE SPEED OF SOUP",
+      "subtitle": "RizzTV Original · Three stars. Zero seconds to spare.",
+      "duration": 96,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "speed-of-soup",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE SPEED OF SOUP",
+          "tagline": "Three stars. Zero seconds to spare.",
+          "seconds": 96,
+          "duration": 96,
+          "lines": 22,
+          "voicedLines": 22,
+          "filmId": "speed-of-soup",
+          "audio": "movies/speed-of-soup/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "the speed of soup"
+      ],
+      "synopsis": "Three stars. Zero seconds to spare.",
+      "maturity": "TV-PG",
+      "cover": "movies/speed-of-soup/cover.webp",
+      "backdrop": "movies/speed-of-soup/backdrop.webp",
+      "releaseOrder": 13,
+      "row": "rizztv-originals"
+    },
+    {
+      "id": "suburban-kaiju-hoa",
+      "title": "Kaiju HOA",
+      "subtitle": "RizzTV Original · Ninety feet tall. Three inches over.",
+      "duration": 132,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "suburban-kaiju-hoa",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "Kaiju HOA",
+          "tagline": "Ninety feet tall. Three inches over.",
+          "seconds": 132,
+          "duration": 132,
+          "lines": 21,
+          "voicedLines": 21,
+          "filmId": "suburban-kaiju-hoa",
+          "audio": "movies/suburban-kaiju-hoa/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "kaiju hoa"
+      ],
+      "synopsis": "Ninety feet tall. Three inches over.",
+      "maturity": "TV-PG",
+      "cover": "movies/suburban-kaiju-hoa/cover.webp",
+      "backdrop": "movies/suburban-kaiju-hoa/backdrop.webp",
+      "releaseOrder": 14,
+      "row": "rizztv-originals"
     }
   ]
 }

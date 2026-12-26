@@ -75,7 +75,23 @@ import f_field_notes_mara_reed_soil_ph_lime from './lib/originals/films/field-no
 import f_rise_and_grind from './lib/originals/films/rise-and-grind.mjs';
 import f_grafted from './lib/originals/films/grafted.mjs';
 import f_dino_real_estate from './lib/originals/films/dino-real-estate.mjs';
+import f_elevator_pitch_heist from './lib/originals/films/elevator-pitch-heist.mjs';
+import f_ghost_inspector_general from './lib/originals/films/ghost-inspector-general.mjs';
+import f_noodle_fist from './lib/originals/films/noodle-fist.mjs';
+import f_orbital_dmv from './lib/originals/films/orbital-dmv.mjs';
+import f_polite_heist from './lib/originals/films/polite-heist.mjs';
+import f_shadow_tax from './lib/originals/films/shadow-tax.mjs';
+import f_speed_of_soup from './lib/originals/films/speed-of-soup.mjs';
+import f_suburban_kaiju_hoa from './lib/originals/films/suburban-kaiju-hoa.mjs';
 export const FILMS = {
+  'elevator-pitch-heist': f_elevator_pitch_heist,
+  'ghost-inspector-general': f_ghost_inspector_general,
+  'noodle-fist': f_noodle_fist,
+  'orbital-dmv': f_orbital_dmv,
+  'polite-heist': f_polite_heist,
+  'shadow-tax': f_shadow_tax,
+  'speed-of-soup': f_speed_of_soup,
+  'suburban-kaiju-hoa': f_suburban_kaiju_hoa,
   'dino-real-estate': f_dino_real_estate,
   'grafted': f_grafted,
   'rise-and-grind': f_rise_and_grind,
