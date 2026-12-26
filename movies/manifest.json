@@ -9697,6 +9697,105 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/last-lot/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 110
+    },
+    {
+      "id": "tide-station",
+      "title": "LANTERN DEEP",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "LANTERN DEEP — Episode 1",
+          "duration": 300,
+          "lines": 93,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/tide-station/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/tide-station/ep01.json",
+          "voicedLines": 71
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Mystery",
+        "Science Fiction",
+        "Comedy"
+      ],
+      "synopsis": "At 3:12 every night, something three thousand metres down knocks on the window and hands back what the station has lost. This week it is handing back everything.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/tide-station/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/tide-station/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 111
+    },
+    {
+      "id": "knights-move",
+      "title": "KNIGHT'S MOVE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "KNIGHT'S MOVE — Episode 1",
+          "duration": 300,
+          "lines": 106,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/knights-move/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/knights-move/ep01.json",
+          "voicedLines": 80
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Drama",
+        "Comedy",
+        "Family"
+      ],
+      "synopsis": "A teenage skater makes the winning move in a chess game two old friends have refused to finish for eleven years.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/knights-move/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/knights-move/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 112
+    },
+    {
+      "id": "vow-and-disorder",
+      "title": "VOW AND DISORDER",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "VOW AND DISORDER — Episode 1",
+          "duration": 300,
+          "lines": 107,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/vow-and-disorder/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/vow-and-disorder/ep01.json",
+          "voicedLines": 86
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Romance",
+        "Sitcom"
+      ],
+      "synopsis": "A bride and a groom each hire a wedding planner and forget to mention it. Two rivals, one marquee, and one line on a schedule hidden under tape.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/vow-and-disorder/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/ce44617fcd8db84425804bbbf61c9c109699d51a/vow-and-disorder/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 113
     }
   ]
 }
