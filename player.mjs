@@ -533,11 +533,38 @@ const isReel = (m) => !!(m && m.type === 'commercials');
 const noMidroll = (m) => isReel(m) || !!(m && m.noMidrollAds);
 const isShort = (m) => !!(m && m.type === 'film');
 const unitOf = (m) => (m && m.unit === 'shorts') ? 'short' : (m && m.unit === 'commercials') ? 'commercials' : (m && m.unit === 'episodes') ? 'episodes' : 'chapters';
-const UnitOf = (m) => (m && m.unit === 'shorts') ? 'Short' : (m && m.unit === 'commercials') ? 'Commercials' : (m && m.unit === 'episodes') ? 'Episodes' : 'Chapters';
+const UnitOf = (m) => (m && m.unit === 'shorts') ? 'Short' : (m && m.unit === 'commercials') ? 'Commercials' : (m && m.unit === 'episodes') ? (m.chapterCount===1?'Episode':'Episodes') : 'Chapters';
 const unitShort = (m) => (m && m.unit === 'shorts') ? 'short' : (m && m.unit === 'commercials') ? 'ads' : (m && m.unit === 'episodes') ? 'ep' : 'ch';
 const ordered = (list) => [...list].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 const bb = { ids: [], idx: 0, timer: null, built: false };
-const browseState = { filter: 'home', query: '' };
+import { genres,collections,shelves,formats,sorts,selectTitles } from './genres.mjs';
+const searchBox=document.getElementById('nfSearch');
+const defaults={format:'all',genre:'',sort:'newest',query:'',directory:false};
+const browseState={...defaults};
+function restoreBrowse(){
+  const params=new URLSearchParams(location.search);
+  Object.assign(browseState,defaults,{directory:params.get('browse')==='genres',query:params.get('q')||''});
+  if(shelves.some(s=>s.id===params.get('genre')))browseState.genre=params.get('genre');
+  if(Object.hasOwn(formats,params.get('format')))browseState.format=params.get('format');
+  if(Object.hasOwn(sorts,params.get('sort')))browseState.sort=params.get('sort');
+  searchBox.value=browseState.query;
+}
+restoreBrowse();
+function browseTo(change,replace=false){
+  Object.assign(browseState,change);
+  const target=new URL(location.href);target.hash='';
+  const {format,genre,sort,query,directory}=browseState;
+  for(const [key,value] of Object.entries({format:format!=='all'&&format,genre,sort:sort!=='newest'&&sort,q:query,browse:directory&&'genres'})){
+    if(value)target.searchParams.set(key,value);else target.searchParams.delete(key);
+  }
+  if(target.href!==location.href)history[replace?'replaceState':'pushState'](null,'',target);
+  if(searchBox.value!==query)searchBox.value=query;
+  renderRows();window.scrollTo(0,0);
+}
+window.addEventListener('popstate',()=>{
+  restoreBrowse();
+  if(!location.hash&&document.body.dataset.view==='browse')renderRows();
+});
 const byId = (id) => state.movies.find(m => m.id === id);
 const mins = (s) => { s = Math.round(s || 0); if (s < 600) return fmt(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? h + 'h ' + m + 'm' : m + 'm'; };
 const newReleases = () => state.movies.filter(m => m.releaseOrder).sort((a,b) => b.releaseOrder - a.releaseOrder);
@@ -596,31 +623,74 @@ function makeRow(title, items, { grid = false, progressMap = null, playlistActio
   return sec;
 }
 
-function matchesQuery(m, q) {
-  if (!q) return true;
-  const hay = [m.title, m.subtitle, m.year, m.kind, m.type, ...(m.genres || []), ...(m.keywords || [])].filter(Boolean).join(' ').toLowerCase();
-  return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+function chooseShelf(id){browseTo({...defaults,genre:id})}
+function directory(){browseTo({...defaults,directory:true})}
+function shelfTiles(list,title,rail=false){
+  const block=document.createElement('section');block.className=rail?'shelf-block rail':'shelf-block';
+  const heading=document.createElement('h2');heading.textContent=title;block.append(heading);
+  const tiles=document.createElement('div');tiles.className='shelf-tiles';block.append(tiles);
+  if(rail){
+    const link=document.createElement('button');link.textContent='All genres ›';link.onclick=directory;heading.append(link);
+  }
+  for(const s of list){
+    const group=selectTitles(state.movies,{genre:s.id});if(!group.length)continue;
+    const art=[...new Set([...s.picks.map(byId).filter(Boolean),...group])].slice(0,2);
+    const tile=document.createElement('button');tile.type='button';tile.className='genre-tile';tile.dataset.genre=s.id;
+    tile.style.setProperty('--color',s.color);
+    tile.innerHTML=`<strong>${esc(s.name)}</strong><small>${group.length} ${group.length===1?'title':'titles'}</small>`;
+    for(const m of art.reverse()){
+      const img=new Image();img.loading='lazy';img.src=m.cover;img.alt='';tile.append(img);
+    }
+    tile.onclick=()=>chooseShelf(s.id);tiles.append(tile);
+  }
+  return block;
+}
+function filterHeader(pool){
+  const {genre,format,sort,query}=browseState;
+  const box=document.createElement('div');box.className='filter-head';
+  const shelf=shelves.find(s=>s.id===genre);
+  const options=(items,key)=>Object.entries(items).map(([id,label])=>`<option value="${esc(id)}" ${id===key?'selected':''}>${esc(label)}</option>`).join('');
+  const title=shelf?.name||(query.trim()?'Search results':formats[format]);
+  box.style.setProperty('--color',shelf?.color||'#aa1925');
+  box.innerHTML=`<button type="button" class="directory-link">‹ All genres</button>
+    <h1>${esc(title)} <span role="status">${pool.length} ${pool.length===1?'title':'titles'}</span></h1>
+    <div class="filter-controls">
+      <select aria-label="Genre or collection" data-by="genre"><option value="">All genres</option>${[genres,collections].map((list,i)=>`<optgroup label="${i?'Collections':'Genres'}">${options(Object.fromEntries(list.map(s=>[s.id,s.name])),genre)}</optgroup>`).join('')}</select>
+      <select aria-label="Format" data-by="format">${options(formats,format)}</select>
+      <select aria-label="Sort by" data-by="sort">${options(sorts,sort)}</select>
+    </div>`;
+  box.querySelector('button').onclick=directory;
+  for(const sel of box.querySelectorAll('select'))sel.onchange=()=>{
+    const key=sel.dataset.by;browseTo({[key]:sel.value,directory:false});
+    document.querySelector(`[data-by="${key}"]`)?.focus({preventScroll:true});
+  };
+  return box;
 }
 
 function renderRows() {
   const rows = document.getElementById('rows');
   rows.innerHTML = '';
   const q = browseState.query.trim();
-  const f = browseState.filter;
-  let pool = state.movies.filter(m => matchesQuery(m, q));
-  if (f === 'movies') pool = pool.filter(m => m.kind !== 'series');
-  if (f === 'series') pool = pool.filter(m => m.kind === 'series');
-  if (f === 'holiday') pool = pool.filter(m => HOLIDAY.includes(m.id) || (m.genres || []).includes('Holiday'));
+  const {format,genre,directory:listing}=browseState;
+  const pool=selectTitles(state.movies,browseState);
+  const view=listing&&!q?'directory':q||genre||format!=='all'||browseState.sort!=='newest'?'filtered':'home';
+  document.getElementById('browse').dataset.page=view;
+  const active=listing||genre?'genres':format==='all'?'home':format;
+  document.querySelectorAll('.nf-pill[data-filter]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.filter===active);
+    if(b.dataset.filter===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  document.querySelector('[data-action=surprise]').disabled=!pool.length;
   document.getElementById('nfEmpty').hidden = pool.length > 0;
-  document.getElementById('billboard').style.display = (q || f !== 'home') ? 'none' : '';
-  if (q || f !== 'home') {
-    rows.style.marginTop = '0';
-    rows.style.paddingTop = window.matchMedia('(max-width: 760px)').matches ? '110px' : '96px';
-    const label = q ? 'Results for “' + q + '”' : (f === 'movies' ? 'Movies' : f === 'holiday' ? 'Holiday Specials' : 'Series & Specials');
-    rows.appendChild(makeRow(label + ' · ' + pool.length, ordered(pool), { grid: true }));
+  document.getElementById('billboard').hidden=view!=='home';
+  if(view==='directory'){
+    rows.append(shelfTiles(genres,'Genres'),shelfTiles(collections,'Collections'));return;
+  }
+  if(view==='filtered'){
+    rows.append(filterHeader(pool));
+    if(pool.length){const grid=makeRow('',pool,{grid:true});grid.querySelector('h2').remove();rows.append(grid)}
     return;
   }
-  rows.style.marginTop = ''; rows.style.paddingTop = '';
   const prog = readProgress();
   const cont = Object.entries(prog).filter(([id, p]) => byId(id) && p && !p.finished && (p.watched || 0) > 2).sort((a, b) => b[1].updated - a[1].updated).map(([id]) => byId(id));
   if (cont.length) rows.appendChild(makeRow('Continue Watching', cont, { progressMap: prog }));
@@ -629,9 +699,18 @@ function renderRows() {
     const recent = [...fresh, ...state.movies.filter(m => !m.releaseOrder && m.type === 'film').reverse()];
     rows.appendChild(makeRow('New on RizzTV', recent.slice(0, 16)));
   }
-  const series = fresh.filter(m => m.kind === 'series');
-  if (series.length) rows.appendChild(makeRow('RizzTV Original Series', series));
-  rows.appendChild(makeRow('🎄 Holiday Specials', HOLIDAY.map(byId).filter(Boolean)));
+  rows.append(shelfTiles([...genres.slice(0,4),collections[0],...genres.slice(4)],'Browse by genre',true));
+  for(const id of ['interactive','mystery','sci-fi','pilots','moose-crossing','lantern-bay','holiday']){
+    const group=selectTitles(state.movies,{genre:id});if(!group.length)continue;
+    if(id==='interactive'){
+      rows.append(makeRow('Interactive & station specials',[...group,...selectTitles(state.movies,{genre:'broadcast'})]));continue;
+    }
+    const shelf=shelves.find(s=>s.id===id);
+    const row=makeRow(shelf.name,group.slice(0,14));
+    const more=document.createElement('button');more.className='more-shelf';more.textContent=`View all ${group.length} ›`;more.onclick=()=>chooseShelf(id);row.querySelector('h2').append(more);rows.append(row);
+  }
+  const series=fresh.filter(m=>m.kind==='series');
+  if(series.length)rows.append(makeRow('RizzTV Original Series',series));
   rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('RizzTV Originals', rizztvOriginalsRow(), { playlistActions: true }));
@@ -650,7 +729,7 @@ function showBillboard(i) {
   document.getElementById('bbKind').textContent = m.releaseOrder ? 'NEW ORIGINAL' : m.kind === 'series' ? 'SERIES' : 'FILM';
   document.getElementById('bbTitle').textContent = m.title;
   const prog = readProgress()[m.id];
-  document.getElementById('bbMeta').innerHTML = '<span class="live">Live Canvas2D • Voiced</span><span class="dot">•</span><span>' + esc(m.year || '') + '</span><span class="dot">•</span><span>' + mins(m.duration) + '</span><span class="dot">•</span><span>' + m.chapterCount + ' ' + unitOf(m) + '</span>'
+  document.getElementById('bbMeta').innerHTML = '<span class="live">Live Canvas2D • Voiced</span><span class="dot">•</span><span>' + esc(m.year || '') + '</span><span class="dot">•</span><span>' + mins(m.duration) + '</span><span class="dot">•</span><span>' + m.chapterCount + ' ' + (m.chapterCount===1?unitOf(m).replace(/s$/,''):unitOf(m)) + '</span>'
     + (m.maturity ? '<span class="tag">' + esc(m.maturity) + '</span>' : '') + '<span class="dot">•</span><span>' + esc((m.genres || []).join(' · ')) + '</span>';
   document.getElementById('bbSyn').textContent = m.synopsis || '';
   const playBtn = document.getElementById('bbPlay');
@@ -690,19 +769,18 @@ function renderBrowse() {
 
 // Nav pills, search, surprise
 document.querySelectorAll('.nf-pill[data-filter]').forEach(b => b.addEventListener('click', () => {
-  browseState.filter = b.dataset.filter;
-  if (b.dataset.filter === 'home') { browseState.query = ''; document.getElementById('nfSearch').value = ''; }
-  document.querySelectorAll('.nf-pill[data-filter]').forEach(x => x.classList.toggle('active', x === b));
-  renderRows();
-  window.scrollTo({ top: 0 });
+  const key=b.dataset.filter;
+  if(key==='genres')directory();else if(key==='home')browseTo(defaults);
+  else browseTo({...defaults,format:key});
 }));
 document.querySelector('.nf-pill[data-action=surprise]').addEventListener('click', () => {
-  const pool = state.movies.filter(m => browseState.filter === 'movies' ? m.kind !== 'series' : browseState.filter === 'series' ? m.kind === 'series' : browseState.filter === 'holiday' ? (HOLIDAY.includes(m.id) || (m.genres || []).includes('Holiday')) : true);
+  const pool = selectTitles(state.movies,browseState);
   const m = pool[Math.floor(Math.random() * pool.length)];
   if (m) openTitle(m, { play: true });
 });
-document.getElementById('nfSearch').addEventListener('input', (e) => { browseState.query = e.target.value; renderRows(); });
-document.querySelector('.nf-logo').addEventListener('click', (e) => { e.preventDefault(); browseState.filter = 'home'; browseState.query = ''; document.getElementById('nfSearch').value = ''; document.querySelectorAll('.nf-pill[data-filter]').forEach(x => x.classList.toggle('active', x.dataset.filter === 'home')); goBrowse(); });
+searchBox.addEventListener('input',()=>browseTo({query:searchBox.value},true));
+document.getElementById('clearBrowse').onclick=()=>browseTo(defaults);
+document.querySelector('.nf-logo').addEventListener('click',e=>{e.preventDefault();browseTo(defaults)});
 window.addEventListener('scroll', () => { document.getElementById('nfTop').classList.toggle('scrolled', window.scrollY > 30); }, { passive: true });
 
 async function main() {

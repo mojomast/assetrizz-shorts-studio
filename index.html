@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141414'/%3E%3Cpath d='M9 5h4.5l5 22H14z' fill='%23b20710'/%3E%3Cpath d='M18.5 5H23v22h-4.5z' fill='%23e50914'/%3E%3Cpath d='M9 5h4.5l9.5 22h-4.5z' fill='%23f6121d'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="player.css">
 <link rel="stylesheet" href="engine/ads/fonts.css">
-<link rel="stylesheet" href="browse.css">
-<script type="module" src="player.mjs?v=originals1"></script>
+<link rel="stylesheet" href="browse.css?v=genres1">
+<script type="module" src="player.mjs?v=genres1"></script>
 </head>
 <body data-view="browse">
 
@@ -20,16 +20,17 @@
     <a class="nf-logo" href="#" aria-label="RizzTV home">RIZZTV</a>
     <nav class="nf-nav" aria-label="Browse">
       <button type="button" class="nf-pill active" data-filter="home">Home</button>
+      <button type="button" class="nf-pill" data-filter="genres">Genres</button>
       <button type="button" class="nf-pill" data-filter="movies">Movies</button>
       <button type="button" class="nf-pill" data-filter="series">Series</button>
-      <button type="button" class="nf-pill" data-filter="holiday">Holiday</button>
-      <button type="button" class="nf-pill surprise" data-action="surprise">Surprise Me</button>
+      <button type="button" class="nf-pill" data-filter="shorts">Shorts</button>
+      <button type="button" class="nf-pill surprise" data-action="surprise" title="Surprise Me" aria-label="Surprise Me">Surprise Me</button>
       <button type="button" class="nf-pill pl-nav play" data-playlist="play" title="Play every RizzTV Original and Short back to back, with ad breaks"><span aria-hidden="true">▶</span> Play All Shorts &amp; Originals</button>
       <button type="button" class="nf-pill pl-nav shuffle" data-playlist="shuffle" title="Shuffle every RizzTV Original and Short, with ad breaks"><span aria-hidden="true">🔀</span> Shuffle All</button>
     </nav>
     <div class="nf-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="nfSearch" type="search" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
+      <input id="nfSearch" type="search" placeholder="Titles &amp; genres" aria-label="Search titles and genres" autocomplete="off">
     </div>
   </header>
 
@@ -54,7 +55,7 @@
   </section>
 
   <div class="rows" id="rows"></div>
-  <div class="nf-empty" id="nfEmpty" hidden>No titles match your search.</div>
+  <div class="nf-empty" id="nfEmpty" hidden>No matches. <button type="button" id="clearBrowse">Clear all filters</button></div>
 
   <footer class="nf-foot">
     <div class="nf-logo small">RIZZTV</div>
