@@ -19,7 +19,9 @@ npm ci
 npm start
 ```
 
-Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an episode by chatting, **[Live](http://127.0.0.1:8795/observatory.html)** to watch a crew build one in front of you, **[TV Producer](http://127.0.0.1:8795/produce.html)** to edit a show visually, or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed for the built-in demo writer or the existing network.
+Open **[Create with Director](http://127.0.0.1:8795/create.html)** to make an episode by chatting, **[Live](http://127.0.0.1:8795/observatory.html)** to watch a crew build one in front of you, **[TV Producer](http://127.0.0.1:8795/produce.html)** to edit a show visually, **[RizzTV Theater](http://127.0.0.1:8795/rizztv.html)** for the Netflix-style movie and series browse/player, or **[Watch](http://127.0.0.1:8795/watch.html)** to see the sample network. The default address is `127.0.0.1:8795`. No `.env` file is needed for the built-in demo writer or the existing network.
+
+The Netflix-style theater lives in this repository. Browse titles at `/rizztv.html`. Voiced playback needs the optional media bundle (`npm run fetch:rizztv-media`). Build a GitHub Pages site from `main` with `npm run build:rizztv-pages`. Details: [RizzTV theater](docs/rizztv-theater.md).
 
 ## Contribute a show, short, or commercial
 
@@ -153,6 +155,7 @@ If the skills, FluidSynth or the SoundFont are missing, renders fall back to the
 | Refine timing | [Timeline](http://127.0.0.1:8795/timeline.html) | Inspect episode tracks, trim lines, place markers and scrub the output. [Editing guide](docs/timeline.md) |
 | Run the network | [Control room](http://127.0.0.1:8795/control.html) | Direct cameras and graphics, schedule programs, export media, review canon and moderate polls. |
 | Check what’s on | [Watch](http://127.0.0.1:8795/watch.html) | Browse the time grid, search stations, mark favorites and switch channels. |
+| Browse movies and series | [RizzTV Theater](http://127.0.0.1:8795/rizztv.html) | Netflix-style billboard, rows, theater player, mid-roll ads and the commercials reel. [Theater guide](docs/rizztv-theater.md) |
 
 > **Private by default.** The Studio port trusts its users and includes administrative controls. Use the [viewer-only listener](#run-a-viewer-only-listener) for audiences. Nothing publishes to a public streaming destination on startup.
 
@@ -316,6 +319,8 @@ Use [127.0.0.1:8796](http://127.0.0.1:8796/) for viewing and voting. The separat
 
 ```sh
 npm test
+npm run fetch:rizztv-media
+npm run build:rizztv-pages
 node scripts/review.mjs --out cache/review --strict
 # With FFmpeg installed, verify rig movement in decoded MP4 frames:
 TV_VERIFY_EXPORT=1 node --test tests/rig-media.test.mjs

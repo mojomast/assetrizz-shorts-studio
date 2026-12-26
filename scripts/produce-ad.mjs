@@ -10,10 +10,12 @@ import {parseArgs} from 'node:util';
 import {spawn} from 'node:child_process';
 import {createCanvas,Path2D} from '@napi-rs/canvas';
 import {castEpisode,makeKit,mixAd,chip,defineAd,rig,W,H} from '../lib/commercials/kit.mjs';
+import {setCanvasFactory} from '../lib/commercials/canvas.mjs';
 import {encodeWav} from '../lib/sound-library.mjs';
 import {prepareRenderCast} from '../server/rig-assets.mjs';
 
 globalThis.Path2D??=Path2D;
+setCanvasFactory(createCanvas);
 const {values:v}=parseArgs({options:{ad:{type:'string'},cast:{type:'string'},check:{type:'boolean'},sheet:{type:'boolean'},count:{type:'string'},at:{type:'string'},tile:{type:'string'},name:{type:'string'},render:{type:'boolean'},out:{type:'string',default:'data/commercials'}}});
 const dir=resolve(v.out);mkdirSync(dir,{recursive:true});
 let ad;

@@ -413,7 +413,7 @@ function styledLowerThird(ctx, name, cue, theme, look) {
   box(ctx, theme.accent, 64 + plate, 583, (1152 - plate) * progress, 3);
 }
 
-function drawStyledFrame(ctx, episode, station, t, look) {
+function drawStyledFrame(ctx, episode, station, t, look, options) {
   const current = cue(episode, Math.max(0, t));
   const speaker = current.line?.speaker ?? 0;
   const theme = frameTheme(look, station);
@@ -461,7 +461,7 @@ function drawStyledFrame(ctx, episode, station, t, look) {
   if (episode.cues?.length) drawCues(ctx, episode, station, current.t, { artDirection: look.id });
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  if (current.line && !current.line.silent && name != null) styledLowerThird(ctx, name, current, theme, look);
+  if (options?.captions !== false && current.line && !current.line.silent && name != null) styledLowerThird(ctx, name, current, theme, look);
   ctx.restore();
 }
 
@@ -469,7 +469,7 @@ export function drawFrame(ctx, episode, station, t, options) {
   ensureCast(ctx,episode,()=>drawFrame(ctx,episode,station,t,options));
   ensureEpisodeAssetImages(episode,()=>drawFrame(ctx,episode,station,t,options));
   const look = resolveArtDirection(options?.artDirection, episode?.artDirection, station?.artDirection);
-  if (look) return drawStyledFrame(ctx, episode, station, t, look);
+  if (look) return drawStyledFrame(ctx, episode, station, t, look, options);
   const current = cue(episode, Math.max(0, t));
   const speaker = current.line?.speaker ?? 0;
   const accent = /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(station.accent) ? station.accent : "#56efdb";
@@ -500,6 +500,6 @@ export function drawFrame(ctx, episode, station, t, options) {
   if (episode.cues?.length) drawCues(ctx,episode,station,current.t);
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  if (current.line&&!current.line.silent&&name!=null) lowerThird(ctx, name, current, accent, onAccent);
+  if (options?.captions !== false && current.line&&!current.line.silent&&name!=null) lowerThird(ctx, name, current, accent, onAccent);
   ctx.restore();
 }

@@ -25,7 +25,7 @@ function loadBrowserRig(spec){
   if(previous) return previous;
   if(browserRigs.size>=12)browserRigs.delete(browserRigs.keys().next().value);
   const promise=(async()=>{
-    const url=rel=>'/assets/rizz/'+rel;
+    const url=rel=>typeof document!=='undefined'&&document.baseURI?new URL('assets/rizz/'+rel,document.baseURI).href:'/assets/rizz/'+rel;
     const io={
       createCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;},
       async loadJson(rel){const res=await fetch(url(rel),{signal:AbortSignal.timeout(15000)});return res.ok?res.json():null;},
@@ -35,7 +35,11 @@ function loadBrowserRig(spec){
       }
     };
     if(spec.accessories||spec.clothing) catalog??=fetch('/api/tv/catalog').then(r=>{
-      if(!r.ok) throw new Error('Catalog unavailable');return r.json();
+      if(r.ok) return r.json();
+      return fetch(new URL('api/tv/catalog.json',document.baseURI)).then(s=>{
+        if(!s.ok) throw new Error('Catalog unavailable');
+        return s.json();
+      });
     }).catch(e=>{catalog=null;throw e});
     return load(spec,io,await catalog);
   })().catch(error=>{browserRigs.delete(key);throw error});

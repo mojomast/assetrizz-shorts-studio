@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node server.mjs",
     "render": "node scripts/render.mjs",
-    "test": "node --test tests/*.test.mjs test/*.test.mjs"
+    "test": "node --test tests/*.test.mjs test/*.test.mjs",
+    "fetch:rizztv-media": "node scripts/fetch-rizztv-media.mjs",
+    "build:rizztv-pages": "node scripts/build-rizztv-pages.mjs"
   },
   "engines": {
     "node": ">=20"

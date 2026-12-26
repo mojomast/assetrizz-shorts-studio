@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import {readdirSync} from 'node:fs';
 import {createCanvas,Path2D} from '@napi-rs/canvas';
 import {castEpisode,makeKit,mixAd} from '../lib/commercials/kit.mjs';
+import {setCanvasFactory} from '../lib/commercials/canvas.mjs';
 import {prepareRenderCast} from '../server/rig-assets.mjs';
 
 globalThis.Path2D??=Path2D;
+setCanvasFactory(createCanvas);
 const ids=readdirSync(new URL('../lib/commercials/ads',import.meta.url)).map(f=>f.replace('.mjs',''));
 for(const id of ids)test(`commercial ${id} draws, sounds and repeats exactly`,async()=>{
   const {default:ad}=await import(`../lib/commercials/ads/${id}.mjs`);
