@@ -479,7 +479,7 @@ function renderRows() {
   rows.appendChild(makeRow('🎄 Holiday Specials', HOLIDAY.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Feature Films', FILMS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('Series & Specials', SERIES.map(byId).filter(Boolean)));
-  rows.appendChild(makeRow('Matthew & Kyle Originals', ORIGINALS.map(byId).filter(Boolean)));
+  rows.appendChild(makeRow('RizzTV Originals', ORIGINALS.map(byId).filter(Boolean)));
   rows.appendChild(makeRow('All ' + state.movies.length + ' Titles', ordered(state.movies), { grid: true }));
 }
 

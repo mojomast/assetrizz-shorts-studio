@@ -57,6 +57,18 @@ The static site is written to `dist/rizztv-pages/`:
 
 Publish that directory to GitHub Pages. Do not edit the theater only on `gh-pages`.
 
+## Pilots made with the show kit
+
+NIGHT RATE, GOOD BONES, HENCH, MAPLE COURT and HIGH WATER live in `lib/shows/<slug>/` (script, sets and a series bible). After editing one, rebuild its theater files:
+
+```sh
+node scripts/produce-show.mjs --show <slug> --episode 1 --check
+node scripts/produce-show.mjs --show <slug> --episode 1 --render   # optional MP4 under data/shows/
+node scripts/build-show-chapters.mjs night-rate good-bones hench maple-court high-water
+```
+
+The last command writes chapter JSON, covers and the manifest entry into `content/rizztv/`, and the episode audio (music and effects, no voices) and character art into the gitignored `data/rizztv-media/`. Run it after `npm run fetch:rizztv-media` and before `npm run build:rizztv-pages`, or these pilots will have no sound or character art on the built site.
+
 ## Catalog and commercials
 
 | Path | Role |

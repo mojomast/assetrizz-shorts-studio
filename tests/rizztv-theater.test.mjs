@@ -9,7 +9,7 @@ import { position } from "../lib/stage.mjs";
 test("theater catalog source lists the live RizzTV titles, originals and commercials reel", () => {
   const manifest = loadSourceManifest();
   const ids = manifest.movies.map((movie) => movie.id);
-  assert.equal(manifest.movies.length, 23);
+  assert.equal(manifest.movies.length, 28);
   for (const id of ["star-wars", "willy-wonka-tarantino", "the-room", "die-hard", "sub-standard", "human-in-the-loop", "rizztv-commercials"]) {
     assert.ok(ids.includes(id), id);
   }
@@ -24,7 +24,7 @@ test("theater catalog source lists the live RizzTV titles, originals and commerc
 
 test("built theater manifest wires chapter JSON, ads and optional media flags", () => {
   const built = buildTheaterManifest();
-  assert.equal(built.movies.length, 23);
+  assert.equal(built.movies.length, 28);
   const starWars = built.movies.find((movie) => movie.id === "star-wars");
   assert.equal(starWars.chapters.length, 16);
   assert.ok(resolveTheaterFile(starWars.chapters[0].data));
@@ -129,7 +129,7 @@ test("GitHub Pages build nests the studio engine and rewrites theater imports", 
     assert.match(ads, /from '\.\.\/engine\/public\/core\/tv-rigs\.mjs'/);
     assert.match(frame, /from '\.\.\/\.\.\/lib\/editorial\.mjs'/);
     const manifest = JSON.parse(readFileSync(join(out, "movies", "manifest.json"), "utf8"));
-    assert.equal(manifest.movies.length, 23);
+    assert.equal(manifest.movies.length, 28);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
