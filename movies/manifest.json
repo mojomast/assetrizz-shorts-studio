@@ -9534,6 +9534,70 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/3b33c0f08084b27dd11f1fa5743211dd87ea9df3/iron-sprout/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 105
+    },
+    {
+      "id": "black-flag-bakery",
+      "title": "BLACK FLAG BAKERY",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "BLACK FLAG BAKERY — Episode 1",
+          "duration": 300,
+          "lines": 101,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/black-flag-bakery/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/black-flag-bakery/ep01.json",
+          "voicedLines": 80
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Adventure"
+      ],
+      "synopsis": "A pirate crew takes a pardon and opens a bakery. All they need is one hundred honest coins by sundown, and nobody to notice the harbormaster’s strongbox in the back.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/black-flag-bakery/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/black-flag-bakery/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 106
+    },
+    {
+      "id": "second-fiddle",
+      "title": "SECOND FIDDLE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "SECOND FIDDLE — Episode 1",
+          "duration": 300,
+          "lines": 104,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/second-fiddle/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/second-fiddle/ep01.json",
+          "voicedLines": 75
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Drama",
+        "Music"
+      ],
+      "synopsis": "A young violinist joins an orchestra in a drained swimming pool and sets out to take first chair from a man who plays it terribly. The man has his reasons.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/second-fiddle/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/second-fiddle/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 107
     }
   ]
 }
