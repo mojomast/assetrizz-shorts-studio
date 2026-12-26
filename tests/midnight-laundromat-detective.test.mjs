@@ -82,6 +82,17 @@ test('the same instant in the security footage has the same drum position at eit
   assert.deepEqual(drum(59), []);
 });
 
+test('the opening sock keeps moving after the dryer stops', () => {
+  const sock = t => traceFrame(t, 'layer', ({x, y, sy}) => x > 580 && x < 700 && y > 290 && y <= 366 && sy > 0 && sy <= .45);
+  const stopped = sock(2.5);
+  const airborne = sock(3.4);
+  assert.equal(stopped.length, 1);
+  assert.equal(airborne.length, 1);
+  assert.ok(airborne[0].y < stopped[0].y);
+  assert.notEqual(airborne[0].rot, stopped[0].rot);
+  assert.deepEqual(sock(4.4), []);
+});
+
 test('score and effects resolve and stay on the film clock', () => {
   const recipes = new Set(catalog().map(({id}) => id));
   const music = [];
