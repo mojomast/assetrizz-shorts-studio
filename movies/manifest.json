@@ -9598,6 +9598,105 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/cda4feb60a14e9e891596a07367fee5c7433fa98/second-fiddle/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 107
+    },
+    {
+      "id": "storm-desk",
+      "title": "THE STORM DESK",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "THE STORM DESK — Episode 1",
+          "duration": 300,
+          "lines": 111,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/storm-desk/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/storm-desk/ep01.json",
+          "voicedLines": 88
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Drama",
+        "Disaster",
+        "Workplace"
+      ],
+      "synopsis": "The forecast feed is dead, the official model says sunshine, and a young forecaster has until high tide to decide whether to wake a whole town.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/storm-desk/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/storm-desk/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 108
+    },
+    {
+      "id": "paper-crown-wrestling",
+      "title": "PAPER CROWN",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "PAPER CROWN — Episode 1",
+          "duration": 300,
+          "lines": 106,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/paper-crown-wrestling/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/paper-crown-wrestling/ep01.json",
+          "voicedLines": 84
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Comedy",
+        "Drama",
+        "Sports"
+      ],
+      "synopsis": "A wrestling villain too nice to boo gets a blank ending card on the night a nervous newcomer comes for her newspaper crown.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/paper-crown-wrestling/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/paper-crown-wrestling/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 109
+    },
+    {
+      "id": "last-lot",
+      "title": "THE LAST LOT",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "THE LAST LOT — Episode 1",
+          "duration": 300,
+          "lines": 102,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/last-lot/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/last-lot/ep01.json",
+          "voicedLines": 78
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Mystery",
+        "Drama",
+        "Comedy"
+      ],
+      "synopsis": "The night before the sale, a family treasure sprouts a clock tower its painter never saw. A porter nine days into the job has until the hammer falls to prove who did it.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/last-lot/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/fc522c4c5b0272ea5aecb6724090fa45f9e5de99/last-lot/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 110
     }
   ]
 }
