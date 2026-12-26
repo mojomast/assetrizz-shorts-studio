@@ -8814,6 +8814,105 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/casa-marigold/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 83
+    },
+    {
+      "id": "teapot-alibi",
+      "title": "THE TEAPOT ALIBI",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "THE TEAPOT ALIBI — Episode 1",
+          "duration": 300,
+          "lines": 97,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/teapot-alibi/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/teapot-alibi/ep01.json",
+          "voicedLines": 77
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Mystery",
+        "Cozy",
+        "Comedy"
+      ],
+      "synopsis": "The show cake vanishes during a half-hour power cut, and a warm teapot gives one suspect a perfect alibi. Or does it? Solve it before the postmistress does.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/teapot-alibi/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/teapot-alibi/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 84
+    },
+    {
+      "id": "after-the-bell",
+      "title": "AFTER THE BELL",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "AFTER THE BELL — Episode 1",
+          "duration": 300,
+          "lines": 92,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/after-the-bell/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/after-the-bell/ep01.json",
+          "voicedLines": 69
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Anthology",
+        "Supernatural",
+        "Mystery"
+      ],
+      "synopsis": "A library that closed in March is still taking returns. The woman sent to certify it empty finds that one book is still out.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/after-the-bell/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/after-the-bell/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 85
+    },
+    {
+      "id": "hard-sweep",
+      "title": "HARD SWEEP",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "HARD SWEEP — Episode 1",
+          "duration": 300,
+          "lines": 112,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/hard-sweep/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/hard-sweep/ep01.json",
+          "voicedLines": 87
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Drama",
+        "Sports",
+        "Comedy"
+      ],
+      "synopsis": "A school bus driver who has not thrown a last stone in nine winters has to win one curling match, or the town sells the ice.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/hard-sweep/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/05ff839fea70c8a9ab4304dbc73f507b13253ce1/hard-sweep/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 86
     }
   ]
 }
