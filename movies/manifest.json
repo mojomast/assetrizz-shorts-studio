@@ -5022,6 +5022,56 @@
       "maturity": "TV-PG",
       "cover": "movies/grandmas-tactical-kitchen/cover.webp",
       "backdrop": "movies/grandmas-tactical-kitchen/backdrop.webp"
+    },
+    {
+      "id": "extreme-commute-the-musical",
+      "title": "Extreme Commute: The Musical",
+      "subtitle": "RizzTV Original \u00b7 Zero miles per hour. Full chorus line.",
+      "duration": 296,
+      "chapterCount": 1,
+      "unit": "shorts",
+      "type": "film",
+      "filmId": "extreme-commute-the-musical",
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "EXTREME COMMUTE: THE MUSICAL",
+          "tagline": "Zero miles per hour. Full chorus line.",
+          "seconds": 296,
+          "duration": 296,
+          "lines": 62,
+          "voicedLines": 60,
+          "filmId": "extreme-commute-the-musical",
+          "audio": "movies/extreme-commute-the-musical/audio/film.m4a"
+        }
+      ],
+      "kind": "short",
+      "year": "2026",
+      "genres": [
+        "RizzTV Originals",
+        "Short",
+        "Comedy",
+        "Musical",
+        "Mockumentary"
+      ],
+      "keywords": [
+        "rizztv originals",
+        "original",
+        "short",
+        "extreme commute",
+        "musical",
+        "dale",
+        "traffic",
+        "i-95",
+        "zipper merge",
+        "broadway",
+        "mockumentary"
+      ],
+      "synopsis": "A bleak observational documentary about Dale, stuck at zero miles per hour in dead-stop Tuesday traffic on I-95 South in a beige 2004 Civic whose air conditioner stopped working sometime in June. Without warning, a sequinned Broadway ensemble bursts out of the neighbouring minivans and performs jazz numbers about zipper merging, the blinker of despair and the psychological toll of the highway. Dale never sings along.",
+      "maturity": "TV-PG",
+      "cover": "movies/extreme-commute-the-musical/cover.webp",
+      "backdrop": "movies/extreme-commute-the-musical/backdrop.webp"
     }
   ]
 }

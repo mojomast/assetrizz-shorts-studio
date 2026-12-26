@@ -64,6 +64,7 @@ import f_csi_food_court from './lib/originals/films/csi-food-court.mjs';
 import f_hive_minded from './lib/originals/films/hive-minded.mjs';
 import f_still_waters from './lib/originals/films/still-waters.mjs';
 import f_grandmas_tactical_kitchen from './lib/originals/films/grandmas-tactical-kitchen.mjs';
+import f_extreme_commute_the_musical from './lib/originals/films/extreme-commute-the-musical.mjs';
 export const FILMS = {
   'good-dirt-with-dale-ep1': f_good_dirt_ep1,
   'good-dirt-with-dale-ep2': f_good_dirt_ep2,
@@ -126,7 +127,8 @@ export const FILMS = {
   'csi-food-court': f_csi_food_court,
   'hive-minded': f_hive_minded,
   'still-waters': f_still_waters,
-  'grandmas-tactical-kitchen': f_grandmas_tactical_kitchen
+  'grandmas-tactical-kitchen': f_grandmas_tactical_kitchen,
+  'extreme-commute-the-musical': f_extreme_commute_the_musical
 };
 const prepared = new Map();
 export async function loadFilm(id) {
