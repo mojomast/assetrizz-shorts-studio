@@ -53,3 +53,17 @@ test('unknown names are rejected',()=>{
   assert.throws(()=>paint(k=>B.world(k,'nowhere')),/Unknown world/);
   assert.throws(()=>B.alienCast('dragon'),/Unknown alien/);
 });
+
+for(const slug of ['sock-dimension','crystal-detention','mushroom-court','goo-zoo']){
+  const id=`brick-and-shorty-${slug}`;
+  test(`episode ${id} is a complete, browser-safe 150 second film`,async()=>{
+    const url=new URL(`../lib/originals/films/${id}.mjs`,import.meta.url),film=(await import(url)).default;
+    assert.equal(film.id,id);
+    assert.ok(film.title&&film.tagline);
+    assert.equal(film.seconds,150);
+    assert.ok(film.lines.length>0);
+    assert.equal(typeof film.draw,'function');
+    assert.equal(typeof film.sound,'function');
+    assert.doesNotMatch(readFileSync(url,'utf8'),/(from\s*|import\s*\(?\s*)['"](node:|@napi-rs\/canvas)/);
+  });
+}
