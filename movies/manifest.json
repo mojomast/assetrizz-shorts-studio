@@ -8716,6 +8716,104 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/dd8793c1ca6fd910b0bcc6858ba02785e85f8e26/waiting-room/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 80
+    },
+    {
+      "id": "puddle-post",
+      "title": "PUDDLE POST",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "PUDDLE POST — Episode 1",
+          "duration": 300,
+          "lines": 94,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/puddle-post/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/puddle-post/ep01.json",
+          "voicedLines": 72
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Preschool",
+        "Family"
+      ],
+      "synopsis": "It is Pip's first day as a letter carrier, and the wind has other plans. Find the shapes and help deliver the post.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/puddle-post/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/puddle-post/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 81
+    },
+    {
+      "id": "under-the-hedge",
+      "title": "UNDER THE HEDGE",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "UNDER THE HEDGE — Episode 1",
+          "duration": 300,
+          "lines": 103,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/under-the-hedge/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/under-the-hedge/ep01.json",
+          "voicedLines": 76
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Documentary",
+        "Comedy",
+        "Nature"
+      ],
+      "synopsis": "A wildlife presenter and a two-person crew wait in Mrs. Quill’s back garden for a hedgehog who is never late. Tonight he is late.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/under-the-hedge/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/under-the-hedge/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 82
+    },
+    {
+      "id": "casa-marigold",
+      "title": "CASA MARIGOLD",
+      "subtitle": "RizzTV Originals · Pilot · Live animated series",
+      "duration": 300,
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "number": 1,
+          "title": "CASA MARIGOLD — Episode 1",
+          "duration": 300,
+          "lines": 94,
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/casa-marigold/ep01.m4a",
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/casa-marigold/ep01.json",
+          "voicedLines": 77
+        }
+      ],
+      "kind": "series",
+      "year": "2026",
+      "genres": [
+        "Drama",
+        "Telenovela",
+        "Family"
+      ],
+      "synopsis": "A flower grower leaves his marigold farm in three shares. His widow can only account for two children.",
+      "maturity": "TV-PG",
+      "cover": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/casa-marigold/cover.webp",
+      "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/961f826e34e5c7393077285105202cfaff623e31/casa-marigold/backdrop.webp",
+      "row": "rizztv-series",
+      "releaseOrder": 83
     }
   ]
 }
