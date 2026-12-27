@@ -9829,6 +9829,92 @@
       "backdrop": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/be6f044693112a0c1ac38935ec07c0378bbbf89b/mountain-rescue/backdrop.webp",
       "row": "rizztv-series",
       "releaseOrder": 114
+    },
+    {
+      "id": "night-mail",
+      "title": "Night Mail",
+      "subtitle": "The Last Address · Interactive special",
+      "chapterCount": 1,
+      "unit": "episodes",
+      "chapters": [
+        {
+          "id": "ep01",
+          "title": "Night Mail — The Last Address",
+          "duration": 300,
+          "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/8da4c2524570cb40a178ff6fc308f3ef9ba82275/night-mail/high.json",
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/8da4c2524570cb40a178ff6fc308f3ef9ba82275/night-mail/high.m4a",
+          "voicedLines": 56,
+          "lines": 85,
+          "number": 1,
+          "choices": [
+            {
+              "id": "storm-route",
+              "prompt": "Fly the Night Mail. Which way?",
+              "start": 92,
+              "end": 104,
+              "resolveAt": 104,
+              "defaultOption": "high",
+              "options": [
+                {
+                  "id": "high",
+                  "label": "Over the lightning",
+                  "episodeId": "night-mail",
+                  "resumeAt": 104,
+                  "effect": "replace"
+                },
+                {
+                  "id": "low",
+                  "label": "Under the islands",
+                  "episodeId": "night-mail-low",
+                  "resumeAt": 104,
+                  "effect": "replace"
+                }
+              ]
+            }
+          ],
+          "paths": {
+            "night-mail": {
+              "id": "night-mail",
+              "title": "Night Mail — The Last Address",
+              "duration": 300,
+              "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/8da4c2524570cb40a178ff6fc308f3ef9ba82275/night-mail/high.json",
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/8da4c2524570cb40a178ff6fc308f3ef9ba82275/night-mail/high.m4a",
+              "voicedLines": 56,
+              "lines": 85
+            },
+            "night-mail-low": {
+              "id": "night-mail-low",
+              "title": "Night Mail — The Last Address",
+              "duration": 300,
+              "data": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/8da4c2524570cb40a178ff6fc308f3ef9ba82275/night-mail/low.json",
+              "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/8da4c2524570cb40a178ff6fc308f3ef9ba82275/night-mail/low.m4a",
+              "voicedLines": 56,
+              "lines": 85
+            }
+          }
+        }
+      ],
+      "year": "2026",
+      "kind": "series",
+      "row": "rizztv-series",
+      "duration": 300,
+      "releaseOrder": 115,
+      "genres": [
+        "Interactive",
+        "Adventure",
+        "Fantasy",
+        "Family"
+      ],
+      "keywords": [
+        "flagship",
+        "postal railway",
+        "the last address",
+        "sky train"
+      ],
+      "synopsis": "A letter with no address, a keeper on his last shift and one impossible delivery before dawn. You choose how the Night Mail crosses the storm.",
+      "maturity": "TV-G",
+      "cover": "movies/night-mail/cover.webp",
+      "backdrop": "movies/night-mail/backdrop.webp"
     }
   ]
 }
