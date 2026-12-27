@@ -9915,6 +9915,53 @@
       "maturity": "TV-G",
       "cover": "movies/night-mail/cover.webp",
       "backdrop": "movies/night-mail/backdrop.webp"
+    },
+    {
+      "id": "last-fry",
+      "title": "LAST FRY",
+      "subtitle": "Matthew vs. Kyle · RizzTV Original",
+      "year": "2026",
+      "kind": "short",
+      "type": "film",
+      "filmId": "last-fry",
+      "chapterCount": 1,
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "LAST FRY",
+          "tagline": "Matthew vs. Kyle. One fry. No ground rules.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 16,
+          "voicedLines": 16,
+          "filmId": "last-fry",
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/4fe0350998025edfc990c8771b612f57d6db437c/last-fry/last-fry.m4a"
+        }
+      ],
+      "unit": "shorts",
+      "duration": 120,
+      "releaseOrder": 116,
+      "genres": [
+        "Action",
+        "Animation",
+        "Comedy",
+        "Matthew & Kyle",
+        "RizzTV Originals"
+      ],
+      "row": "rizztv-originals",
+      "keywords": [
+        "anime",
+        "combat",
+        "martial arts",
+        "energy",
+        "food",
+        "short"
+      ],
+      "maturity": "TV-PG",
+      "synopsis": "Matthew saved the last fry. Kyle heard him say he was full. The rooftop has about forty seconds left.",
+      "cover": "movies/last-fry/cover.webp",
+      "backdrop": "movies/last-fry/backdrop.webp"
     }
   ]
 }
