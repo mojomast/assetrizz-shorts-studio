@@ -75,7 +75,7 @@ Use --fetch to retrieve missing published stage JSON on a shallow clone.`);retur
       return items&&matches([t.id,t.title,c.key,JSON.stringify(items),...(!v.kind?[c.local,...c.modules??[],JSON.stringify(voice)]:[])].join(' '));
     });
     const press=designs.find(row=>row.id===t.id)?.press;
-    const posterSource=press?`scripts/cover-art/${press}`:({'night-mail':'lib/shows/night-mail/press.mjs','last-fry':'scripts/last-fry-posters.mjs'})[t.id];
+    const posterSource=press?`scripts/cover-art/${press}`:({'night-mail':'lib/shows/night-mail/press.mjs','last-fry':'scripts/last-fry-posters.mjs','the-moon-job':'scripts/moon-job-posters.mjs'})[t.id];
     if(hits.length||registered.some(a=>a.episode===t.id))titles.push({...t,chapters:hits.length?hits:chapters,voice,posterSource});
   }
   if(v.json)return print({assets:registered,titles});
