@@ -9962,6 +9962,56 @@
       "synopsis": "Matthew saved the last fry. Kyle heard him say he was full. The rooftop has about forty seconds left.",
       "cover": "movies/last-fry/cover.webp",
       "backdrop": "movies/last-fry/backdrop.webp"
+    },
+    {
+      "id": "the-moon-job",
+      "title": "THE MOON JOB",
+      "subtitle": "Matthew & Kyle · A Night Mail caper",
+      "year": "2026",
+      "kind": "short",
+      "type": "film",
+      "filmId": "the-moon-job",
+      "chapterCount": 1,
+      "chapters": [
+        {
+          "id": "ch01",
+          "number": 1,
+          "title": "THE MOON JOB",
+          "tagline": "One missing moon. One goose. One very bad decoy.",
+          "seconds": 120,
+          "duration": 120,
+          "lines": 23,
+          "voicedLines": 23,
+          "filmId": "the-moon-job",
+          "audio": "https://raw.githubusercontent.com/mojomast/assetrizz-shorts-studio/d36a55ace138529898f3848105f4cc78701ad5ac/the-moon-job/the-moon-job.m4a"
+        }
+      ],
+      "unit": "shorts",
+      "duration": 120,
+      "releaseOrder": 117,
+      "genres": [
+        "Heist",
+        "Adventure",
+        "Sci-Fi",
+        "Comedy",
+        "Animation",
+        "Matthew & Kyle",
+        "RizzTV Originals"
+      ],
+      "row": "rizztv-originals",
+      "keywords": [
+        "goose",
+        "the big honk",
+        "pip",
+        "night mail",
+        "train",
+        "space",
+        "the moon job"
+      ],
+      "maturity": "TV-G",
+      "synopsis": "A giant goose has taken the moon. Pip recruits Matthew and Kyle to steal it back before the tide goes out. Kyle brings a muffin.",
+      "cover": "movies/the-moon-job/cover.webp",
+      "backdrop": "movies/the-moon-job/backdrop.webp"
     }
   ]
 }

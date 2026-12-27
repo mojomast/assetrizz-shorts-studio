@@ -4,6 +4,7 @@ import {makeCine} from './lib/originals/cine.mjs';
 import {prepareCast} from './public/core/tv-rigs.mjs';
 import f_big_honk from './lib/originals/films/big-honk.mjs';
 import last_fry from './lib/originals/films/last-fry.mjs';
+import moonJob from './lib/originals/films/the-moon-job.mjs';
 import f_captain_lint from './lib/originals/films/captain-lint.mjs';
 import f_dust_to_dust from './lib/originals/films/dust-to-dust.mjs';
 import f_elevator_pitch from './lib/originals/films/elevator-pitch.mjs';
@@ -146,6 +147,7 @@ import f_time_travel_barista from './lib/originals/films/time-travel-barista.mjs
 import f_vampire_dmv from './lib/originals/films/vampire-dmv.mjs';
 import f_wave_of_laundry from './lib/originals/films/wave-of-laundry.mjs';
 export const FILMS = {
+  'the-moon-job': moonJob,
   'last-fry': last_fry,
   'bake-off-99': f_bake_off_99,
   'brick-and-shorty-crystal-detention': f_brick_and_shorty_crystal_detention,
