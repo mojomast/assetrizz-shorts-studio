@@ -10,6 +10,7 @@ Copy this into the pull request body and tick every line that applies.
 - [ ] Spoken lines do not overlap on the default clock
 - [ ] Subtitles come from the line clock (0.0 s drift)
 - [ ] Rig, wardrobe, prop, backdrop, and graphic ids resolve; missing sprites are fixed
+- [ ] New reusable assets are exported, registered and searchable; include preset names where known. Release handoff includes the episode-index refresh in `lib/assets/README.md`.
 - [ ] Sound uses library recipes or the PR states the export is silent
 - [ ] Scored audio targets −16.0 LUFS, 0 clipped samples, −1 dBTP ceiling
 - [ ] Previewed with review, storyboard, contact sheet, or browser playback

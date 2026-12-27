@@ -339,4 +339,6 @@ Studio code is distributed under the [MIT License](LICENSE). Check the applicabl
 
 ## RizzTV asset library
 
+**Starting a new episode?** Search with `npm run assets -- train` or `npm run assets -- --episode last-fry`. Browse [source files and art by episode](docs/EPISODE-ASSETS.md) and the [illustrated packs](docs/episode-packs.webp). See the [reuse guide](lib/assets/README.md) for extracting JSON and saving the next episode’s designs.
+
 Reusable sets, props, characters, creatures, camera shots, themes and sounds from the RizzTV productions: [how to use them](lib/assets/README.md), [full index](docs/ASSETS.md). `node scripts/publish-assets.mjs` lists them in a studio's creative Library.

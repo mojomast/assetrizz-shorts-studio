@@ -6,6 +6,7 @@
   "description": "AssetRizz Shorts Studio — collaborative 2D animated-shorts playground",
   "scripts": {
     "start": "node server.mjs",
+    "assets": "node scripts/episode-assets.mjs",
     "render": "node scripts/render.mjs",
     "test": "node --test tests/*.test.mjs test/*.test.mjs",
     "fetch:rizztv-media": "node scripts/fetch-rizztv-media.mjs",
