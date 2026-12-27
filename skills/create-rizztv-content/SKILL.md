@@ -62,6 +62,7 @@ Put new original work in a new folder or module. Leave unrelated shows alone.
 
 **Always add:**
 
+- A reusable source handoff for new artwork, motions, timing and effects. Export original helpers, register reusable IDs in `lib/assets/episode-packs.mjs`, and add known synthetic voice preset names to `lib/assets/voice-cards.json`. Refresh the episode index after release.
 - A test under `tests/` that validates the new content offline
 - A short doc or pack README with the exact check, preview, and render commands
 - Disclosure metadata (`editorial.mode`)
@@ -71,6 +72,8 @@ Put new original work in a new folder or module. Leave unrelated shows alone.
 See [references/repo-map.md](references/repo-map.md) for the full layout.
 
 ## Write the story
+
+Before drawing, search `npm run assets -- <words>` or `npm run assets -- --episode <slug>`. See `docs/EPISODE-ASSETS.md` for the source and artwork of individual chapters and alternate routes. The handoff, extraction and asset-pack conventions are in `lib/assets/README.md`.
 
 1. Copy [templates/story-bible.md](templates/story-bible.md). Fill logline, tone, world, cast, locations, episode list, and continuity rules before writing dialogue.
 2. Keep every person, place, product, station, and news event original fiction unless the programme is a reviewed factual piece. Sample news on this network is fiction.

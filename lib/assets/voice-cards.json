@@ -1,0 +1,376 @@
+{
+  "after-the-bell": {
+    "Dev": "am_liam",
+    "June": "af_heart",
+    "Miss Harrow": "bf_emma",
+    "Mrs. Vellum": "bf_isabella",
+    "Page": "am_echo"
+  },
+  "black-flag-bakery": {
+    "Captain Mags": "af_sarah",
+    "Harbormaster Thimble": "bf_emma",
+    "Knuckles": "am_onyx",
+    "Mr. Dobbins": "bm_fable",
+    "Old Fitch": "bm_george",
+    "Pip": "am_puck"
+  },
+  "casa-marigold": {
+    "Chela": "af_sarah",
+    "Doña Beatriz": "bf_isabella",
+    "Inés": "af_bella",
+    "Notary Paz": "bm_george",
+    "Rafael": "am_michael",
+    "Valentina": "af_heart"
+  },
+  "curtain-up": {
+    "Augustin": "bm_fable",
+    "Bea": "af_heart",
+    "Gil": "am_eric",
+    "Honora": "bf_emma",
+    "Mrs. Tafa": "bf_isabella",
+    "Walter": "bm_george"
+  },
+  "detention-fm": {
+    "Benny": "am_puck",
+    "Caller": "am_eric",
+    "Jules": "af_sky",
+    "Mrs. Gable": "af_sarah",
+    "Noor": "af_nova",
+    "Principal Ashby": "am_michael",
+    "Theo": "am_liam"
+  },
+  "dry-gulch": {
+    "Adelaide": "bf_emma",
+    "Marshal Boone": "am_onyx",
+    "Mayor Tuttle": "bm_george",
+    "Nell": "af_sarah",
+    "Otis": "am_liam"
+  },
+  "flagships-after-hours": {
+    "Gideon Gull": "bm_george",
+    "Lachlan Crumb": "am_onyx",
+    "Marnie Bell": "af_heart",
+    "Milo Calloway": "am_puck",
+    "Nana Saffron": "bf_emma",
+    "Priya Nair": "af_nova",
+    "Theo Park": "am_michael",
+    "Verity Vane": "af_bella"
+  },
+  "flagships-behind-kitchen-door": {
+    "Gideon Gull": "bm_george",
+    "Lachlan Crumb": "am_onyx",
+    "Marnie Bell": "af_heart",
+    "Milo Calloway": "am_puck",
+    "Nana Saffron": "bf_emma",
+    "Priya Nair": "af_nova",
+    "Theo Park": "am_michael",
+    "Verity Vane": "af_bella"
+  },
+  "flagships-dishwasher-incident": {
+    "Gideon Gull": "bm_george",
+    "Lachlan Crumb": "am_onyx",
+    "Marnie Bell": "af_heart",
+    "Milo Calloway": "am_puck",
+    "Nana Saffron": "bf_emma",
+    "Priya Nair": "af_nova",
+    "Theo Park": "am_michael",
+    "Verity Vane": "af_bella"
+  },
+  "flagships-interactive": {
+    "Gideon Gull": "bm_george",
+    "Lachlan Crumb": "am_onyx",
+    "Marnie Bell": "af_heart",
+    "Milo Calloway": "am_puck",
+    "Nana Saffron": "bf_emma",
+    "Priya Nair": "af_nova",
+    "Theo Park": "am_michael",
+    "Verity Vane": "af_bella"
+  },
+  "flagships-signal-news": {
+    "Gideon Gull": "bm_george",
+    "Lachlan Crumb": "am_onyx",
+    "Marnie Bell": "af_heart",
+    "Milo Calloway": "am_puck",
+    "Nana Saffron": "bf_emma",
+    "Priya Nair": "af_nova",
+    "Theo Park": "am_michael",
+    "Verity Vane": "af_bella"
+  },
+  "fog-harbor-blues": {
+    "Desmond Crail": "am_onyx",
+    "Inez Vale": "af_sarah",
+    "Odessa Bell": "bf_emma",
+    "Pip Lowry": "am_liam",
+    "Vivian Marlowe": "af_bella"
+  },
+  "gate-fourteen": {
+    "Agnes": "bf_emma",
+    "Imani": "af_heart",
+    "Juno": "af_nova",
+    "Kofi": "am_michael",
+    "Mr. Santos": "bm_george"
+  },
+  "hard-sweep": {
+    "Celeste": "af_kore",
+    "Gus": "am_michael",
+    "Nadine": "af_sarah",
+    "Priya": "af_bella",
+    "Tilly": "af_nova",
+    "Walt": "am_onyx"
+  },
+  "hex-and-homework": {
+    "Gus": "am_liam",
+    "Joy": "af_bella",
+    "Marta": "af_sarah",
+    "Mrs. Crabbe": "bf_isabella",
+    "Prof. Ambrose": "bm_george"
+  },
+  "iron-sprout": {
+    "Mrs. Odette": "bf_isabella",
+    "Nani": "bf_emma",
+    "Nell": "af_nova",
+    "Sprout": "am_echo"
+  },
+  "knights-move": {
+    "Anton": "bm_george",
+    "Bao": "am_puck",
+    "Gulya": "bf_isabella",
+    "Ms. Tesfaye": "af_sarah",
+    "Vera": "bf_emma"
+  },
+  "lamp-light": {
+    "Augusta": "bf_emma",
+    "Capt. Harker": "am_onyx",
+    "Cyril": "bm_george",
+    "Moss": "am_fenrir",
+    "Nerida": "bf_alice",
+    "Pip": "am_puck"
+  },
+  "last-fry": {
+    "Kyle": "am_puck",
+    "Matthew": "am_michael"
+  },
+  "last-lot": {
+    "Dr. Abara": "am_onyx",
+    "June": "af_heart",
+    "Magda": "af_sarah",
+    "Mr. Dray": "bm_george",
+    "Mrs. Sabbagh": "bf_emma",
+    "Teo": "am_liam"
+  },
+  "lesser-prophecy": {
+    "Archivist Mumm": "bm_george",
+    "Dame Korga": "af_sarah",
+    "Granny Hesper": "bf_emma",
+    "Pip": "am_puck",
+    "Vex": "am_onyx"
+  },
+  "lifeboat-nine": {
+    "Dana": "af_bella",
+    "Jonah": "am_liam",
+    "Mr. Shen": "bm_george",
+    "Ruth": "af_sarah",
+    "Tavo": "am_eric",
+    "Timur": "am_onyx"
+  },
+  "low-tide": {
+    "Bette": "bf_emma",
+    "Fennimore": "bm_fable",
+    "Juno": "af_nova",
+    "Odile": "bf_isabella",
+    "Silas": "am_onyx"
+  },
+  "mc-a-hard-water": {
+    "Chandler Voss": "am_eric",
+    "Fern Tremblay": "af_heart",
+    "Gord Belanger": "am_fenrir",
+    "Hank Tourville": "bm_george",
+    "Jojo Tremblay": "am_puck",
+    "Odette Brennan-Larocque": "bf_emma",
+    "Sabine Ouellette": "af_nicole"
+  },
+  "mc-b-under-the-headframe": {
+    "Aileen Flett": "bf_isabella",
+    "Doreen Kivikoski": "af_sarah",
+    "Roxanne 'Roxie' Delacroix": "af_bella",
+    "Simran 'Sim' Grewal": "af_nova"
+  },
+  "mc-c-news-at-six": {
+    "Doreen Kivikoski": "af_sarah",
+    "Perceval 'Percy' Valance": "am_liam",
+    "Roxanne 'Roxie' Delacroix": "af_bella",
+    "Simran 'Sim' Grewal": "af_nova",
+    "Terrance 'T-Bone' McGrath": "am_onyx",
+    "Tyler Ouellette": "am_echo"
+  },
+  "mc-d-crossing-line": {
+    "Doreen Kivikoski": "af_sarah",
+    "Dr. Simone Beaulieu": "af_kore",
+    "Gord Belanger": "am_fenrir",
+    "Hank Tourville": "bm_george",
+    "Lorraine 'Lo' Chénier": "af_jessica",
+    "Marcel 'Moose' Gagnon": "am_michael",
+    "Odette Brennan-Larocque": "bf_emma",
+    "Wendy Quill": "af_sky"
+  },
+  "mc-f-midnight-signal": {
+    "Doreen Kivikoski": "af_sarah",
+    "Hank Tourville": "bm_george",
+    "Jojo Tremblay": "am_puck",
+    "Roland 'The Owl' Boudreau": "am_santa"
+  },
+  "mc-g-casino-night": {
+    "Chandler Voss": "am_eric",
+    "Fern Tremblay": "af_heart",
+    "Gord Belanger": "am_fenrir",
+    "Jojo Tremblay": "am_puck",
+    "Marcel 'Moose' Gagnon": "am_michael",
+    "Odette Brennan-Larocque": "bf_emma",
+    "Sabine Ouellette": "af_nicole"
+  },
+  "mountain-rescue": {
+    "Amadou": "am_michael",
+    "Dawit": "am_onyx",
+    "Greta": "bf_isabella",
+    "Sefa": "af_nova",
+    "Tess": "af_heart"
+  },
+  "night-mail": {
+    "Ellis": "bm_george",
+    "Mira": "af_heart",
+    "Pip": "bm_fable"
+  },
+  "night-museum": {
+    "Grandpa Rafi": "bm_george",
+    "Ida": "bf_emma",
+    "Sten": "am_onyx",
+    "Teo": "am_liam",
+    "Vera": "af_nova"
+  },
+  "one-bag": {
+    "Anselm": "am_michael",
+    "Bettina": "af_sarah",
+    "Juno": "af_nova",
+    "Mrs. Hodge": "bf_emma",
+    "Perry": "af_heart"
+  },
+  "paper-crown-wrestling": {
+    "Dawit": "am_michael",
+    "Madame Lo": "bf_emma",
+    "Nita": "af_sarah",
+    "Pip": "am_puck",
+    "Ref Abel": "bm_george"
+  },
+  "partial-powers": {
+    "Dana": "bf_emma",
+    "Hollis": "am_michael",
+    "Lyle": "am_eric",
+    "Marjorie": "af_sarah",
+    "Ms. Graves": "bf_isabella",
+    "Priya": "af_heart"
+  },
+  "pit-stop-bloom": {
+    "Amrit": "bf_isabella",
+    "Idris": "am_michael",
+    "Junie": "af_heart",
+    "Mrs. Sobczak": "bf_emma",
+    "Tali": "af_bella"
+  },
+  "puddle-post": {
+    "Beep": "am_echo",
+    "Bramble": "am_michael",
+    "Mo": "bm_george",
+    "Pip": "af_nova",
+    "Tweet": "af_sky"
+  },
+  "ring-of-pluto": {
+    "Anselm": "bm_george",
+    "Chief Oduya": "am_onyx",
+    "Juno": "af_nova",
+    "Pim": "am_puck"
+  },
+  "second-fiddle": {
+    "Hodan": "af_sarah",
+    "Kenji": "am_michael",
+    "Mina": "af_heart",
+    "Odile": "bf_emma",
+    "Pascal": "bm_george",
+    "Tesfa": "am_liam"
+  },
+  "seed-ship": {
+    "Captain Oren": "am_michael",
+    "Hester": "bf_emma",
+    "Juno": "af_bella",
+    "Ofelia": "bf_isabella",
+    "Tally": "am_echo",
+    "Teo": "am_puck"
+  },
+  "storm-desk": {
+    "Abena": "af_heart",
+    "Capt. Zohra": "af_sarah",
+    "Farid": "am_michael",
+    "Mai": "af_nova",
+    "Verline": "bf_isabella",
+    "Yonas": "am_onyx"
+  },
+  "sunset-court": {
+    "Augie": "bm_fable",
+    "Bernice": "bf_emma",
+    "Brent": "am_onyx",
+    "Hector": "am_michael",
+    "Ingrid": "bf_isabella",
+    "Tyler": "am_puck"
+  },
+  "supper-rush": {
+    "Bev": "bf_isabella",
+    "Captain Tobi": "am_fenrir",
+    "Chef Barnaby": "am_michael",
+    "Dex": "am_eric",
+    "Judge Ottoline": "bf_emma",
+    "Nico": "am_liam"
+  },
+  "teapot-alibi": {
+    "Constable Plum": "am_liam",
+    "Honor": "bf_alice",
+    "Ida": "bf_emma",
+    "Lionel": "bm_fable",
+    "Monty": "am_puck",
+    "Mrs. Gosling": "bf_isabella"
+  },
+  "teasel-hall": {
+    "Alfie": "am_puck",
+    "Cecily": "bf_alice",
+    "Lady Teasel": "bf_emma",
+    "Mr. Gorringe": "bm_fable",
+    "Mrs. Bunce": "bf_isabella",
+    "Pardew": "bm_george"
+  },
+  "tide-station": {
+    "Bo": "am_onyx",
+    "Dr. Adaeze": "af_sarah",
+    "Mrs. Reyes": "bf_isabella",
+    "Nilu": "af_nova",
+    "Teo": "am_eric"
+  },
+  "under-the-hedge": {
+    "Bex": "af_sarah",
+    "Hollis": "bm_fable",
+    "Mrs. Quill": "bf_emma",
+    "Suki": "af_nova"
+  },
+  "vow-and-disorder": {
+    "June": "af_nova",
+    "Margot": "af_sarah",
+    "Mrs. Bett": "bf_emma",
+    "Rafi": "am_michael",
+    "Teo": "am_liam"
+  },
+  "waiting-room": {
+    "Dr. Harrow": "bf_emma",
+    "Gus": "am_michael",
+    "Kit": "am_fenrir",
+    "Marjorie": "bf_isabella",
+    "Noor": "af_heart",
+    "Theo": "am_puck"
+  }
+}
